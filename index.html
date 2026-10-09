@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YUNSAN STUDIO</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#050507', 
+              surface: '#0a0a0e',
+              border: '#1a1a24',
+              text: '#f4f4f5',
+              muted: '#8a8a93',
+              accent: '#d4af37' 
+            }
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            borg: ['Borg', 'sans-serif']
+          },
+          animation: {
+            'slow-zoom': 'slowZoom 20s ease-in-out infinite alternate',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            slowZoom: {
+              '0%': { transform: 'scale(1.05)' },
+              '100%': { transform: 'scale(1.15)' }
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-15px)' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  
+  <!-- Lenis Smooth Scroll CSS -->
+  <style>
+    html.lenis {
+      height: auto;
+    }
+    .lenis.lenis-smooth {
+      scroll-behavior: auto;
+    }
+    .lenis.lenis-smooth [data-lenis-prevent] {
+      overscroll-behavior: contain;
+    }
+    .lenis.lenis-stopped {
+      overflow: hidden;
+    }
+    .lenis.lenis-scrolling iframe {
+      pointer-events: none;
+    }
+
+    /* Local Borg Font */
+    @font-face {
+      font-family: 'Borg';
+      src: url('./Borg.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      background-color: #050507;
+    }
+
+    /* Video Masking & Noise */
+    .video-gradient {
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 60%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 60%, rgba(0,0,0,0) 100%);
+    }
+
+    .noise-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.05;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Scroll Animations */
+    .reveal-text {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-text.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .delay-100 { transition-delay: 100ms; }
+    .delay-200 { transition-delay: 200ms; }
+    .delay-300 { transition-delay: 300ms; }
+    .delay-400 { transition-delay: 400ms; }
+  </style>
+</head>
+<body class="text-brand-text font-sans selection:bg-brand-accent selection:text-black">
+
+  <!-- TOP NAVIGATION -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-8 py-6 flex items-center justify-between mix-blend-difference text-white">
+    <div class="font-borg text-3xl tracking-[0.15em] text-white drop-shadow-md cursor-pointer" onclick="window.scrollTo(0,0)">
+      YUNSAN.
+    </div>
+    <div class="text-[10px] font-mono uppercase tracking-[0.25em] flex gap-8">
+      <button onclick="document.getElementById('work').scrollIntoView()" class="hover:text-brand-accent transition-colors">Work</button>
+      <button onclick="document.getElementById('about').scrollIntoView()" class="hover:text-brand-accent transition-colors">About</button>
+      <button onclick="document.getElementById('contact').scrollIntoView()" class="hover:text-brand-accent transition-colors">Contact</button>
+    </div>
+  </header>
+
+  <!-- SOCIAL DOCK -->
+  <aside class="fixed left-6 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col gap-6 mix-blend-difference text-white/50">
+    <a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer" class="hover:text-white hover:-translate-y-1 transition-all duration-300" title="YouTube">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
+    </a>
+    <a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" class="hover:text-white hover:-translate-y-1 transition-all duration-300" title="Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+    </a>
+    <a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" class="hover:text-white hover:-translate-y-1 transition-all duration-300" title="X (Twitter)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M4 4l11.73 16h5L9 4H4zm15 0L8 16h5l11-16h-5z"></path></svg>
+    </a>
+    <div class="w-[1px] h-10 bg-white/20 mx-auto mt-2"></div>
+    <a href="mailto:studio.yunsan@gmail.com" class="hover:text-white hover:-translate-y-1 transition-all duration-300" title="Email">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+    </a>
+  </aside>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <div class="noise-overlay"></div>
+      
+      <div class="absolute inset-0 z-0 video-gradient opacity-60 overflow-hidden">
+        <video autoplay muted loop playsinline class="w-full h-full object-cover animate-slow-zoom blur-[1px]">
+          <source src="https://assets.mixkit.co/videos/preview/mixkit-ink-swirling-in-water-in-slow-motion-11855-large.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-b from-brand-bg/10 via-brand-bg/60 to-brand-bg z-0 pointer-events-none"></div>
+
+      <div class="relative z-10 text-center px-6 mt-16">
+        <h1 class="reveal-text font-display font-medium text-7xl md:text-9xl tracking-tight mb-6">
+          Visual <span class="italic text-brand-muted">Awe.</span>
+        </h1>
+        <p class="reveal-text delay-100 text-brand-muted font-light text-base tracking-widest uppercase text-[11px] font-mono mb-12">
+          A boutique post-production studio.
+        </p>
+      </div>
+    </section>
+
+    <!-- WORK SECTION -->
+    <section id="work" class="relative min-h-screen flex items-center justify-center bg-brand-bg py-32 px-6">
+      <div class="noise-overlay opacity-10"></div>
+      
+      <div class="max-w-[85rem] w-full mx-auto relative z-10">
+        <div class="text-center mb-24">
+          <h2 class="reveal-text font-display text-4xl md:text-5xl italic">Selected Works</h2>
+          <div class="reveal-text delay-100 w-8 h-[1px] bg-brand-accent/60 mx-auto mt-8"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+          <div class="reveal-text delay-100 group cursor-pointer">
+            <div class="relative aspect-[3/4] overflow-hidden bg-brand-surface mb-6 border border-brand-border/40 rounded-sm">
+              <img src="https://images.unsplash.com/photo-1620121692029-d088224ddc74?auto=format&fit=crop&w=800&q=80" alt="Documentary Work" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-[1.5s] ease-out">
+            </div>
+            <h3 class="font-display text-xl mb-2 text-white/90 group-hover:text-white transition-colors">Narrative Flow</h3>
+            <p class="text-[10px] font-mono text-brand-muted uppercase tracking-[0.2em]">Documentary</p>
+          </div>
+
+          <div class="reveal-text delay-200 group cursor-pointer mt-0 md:mt-16">
+            <div class="relative aspect-[3/4] overflow-hidden bg-brand-surface mb-6 border border-brand-border/40 rounded-sm">
+              <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80" alt="Gaming Work" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-[1.5s] ease-out">
+            </div>
+            <h3 class="font-display text-xl mb-2 text-white/90 group-hover:text-white transition-colors">High-Energy Pacing</h3>
+            <p class="text-[10px] font-mono text-brand-muted uppercase tracking-[0.2em]">Gaming / Let's Play</p>
+          </div>
+
+          <div class="reveal-text delay-300 group cursor-pointer mt-0 md:mt-8">
+            <div class="relative aspect-[3/4] overflow-hidden bg-brand-surface mb-6 border border-brand-border/40 rounded-sm">
+              <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80" alt="Animation Work" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-[1.5s] ease-out">
+            </div>
+            <h3 class="font-display text-xl mb-2 text-white/90 group-hover:text-white transition-colors">Motion & Ink</h3>
+            <p class="text-[10px] font-mono text-brand-muted uppercase tracking-[0.2em]">2D Animation</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="relative min-h-screen flex items-center justify-center bg-brand-bg py-32 px-6">
+      <div class="noise-overlay opacity-10"></div>
+      
+      <div class="max-w-6xl w-full mx-auto relative z-10 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div class="reveal-text">
+          <h2 class="font-display text-4xl md:text-5xl mb-10 text-white italic">About.</h2>
+          <p class="text-brand-muted font-light text-lg leading-relaxed">
+            We built our rhythm cutting high-retention Let’s Plays for major creators, mastering pacing and dead-air to keep eyes locked on the screen. Today, we architect long-form documentaries and bespoke 2D animation, scaling to full-agency firepower through our exclusive on-call roster of 3D artists.
+          </p>
+        </div>
+        
+        <div class="reveal-text delay-200 relative aspect-square w-full border border-white/10 bg-brand-surface/40 rounded-sm flex items-center justify-center overflow-hidden shadow-2xl animate-float">
+          <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+          
+          <div class="absolute inset-4 border border-brand-accent/20 flex flex-col justify-between p-4 pointer-events-none">
+            <div class="flex justify-between text-[10px] font-mono text-white/30 uppercase tracking-widest">
+              <span>Viewport // Active</span>
+              <span>Template_Space_01</span>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono text-white/30 uppercase tracking-widest">
+              <span>X: 0.00 / Y: 0.00 / Z: 0.00</span>
+              <span>Awaiting Asset</span>
+            </div>
+          </div>
+
+          <div class="w-16 h-16 border border-white/20 rounded-full flex items-center justify-center animate-pulse-slow">
+            <div class="w-1.5 h-1.5 bg-brand-accent rounded-full"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="relative min-h-screen flex items-center justify-center bg-brand-surface py-32 px-6">
+      <div class="noise-overlay opacity-[0.03]"></div>
+      
+      <div class="max-w-3xl w-full mx-auto relative z-10">
+        <div class="text-center mb-16">
+          <h2 class="reveal-text font-display text-4xl md:text-5xl mb-6">Let's Create.</h2>
+          <p class="reveal-text delay-100 text-brand-muted font-light text-lg">
+            A vision is only as good as its execution.<br>Drop your details, and let’s cut something incredible.
+          </p>
+        </div>
+
+        <form action="https://api.web3forms.com/submit" method="POST" class="reveal-text delay-200 space-y-8 bg-brand-bg/50 p-8 md:p-12 border border-brand-border/50 rounded-sm shadow-2xl hover:border-brand-border transition-colors duration-700">
+          
+          <!-- Web3Forms Access Key -->
+          <input type="hidden" name="access_key" value="d3b2dbcf-cc36-47f5-90b9-3e870700be75">
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <div class="relative group">
+              <input type="text" id="name" name="name" required class="block w-full bg-transparent border-b border-brand-border py-2 text-white focus:outline-none focus:border-brand-accent transition-colors peer placeholder-transparent" placeholder="Name">
+              <label for="name" class="absolute left-0 top-2 text-brand-muted text-xs font-mono uppercase tracking-widest cursor-text peer-focus:-top-5 peer-focus:text-[10px] peer-focus:text-brand-accent transition-all duration-300">Your Name / Channel</label>
+            </div>
+            <div class="relative group">
+              <input type="email" id="email" name="email" required class="block w-full bg-transparent border-b border-brand-border py-2 text-white focus:outline-none focus:border-brand-accent transition-colors peer placeholder-transparent" placeholder="Email">
+              <label for="email" class="absolute left-0 top-2 text-brand-muted text-xs font-mono uppercase tracking-widest cursor-text peer-focus:-top-5 peer-focus:text-[10px] peer-focus:text-brand-accent transition-all duration-300">Email or Discord</label>
+            </div>
+          </div>
+          
+          <div class="relative pt-6 group">
+            <textarea id="message" name="message" required rows="3" class="block w-full bg-transparent border-b border-brand-border py-2 text-white focus:outline-none focus:border-brand-accent transition-colors peer placeholder-transparent resize-none" placeholder="Details"></textarea>
+            <label for="message" class="absolute left-0 top-8 text-brand-muted text-xs font-mono uppercase tracking-widest cursor-text peer-focus:top-0 peer-focus:text-[10px] peer-focus:text-brand-accent transition-all duration-300">Project Details & Scope</label>
+          </div>
+          
+          <div class="pt-8 flex justify-center">
+            <button type="submit" class="group flex items-center gap-4 text-xs font-mono uppercase tracking-[0.2em] text-white hover:text-brand-accent transition-colors bg-transparent border-none cursor-pointer">
+              <span>Initiate Project</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 group-hover:translate-x-2 transition-transform duration-300"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lenis Smooth Scroll Library -->
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js"></script>
+  <script>
+    // Initialize Momentum Scrolling
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smooth: true,
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // Scroll Revel Animations
+    const revealElements = document.querySelectorAll('.reveal-text');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('show');
+        }
+      });
+    }, {
+      threshold: 0.15 
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+  </script>
+</body>
+</html>
