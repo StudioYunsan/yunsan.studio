@@ -118,10 +118,14 @@
         <div>
           <p class="label mono" data-reveal>Playground</p>
           <h2 class="sec-title" data-wave data-reveal>Raw <em>to final.</em></h2>
-          <p class="lead" data-reveal>Drag the line. Left is what we receive, right is what we send back.</p>
+          <p class="lead" data-reveal>Drag the line. Left is the footage we receive, right is what we send back.</p>
+        </div>
+        <div class="arrows play-nav" id="play-nav" hidden>
+          <button class="arrow-btn" type="button" data-pstep="-1" aria-label="Previous transformation">←</button>
+          <span class="mono play-count" id="play-count">01 / 01</span>
+          <button class="arrow-btn" type="button" data-pstep="1" aria-label="Next transformation">→</button>
         </div>
       </div>
-      <div class="play-tabs mono" id="play-tabs" role="group" aria-label="Choose a project"></div>
       <div class="compare" id="compare" data-reveal>
         <div class="layer after" id="cmp-after"></div>
         <div class="layer before" id="cmp-before"></div>
@@ -130,7 +134,11 @@
         <div class="handle" aria-hidden="true"></div>
         <input type="range" min="0" max="100" value="50" id="cmp-range" aria-label="Compare raw and final">
       </div>
-      <div class="play-caption mono"><span id="cmp-title"></span><span>Drag, or use ← → keys</span></div>
+      <div class="play-bar">
+        <div><p class="label mono" style="margin:0" id="cmp-kicker"></p><h3 id="cmp-title"></h3><p class="mono muted play-stat" id="cmp-stat"></p></div>
+        <div class="play-actions" id="cmp-actions"></div>
+      </div>
+      <div class="play-strip" id="play-tabs" role="list" aria-label="Choose a transformation"></div>
     </section>
 
     <!-- STUDIO -->

@@ -202,8 +202,8 @@
 
   function openLightbox(i) {
     if (!lb || typeof lb.showModal !== 'function') return;
-    current = (i + flat.length) % flat.length;
-    var p = flat[current];
+    var single = typeof i === 'object';
+    var p = single ? i : flat[current = (i + flat.length) % flat.length];
     var cat = catById[p.category] || {};
     var facts = [['Type', cat.label], ['Client', p.client], ['Year', p.year], ['Runtime', p.runtime]]
       .filter(function (f) { return f[1]; })
@@ -213,7 +213,7 @@
       '<div class="lb-grid">' +
         '<div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + '">' + mediaHTML(p) + '</div>' +
         '<div class="lb-info">' +
-          '<p class="label mono" style="margin:0">' + esc(cat.label || '') + (p.is_sample ? ' · Sample' : '') + '</p>' +
+          '<p class="label mono" style="margin:0">' + esc(p.kicker || cat.label || '') + (p.is_sample ? ' · Sample' : '') + '</p>' +
           '<h3 id="lb-title">' + esc(p.title) + '</h3>' +
           (p.summary ? '<p>' + esc(p.summary) + '</p>' : '') +
           (facts ? '<dl class="lb-facts mono">' + facts + '</dl>' : '') +
@@ -223,9 +223,10 @@
         '</div>' +
       '</div>' +
       '<div class="lb-bar mono">' +
+        (single ? '<span class="muted">' + esc(p.kicker || '') + '</span>' :
         '<div class="arrows" style="display:flex"><button class="arrow-btn" type="button" data-step="-1" aria-label="Previous project">←</button>' +
         '<button class="arrow-btn" type="button" data-step="1" aria-label="Next project">→</button></div>' +
-        '<span class="muted">' + (current + 1) + ' / ' + flat.length + '</span>' +
+        '<span class="muted">' + (current + 1) + ' / ' + flat.length + '</span>') +
         '<button class="lb-close" type="button" data-close>Close ✕</button>' +
       '</div>';
     if (!lb.open) { lb.showModal(); document.documentElement.classList.add('modal-open'); }
@@ -241,7 +242,7 @@
     });
     // arrows step between projects while the popup is open (unless a video player has focus)
     document.addEventListener('keydown', function (e) {
-      if (!lb.open || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!lb.open || e.altKey || e.ctrlKey || e.metaKey || !lb.querySelector('[data-step]')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); openLightbox(current + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); openLightbox(current - 1); }
     });
@@ -260,12 +261,35 @@
     var before = document.getElementById('cmp-before');
     var after = document.getElementById('cmp-after');
     var range = document.getElementById('cmp-range');
-    var title = document.getElementById('cmp-title');
 
-    var pairs = projects.filter(function (p) { return p.before_url && p.after_url; }).map(function (p) {
-      return { label: p.title, before: p.before_url, after: p.after_url, l: p.before_label || 'Raw', r: p.after_label || 'Final', demo: false };
+    var title = document.getElementById('cmp-title');
+    var kicker = document.getElementById('cmp-kicker');
+    var stat = document.getElementById('cmp-stat');
+    var actions = document.getElementById('cmp-actions');
+    var nav = document.getElementById('play-nav');
+    var count = document.getElementById('play-count');
+
+    // A pair is either two self-hosted clips (before_url/after_url, played in sync)
+    // or a YouTube pair (raw_youtube_id + the project's youtube_id): stills to compare, both cuts one click away.
+    var pairs = projects.filter(function (p) { return (p.before_url && p.after_url) || (p.raw_youtube_id && (p.youtube_id || p.video_url)); }).map(function (p) {
+      var cat = catById[p.category] || {};
+      return {
+        p: p, label: p.title, cat: cat.label || '',
+        before: p.before_url || p.raw_thumbnail_url || yt(p.raw_youtube_id),
+        after: p.after_url || p.preview_url || p.thumbnail_url || yt(p.youtube_id),
+        poster: p.thumbnail_url || (p.youtube_id ? yt(p.youtube_id) : ''),
+        thumb: p.thumbnail_url || (p.youtube_id ? yt(p.youtube_id) : ''),
+        l: p.before_label || 'Raw', r: p.after_label || 'Final', demo: false
+      };
     });
-    pairs.push({ label: 'Demo · Colour grade', before: HERO_VIDEO, after: HERO_VIDEO, poster: './assets/cat-side.webp', l: 'Log / raw', r: 'Graded', demo: true });
+    if (!pairs.length) pairs.push({ label: 'Demo · Colour grade', cat: 'Colour', before: HERO_VIDEO, after: HERO_VIDEO, poster: './assets/cat-side.webp', thumb: './assets/cat-side.webp', l: 'Log / raw', r: 'Graded', demo: true });
+
+    function yt(id) { return id ? 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/maxresdefault.jpg' : ''; }
+    function ytFallback(img) {   // maxres does not exist for every upload: YouTube then serves a 120px placeholder
+      img.addEventListener('load', function () {
+        if (img.naturalWidth <= 120 && /maxresdefault/.test(img.src)) img.src = img.src.replace('maxresdefault', 'mqdefault');
+      });
+    }
 
     function mediaEl(url, poster) {
       var el;
@@ -282,16 +306,26 @@
         });
       } else {
         el = document.createElement('img');
-        el.src = url; el.alt = '';
+        el.alt = ''; ytFallback(el); el.src = url;
       }
       return el;
     }
 
-    function show(i) {
-      var pr = pairs[i];
+    function watchBtn(label, sub, item) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'watch';
+      b.innerHTML = '<i aria-hidden="true">▶</i><span>' + esc(label) + (sub ? '<small class="mono">' + esc(sub) + '</small>' : '') + '</span>';
+      b.addEventListener('click', function () { openLightbox(item); });
+      return b;
+    }
+
+    var cur = 0;
+    function show(i, scrollStrip) {
+      cur = (i + pairs.length) % pairs.length;
+      var pr = pairs[cur], p = pr.p;
       before.innerHTML = ''; after.innerHTML = '';
       before.classList.toggle('demo', pr.demo); after.classList.toggle('demo', pr.demo);
-      var a = mediaEl(pr.after, pr.poster), b = mediaEl(pr.before, pr.poster);
+      var a = mediaEl(pr.after, pr.poster), b = mediaEl(pr.before, '');
       after.appendChild(a); before.appendChild(b);
       if (a.tagName === 'VIDEO' && b.tagName === 'VIDEO') {
         a.addEventListener('timeupdate', function () {
@@ -300,19 +334,33 @@
       }
       document.getElementById('cmp-l').textContent = pr.l;
       document.getElementById('cmp-r').textContent = pr.r;
+      kicker.textContent = (pr.cat ? pr.cat + ' · ' : '') + 'Transformation ' + String(cur + 1).padStart(2, '0');
       title.textContent = pr.label;
-      Array.prototype.forEach.call(tabs.children, function (t, j) { t.setAttribute('aria-pressed', String(i === j)); });
+      stat.textContent = p && p.raw_runtime && p.runtime ? p.raw_runtime + ' of footage → ' + p.runtime + ' final cut' : '';
+      actions.innerHTML = '';
+      if (p && p.raw_youtube_id) actions.appendChild(watchBtn('Watch raw', p.raw_runtime, { title: p.title, kicker: 'Raw footage', category: p.category, youtube_id: p.raw_youtube_id, runtime: p.raw_runtime, summary: 'The unedited footage, exactly as we received it. Compare it with the final cut.' }));
+      if (p && (p.youtube_id || p.video_url)) actions.appendChild(watchBtn('Watch final', p.runtime, p));
+      count.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(pairs.length).padStart(2, '0');
+      Array.prototype.forEach.call(tabs.children, function (t, j) {
+        t.setAttribute('aria-current', String(cur === j));
+        if (cur === j && scrollStrip) tabs.scrollTo({ left: t.offsetLeft - tabs.clientWidth / 2 + t.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+      });
     }
 
     tabs.innerHTML = '';
     pairs.forEach(function (pr, i) {
       var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = pr.label;
-      b.addEventListener('click', function () { show(i); });
+      b.type = 'button'; b.className = 'pthumb'; b.setAttribute('role', 'listitem');
+      b.setAttribute('aria-label', pr.label);
+      b.innerHTML = '<span class="pt-img">' + (pr.thumb ? '<img src="' + esc(pr.thumb) + '" alt="" loading="lazy">' : '') + '<b class="mono">' + String(i + 1).padStart(2, '0') + '</b></span>' +
+        '<span class="pt-title">' + esc(pr.label) + '</span>';
+      var im = b.querySelector('img'); if (im) ytFallback(im);
+      b.addEventListener('click', function () { show(i, true); });
       tabs.appendChild(b);
     });
     tabs.hidden = pairs.length < 2;
+    nav.hidden = pairs.length < 2;
+    nav.addEventListener('click', function (e) { var s = e.target.closest('[data-pstep]'); if (s) show(cur + Number(s.getAttribute('data-pstep')), true); });
     show(0);
 
     // slider: drag anywhere on the frame; the hidden range keeps keyboard access
