@@ -34,9 +34,14 @@
     { title: 'Sample — Shorts pack', category: 'shorts', client: 'Your client here', year: 2026, runtime: '60s × 12', summary: 'Twelve vertical cuts from one long-form video, captioned and hooked in the first second.', services: ['Shorts', 'Captions'], is_sample: true }
   ];
 
+  var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
   var FALLBACK_TEAM = [
-    { name: 'Yuna', role: 'Co-founder', bio: 'Bio coming soon.', photo_url: './assets/yuna.webp', skills: [], links: {}, is_sample: true },
-    { name: 'Insaan', role: 'Co-founder', bio: 'Bio coming soon.', photo_url: './assets/insaan.webp', skills: [], links: {}, is_sample: true }
+    { name: 'Yuna', role: 'Co-founder · Lead Editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
+      bio: 'Yuna leads the edit at Yunsan Studio. She has worked professionally with multiple clients over the past year and has been editing for three to four years across desktop and mobile platforms. Her work covers long-form YouTube, short-form vertical video, motion graphics and illustration, with a focus on pacing, clarity and keeping audiences engaged.',
+      highlights: ['Professional client work since 2025', '3–4 years of editing', 'Desktop and mobile workflows'] },
+    { name: 'Insaan', role: 'Co-founder · Strategy & Technology', photo_url: './assets/insaan.webp', skills: TOOLS, links: {},
+      bio: 'Insaan brings more than ten years of experience in information technology, including helping to build and grow several startups. At Yunsan Studio he leads client partnerships, production workflow and technology, so every project runs on a clear plan from brief to delivery. He also works hands-on across the studio\'s creative toolkit.',
+      highlights: ['10+ years in information technology', 'Startup building and growth', 'Client partnerships and delivery'] }
   ];
 
   function rest(path, init) {

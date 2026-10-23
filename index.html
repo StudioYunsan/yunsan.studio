@@ -3,23 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yunsan Studio — Post-production</title>
-  <meta name="description" content="Yunsan Studio is a post-production studio for creators and brands: gaming, documentaries, 2D animation, 3D and shorts.">
+  <title>Yunsan Studio — Video editing studio</title>
+  <meta name="description" content="Yunsan Studio is a video editing studio for creators and brands: gaming, documentaries, 2D animation, 3D and short-form video.">
   <meta name="theme-color" content="#0c0a09">
   <meta property="og:image" content="./assets/cat-side.webp">
   <script>
     (function () {
-      var d = document.documentElement; d.classList.add('js');
+      var d = document.documentElement; d.classList.add('js', 'intro');
       try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
+      try {
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!calm && !sessionStorage.getItem('ys-intro')) { d.classList.add('leader-on'); sessionStorage.setItem('ys-intro', '1'); }
+      } catch (e) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
+
+  <div class="leader" aria-hidden="true">
+    <div class="leader-ring"><div class="leader-num"><span>3</span><span>2</span><span>1</span></div></div>
+    <p class="leader-cap">Yunsan Studio — Rolling</p>
+  </div>
 
   <div class="cursor" aria-hidden="true"></div>
   <div class="cursor-dot" aria-hidden="true"></div>
@@ -30,8 +39,10 @@
     <div class="header-right">
       <nav class="nav mono" aria-label="Main">
         <a class="roll" href="#work"><span data-text="Work">Work</span></a>
+        <a class="roll" href="#process"><span data-text="Process">Process</span></a>
         <a class="roll" href="#playground"><span data-text="Playground">Playground</span></a>
-        <a class="roll" href="#about"><span data-text="About">About</span></a>
+        <a class="roll" href="#about"><span data-text="Studio">Studio</span></a>
+        <a class="roll" href="founders.html"><span data-text="Team">Team</span></a>
         <a class="roll" href="#contact"><span data-text="Contact">Contact</span></a>
       </nav>
       <button class="theme-switch mono" type="button" data-theme-toggle aria-label="Switch between dark and corporate theme"><span class="t-dark">Dark</span><span class="t-corp">Corporate</span></button>
@@ -40,15 +51,16 @@
   </header>
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
     <a href="#work" data-wave>Work</a>
+    <a href="#process" data-wave>Process</a>
     <a href="#playground" data-wave>Playground</a>
-    <a href="#about" data-wave>About</a>
-    <a href="founders.html" data-wave>Founders</a>
+    <a href="#about" data-wave>Studio</a>
+    <a href="founders.html" data-wave>Team</a>
     <a href="#contact" data-wave>Contact</a>
   </nav>
 
   <main>
     <!-- HERO -->
-    <section class="hero" id="top" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.54 1.0 -0.35">
+    <section class="hero" id="top" data-scheme="warm" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.5 1.0 -0.35">
       <div class="hero-media" aria-hidden="true">
         <video autoplay muted loop playsinline preload="metadata">
           <source src="https://assets.mixkit.co/videos/preview/mixkit-ink-swirling-in-water-in-slow-motion-11855-large.mp4" type="video/mp4">
@@ -64,15 +76,17 @@
       </div>
       <h1 class="hero-title" aria-label="Keep them watching.">
         <span class="line" data-magnify>Keep them</span>
-        <span class="line" data-magnify><em>watching.</em></span>
+        <span class="line rot" id="feel" aria-hidden="true"><span class="on">watching.</span><span>feeling.</span><span>hooked.</span><span>coming back.</span></span>
       </h1>
-      <div class="hero-foot" data-reveal>
+      <p class="hero-line">We edit stories people can’t look away from. <b>Every second earns the next.</b></p>
+      <div class="hero-foot">
         <p class="mono muted">Video editing studio<br>Gaming · Docs · 2D · 3D · Shorts</p>
       </div>
+      <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
     </section>
 
     <!-- WORK -->
-    <section class="section" id="work" data-title="Work" data-tone="amber" data-figure="cat 0.86 0.3 0.8 -0.5">
+    <section class="section" id="work" data-scheme="teal" data-title="Work" data-tone="teal" data-figure="cat 0.86 0.3 0.8 -0.5">
       <div class="sec-head">
         <div>
           <p class="label mono" data-reveal>The edits</p>
@@ -83,8 +97,22 @@
       <div id="work-cats"><p class="work-empty mono">Loading projects…</p></div>
     </section>
 
+    <!-- PROCESS -->
+    <section class="section" id="process" data-scheme="midnight" data-title="Process" data-tone="amber" data-figure="cat 0.9 0.22 0.6 -0.6">
+      <p class="label mono" data-reveal>How we work</p>
+      <h2 class="sec-title" data-wave data-reveal>Brief to <em>final cut.</em></h2>
+      <p class="lead" data-reveal>A clear, simple process. You always know what happens next and when.</p>
+      <ol class="steps" id="steps">
+        <li class="step"><span class="num mono">01</span><h3>Brief</h3><p>Tell us about the project with the form below or by email. Links to footage and references help.</p></li>
+        <li class="step"><span class="num mono">02</span><h3>Intro call</h3><p>A short call to agree goals, format, style and timeline.</p></li>
+        <li class="step"><span class="num mono">03</span><h3>Proposal</h3><p>A written scope with deliverables, review rounds, schedule and price.</p></li>
+        <li class="step"><span class="num mono">04</span><h3>Edit &amp; review</h3><p>A first cut, then structured feedback rounds until it is right.</p></li>
+        <li class="step"><span class="num mono">05</span><h3>Delivery</h3><p>Final exports in every format and aspect ratio you need.</p></li>
+      </ol>
+    </section>
+
     <!-- PLAYGROUND -->
-    <section class="section" id="playground" data-title="Playground" data-tone="gold" data-figure="cat 0.88 0.24 0.62 -0.55">
+    <section class="section" id="playground" data-scheme="violet" data-title="Playground" data-tone="violet" data-figure="cat 0.88 0.24 0.62 -0.55">
       <div class="sec-head">
         <div>
           <p class="label mono" data-reveal>Playground</p>
@@ -101,24 +129,26 @@
         <div class="handle" aria-hidden="true"></div>
         <input type="range" min="0" max="100" value="50" id="cmp-range" aria-label="Compare raw and final">
       </div>
-      <div class="play-caption mono"><span id="cmp-title"></span><span>Drag or use arrow keys</span></div>
+      <div class="play-caption mono"><span id="cmp-title"></span><span>Drag, or use ← → keys</span></div>
     </section>
 
-    <!-- ABOUT -->
-    <section class="section about" id="about" data-title="Studio" data-tone="ember" data-figure="cat 0.03 0.96 0.55 0.6">
+    <!-- STUDIO -->
+    <section class="section about" id="about" data-scheme="cocoa" data-title="Studio" data-tone="ember" data-figure="cat 0.03 0.96 0.55 0.6">
       <div>
         <p class="label mono" data-reveal>The studio</p>
         <h2 class="sec-title" data-wave data-reveal>Built on <em>one obsession.</em></h2>
-        <p class="lead" data-reveal>Yunsan is a post-production studio for creators and brands. We started in gaming, where every dead second loses a viewer, and we still cut that way. <strong>Documentaries, 2D animation, 3D and shorts</strong>, edited to keep people watching.</p>
-        <ul class="services mono" data-reveal>
-          <li><span>Editing &amp; story</span><span>01</span></li>
-          <li><span>Sound &amp; colour</span><span>02</span></li>
-          <li><span>2D animation</span><span>03</span></li>
-          <li><span>3D in Blender</span><span>04</span></li>
-          <li><span>Shorts &amp; captions</span><span>05</span></li>
-          <li><span>Thumbnails</span><span>06</span></li>
-        </ul>
-        <a class="more-link mono" href="founders.html" data-reveal><span class="avatars" aria-hidden="true"><img src="./assets/yuna.webp" alt=""><img src="./assets/insaan.webp" alt=""></span>Meet Yuna &amp; Insaan <span class="arrow" aria-hidden="true">→</span></a>
+        <p class="lead" data-scrub>Yunsan Studio is a video editing studio for creators and brands. We pair hands-on editing craft with a decade of technology and startup experience, so every project is creative, organised and delivered on time.</p>
+        <div class="stats mono" data-reveal>
+          <div class="stat"><b data-count="10" data-suffix="+">0</b><span>Years in technology and startups</span></div>
+          <div class="stat"><b data-count="4" data-suffix="">0</b><span>Years of editing experience</span></div>
+          <div class="stat"><b data-count="6" data-suffix="">0</b><span>Core creative tools</span></div>
+          <div class="stat"><b data-count="5" data-suffix="">0</b><span>Video formats we cover</span></div>
+        </div>
+        <div class="team-strip" data-reveal>
+          <a class="mini" href="founders.html#yuna"><img src="./assets/yuna.webp" alt=""><div><b>Yuna</b><span class="mono">Co-founder · Lead Editor</span></div></a>
+          <a class="mini" href="founders.html#insaan"><img src="./assets/insaan.webp" alt=""><div><b>Insaan</b><span class="mono">Co-founder · Strategy &amp; Technology</span></div></a>
+        </div>
+        <a class="more-link mono" href="founders.html" data-reveal>Meet the team <span class="arrow" aria-hidden="true">→</span></a>
       </div>
 
       <figure class="viewport" data-reveal style="--d:120ms">
@@ -133,113 +163,99 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact" id="contact" data-title="Contact" data-tone="coral" data-figure="cat 0.88 0.24 0.68 -0.5">
+    <section class="section contact" id="contact" data-scheme="wine" data-title="Contact" data-tone="rose" data-figure="cat 0.9 0.2 0.6 -0.5">
       <p class="label mono" data-reveal>Contact</p>
-      <h2 class="sec-title" data-wave data-reveal>Let’s create.</h2>
-      <p class="lead" data-reveal>A vision is only as good as its execution. Tell us about the project and we’ll come back with a plan.</p>
+      <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
+      <p class="lead" data-reveal>Tell us a little about your project. We’ll reply by email to arrange a short call.</p>
 
-      <div class="contact-grid">
-        <div class="panel" data-reveal>
-          <div class="panel-top mono"><span class="live">New project brief</span><span>All fields with * are required</span></div>
-          <form class="form" id="brief" novalidate>
-            <div class="row2">
-              <div class="field">
-                <input type="text" id="f-name" name="name" required maxlength="120" placeholder=" " autocomplete="name">
-                <label for="f-name" class="mono">Your name / channel *</label>
-              </div>
-              <div class="field">
-                <input type="text" id="f-contact" name="contact" required maxlength="200" placeholder=" " autocomplete="email">
-                <label for="f-contact" class="mono">Email or Discord *</label>
-              </div>
-            </div>
-            <div class="field">
-              <input type="text" id="f-channel" name="channel_url" maxlength="300" placeholder=" " autocomplete="url">
-              <label for="f-channel" class="mono">Channel or company link</label>
-            </div>
-            <fieldset>
-              <legend class="mono">What are we making?</legend>
-              <div class="pick mono">
-                <label><input type="checkbox" name="project_types" value="gaming"><span>Gaming</span></label>
-                <label><input type="checkbox" name="project_types" value="documentary"><span>Documentary</span></label>
-                <label><input type="checkbox" name="project_types" value="animation"><span>2D animation</span></label>
-                <label><input type="checkbox" name="project_types" value="3d"><span>3D</span></label>
-                <label><input type="checkbox" name="project_types" value="shorts"><span>Shorts</span></label>
-                <label><input type="checkbox" name="project_types" value="other"><span>Other</span></label>
-              </div>
-            </fieldset>
-            <div class="row2">
-              <div class="field static">
-                <label for="f-budget" class="mono">Budget (USD)</label>
-                <select id="f-budget" name="budget">
-                  <option value="">Not sure yet</option>
-                  <option>Under $500</option>
-                  <option>$500 – $1,500</option>
-                  <option>$1,500 – $5,000</option>
-                  <option>$5,000+</option>
-                </select>
-              </div>
-              <div class="field static">
-                <label for="f-timeline" class="mono">Timeline</label>
-                <select id="f-timeline" name="timeline">
-                  <option value="">Flexible</option>
-                  <option>This week</option>
-                  <option>2 – 4 weeks</option>
-                  <option>1 – 3 months</option>
-                </select>
-              </div>
-            </div>
-            <fieldset>
-              <legend class="mono">How often?</legend>
-              <div class="pick mono">
-                <label><input type="radio" name="frequency" value="One-off" checked><span>One-off</span></label>
-                <label><input type="radio" name="frequency" value="Weekly"><span>Weekly</span></label>
-                <label><input type="radio" name="frequency" value="Monthly"><span>Monthly</span></label>
-                <label><input type="radio" name="frequency" value="Ongoing retainer"><span>Retainer</span></label>
-              </div>
-            </fieldset>
-            <div class="field">
-              <textarea id="f-footage" name="footage_links" rows="2" maxlength="1000" placeholder=" "></textarea>
-              <label for="f-footage" class="mono">Footage &amp; reference links</label>
-            </div>
-            <div class="field">
-              <textarea id="f-message" name="message" rows="4" required maxlength="4000" placeholder=" "></textarea>
-              <label for="f-message" class="mono">Project details &amp; scope *</label>
-            </div>
-            <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <button type="submit" class="cta" data-magnetic>Initiate project <span class="arrow" aria-hidden="true">→</span></button>
-            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-
-        <aside class="pass" data-reveal style="--d:120ms" aria-label="Quick connect">
-          <div class="pass-top mono"><span class="live">Quick connect</span><span>yunsan.studio</span></div>
-          <div class="qr"><img src="./qr-yunsan.png" alt="QR code for yunsan.studio" width="176" height="176" loading="lazy"></div>
-          <div class="pass-actions mono">
-            <button type="button" class="chip" id="copy-link"><span>Copy URL</span></button>
-            <a class="chip" href="https://tree.icqr.com/" target="_blank" rel="noopener noreferrer">3D Tree ↗</a>
+      <div class="contact2">
+        <form class="cform" id="brief" novalidate data-reveal>
+          <div class="grid2">
+            <div class="f"><label for="f-name">Full name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name"></div>
+            <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
           </div>
-          <p class="pass-mail mono">studio.yunsan@gmail.com</p>
+          <div class="grid2">
+            <div class="f"><label for="f-company">Company or channel <small>(optional)</small></label><input id="f-company" name="company" maxlength="200" autocomplete="organization"></div>
+            <div class="f"><label for="f-alt">Phone or Discord <small>(optional)</small></label><input id="f-alt" name="alt_contact" maxlength="200" autocomplete="tel"></div>
+          </div>
+          <div class="grid2">
+            <div class="f"><label for="f-type">Type of project</label>
+              <select id="f-type" name="project_type">
+                <option value="">Select one</option>
+                <option value="gaming">Gaming / Let’s Play</option>
+                <option value="documentary">Documentary</option>
+                <option value="animation">2D animation</option>
+                <option value="3d">3D</option>
+                <option value="shorts">Short-form / Reels</option>
+                <option value="other">Something else</option>
+              </select>
+            </div>
+            <div class="f"><label for="f-budget">Budget (USD)</label>
+              <select id="f-budget" name="budget">
+                <option value="">Not sure yet</option>
+                <option>Under $500</option>
+                <option>$500 – $1,500</option>
+                <option>$1,500 – $5,000</option>
+                <option>$5,000+</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="f"><label for="f-timeline">Timeline</label>
+              <select id="f-timeline" name="timeline">
+                <option value="">Flexible</option>
+                <option>Within 2 weeks</option>
+                <option>2 – 4 weeks</option>
+                <option>1 – 3 months</option>
+                <option>Ongoing</option>
+              </select>
+            </div>
+            <div class="f"><label for="f-links">Links to footage or references <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000"></div>
+          </div>
+          <div class="f"><label for="f-message">About the project</label><textarea id="f-message" name="message" required maxlength="4000" placeholder="What are you making, who is it for, and what would a great result look like?"></textarea></div>
+          <label class="check"><input type="checkbox" id="f-consent" name="consent" required><span>I agree that Yunsan Studio may store these details to reply to my enquiry, as described in the <a href="legal.html#privacy">Privacy Policy</a>.</span></label>
+          <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="send">Send message <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <aside class="side" data-reveal style="--d:120ms">
+          <div class="card2">
+            <h3>What happens next</h3>
+            <ol>
+              <li><b>We read your message</b> and reply by email.</li>
+              <li><b>A short call</b> to understand the project.</li>
+              <li><b>A written proposal</b> with scope, timeline and price.</li>
+            </ol>
+          </div>
+          <div class="card2">
+            <h3>Prefer email?</h3>
+            <div class="mailrow"><code>studio.yunsan@gmail.com</code><button type="button" class="btn-sm" id="copy-mail">Copy</button></div>
+            <div class="socials"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a></div>
+          </div>
+          <div class="card2 qr-mini"><img src="./qr-yunsan.png" alt="QR code for yunsan.studio" width="84" height="84" loading="lazy"><span>Scan to open yunsan.studio on your phone.</span></div>
         </aside>
       </div>
     </section>
   </main>
 
   <a class="next-tile" id="next-tile" href="#work" aria-label="Scroll to the next section">
-    <span class="nt-top mono"><span class="nt-kicker">Next</span><span class="nt-count">02/05</span></span>
+    <span class="nt-top mono"><span class="nt-kicker">Next</span><span class="nt-count">02/06</span></span>
     <span class="nt-name"><span>Work</span></span>
     <span class="nt-arrow" aria-hidden="true"><i>↓</i><i>↓</i><i>↓</i></span>
   </a>
 
   <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title"></dialog>
 
-  <footer class="site-footer mono">
+  <footer class="site-footer mono" data-scheme="warm">
     <span>© <span id="year">2026</span> Yunsan Studio</span>
-    <nav aria-label="Social">
-      <a class="roll" href="founders.html"><span data-text="Founders">Founders</span></a>
+    <nav aria-label="Footer">
+      <a class="roll" href="founders.html"><span data-text="Team">Team</span></a>
+      <a class="roll" href="legal.html#terms"><span data-text="Terms">Terms</span></a>
+      <a class="roll" href="legal.html#privacy"><span data-text="Privacy">Privacy</span></a>
       <a class="roll" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="YouTube">YouTube</span></a>
       <a class="roll" href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="Instagram">Instagram</span></a>
       <a class="roll" href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="X">X</span></a>
-      <a class="roll" href="mailto:studio.yunsan@gmail.com"><span data-text="Email">Email</span></a>
     </nav>
   </footer>
 
@@ -248,6 +264,7 @@
   <script src="./cat-mesh.js" defer></script>
   <script src="./cat3d.js" defer></script>
   <script src="./main.js" defer></script>
+  <script src="./stack.js" defer></script>
   <script src="./bg3d.js" defer></script>
   <script src="./portfolio.js" defer></script>
   <script src="./contact.js" defer></script>

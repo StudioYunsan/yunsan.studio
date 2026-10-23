@@ -75,17 +75,7 @@
     });
   });
 
-  /* ---------- accent glides between the cat's tones as you scroll ---------- */
-  var toneEls = new Set();
-  var inBand = new Set();
-  var toneIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) { if (en.isIntersecting) inBand.add(en.target); else inBand.delete(en.target); });
-    var pick = null;
-    inBand.forEach(function (el) { if (!pick || pick.contains(el)) pick = el; });
-    if (pick) root.setAttribute('data-tone', pick.getAttribute('data-tone'));
-  }, { rootMargin: '-48% 0px -48% 0px' }) : null;
-  YS.watchTone = function (el) { if (toneIO && !toneEls.has(el)) { toneEls.add(el); toneIO.observe(el); } };
-  document.querySelectorAll('main [data-tone]').forEach(YS.watchTone);
+  /* accent tone per section: see stack.js */
 
   /* ---------- hero: dock-style magnify on the giant letters ---------- */
   if (finePointer && !reduced) {
@@ -225,10 +215,12 @@
     function titleOf(el) { return el.getAttribute('data-title') || el.id; }
     function updateTile() {
       var idx = 0;
-      sections.forEach(function (s, i) { if (s.getBoundingClientRect().top <= innerHeight * 0.4) idx = i; });
+      if (YS.currentIndex) idx = YS.currentIndex();
+      else sections.forEach(function (s, i) { if (s.getBoundingClientRect().top <= innerHeight * 0.4) idx = i; });
       var atEnd = idx >= sections.length - 1 || (innerHeight + scrollY >= document.documentElement.scrollHeight - 8);
       document.querySelectorAll('.nav a').forEach(function (a) {
         var h = a.getAttribute('href') || '';
+        if (h.charAt(0) !== '#') return;
         a.classList.toggle('is-current', h.indexOf('#') > -1 && h.split('#')[1] === sections[idx].id);
       });
       var target = atEnd ? sections[0] : sections[idx + 1];
@@ -260,9 +252,8 @@
       e.preventDefault();
       e.stopPropagation();
       tile.classList.remove('go'); void tile.offsetWidth; tile.classList.add('go');
-      var isTop = target === sections[0];
-      if (YS.lenis) YS.lenis.scrollTo(isTop ? 0 : target, { offset: isTop ? 0 : -20, duration: 1.6, easing: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } });
-      else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      if (YS.goto) { YS.goto(target, 1.5); return; }
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     });
   }
 
@@ -272,14 +263,7 @@
     var lenis = new window.Lenis({ duration: 1.25, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); } });
     YS.lenis = lenis;
     (function raf(time) { lenis.raf(time); requestAnimationFrame(raf); })(performance.now());
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest('a[href^="#"]');
-      if (!a) return;
-      var target = a.getAttribute('href') === '#top' ? 0 : document.querySelector(a.getAttribute('href'));
-      if (target === null) return;
-      e.preventDefault();
-      lenis.scrollTo(target, { offset: target === 0 ? 0 : -40 });
-    });
+    // in-page links are handled by stack.js (YS.goto), which knows where pinned sections really are
   }
   if (document.readyState === 'complete') startLenis(); else window.addEventListener('load', startLenis);
 
@@ -296,6 +280,16 @@
           hudRot.textContent = 'Yaw ' + (s.yaw * 57.3).toFixed(1) + '° / Pitch ' + (s.pitch * 57.3).toFixed(1) + '°';
         }
       }
+    });
+  }
+
+  /* ---------- copy email ---------- */
+  var copyMail = document.getElementById('copy-mail');
+  if (copyMail) {
+    copyMail.addEventListener('click', function () {
+      var done = function (ok) { copyMail.textContent = ok ? 'Copied' : 'Select it above'; setTimeout(function () { copyMail.textContent = 'Copy'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText('studio.yunsan@gmail.com').then(function () { done(true); }, function () { done(false); });
+      else done(false);
     });
   }
 

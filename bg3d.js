@@ -77,7 +77,7 @@
   function target() {
     var sumW = 0, x = 0, y = 0, s = 0, yaw = 0;
     anchors.forEach(function (a) {
-      var r = a.el.getBoundingClientRect();
+      var r = window.YS && YS.sectionRect ? YS.sectionRect(a.el) : a.el.getBoundingClientRect();
       if (!r.height) return;
       var d = ((r.top + r.height / 2) - S.h / 2) / Math.max(r.height * 0.75, S.h * 0.6);
       var w = Math.exp(-d * d * 3);
