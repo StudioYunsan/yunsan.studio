@@ -6,10 +6,13 @@
 * **Architecture:** Static HTML5 / Vanilla JS — no build step
 * **Styling:** Plain CSS (`styles.css`), palette sampled from the Yunsan cat (warm void `#0c0a09`, amber `#f0a53a`)
 * **3D mascot:** `cat3d.js` — dependency-free low-poly cat that turns to watch the cursor (About section)
-* **Interactions:** `main.js` — letter magnify / wave hovers, roll links, work-row previews, magnetic CTA, custom cursor
+* **Interactions:** `main.js` (shared), `portfolio.js` (carousels, lightbox, playground), `contact.js` (brief form), `founders.js`; `cat-glb.js` swaps in `assets/cat.glb` when present
+* **Themes:** Dark and Corporate (toggle in the header, remembered per visitor); the accent shifts between the cat's tones as you scroll
+* **Content:** Supabase (`data.js`) — portfolio, playground pairs, founders and contact briefs. See [`CONTENT.md`](CONTENT.md); schema in `supabase/schema.sql`
+* **Pages:** `index.html` (home) and `founders.html`
 * **Smooth Scrolling:** Lenis Momentum Scroll (optional; the page works without it)
 * **Typography:** Borg (Logo / Wordmark), Playfair Display (Editorial Display), Inter (Body), JetBrains Mono (HUD)
-* **Form Handler:** Web3Forms integration
+* **Form:** saved to Supabase `inquiries` and emailed via Web3Forms
 * **Deployment Target:** Vercel
 
 ## Design workflow

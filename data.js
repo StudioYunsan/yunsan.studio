@@ -1,0 +1,79 @@
+/* Yunsan Studio — data layer (Supabase REST, no SDK)
+   Content lives in the Supabase project "yunsan-studio":
+     projects      → Work carousels, lightbox, Playground (rows with before_url + after_url)
+     team_members  → founders page
+     inquiries     → contact form submissions (insert-only from the site)
+   The publishable key below is safe in the browser; row-level security decides what it can do. */
+(function () {
+  'use strict';
+
+  var CONFIG = {
+    url: 'https://ukryqlafzmlmwmwiuazk.supabase.co',
+    key: 'sb_publishable__9zAVG_kkRG5xmgAVq4whw_DfgMXVWU',
+    web3formsKey: 'd3b2dbcf-cc36-47f5-90b9-3e870700be75'
+  };
+
+  var CATEGORIES = [
+    { id: 'gaming', label: 'Gaming', tone: 'amber', desc: 'Let’s Plays, highlights and esports, cut for retention.' },
+    { id: 'documentary', label: 'Documentary', tone: 'ember', desc: 'Long-form stories with research, pacing and voiceover.' },
+    { id: 'animation', label: 'Animation', tone: 'gold', desc: '2D characters, explainers and motion graphics.' },
+    { id: '3d', label: '3D', tone: 'coral', desc: 'Blender renders, product turntables and scenes.' },
+    { id: 'shorts', label: 'Shorts', tone: 'sand', desc: 'Vertical cuts with hooks and captions.' }
+  ];
+
+  // Shown only if Supabase can't be reached. Mirrors the sample rows seeded in the database.
+  var FALLBACK_PROJECTS = [
+    { title: 'Sample — Let’s Play series', category: 'gaming', client: 'Your client here', year: 2026, runtime: '18:40', summary: 'Long-form gameplay cut for retention: dead air removed, punch-ins on reactions, meme SFX on beats.', services: ['Editing', 'Sound design', 'Thumbnails'], result: 'e.g. +32% average view duration', is_sample: true },
+    { title: 'Sample — Speedrun highlights', category: 'gaming', client: 'Your client here', year: 2025, runtime: '12:05', summary: 'Fast-paced highlight reel with on-screen timers and splits.', services: ['Editing', 'Motion graphics'], is_sample: true },
+    { title: 'Sample — Esports recap', category: 'gaming', client: 'Your client here', year: 2025, runtime: '09:30', summary: 'Tournament recap with commentary sync and stat overlays.', services: ['Editing', 'Graphics'], is_sample: true },
+    { title: 'Sample — Faceless history doc', category: 'documentary', client: 'Your client here', year: 2026, runtime: '24:10', summary: 'Scripted documentary with archival footage, map animations and a paced voiceover edit.', services: ['Editing', 'Research', 'Colour'], result: 'e.g. 1.2M views in 30 days', is_sample: true },
+    { title: 'Sample — True story explainer', category: 'documentary', client: 'Your client here', year: 2025, runtime: '16:55', summary: 'Narrative explainer built around one interview.', services: ['Editing', 'Sound design'], is_sample: true },
+    { title: 'Sample — Animated intro', category: 'animation', client: 'Your client here', year: 2026, runtime: '00:45', summary: 'Hand-built 2D character intro for a channel rebrand.', services: ['2D animation', 'Illustration'], is_sample: true },
+    { title: 'Sample — Explainer short', category: 'animation', client: 'Your client here', year: 2025, runtime: '01:30', summary: 'Motion-graphic explainer with kinetic type.', services: ['Motion design', 'Voice sync'], is_sample: true },
+    { title: 'Sample — Product turntable', category: '3d', client: 'Your client here', year: 2026, runtime: '00:20', summary: 'Blender product render and turntable loop.', services: ['Blender', 'Lighting', 'Render'], is_sample: true },
+    { title: 'Sample — Shorts pack', category: 'shorts', client: 'Your client here', year: 2026, runtime: '60s × 12', summary: 'Twelve vertical cuts from one long-form video, captioned and hooked in the first second.', services: ['Shorts', 'Captions'], is_sample: true }
+  ];
+
+  var FALLBACK_TEAM = [
+    { name: 'Yuna', role: 'Co-founder', bio: 'Bio coming soon.', skills: [], links: {}, is_sample: true },
+    { name: 'Insaan', role: 'Co-founder', bio: 'Bio coming soon.', skills: [], links: {}, is_sample: true }
+  ];
+
+  function rest(path, init) {
+    init = init || {};
+    var headers = Object.assign({ apikey: CONFIG.key, 'Content-Type': 'application/json' }, init.headers || {});
+    var ctrl = 'AbortController' in window ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+    return fetch(CONFIG.url + '/rest/v1/' + path, Object.assign({}, init, { headers: headers, signal: ctrl && ctrl.signal }))
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
+
+  function getJSON(path, fallback) {
+    return rest(path)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rows) { return { rows: rows, live: true }; })
+      .catch(function () { return { rows: fallback, live: false }; });
+  }
+
+  window.YS = window.YS || {};
+  window.YS.config = CONFIG;
+  window.YS.categories = CATEGORIES;
+  window.YS.getProjects = function () {
+    return getJSON('projects?select=*&published=eq.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
+  };
+  window.YS.getTeam = function () {
+    return getJSON('team_members?select=*&published=eq.true&order=sort.asc', FALLBACK_TEAM);
+  };
+  window.YS.sendInquiry = function (row) {
+    return rest('inquiries', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+      .then(function (r) {
+        if (!r.ok) return r.text().then(function (t) { throw new Error(t || ('HTTP ' + r.status)); });
+        return true;
+      });
+  };
+  window.YS.escape = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+})();

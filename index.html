@@ -1,18 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tone="amber">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yunsan Studio — Post-production</title>
-  <meta name="description" content="Yunsan Studio is a boutique post-production studio: gaming edits, documentaries, 2D animation and 3D.">
+  <meta name="description" content="Yunsan Studio is a post-production studio for creators and brands: gaming, documentaries, 2D animation, 3D and shorts.">
   <meta name="theme-color" content="#0c0a09">
   <meta property="og:image" content="./assets/cat-side.webp">
-
+  <script>
+    (function () {
+      var d = document.documentElement; d.classList.add('js');
+      try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
 
@@ -21,76 +26,106 @@
 
   <header class="site-header">
     <a href="#top" class="logo" data-split aria-label="Yunsan Studio, back to top">YUNSAN.</a>
-    <nav class="nav mono" aria-label="Main">
-      <a class="roll" href="#work"><span data-text="Work">Work</span></a>
-      <a class="roll" href="#about"><span data-text="About">About</span></a>
-      <a class="roll" href="#contact"><span data-text="Contact">Contact</span></a>
-    </nav>
+    <div class="header-right">
+      <nav class="nav mono" aria-label="Main">
+        <a class="roll" href="#work"><span data-text="Work">Work</span></a>
+        <a class="roll" href="#playground"><span data-text="Playground">Playground</span></a>
+        <a class="roll" href="#about"><span data-text="About">About</span></a>
+        <a class="roll" href="#contact"><span data-text="Contact">Contact</span></a>
+      </nav>
+      <button class="theme-switch mono" type="button" data-theme-toggle aria-label="Switch between dark and corporate theme"><span class="t-dark">Dark</span><span class="t-corp">Corporate</span></button>
+      <button class="menu-btn mono roll" type="button" aria-expanded="false" aria-controls="mobile-menu"><span data-text="Close">Menu</span></button>
+    </div>
   </header>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+    <a href="#work" data-wave>Work</a>
+    <a href="#playground" data-wave>Playground</a>
+    <a href="#about" data-wave>About</a>
+    <a href="founders.html" data-wave>Founders</a>
+    <a href="#contact" data-wave>Contact</a>
+  </nav>
 
   <main>
     <!-- HERO -->
-    <section class="hero" id="top">
+    <section class="hero" id="top" data-tone="amber">
+      <div class="hero-media" aria-hidden="true">
+        <video autoplay muted loop playsinline preload="metadata">
+          <source src="https://assets.mixkit.co/videos/preview/mixkit-ink-swirling-in-water-in-slow-motion-11855-large.mp4" type="video/mp4">
+        </video>
+      </div>
       <div class="hero-glow" aria-hidden="true"></div>
-      <h1 class="hero-title" aria-label="Visual awe.">
-        <span class="line" data-magnify>Visual</span>
-        <span class="line" data-magnify><em>Awe.</em></span>
+      <div class="hero-hud mono" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+        <span class="tl rec">Rec // Showreel</span>
+        <span class="tr">yunsan_reel_v12.mov</span>
+        <span class="bl" id="timecode">00:00:00:00</span>
+        <span class="br">24 fps · 4K</span>
+      </div>
+      <h1 class="hero-title" aria-label="Keep them watching.">
+        <span class="line" data-magnify>Keep them</span>
+        <span class="line" data-magnify><em>watching.</em></span>
       </h1>
       <div class="hero-foot" data-reveal>
-        <p class="mono muted">Post-production studio<br>Gaming · Docs · 2D · 3D</p>
+        <p class="mono muted">Post-production studio<br>Gaming · Docs · 2D · 3D · Shorts</p>
         <a href="#work" class="scroll-cue mono"><i aria-hidden="true"></i>Scroll</a>
       </div>
     </section>
 
     <!-- WORK -->
-    <section class="section" id="work">
+    <section class="section" id="work" data-tone="amber">
       <div class="sec-head">
-        <h2 class="sec-title" data-wave data-reveal>Work.</h2>
-        <p class="mono muted" data-reveal>What we cut</p>
+        <div>
+          <p class="label mono" data-reveal>Portfolio</p>
+          <h2 class="sec-title" data-wave data-reveal>Work.</h2>
+        </div>
+        <div class="chips mono" id="work-chips" data-reveal aria-label="Jump to a video type"></div>
       </div>
-      <ul class="work-list">
-        <li class="work-row" data-reveal data-img="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=640&q=75">
-          <span class="work-num mono">01</span>
-          <span class="work-title">Gaming</span>
-          <span class="work-meta mono">Pacing that holds</span>
-          <img class="work-thumb" src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=160&q=70" alt="" loading="lazy">
-        </li>
-        <li class="work-row" data-reveal style="--d:80ms" data-img="https://images.unsplash.com/photo-1620121692029-d088224ddc74?auto=format&fit=crop&w=640&q=75">
-          <span class="work-num mono">02</span>
-          <span class="work-title">Documentary</span>
-          <span class="work-meta mono">Story first</span>
-          <img class="work-thumb" src="https://images.unsplash.com/photo-1620121692029-d088224ddc74?auto=format&fit=crop&w=160&q=70" alt="" loading="lazy">
-        </li>
-        <li class="work-row" data-reveal style="--d:160ms" data-img="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=640&q=75">
-          <span class="work-num mono">03</span>
-          <span class="work-title">Animation</span>
-          <span class="work-meta mono">2D, by hand</span>
-          <img class="work-thumb" src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=160&q=70" alt="" loading="lazy">
-        </li>
-        <li class="work-row" data-reveal style="--d:240ms" data-img="./assets/cat-side.webp">
-          <span class="work-num mono">04</span>
-          <span class="work-title">3D</span>
-          <span class="work-meta mono">Built in Blender</span>
-          <img class="work-thumb" src="./assets/cat-front.webp" alt="" loading="lazy">
-        </li>
-      </ul>
-      <div class="work-preview" aria-hidden="true"><img alt=""></div>
+      <div id="work-cats"><p class="work-empty mono">Loading projects…</p></div>
+    </section>
+
+    <!-- PLAYGROUND -->
+    <section class="section" id="playground" data-tone="gold">
+      <div class="sec-head">
+        <div>
+          <p class="label mono" data-reveal>Playground</p>
+          <h2 class="sec-title" data-wave data-reveal>Raw <em>to final.</em></h2>
+          <p class="lead" data-reveal>Drag the line. Left is what we receive, right is what we send back.</p>
+        </div>
+      </div>
+      <div class="play-tabs mono" id="play-tabs" role="group" aria-label="Choose a project"></div>
+      <div class="compare" id="compare" data-reveal>
+        <div class="layer after" id="cmp-after"></div>
+        <div class="layer before" id="cmp-before"></div>
+        <span class="tag-l mono" id="cmp-l">Raw</span>
+        <span class="tag-r mono" id="cmp-r">Final</span>
+        <div class="handle" aria-hidden="true"></div>
+        <input type="range" min="0" max="100" value="50" id="cmp-range" aria-label="Compare raw and final">
+      </div>
+      <div class="play-caption mono"><span id="cmp-title"></span><span>Drag or use arrow keys</span></div>
     </section>
 
     <!-- ABOUT -->
-    <section class="section about" id="about">
+    <section class="section about" id="about" data-tone="ember">
       <div>
-        <p class="label mono" data-reveal>About</p>
-        <h2 class="sec-title" data-wave data-reveal>Two editors.<br><em>One obsession.</em></h2>
-        <p class="lead" data-reveal>We learned on Let’s Plays, where every dead second loses a viewer. Now we cut <strong>documentaries</strong>, <strong>2D animation</strong> and <strong>3D</strong> — and keep eyes on the screen.</p>
-        <div class="founders mono" data-reveal><span>Yuna</span><span>Insaan</span></div>
+        <p class="label mono" data-reveal>The studio</p>
+        <h2 class="sec-title" data-wave data-reveal>Built on <em>one obsession.</em></h2>
+        <p class="lead" data-reveal>Yunsan is a post-production studio for creators and brands. We started in gaming, where every dead second loses a viewer, and we still cut that way. <strong>Documentaries, 2D animation, 3D and shorts</strong>, edited to keep people watching.</p>
+        <ul class="services mono" data-reveal>
+          <li><span>Editing &amp; story</span><span>01</span></li>
+          <li><span>Sound &amp; colour</span><span>02</span></li>
+          <li><span>2D animation</span><span>03</span></li>
+          <li><span>3D in Blender</span><span>04</span></li>
+          <li><span>Shorts &amp; captions</span><span>05</span></li>
+          <li><span>Thumbnails</span><span>06</span></li>
+        </ul>
+        <a class="more-link mono" href="founders.html" data-reveal>Meet the founders <span class="arrow" aria-hidden="true">→</span></a>
       </div>
 
       <figure class="viewport" data-reveal style="--d:120ms">
-        <canvas id="cat" role="img" aria-label="Yunsan's low-poly cat, turning to watch your cursor"></canvas>
-        <img class="fallback" src="./assets/cat-front.webp" alt="Yunsan's low-poly cat">
+        <canvas id="cat" role="img" aria-label="Yunsan's cat, turning to watch your cursor"></canvas>
+        <img class="fallback" src="./assets/cat-front.webp" alt="Yunsan's cat">
         <div class="hud mono" aria-hidden="true">
-          <div><span class="live">Viewport // Live</span><span>yunsan_cat.blend</span></div>
+          <div><span class="live">Viewport // Live</span><span id="hud-file">yunsan_cat.blend</span></div>
           <div><span id="hud-rot">Yaw 0.00 / Pitch 0.00</span><span>Tracking</span></div>
         </div>
         <figcaption class="mono">Move your cursor. He’s watching.</figcaption>
@@ -98,30 +133,83 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact" id="contact">
+    <section class="section contact" id="contact" data-tone="coral">
+      <p class="label mono" data-reveal>Contact</p>
       <h2 class="sec-title" data-wave data-reveal>Let’s create.</h2>
-      <p class="lead" data-reveal>Got footage? Tell us what you’re making.</p>
+      <p class="lead" data-reveal>A vision is only as good as its execution. Tell us about the project and we’ll come back with a plan.</p>
 
       <div class="contact-grid">
-        <form class="form" action="https://api.web3forms.com/submit" method="POST" data-reveal>
-          <input type="hidden" name="access_key" value="d3b2dbcf-cc36-47f5-90b9-3e870700be75">
-          <input type="hidden" name="subject" value="New project — yunsan.studio">
-          <div class="row2">
-            <div class="field">
-              <input type="text" id="name" name="name" required placeholder=" " autocomplete="name">
-              <label for="name" class="mono">Name / Channel</label>
+        <div class="panel" data-reveal>
+          <div class="panel-top mono"><span class="live">New project brief</span><span>All fields with * are required</span></div>
+          <form class="form" id="brief" novalidate>
+            <div class="row2">
+              <div class="field">
+                <input type="text" id="f-name" name="name" required maxlength="120" placeholder=" " autocomplete="name">
+                <label for="f-name" class="mono">Your name / channel *</label>
+              </div>
+              <div class="field">
+                <input type="text" id="f-contact" name="contact" required maxlength="200" placeholder=" " autocomplete="email">
+                <label for="f-contact" class="mono">Email or Discord *</label>
+              </div>
             </div>
             <div class="field">
-              <input type="text" id="email" name="email" required placeholder=" " autocomplete="email">
-              <label for="email" class="mono">Email or Discord</label>
+              <input type="text" id="f-channel" name="channel_url" maxlength="300" placeholder=" " autocomplete="url">
+              <label for="f-channel" class="mono">Channel or company link</label>
             </div>
-          </div>
-          <div class="field">
-            <textarea id="message" name="message" rows="3" required placeholder=" "></textarea>
-            <label for="message" class="mono">The project</label>
-          </div>
-          <button type="submit" class="cta" data-magnetic>Start a project <span class="arrow" aria-hidden="true">→</span></button>
-        </form>
+            <fieldset>
+              <legend class="mono">What are we making?</legend>
+              <div class="pick mono">
+                <label><input type="checkbox" name="project_types" value="gaming"><span>Gaming</span></label>
+                <label><input type="checkbox" name="project_types" value="documentary"><span>Documentary</span></label>
+                <label><input type="checkbox" name="project_types" value="animation"><span>2D animation</span></label>
+                <label><input type="checkbox" name="project_types" value="3d"><span>3D</span></label>
+                <label><input type="checkbox" name="project_types" value="shorts"><span>Shorts</span></label>
+                <label><input type="checkbox" name="project_types" value="other"><span>Other</span></label>
+              </div>
+            </fieldset>
+            <div class="row2">
+              <div class="field static">
+                <label for="f-budget" class="mono">Budget (USD)</label>
+                <select id="f-budget" name="budget">
+                  <option value="">Not sure yet</option>
+                  <option>Under $500</option>
+                  <option>$500 – $1,500</option>
+                  <option>$1,500 – $5,000</option>
+                  <option>$5,000+</option>
+                </select>
+              </div>
+              <div class="field static">
+                <label for="f-timeline" class="mono">Timeline</label>
+                <select id="f-timeline" name="timeline">
+                  <option value="">Flexible</option>
+                  <option>This week</option>
+                  <option>2 – 4 weeks</option>
+                  <option>1 – 3 months</option>
+                </select>
+              </div>
+            </div>
+            <fieldset>
+              <legend class="mono">How often?</legend>
+              <div class="pick mono">
+                <label><input type="radio" name="frequency" value="One-off" checked><span>One-off</span></label>
+                <label><input type="radio" name="frequency" value="Weekly"><span>Weekly</span></label>
+                <label><input type="radio" name="frequency" value="Monthly"><span>Monthly</span></label>
+                <label><input type="radio" name="frequency" value="Ongoing retainer"><span>Retainer</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <textarea id="f-footage" name="footage_links" rows="2" maxlength="1000" placeholder=" "></textarea>
+              <label for="f-footage" class="mono">Footage &amp; reference links</label>
+            </div>
+            <div class="field">
+              <textarea id="f-message" name="message" rows="4" required maxlength="4000" placeholder=" "></textarea>
+              <label for="f-message" class="mono">Project details &amp; scope *</label>
+            </div>
+            <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="submit" class="cta" data-magnetic>Initiate project <span class="arrow" aria-hidden="true">→</span></button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
 
         <aside class="pass" data-reveal style="--d:120ms" aria-label="Quick connect">
           <div class="pass-top mono"><span class="live">Quick connect</span><span>yunsan.studio</span></div>
@@ -130,14 +218,18 @@
             <button type="button" class="chip" id="copy-link"><span>Copy URL</span></button>
             <a class="chip" href="https://tree.icqr.com/" target="_blank" rel="noopener noreferrer">3D Tree ↗</a>
           </div>
+          <p class="pass-mail mono">studio.yunsan@gmail.com</p>
         </aside>
       </div>
     </section>
   </main>
 
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title"></dialog>
+
   <footer class="site-footer mono">
     <span>© <span id="year">2026</span> Yunsan Studio</span>
     <nav aria-label="Social">
+      <a class="roll" href="founders.html"><span data-text="Founders">Founders</span></a>
       <a class="roll" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="YouTube">YouTube</span></a>
       <a class="roll" href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="Instagram">Instagram</span></a>
       <a class="roll" href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="X">X</span></a>
@@ -146,7 +238,11 @@
   </footer>
 
   <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js" defer></script>
+  <script src="./data.js" defer></script>
   <script src="./cat3d.js" defer></script>
   <script src="./main.js" defer></script>
+  <script src="./portfolio.js" defer></script>
+  <script src="./contact.js" defer></script>
+  <script type="module" src="./cat-glb.js"></script>
 </body>
 </html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-tone="ember">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Founders — Yunsan Studio</title>
+  <meta name="description" content="Meet Yuna and Insaan, the founders of Yunsan Studio.">
+  <meta name="theme-color" content="#0c0a09">
+  <script>
+    (function () {
+      var d = document.documentElement; d.classList.add('js');
+      try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <div class="cursor" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a href="index.html" class="logo" data-split aria-label="Yunsan Studio home">YUNSAN.</a>
+    <div class="header-right">
+      <nav class="nav mono" aria-label="Main">
+        <a class="roll" href="index.html#work"><span data-text="Work">Work</span></a>
+        <a class="roll" href="index.html#playground"><span data-text="Playground">Playground</span></a>
+        <a class="roll" href="index.html#about"><span data-text="About">About</span></a>
+        <a class="roll" href="index.html#contact"><span data-text="Contact">Contact</span></a>
+      </nav>
+      <button class="theme-switch mono" type="button" data-theme-toggle aria-label="Switch between dark and corporate theme"><span class="t-dark">Dark</span><span class="t-corp">Corporate</span></button>
+      <button class="menu-btn mono roll" type="button" aria-expanded="false" aria-controls="mobile-menu"><span data-text="Close">Menu</span></button>
+    </div>
+  </header>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+    <a href="index.html#work" data-wave>Work</a>
+    <a href="index.html#playground" data-wave>Playground</a>
+    <a href="index.html#about" data-wave>About</a>
+    <a href="index.html#contact" data-wave>Contact</a>
+  </nav>
+
+  <main>
+    <section class="page-hero" data-tone="ember">
+      <p class="label mono" data-reveal>Yunsan Studio</p>
+      <h1 class="sec-title" data-wave data-reveal>The <em>founders.</em></h1>
+      <p class="lead" data-reveal>Yunsan is two people who care more about the cut than anyone else in the room. Every project still passes through both of us.</p>
+    </section>
+
+    <section class="founders-grid" id="founders" data-tone="gold" aria-label="Founders">
+      <p class="work-empty mono">Loading…</p>
+    </section>
+
+    <section class="section contact" data-tone="coral">
+      <h2 class="sec-title" data-wave data-reveal>Work <em>with us.</em></h2>
+      <p class="lead" data-reveal>Send a brief and one of us will reply personally.</p>
+      <a class="more-link mono" href="index.html#contact" data-reveal>Start a project <span class="arrow" aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer mono">
+    <span>© <span id="year">2026</span> Yunsan Studio</span>
+    <nav aria-label="Social">
+      <a class="roll" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="YouTube">YouTube</span></a>
+      <a class="roll" href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="Instagram">Instagram</span></a>
+      <a class="roll" href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="X">X</span></a>
+      <a class="roll" href="mailto:studio.yunsan@gmail.com"><span data-text="Email">Email</span></a>
+    </nav>
+  </footer>
+
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js" defer></script>
+  <script src="./data.js" defer></script>
+  <script src="./main.js" defer></script>
+  <script src="./founders.js" defer></script>
+</body>
+</html>
