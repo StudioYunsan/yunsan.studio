@@ -21,6 +21,7 @@
 
   <div class="cursor" aria-hidden="true"></div>
   <div class="cursor-dot" aria-hidden="true"></div>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
 
   <header class="site-header">
     <a href="index.html" class="logo" data-split aria-label="Yunsan Studio home">YUNSAN.</a>
@@ -43,17 +44,17 @@
   </nav>
 
   <main>
-    <section class="page-hero" data-tone="ember">
+    <section class="page-hero" data-tone="ember" data-figure="star 0.78 0.42 0.9">
       <p class="label mono" data-reveal>Yunsan Studio</p>
       <h1 class="sec-title" data-wave data-reveal>The <em>founders.</em></h1>
       <p class="lead" data-reveal>Yunsan is two people who care more about the cut than anyone else in the room. Every project still passes through both of us.</p>
     </section>
 
-    <section class="founders-grid" id="founders" data-tone="gold" aria-label="Founders">
+    <section class="founders-grid" id="founders" data-tone="gold" data-figure="diamond 0.5 0.5 1.1" aria-label="Founders">
       <p class="work-empty mono">Loading…</p>
     </section>
 
-    <section class="section contact" data-tone="coral">
+    <section class="section contact" data-tone="coral" data-figure="sphere 0.84 0.4 0.7">
       <h2 class="sec-title" data-wave data-reveal>Work <em>with us.</em></h2>
       <p class="lead" data-reveal>Send a brief and one of us will reply personally.</p>
       <a class="more-link mono" href="index.html#contact" data-reveal>Start a project <span class="arrow" aria-hidden="true">→</span></a>
@@ -73,6 +74,7 @@
   <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js" defer></script>
   <script src="./data.js" defer></script>
   <script src="./main.js" defer></script>
+  <script src="./bg3d.js" defer></script>
   <script src="./founders.js" defer></script>
 </body>
 </html>

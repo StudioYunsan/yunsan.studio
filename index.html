@@ -23,6 +23,7 @@
 
   <div class="cursor" aria-hidden="true"></div>
   <div class="cursor-dot" aria-hidden="true"></div>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
 
   <header class="site-header">
     <a href="#top" class="logo" data-split aria-label="Yunsan Studio, back to top">YUNSAN.</a>
@@ -47,7 +48,7 @@
 
   <main>
     <!-- HERO -->
-    <section class="hero" id="top" data-tone="amber">
+    <section class="hero" id="top" data-tone="amber" data-figure="sphere 0.75 0.5 0.95">
       <div class="hero-media" aria-hidden="true">
         <video autoplay muted loop playsinline preload="metadata">
           <source src="https://assets.mixkit.co/videos/preview/mixkit-ink-swirling-in-water-in-slow-motion-11855-large.mp4" type="video/mp4">
@@ -72,7 +73,7 @@
     </section>
 
     <!-- WORK -->
-    <section class="section" id="work" data-tone="amber">
+    <section class="section" id="work" data-tone="amber" data-figure="reel 0.8 0.36 0.95">
       <div class="sec-head">
         <div>
           <p class="label mono" data-reveal>Portfolio</p>
@@ -84,7 +85,7 @@
     </section>
 
     <!-- PLAYGROUND -->
-    <section class="section" id="playground" data-tone="gold">
+    <section class="section" id="playground" data-tone="gold" data-figure="cube 0.84 0.26 0.62">
       <div class="sec-head">
         <div>
           <p class="label mono" data-reveal>Playground</p>
@@ -105,7 +106,7 @@
     </section>
 
     <!-- ABOUT -->
-    <section class="section about" id="about" data-tone="ember">
+    <section class="section about" id="about" data-tone="ember" data-figure="diamond 0.0 0.98 0.7">
       <div>
         <p class="label mono" data-reveal>The studio</p>
         <h2 class="sec-title" data-wave data-reveal>Built on <em>one obsession.</em></h2>
@@ -133,7 +134,7 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact" id="contact" data-tone="coral">
+    <section class="section contact" id="contact" data-tone="coral" data-figure="star 0.86 0.24 0.68">
       <p class="label mono" data-reveal>Contact</p>
       <h2 class="sec-title" data-wave data-reveal>Let’s create.</h2>
       <p class="lead" data-reveal>A vision is only as good as its execution. Tell us about the project and we’ll come back with a plan.</p>
@@ -241,6 +242,7 @@
   <script src="./data.js" defer></script>
   <script src="./cat3d.js" defer></script>
   <script src="./main.js" defer></script>
+  <script src="./bg3d.js" defer></script>
   <script src="./portfolio.js" defer></script>
   <script src="./contact.js" defer></script>
   <script type="module" src="./cat-glb.js"></script>

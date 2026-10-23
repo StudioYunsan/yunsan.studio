@@ -93,8 +93,24 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  transition: background-color 0.5s ease, color 0.5s ease;
+  transition: color 0.5s ease;
 }
+html { transition: background-color 0.5s ease; }
+body { background: transparent; }   /* lets the background figure (#bg3d) show; <html> paints the page colour */
+
+#bg3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+#bg3d.is-live { opacity: 0.92; }
+:root[data-theme="corporate"] #bg3d.is-live { opacity: 0.85; }
+@media (max-width: 720px) { #bg3d.is-live { opacity: 0.5; } }
 ::selection { background: var(--accent); color: var(--on-accent); }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -213,7 +229,6 @@ body::after {
   justify-content: center;
   padding: 120px var(--gutter) 72px;
   overflow: hidden;
-  isolation: isolate;
 }
 .hero-media { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: var(--bg); }
 .hero-media video {
@@ -592,7 +607,7 @@ body::after {
 .viewport figcaption { position: absolute; left: 0; right: 0; bottom: -34px; text-align: center; color: var(--muted); font-size: 10px; }
 
 /* ---------- contact ---------- */
-.contact { background: var(--surface); border-top: 1px solid var(--line); }
+.contact { background: color-mix(in srgb, var(--surface) 72%, transparent); border-top: 1px solid var(--line); }
 .contact-grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 4vw, 56px); margin-top: clamp(40px, 6vw, 80px); align-items: start; }
 .panel {
   background: var(--bg);
