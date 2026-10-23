@@ -5,8 +5,8 @@
 ## Overview
 * **Architecture:** Static HTML5 / Vanilla JS — no build step
 * **Styling:** Plain CSS (`styles.css`), palette sampled from the Yunsan cat (warm void `#0c0a09`, amber `#f0a53a`)
-* **Background figure:** `bg3d.js` — faceted object fixed behind the site; each `<section data-figure="shape x y scale">` sets its shape (sphere, reel, cube, diamond, star) and position. It morphs and spins with scroll, leans to the cursor, bristles on hover, ripples on clicks and typing
-* **3D mascot:** `cat3d.js` — dependency-free low-poly cat that turns to watch the cursor (About section)
+* **Background cat:** `bg3d.js` — the Yunsan cat, large and faint, fixed behind the site. Each `<section data-figure="cat x y scale yaw">` sets its pose. It watches the cursor, nods while you scroll, blinks, bristles on hover, ripples on clicks and typing
+* **3D cat:** `cat-mesh.js` is generated from the two illustrations by `tools/build_cat_mesh.py` (front view → width, side view → depth, facet colours snapped to the art's palette). `cat3d.js` renders it (About viewport + background). Re-run the script after changing `assets/src/cat-front.png` / `cat-side.png`
 * **Interactions:** `main.js` (shared), `portfolio.js` (carousels, lightbox, playground), `contact.js` (brief form), `founders.js`; `cat-glb.js` swaps in `assets/cat.glb` when present
 * **Themes:** Dark and Corporate (toggle in the header, remembered per visitor); the accent shifts between the cat's tones as you scroll
 * **Content:** Supabase (`data.js`) — portfolio, playground pairs, founders and contact briefs. See [`CONTENT.md`](CONTENT.md); schema in `supabase/schema.sql`
