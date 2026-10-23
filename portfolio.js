@@ -272,11 +272,11 @@
 
     // A pair is either two self-hosted clips (before_url/after_url, played in sync)
     // or a YouTube pair (raw_youtube_id + the project's youtube_id): stills to compare, both cuts one click away.
-    var pairs = projects.filter(function (p) { return (p.before_url && p.after_url) || (p.raw_youtube_id && (p.youtube_id || p.video_url)); }).map(function (p) {
+    var pairs = projects.filter(function (p) { return (p.before_url && p.after_url) || ((p.raw_url || p.raw_youtube_id) && (p.youtube_id || p.video_url)); }).map(function (p) {
       var cat = catById[p.category] || {};
       return {
         p: p, label: p.title, cat: cat.label || '',
-        before: p.before_url || p.raw_thumbnail_url || yt(p.raw_youtube_id),
+        before: p.before_url || p.raw_url || p.raw_thumbnail_url || yt(p.raw_youtube_id),
         beforeYt: !p.before_url && p.raw_youtube_id ? p.raw_youtube_id : '',
         after: p.after_url || p.preview_url || p.thumbnail_url || yt(p.youtube_id),
         poster: p.thumbnail_url || (p.youtube_id ? yt(p.youtube_id) : ''),
@@ -336,19 +336,7 @@
       before.classList.toggle('demo', pr.demo); after.classList.toggle('demo', pr.demo);
       var a = mediaEl(pr.after, pr.poster), b = mediaEl(pr.before, '');
       after.appendChild(a); before.appendChild(b);
-      // Raw only on YouTube: once its still loads (so YouTube is reachable) play the raw upload, muted and looping, under the slider
-      if (pr.beforeYt && !reduced && b.tagName === 'IMG') {
-        var mine = cur;
-        b.addEventListener('load', function () {
-          if (mine !== cur || before.querySelector('iframe')) return;
-          var id = encodeURIComponent(pr.beforeYt);
-          var f = document.createElement('iframe');
-          f.className = 'yt-loop'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = 'Raw footage';
-          f.allow = 'autoplay; encrypted-media';
-          f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + id + '&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1';
-          before.appendChild(f);
-        }, { once: true });
-      }
+      // Raw only on YouTube: show a still frame (YouTube embeds can be switched off or blocked); the button opens YouTube
       if (a.tagName === 'VIDEO' && b.tagName === 'VIDEO') {
         a.addEventListener('timeupdate', function () {
           if (Math.abs(b.currentTime - a.currentTime) > 0.15) b.currentTime = a.currentTime;
@@ -360,7 +348,14 @@
       title.textContent = pr.label;
       stat.textContent = p && p.raw_runtime && p.runtime ? p.raw_runtime + ' of footage → ' + p.runtime + ' final cut' : '';
       actions.innerHTML = '';
-      if (p && p.raw_youtube_id) actions.appendChild(watchBtn('Watch raw', p.raw_runtime, { title: p.title, kicker: 'Raw footage', category: p.category, youtube_id: p.raw_youtube_id, runtime: p.raw_runtime, summary: 'The unedited footage, exactly as we received it. Compare it with the final cut.' }));
+      if (p && p.raw_url) actions.appendChild(watchBtn('Watch raw', p.raw_runtime, { title: p.title, kicker: 'Raw footage', category: p.category, video_url: p.raw_url, runtime: p.raw_runtime, summary: 'The unedited footage, exactly as we received it. Compare it with the final cut.' }));
+      else if (p && p.raw_youtube_id) {
+        var ra = document.createElement('a');
+        ra.className = 'watch'; ra.target = '_blank'; ra.rel = 'noopener noreferrer';
+        ra.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(p.raw_youtube_id);
+        ra.innerHTML = '<i aria-hidden="true">▶</i><span>Watch raw' + '<small class="mono">' + esc(p.raw_runtime ? p.raw_runtime + ' · ' : '') + 'on YouTube ↗</small></span>';
+        actions.appendChild(ra);
+      }
       if (p && (p.youtube_id || p.video_url)) actions.appendChild(watchBtn('Watch final', p.runtime, p));
       count.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(pairs.length).padStart(2, '0');
       Array.prototype.forEach.call(tabs.children, function (t, j) {

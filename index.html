@@ -37,7 +37,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;800&family=Instrument+Serif&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
@@ -46,7 +46,7 @@
   <!-- loading screen: an edit "rendering" while the page loads -->
   <div class="loader" aria-hidden="true">
     <div class="ld-top mono"><span><i class="ld-rec"></i>Yunsan Studio</span><span id="ld-tc">00:00:00:00</span></div>
-    <div class="ld-mark"><span class="ld-word" data-text="YUNSAN.">YUNSAN.</span><i class="ld-head"></i></div>
+    <div class="ld-mark"><svg class="logo-mark ld-cat" viewBox="0 0 64 64" aria-hidden="true"><g class="ears"><path class="ear-l" d="M10.5 30 L8.5 5.5 L26 20.5 Z"/><path class="ear-r" d="M53.5 30 L55.5 5.5 L38 20.5 Z"/></g><path class="face" fill-rule="evenodd" d="M8.5 38 C8.5 25.5 17 19.5 32 19.5 C47 19.5 55.5 25.5 55.5 38 C55.5 51 45.5 58.5 32 58.5 C18.5 58.5 8.5 51 8.5 38 Z M27.5 31 C27.5 29.6 29 28.8 30.2 29.5 L42.2 36.7 C43.4 37.4 43.4 39.1 42.2 39.8 L30.2 47 C29 47.7 27.5 46.9 27.5 45.5 Z"/></svg><span class="ld-word" data-text="YUNSAN.">YUNSAN.<i class="ld-head"></i></span></div>
     <div class="ld-bottom">
       <div class="ld-bar"><i></i></div>
       <div class="ld-foot mono"><span id="ld-status">Importing footage</span><span id="ld-pct">000%</span></div>
@@ -95,7 +95,7 @@
   <canvas id="bg3d" aria-hidden="true"></canvas>
 
   <header class="site-header">
-    <a href="#top" class="logo" data-split aria-label="Yunsan Studio, back to top">YUNSAN.</a>
+    <a href="#top" class="logo" aria-label="Yunsan Studio, back to top"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><g class="ears"><path class="ear-l" d="M10.5 30 L8.5 5.5 L26 20.5 Z"/><path class="ear-r" d="M53.5 30 L55.5 5.5 L38 20.5 Z"/></g><path class="face" fill-rule="evenodd" d="M8.5 38 C8.5 25.5 17 19.5 32 19.5 C47 19.5 55.5 25.5 55.5 38 C55.5 51 45.5 58.5 32 58.5 C18.5 58.5 8.5 51 8.5 38 Z M27.5 31 C27.5 29.6 29 28.8 30.2 29.5 L42.2 36.7 C43.4 37.4 43.4 39.1 42.2 39.8 L30.2 47 C29 47.7 27.5 46.9 27.5 45.5 Z"/></svg><span class="logo-word" data-split>YUNSAN<b>.</b></span></a>
     <div class="header-right">
       <nav class="nav mono" aria-label="Main">
         <a href="#work"><span class="nl"><span data-text="Work">Work</span></span></a>
@@ -136,7 +136,7 @@
       </div>
       <h1 class="hero-title" aria-label="Keep them watching.">
         <span class="line" data-magnify>Keep them</span>
-        <span class="line rot" id="feel" aria-hidden="true"><span class="on">watching.</span><span>feeling.</span><span>hooked.</span><span>coming back.</span></span>
+        <span class="line rot" id="feel" aria-hidden="true"><span class="on fx-rise">watching.</span><span class="fx-gather">feeling.</span><span class="fx-scramble">hooked.</span><span class="fx-rewind">coming back.</span></span>
       </h1>
       <p class="hero-line">We edit stories people can’t look away from. <b>Every second earns the next.</b></p>
       <div class="hero-foot">

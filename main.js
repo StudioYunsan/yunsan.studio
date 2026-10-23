@@ -330,4 +330,15 @@
 
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
+
+  /* ---------- logo: the cat's ears twitch now and then ---------- */
+  var mark = document.querySelector('.site-header .logo-mark');
+  if (mark && !reduced) {
+    (function twitch() {
+      setTimeout(function () {
+        if (!document.hidden) { mark.classList.remove('twitch'); void mark.getBoundingClientRect(); mark.classList.add('twitch'); setTimeout(function () { mark.classList.remove('twitch'); }, 800); }
+        twitch();
+      }, 6000 + Math.random() * 7000);
+    })();
+  }
 })();
