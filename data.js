@@ -35,8 +35,8 @@
   ];
 
   var FALLBACK_TEAM = [
-    { name: 'Yuna', role: 'Co-founder', bio: 'Bio coming soon.', skills: [], links: {}, is_sample: true },
-    { name: 'Insaan', role: 'Co-founder', bio: 'Bio coming soon.', skills: [], links: {}, is_sample: true }
+    { name: 'Yuna', role: 'Co-founder', bio: 'Bio coming soon.', photo_url: './assets/yuna.webp', skills: [], links: {}, is_sample: true },
+    { name: 'Insaan', role: 'Co-founder', bio: 'Bio coming soon.', photo_url: './assets/insaan.webp', skills: [], links: {}, is_sample: true }
   ];
 
   function rest(path, init) {

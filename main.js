@@ -141,8 +141,9 @@
         }
         if (tc && now - lastTc > 40) {
           lastTc = now;
-          var secs = (video && video.currentTime > 0) ? video.currentTime : (now - t0) / 1000;
-          var f = Math.floor(secs * 24);
+          // the page is a 60-second reel: scrolling moves the playhead
+          var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+          var f = Math.round(Math.min(1, Math.max(0, scrollY / max)) * 60 * 24);
           tc.textContent = pad(Math.floor(f / 86400)) + ':' + pad(Math.floor(f / 1440) % 60) + ':' + pad(Math.floor(f / 24) % 60) + ':' + pad(f % 24);
         }
       }
@@ -201,6 +202,7 @@
     var label = menuBtn.querySelector('span');
     function toggleMenu(open) {
       menu.classList.toggle('open', open);
+      root.classList.toggle('menu-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
       label.textContent = open ? 'Close' : 'Menu';
       label.setAttribute('data-text', open ? 'Menu' : 'Close');
@@ -209,6 +211,55 @@
     menuBtn.addEventListener('click', function () { toggleMenu(!menu.classList.contains('open')); });
     menu.addEventListener('click', function (e) { if (e.target.closest('a')) toggleMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('open')) toggleMenu(false); });
+  }
+
+  /* ---------- next-section tile ---------- */
+  var tile = document.getElementById('next-tile');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main > section[id]'));
+  if (tile && sections.length > 1) {
+    var tName = tile.querySelector('.nt-name');
+    var tLabel = tName.querySelector('span');
+    var tKicker = tile.querySelector('.nt-kicker');
+    var tCount = tile.querySelector('.nt-count');
+    var shown = null;
+    function titleOf(el) { return el.getAttribute('data-title') || el.id; }
+    function updateTile() {
+      var idx = 0;
+      sections.forEach(function (s, i) { if (s.getBoundingClientRect().top <= innerHeight * 0.4) idx = i; });
+      var atEnd = idx >= sections.length - 1 || (innerHeight + scrollY >= document.documentElement.scrollHeight - 8);
+      var target = atEnd ? sections[0] : sections[idx + 1];
+      var key = (atEnd ? 'up:' : 'down:') + target.id;
+      if (key === shown) return;
+      var first = shown === null;
+      shown = key;
+      tile.href = '#' + target.id;
+      tile.classList.toggle('up', atEnd);
+      tile.setAttribute('aria-label', atEnd ? 'Back to the top' : 'Scroll to ' + titleOf(target));
+      tile.querySelectorAll('.nt-arrow i').forEach(function (i) { i.textContent = '↓'; });
+      var apply = function () {
+        tLabel.textContent = atEnd ? 'Top' : titleOf(target);
+        tKicker.textContent = atEnd ? 'Back to' : 'Next';
+        tCount.textContent = String((atEnd ? 1 : idx + 2)).padStart(2, '0') + '/' + String(sections.length).padStart(2, '0');
+        tName.classList.remove('swap');
+      };
+      if (first || reduced) { apply(); return; }
+      tName.classList.add('swap');
+      setTimeout(apply, 220);
+    }
+    var tileRaf = 0;
+    window.addEventListener('scroll', function () { cancelAnimationFrame(tileRaf); tileRaf = requestAnimationFrame(updateTile); }, { passive: true });
+    window.addEventListener('resize', updateTile);
+    updateTile();
+    tile.addEventListener('click', function (e) {
+      var target = document.querySelector(tile.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      e.stopPropagation();
+      tile.classList.remove('go'); void tile.offsetWidth; tile.classList.add('go');
+      var isTop = target === sections[0];
+      if (YS.lenis) YS.lenis.scrollTo(isTop ? 0 : target, { offset: isTop ? 0 : -20, duration: 1.6, easing: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } });
+      else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
   }
 
   /* ---------- smooth scroll (Lenis, if it loaded) ---------- */

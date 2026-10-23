@@ -179,7 +179,7 @@
         '<span class="muted">' + (current + 1) + ' / ' + flat.length + '</span>' +
         '<button class="lb-close" type="button" data-close>Close ✕</button>' +
       '</div>';
-    if (!lb.open) lb.showModal();
+    if (!lb.open) { lb.showModal(); document.documentElement.classList.add('modal-open'); }
     if (YS.lenis) YS.lenis.stop();
   }
 
@@ -190,11 +190,17 @@
       if (s) { openLightbox(current + Number(s.getAttribute('data-step'))); return; }
       if (e.target.closest('[data-close]')) lb.close();
     });
-    lb.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') openLightbox(current + 1);
-      if (e.key === 'ArrowLeft') openLightbox(current - 1);
+    // arrows step between projects while the popup is open (unless a video player has focus)
+    document.addEventListener('keydown', function (e) {
+      if (!lb.open || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); openLightbox(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); openLightbox(current - 1); }
     });
-    lb.addEventListener('close', function () { lb.innerHTML = ''; if (YS.lenis) YS.lenis.start(); });
+    lb.addEventListener('close', function () {
+      lb.innerHTML = '';
+      document.documentElement.classList.remove('modal-open');
+      if (YS.lenis) YS.lenis.start();
+    });
   }
 
   /* ================= PLAYGROUND ================= */
@@ -268,6 +274,24 @@
     box.addEventListener('pointermove', function (e) { if (dragging) fromEvent(e); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { box.addEventListener(ev, function () { dragging = false; box.classList.remove('active'); }); });
     range.addEventListener('input', function () { setPos(Number(range.value)); });
+    var hovering = false;
+    box.addEventListener('pointerenter', function () { hovering = true; });
+    box.addEventListener('pointerleave', function () { hovering = false; });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (document.documentElement.classList.contains('modal-open')) return;
+      var t = e.target;
+      if (t !== range && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+      var r = box.getBoundingClientRect();
+      var onScreen = r.top < innerHeight * 0.75 && r.bottom > innerHeight * 0.25;
+      if (!(hovering || onScreen || t === range)) return;
+      e.preventDefault();
+      dragging = false;
+      var stepSize = e.shiftKey ? 12 : 4;
+      setPos(Number(range.value) + (e.key === 'ArrowRight' ? stepSize : -stepSize));
+      box.classList.add('active');
+      clearTimeout(box._kt); box._kt = setTimeout(function () { box.classList.remove('active'); }, 400);
+    });
 
     // first time it scrolls into view: a little sweep so people see it moves
     if (!reduced && 'IntersectionObserver' in window) {

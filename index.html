@@ -48,7 +48,7 @@
 
   <main>
     <!-- HERO -->
-    <section class="hero" id="top" data-tone="amber" data-figure="sphere 0.75 0.5 0.95">
+    <section class="hero" id="top" data-title="Intro" data-tone="amber" data-figure="sphere 0.75 0.5 0.95">
       <div class="hero-media" aria-hidden="true">
         <video autoplay muted loop playsinline preload="metadata">
           <source src="https://assets.mixkit.co/videos/preview/mixkit-ink-swirling-in-water-in-slow-motion-11855-large.mp4" type="video/mp4">
@@ -59,7 +59,7 @@
         <i></i><i></i><i></i><i></i>
         <span class="tl rec">Rec // Showreel</span>
         <span class="tr">yunsan_reel_v12.mov</span>
-        <span class="bl" id="timecode">00:00:00:00</span>
+        <span class="bl"><span class="accent">TC</span>&nbsp;<span id="timecode">00:00:00:00</span>&nbsp;/ 00:01:00:00</span>
         <span class="br">24 fps · 4K</span>
       </div>
       <h1 class="hero-title" aria-label="Keep them watching.">
@@ -68,12 +68,11 @@
       </h1>
       <div class="hero-foot" data-reveal>
         <p class="mono muted">Post-production studio<br>Gaming · Docs · 2D · 3D · Shorts</p>
-        <a href="#work" class="scroll-cue mono"><i aria-hidden="true"></i>Scroll</a>
       </div>
     </section>
 
     <!-- WORK -->
-    <section class="section" id="work" data-tone="amber" data-figure="reel 0.8 0.36 0.95">
+    <section class="section" id="work" data-title="Work" data-tone="amber" data-figure="reel 0.8 0.36 0.95">
       <div class="sec-head">
         <div>
           <p class="label mono" data-reveal>Portfolio</p>
@@ -85,7 +84,7 @@
     </section>
 
     <!-- PLAYGROUND -->
-    <section class="section" id="playground" data-tone="gold" data-figure="cube 0.84 0.26 0.62">
+    <section class="section" id="playground" data-title="Playground" data-tone="gold" data-figure="cube 0.84 0.26 0.62">
       <div class="sec-head">
         <div>
           <p class="label mono" data-reveal>Playground</p>
@@ -106,7 +105,7 @@
     </section>
 
     <!-- ABOUT -->
-    <section class="section about" id="about" data-tone="ember" data-figure="diamond 0.0 0.98 0.7">
+    <section class="section about" id="about" data-title="Studio" data-tone="ember" data-figure="diamond 0.0 0.98 0.7">
       <div>
         <p class="label mono" data-reveal>The studio</p>
         <h2 class="sec-title" data-wave data-reveal>Built on <em>one obsession.</em></h2>
@@ -119,7 +118,7 @@
           <li><span>Shorts &amp; captions</span><span>05</span></li>
           <li><span>Thumbnails</span><span>06</span></li>
         </ul>
-        <a class="more-link mono" href="founders.html" data-reveal>Meet the founders <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="more-link mono" href="founders.html" data-reveal><span class="avatars" aria-hidden="true"><img src="./assets/yuna.webp" alt=""><img src="./assets/insaan.webp" alt=""></span>Meet Yuna &amp; Insaan <span class="arrow" aria-hidden="true">→</span></a>
       </div>
 
       <figure class="viewport" data-reveal style="--d:120ms">
@@ -134,7 +133,7 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact" id="contact" data-tone="coral" data-figure="star 0.86 0.24 0.68">
+    <section class="section contact" id="contact" data-title="Contact" data-tone="coral" data-figure="star 0.86 0.24 0.68">
       <p class="label mono" data-reveal>Contact</p>
       <h2 class="sec-title" data-wave data-reveal>Let’s create.</h2>
       <p class="lead" data-reveal>A vision is only as good as its execution. Tell us about the project and we’ll come back with a plan.</p>
@@ -224,6 +223,12 @@
       </div>
     </section>
   </main>
+
+  <a class="next-tile" id="next-tile" href="#work" aria-label="Scroll to the next section">
+    <span class="nt-top mono"><span class="nt-kicker">Next</span><span class="nt-count">02/05</span></span>
+    <span class="nt-name"><span>Work</span></span>
+    <span class="nt-arrow" aria-hidden="true"><i>↓</i><i>↓</i><i>↓</i></span>
+  </a>
 
   <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title"></dialog>
 
