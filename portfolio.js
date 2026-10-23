@@ -37,6 +37,12 @@
     chips.innerHTML = '';
     var any = false;
 
+    // Featured reel: the first real (non-sample) project with a playable video
+    var feat = projects.filter(function (p) { return !p.is_sample && (p.video_url || p.youtube_id); })[0];
+    var featBox = document.getElementById('reel');
+    if (featBox) featBox.hidden = !feat;
+    if (feat && featBox) renderFeatured(featBox, feat);
+
     YS.categories.forEach(function (cat) {
       var items = projects.filter(function (p) { return p.category === cat.id; });
       if (!items.length) return;
@@ -78,6 +84,7 @@
           '<div class="thumb">' +
             (p.is_sample ? '<span class="badge mono">Sample</span>' : '') +
             (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : posterHTML(p)) +
+            (p.preview_url ? '<video class="hover-prev" muted loop playsinline preload="none" data-src="' + esc(p.preview_url) + '"></video>' : '') +
             '<span class="play" aria-hidden="true">▶</span>' +
           '</div>' +
           '<span class="card-title">' + esc(p.title) + '</span>' +
@@ -85,6 +92,11 @@
           (p.services && p.services.length ? '<span class="tags mono">' + p.services.slice(0, 4).map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</span>' : '') +
           (p.result ? '<span class="card-result">' + esc(p.result) + '</span>' : '');
         card.addEventListener('click', function () { if (!track.dataset.dragged) openLightbox(start + j); });
+        var hv = card.querySelector('.hover-prev');
+        if (hv && !reduced) {
+          card.addEventListener('pointerenter', function () { if (!hv.src) hv.src = hv.dataset.src; hv.play().catch(function () {}); card.classList.add('previewing'); });
+          card.addEventListener('pointerleave', function () { hv.pause(); card.classList.remove('previewing'); });
+        }
         track.appendChild(card);
       });
 
@@ -97,6 +109,43 @@
     });
 
     if (!any) host.innerHTML = '<p class="work-empty mono">New work is on the way.</p>';
+  }
+
+  /* Featured reel: silent preview loops while on screen; click plays the full cut with sound */
+  function renderFeatured(box, p) {
+    var cat = catById[p.category] || {};
+    var poster = thumbUrl(p);
+    box.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
+    box.innerHTML =
+      '<button class="reel-media" type="button" aria-label="Play ' + esc(p.title) + ' with sound">' +
+        (p.preview_url
+          ? '<video muted loop playsinline preload="none"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' data-src="' + esc(p.preview_url) + '"></video>'
+          : (poster ? '<img src="' + esc(poster) + '" alt="">' : posterHTML(p))) +
+        '<span class="reel-play mono"><i aria-hidden="true">▶</i> Play with sound</span>' +
+        '<span class="reel-rec mono" aria-hidden="true">● Featured</span>' +
+      '</button>' +
+      '<div class="reel-info">' +
+        '<p class="label mono" style="margin:0">Featured · ' + esc(cat.label || '') + '</p>' +
+        '<h3>' + esc(p.title) + '</h3>' +
+        (p.summary ? '<p>' + esc(p.summary) + '</p>' : '') +
+        '<span class="card-meta mono">' + metaLine(p) + '</span>' +
+        (p.services && p.services.length ? '<span class="tags mono">' + p.services.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</span>' : '') +
+      '</div>';
+    box.setAttribute('data-reveal', '');
+    YS.reveal(box);
+    box.querySelector('.reel-media').addEventListener('click', function () {
+      var i = flat.indexOf(p);
+      if (i > -1) openLightbox(i);
+    });
+    var v = box.querySelector('video');
+    if (v && !reduced && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        en.forEach(function (e) {
+          if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); }
+          else v.pause();
+        });
+      }, { threshold: 0.25 }).observe(v);
+    } else if (v) { v.src = v.dataset.src; }
   }
 
   function wireTrack(block, track) {

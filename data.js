@@ -23,6 +23,7 @@
 
   // Shown only if Supabase can't be reached. Mirrors the sample rows seeded in the database.
   var FALLBACK_PROJECTS = [
+    { title: 'Gaming creator showreel', category: 'gaming', year: 2026, runtime: '00:34', summary: 'A fast, high-energy cut for a gaming and collectibles creator: punch-in reactions, pop-up graphics and on-screen captions timed to every beat.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', preview_url: './assets/reel/showreel-preview.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false },
     { title: 'Sample — Let’s Play series', category: 'gaming', client: 'Your client here', year: 2026, runtime: '18:40', summary: 'Long-form gameplay cut for retention: dead air removed, punch-ins on reactions, meme SFX on beats.', services: ['Editing', 'Sound design', 'Thumbnails'], result: 'e.g. +32% average view duration', is_sample: true },
     { title: 'Sample — Speedrun highlights', category: 'gaming', client: 'Your client here', year: 2025, runtime: '12:05', summary: 'Fast-paced highlight reel with on-screen timers and splits.', services: ['Editing', 'Motion graphics'], is_sample: true },
     { title: 'Sample — Esports recap', category: 'gaming', client: 'Your client here', year: 2025, runtime: '09:30', summary: 'Tournament recap with commentary sync and stat overlays.', services: ['Editing', 'Graphics'], is_sample: true },
@@ -39,7 +40,7 @@
     { name: 'Yuna', role: 'Co-founder · Lead Editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
       bio: 'Yuna leads the edit at Yunsan Studio. She has worked professionally with multiple clients over the past year and has been editing for three to four years across desktop and mobile platforms. Her work covers long-form YouTube, short-form vertical video, motion graphics and illustration, with a focus on pacing, clarity and keeping audiences engaged.',
       highlights: ['Professional client work since 2025', '3–4 years of editing', 'Desktop and mobile workflows'] },
-    { name: 'Insaan', role: 'Co-founder · Strategy & Technology', photo_url: './assets/insaan.webp', skills: TOOLS, links: {},
+    { name: 'Insaan', role: 'Co-founder · Strategy & Technology', photo_url: './assets/insaan.webp', skills: TOOLS, links: { x: 'https://x.com/InsaanHD' },
       bio: 'Insaan brings more than ten years of experience in information technology, including helping to build and grow several startups. At Yunsan Studio he leads client partnerships, production workflow and technology, so every project runs on a clear plan from brief to delivery. He also works hands-on across the studio\'s creative toolkit.',
       highlights: ['10+ years in information technology', 'Startup building and growth', 'Client partnerships and delivery'] }
   ];

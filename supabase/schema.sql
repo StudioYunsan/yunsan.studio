@@ -8,7 +8,7 @@ create table public.projects (
   category public.video_type not null,
   client text, year int, runtime text, summary text,
   services text[] not null default '{}',
-  result text, youtube_id text, video_url text, thumbnail_url text,
+  result text, youtube_id text, video_url text, preview_url text, thumbnail_url text,
   before_url text, after_url text,
   before_label text not null default 'Raw',
   after_label text not null default 'Final',

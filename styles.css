@@ -1115,3 +1115,27 @@ main > section[data-scheme]::after {
 
 .section .founders-grid { padding: 0; }
 .legal-page .page-hero { padding-bottom: 24px; }
+
+
+/* ===== Featured reel (top of Work) ===== */
+.reel { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: end; margin: 8px 0 clamp(48px, 7vw, 96px); }
+.reel[hidden] { display: none; }
+.reel-media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #000; cursor: pointer; color: inherit; }
+.reel-media video, .reel-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.reel-media:hover video, .reel-media:hover img { transform: scale(1.03); }
+.reel-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.6)); pointer-events: none; }
+.reel-play { position: absolute; left: 20px; bottom: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 999px; background: var(--tone, var(--accent)); color: #0c0a09; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; transition: transform .4s var(--ease), padding .4s var(--ease); }
+.reel-media:hover .reel-play { transform: translateY(-3px); padding-right: 24px; }
+.reel-rec { position: absolute; left: 20px; top: 16px; z-index: 2; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.reel-rec { animation: recblink 1.6s steps(2, jump-none) infinite; }
+@keyframes recblink { 50% { opacity: .55; } }
+.reel-info h3 { font-family: var(--display); font-weight: 800; font-stretch: 72%; text-transform: uppercase; font-size: clamp(2rem, 4vw, 3.4rem); line-height: .95; margin: 10px 0 14px; }
+[data-theme="corporate"] .reel-info h3 { font-weight: 700; font-stretch: 100%; text-transform: none; }
+.reel-info p { color: var(--muted); margin: 0 0 14px; max-width: 42ch; }
+.reel-info .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+@media (max-width: 900px) { .reel { grid-template-columns: 1fr; align-items: start; } }
+@media (prefers-reduced-motion: reduce) { .reel-rec { animation: none; } }
+
+/* hover preview on project cards */
+.thumb .hover-prev { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.card.previewing .thumb .hover-prev { opacity: 1; }
