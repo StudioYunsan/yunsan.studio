@@ -4,9 +4,9 @@
  *   YunsanCat.render(ctx, view)   draw one frame (used by the About viewport and the background)
  *   YunsanCat.mount(canvas, opts) a self-running cat that watches the cursor (About viewport)
  *
- * The mesh is generated from the two illustrations by tools/build_cat_mesh.py, so its
- * proportions and facet colours come from the artwork. Eyes, nose and whiskers are drawn
- * as crisp vector overlays on top.
+ * The mesh comes from the Blender model (assets/src/yunsan_cat_head.blend, exported by
+ * tools/blend_to_web.py), which has its own eyes, nose and whiskers. Older generated meshes
+ * without those get vector eyes, nose and whiskers drawn on top (DATA.eyes / nose / whiskers).
  */
 (function () {
   'use strict';
@@ -22,6 +22,7 @@
   /* ---------- model prep ---------- */
   var V = DATA.v, F = DATA.f, C = DATA.c.map(hex);
   var EAR_FROM = DATA.earFrom || F.length;   // faces from here on are ears: draw them over the forehead
+  var THIN = {}; (DATA.thin || []).forEach(function (i) { THIN[i] = 1; });   // whisker strands: visible from both sides
   var min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
   V.forEach(function (p) { for (var i = 0; i < 3; i++) { min[i] = Math.min(min[i], p[i]); max[i] = Math.max(max[i], p[i]); } });
   var PIVOT = [0, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
@@ -35,7 +36,7 @@
   var GLINT = [[-0.42, 0.52], [-0.1, 0.62], [-0.3, 0.26]];
   var TEAR = [[-1.02, -0.1], [-0.72, -0.4], [-1.18, -1.0]];
 
-  var EYES = DATA.eyes.map(function (e) {
+  var EYES = (DATA.eyes || []).map(function (e) {
     var side = e.c[0] < 0 ? -1 : 1;
     var n = norm([e.c[0] * 0.55, 0.06, 1]);
     var u = norm(cross([0, 1, 0], n));
@@ -93,7 +94,7 @@
       var a = RV[F[f][0]], b = RV[F[f][1]], c = RV[F[f][2]];
       var n = norm(cross(sub(b, a), sub(c, a)));
       var cen = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
-      if (dot(n, sub(camPos, cen)) <= 0) continue;
+      if (dot(n, sub(camPos, cen)) <= 0) { if (!THIN[f]) continue; n = [-n[0], -n[1], -n[2]]; }
       var k = 0.8 + 0.32 * Math.max(0, dot(n, LIGHT));
       list.push({ t: 0, f: F[f], z: cen[2] + (f >= EAR_FROM ? 0.35 : 0), col: colorOf(C[f], k) });
     }
@@ -126,7 +127,8 @@
           list.push({ t: 1, pts: pts, z: ce[2] + 0.2 + li * 0.001, col: colorOf(L[3], 1) });
         });
       });
-      var nose = DATA.nose.map(rot);
+      var nose = DATA.nose ? DATA.nose.map(rot) : null;
+      if (nose) {
       var nz = (nose[0][2] + nose[1][2] + nose[2][2]) / 3;
       var noseN = norm(cross(sub(nose[1], nose[0]), sub(nose[2], nose[0])));
       if (Math.abs(noseN[2]) > 0.05 && dot([0, 0, 1], sub(camPos, nose[2])) > 0) {
@@ -135,7 +137,8 @@
         list.push({ t: 2, pts: [nose[2], m[1]], z: nz + 0.21, col: colorOf(PAL.outline, 1), lw: 2 });
         list.push({ t: 2, pts: [m[2], m[1], m[3]], z: nz + 0.21, col: colorOf(PAL.outline, 1), lw: 2 });
       }
-      DATA.whiskers.forEach(function (w) {
+      }
+      (DATA.whiskers || []).forEach(function (w) {
         var side = w[0] < 0 ? -1 : 1;
         var facing = sub(rot([w[0] + side * 0.8, w[1], w[2] + 0.5]), rot(w));
         if (dot(norm(facing), [0, 0, 1]) < -0.2) return;

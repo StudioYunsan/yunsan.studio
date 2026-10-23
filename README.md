@@ -6,7 +6,7 @@
 * **Architecture:** Static HTML5 / Vanilla JS — no build step
 * **Styling:** Plain CSS (`styles.css`), palette sampled from the Yunsan cat (warm void `#0c0a09`, amber `#f0a53a`)
 * **Background cat:** `bg3d.js` — the Yunsan cat, large and faint, fixed behind the site. Each `<section data-figure="cat x y scale yaw">` sets its pose. It watches the cursor, nods while you scroll, blinks, bristles on hover, ripples on clicks and typing
-* **3D cat:** `cat-mesh.js` is generated from the two illustrations by `tools/build_cat_mesh.py` (front view → width, side view → depth, facet colours snapped to the art's palette). `cat3d.js` renders it (About viewport + background). Re-run the script after changing `assets/src/cat-front.png` / `cat-side.png`
+* **3D cat:** your Blender model `assets/src/yunsan_cat_head.blend`. Run `tools/blend_to_web.py` after editing it (`blender -b assets/src/yunsan_cat_head.blend --python tools/blend_to_web.py`): it writes `assets/cat.glb` (3D viewer in the Studio section, three.js via `cat-glb.js`) and `cat-mesh.js` (the same mesh for the lightweight canvas renderer `cat3d.js`, used by the background cat and as the fallback viewer). Facet colours are each material's Viewport Display colour; the cat faces Front view (-Y), Z up
 * **Interactions:** `main.js` (shared), `portfolio.js` (carousels, lightbox, playground), `contact.js` (brief form), `founders.js`; `cat-glb.js` swaps in `assets/cat.glb` when present
 * **Themes:** Dark and Corporate (toggle in the header, remembered per visitor); the accent shifts between the cat's tones as you scroll
 * **Content:** Supabase (`data.js`) — portfolio, playground pairs, founders and contact briefs. See [`CONTENT.md`](CONTENT.md); schema in `supabase/schema.sql`
