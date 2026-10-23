@@ -7,7 +7,7 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var catById = {};
   YS.categories.forEach(function (c) { catById[c.id] = c; });
-  var HERO_VIDEO = 'https://assets.mixkit.co/videos/preview/mixkit-ink-swirling-in-water-in-slow-motion-11855-large.mp4';
+  var HERO_VIDEO = './assets/hero-ink.mp4';
 
   function isVideo(url) { return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url || ''); }
   function thumbUrl(p) {
