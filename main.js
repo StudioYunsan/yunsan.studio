@@ -98,7 +98,7 @@
           var dx = (x - (r.left + r.width / 2)) / r.height;
           var dy = (y - (r.top + r.height / 2)) / r.height;
           var f = Math.exp(-(dx * dx) / 0.35) * Math.exp(-(dy * dy) / 0.9);
-          ch.style.transform = 'translateY(' + (-f * 18) + '%) scale(' + (1 + f * 0.42) + ') skewX(' + (-f * 12) + 'deg)';
+          ch.style.transform = 'translateY(' + (-f * 16) + '%) scale(' + (1 + f * 0.38) + ')';
           ch.classList.toggle('hot', f > 0.45);
         });
       }
@@ -227,6 +227,10 @@
       var idx = 0;
       sections.forEach(function (s, i) { if (s.getBoundingClientRect().top <= innerHeight * 0.4) idx = i; });
       var atEnd = idx >= sections.length - 1 || (innerHeight + scrollY >= document.documentElement.scrollHeight - 8);
+      document.querySelectorAll('.nav a').forEach(function (a) {
+        var h = a.getAttribute('href') || '';
+        a.classList.toggle('is-current', h.indexOf('#') > -1 && h.split('#')[1] === sections[idx].id);
+      });
       var target = atEnd ? sections[0] : sections[idx + 1];
       var key = (atEnd ? 'up:' : 'down:') + target.id;
       if (key === shown) return;

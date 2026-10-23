@@ -69,7 +69,7 @@
   var raf = 0, running = false;
 
   function resize() {
-    S.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    S.dpr = Math.min(window.devicePixelRatio || 1, 2);
     S.w = window.innerWidth; S.h = window.innerHeight;
     canvas.width = Math.round(S.w * S.dpr); canvas.height = Math.round(S.h * S.dpr);
   }
@@ -164,7 +164,6 @@
       w: S.w, h: S.h, cx: S.cx * S.w, cy: S.cy * S.h, size: Math.min(S.w, S.h) * 0.62 * S.scale,
       yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite,
       tint: { bg: col.bg, accent: a, amt: col.light ? 0.34 : 0.4, accentAmt: 0.18 },
-      edge: 'rgba(' + (a[0] | 0) + ',' + (a[1] | 0) + ',' + (a[2] | 0) + ',' + (0.1 + S.excite * 0.12) + ')',
       disp: disp
     });
   }
