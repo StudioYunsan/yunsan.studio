@@ -10,9 +10,12 @@
 * **Interactions:** `main.js` (shared), `portfolio.js` (carousels, lightbox, playground), `contact.js` (brief form), `founders.js`; `cat-glb.js` swaps in `assets/cat.glb` when present
 * **Themes:** Dark and Corporate (toggle in the header, remembered per visitor); the accent shifts between the cat's tones as you scroll
 * **Content:** Supabase (`data.js`) — portfolio, playground pairs, founders and contact briefs. See [`CONTENT.md`](CONTENT.md); schema in `supabase/schema.sql`
-* **Pages:** `index.html` (home) and `founders.html`
+* **Pages:** `index.html` (home), `founders.html` (team), `legal.html` (terms, privacy, cookies), `404.html`
+* **Scrolling:** `stack.js` — full-screen sections stack like slides; a small scroll settles on the next one. The film-reel badge bottom-right jumps to the next section
+* **Video:** the featured reel and Raw to Final read `projects` rows: `video_url` (self-hosted, plays everywhere), `youtube_id`, `preview_url` (silent loop), `raw_youtube_id` / `raw_runtime` (raw footage for Raw to Final)
 * **Smooth Scrolling:** Lenis Momentum Scroll (optional; the page works without it)
-* **Typography:** Borg (Logo / Wordmark), Playfair Display (Editorial Display), Inter (Body), JetBrains Mono (HUD)
+* **Typography:** Borg (wordmark — add `Borg.ttf` at the repo root; falls back to JetBrains Mono), Archivo (display), Inter (body), JetBrains Mono (HUD)
+* **SEO / sharing:** canonical + Open Graph tags, `assets/og-image.jpg`, favicons, `robots.txt`, `sitemap.xml`, Organization JSON-LD. Base URL is `https://yunsanstudio.vercel.app` — change it in the `<head>` of each page, `robots.txt` and `sitemap.xml` when a custom domain is added
 * **Form:** saved to Supabase `inquiries` and emailed via Web3Forms
 * **Deployment Target:** Vercel
 
@@ -34,4 +37,4 @@ This serves the project at [http://127.0.0.1:5500](http://127.0.0.1:5500) and au
 This repository is configured for zero-config deployment on [Vercel](https://vercel.com).
 * Entrypoint: `index.html`
 * Header / Caching Rules: `vercel.json`
-* Import this private repo in Vercel → every push to `main` deploys; every branch gets a preview URL.
+* The Vercel project `yunsan.studio` is linked to `github.com/StudioYunsan/yunsan.studio` → every push to `main` deploys to https://yunsanstudio.vercel.app; other branches get a preview URL (login-protected).
