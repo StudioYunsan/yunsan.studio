@@ -52,8 +52,10 @@
   };
 
   /* ---------- go to a section / element ---------- */
+  var navUntil = 0;   // while a jump is in flight, the idle-snap stays out of the way
   function scrollToY(y, dur) {
     y = Math.max(0, Math.round(y));
+    navUntil = performance.now() + ((dur || 1.3) * 1000) + (YS.lenis ? 300 : 1400);
     if (YS.lenis) YS.lenis.scrollTo(y, { duration: dur || 1.3, easing: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } });
     else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
   }
@@ -139,7 +141,7 @@
   window.addEventListener('touchstart', function () { lastInput = 'touch'; }, { passive: true });
   window.addEventListener('keydown', function (e) { if (/^(Arrow|Page|Home|End| )/.test(e.key)) lastInput = 'key'; });
   function snap() {
-    if (reduced || lastInput === 'touch' || snapping) return;
+    if (reduced || lastInput === 'touch' || snapping || performance.now() < navUntil) return;
     if (root.classList.contains('modal-open') || root.classList.contains('menu-open')) return;
     var ae = document.activeElement;
     if (ae && ae.closest && ae.closest('form')) return;

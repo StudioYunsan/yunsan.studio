@@ -231,6 +231,11 @@
         '<button class="lb-close" type="button" data-close>Close ✕</button>' +
       '</div>';
     if (!lb.open) { lb.showModal(); document.documentElement.classList.add('modal-open'); }
+    // always start at the top with focus on Close (otherwise the browser focuses the video and scrolls to it)
+    lb.scrollTop = 0;
+    var closeBtn = lb.querySelector('.lb-close');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+    requestAnimationFrame(function () { lb.scrollTop = 0; });
     if (YS.lenis) YS.lenis.stop();
   }
 
@@ -328,20 +333,197 @@
       return b;
     }
 
+    /* ---- synced playback --------------------------------------------------------------
+       Raw (left) and final (right) only start together, once BOTH can play. If either one
+       stalls, the other pauses until it catches up. Raw comes from a self-hosted clip when
+       there is one, otherwise from YouTube (muted, no controls). Nothing loads until the
+       slider scrolls into view. If the raw cannot load, both sides stay on still frames.   */
+    var badge = document.createElement('span');
+    badge.className = 'sync-badge mono';
+    badge.setAttribute('aria-live', 'polite');
+    box.appendChild(badge);
+    function setState(st, msg) { box.dataset.sync = st; badge.textContent = msg || ''; }
+
+    var ytApi = null;
+    function loadYT() {
+      if (ytApi) return ytApi;
+      ytApi = new Promise(function (resolve, reject) {
+        if (window.YT && window.YT.Player) { resolve(window.YT); return; }
+        var prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () { if (prev) prev(); resolve(window.YT); };
+        var s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+        s.onerror = function () { ytApi = null; reject(new Error('YouTube API unavailable')); };
+        document.head.appendChild(s);
+      });
+      return ytApi;
+    }
+
+    var sync = null, boxVisible = false;
+    function teardown() {
+      if (!sync) return;
+      sync.dead = true;
+      clearTimeout(sync.timer);
+      if (sync.player && sync.player.destroy) { try { sync.player.destroy(); } catch (e) {} }
+      if (sync.fin) sync.fin.pause();
+      if (sync.rawVid) sync.rawVid.pause();
+      sync = null;
+      box.classList.remove('raw-live');
+      setState('');
+    }
+    function silentVideo(url, poster) {
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      if (poster) v.poster = poster;
+      v.dataset.src = url;
+      return v;
+    }
+
+    function setupMedia(pr) {
+      teardown();
+      var finUrl = isVideo(pr.after) ? pr.after : '';
+      var rawUrl = isVideo(pr.before) ? pr.before : '';
+      var useYt = !rawUrl && pr.beforeYt && finUrl && !reduced;
+
+      // simple cases: demo / stills only / reduced motion — no syncing needed
+      if (pr.demo || !finUrl || (!rawUrl && !useYt)) {
+        var a0 = mediaEl(pr.after, pr.poster), b0 = mediaEl(pr.before, '');
+        if (a0.tagName === 'VIDEO' && !pr.demo) { a0.autoplay = false; a0.removeAttribute('autoplay'); }
+        after.appendChild(a0); before.appendChild(b0);
+        if (a0.tagName === 'VIDEO' && b0.tagName === 'VIDEO') a0.addEventListener('timeupdate', function () { if (Math.abs(b0.currentTime - a0.currentTime) > 0.15) b0.currentTime = a0.currentTime; });
+        return;
+      }
+
+      var s = sync = { fin: silentVideo(finUrl, pr.poster), rawVid: null, player: null, rawOK: false, finOK: false, started: false, begun: false, dead: false, timer: 0 };
+      after.appendChild(s.fin);
+      // the raw side always shows a still first, so it is never blank
+      var still = mediaEl(pr.beforeYt ? yt(pr.beforeYt) : (pr.p && pr.p.raw_thumbnail_url) || '', '');
+      if (still.tagName === 'IMG' && still.getAttribute('src')) before.appendChild(still);
+      if (rawUrl) { s.rawVid = silentVideo(rawUrl, ''); s.rawVid.className = 'raw-clip'; before.appendChild(s.rawVid); }
+      var holder = null;
+      if (useYt) { holder = document.createElement('div'); holder.className = 'yt-wrap'; holder.innerHTML = '<div></div>'; before.appendChild(holder); }
+      setState('idle', '');
+
+      function playBoth() {
+        if (s.dead || !boxVisible) return;
+        if (s.player) s.player.playVideo();
+        if (s.rawVid) s.rawVid.play().catch(function () {});
+        s.fin.play().catch(function () {});
+      }
+      function pauseBoth() {
+        if (s.player && s.player.pauseVideo) s.player.pauseVideo();
+        if (s.rawVid) s.rawVid.pause();
+        s.fin.pause();
+      }
+      function go() {
+        if (s.dead || s.started || !s.rawOK || !s.finOK || !boxVisible) return;
+        s.started = true;
+        clearTimeout(s.timer);
+        s.fin.currentTime = 0;
+        if (s.player) s.player.seekTo(0, true);
+        if (s.rawVid) s.rawVid.currentTime = 0;
+        box.classList.add('raw-live');
+        setState('live', '');
+        playBoth();
+      }
+      function fail() {
+        if (s.dead || s.started) return;
+        clearTimeout(s.timer);
+        if (s.player && s.player.destroy) { try { s.player.destroy(); } catch (e) {} s.player = null; }
+        pauseBoth();
+        box.classList.remove('raw-live');
+        setState('stills', 'Raw footage plays on YouTube — use “Watch raw”');
+      }
+
+      // final side
+      s.fin.addEventListener('canplay', function () { if (!s.finOK) { s.finOK = true; go(); } });
+      s.fin.addEventListener('waiting', function () { if (!s.started) return; if (s.player) s.player.pauseVideo(); if (s.rawVid) s.rawVid.pause(); setState('buffering', 'Buffering…'); });
+      s.fin.addEventListener('playing', function () { if (!s.started) return; if (s.player && boxVisible) s.player.playVideo(); if (s.rawVid && boxVisible) s.rawVid.play().catch(function () {}); setState('live', ''); });
+      s.fin.addEventListener('error', fail);
+
+      // self-hosted raw side
+      if (s.rawVid) {
+        s.rawVid.addEventListener('canplay', function () { if (!s.rawOK) { s.rawOK = true; go(); } });
+        s.rawVid.addEventListener('waiting', function () { if (s.started) { s.fin.pause(); setState('buffering', 'Buffering…'); } });
+        s.rawVid.addEventListener('playing', function () { if (s.started && boxVisible) { s.fin.play().catch(function () {}); setState('live', ''); } });
+        s.rawVid.addEventListener('error', fail);
+      }
+
+      s.begin = function () {
+        if (s.begun || s.dead) return;
+        s.begun = true;
+        setState('loading', 'Loading raw + final…');
+        s.timer = setTimeout(fail, 15000);
+        s.fin.src = s.fin.dataset.src; s.fin.preload = 'auto'; s.fin.load();
+        if (s.rawVid) { s.rawVid.src = s.rawVid.dataset.src; s.rawVid.preload = 'auto'; s.rawVid.load(); }
+        if (holder) {
+          loadYT().then(function (YT) {
+            if (s.dead) return;
+            s.player = new YT.Player(holder.firstChild, {
+              host: 'https://www.youtube-nocookie.com',
+              videoId: pr.beforeYt,
+              playerVars: { autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: pr.beforeYt, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
+              events: {
+                onReady: function (e) { if (s.dead) return; e.target.mute(); e.target.playVideo(); },
+                onStateChange: function (e) {
+                  if (s.dead) return;
+                  var YS_ = window.YT.PlayerState;
+                  if (e.data === YS_.PLAYING) {
+                    if (!s.rawOK) { s.rawOK = true; if (!s.started) e.target.pauseVideo(); go(); return; }
+                    if (s.started && boxVisible && s.fin.paused) s.fin.play().catch(function () {});
+                    if (s.started) setState('live', '');
+                  } else if (e.data === YS_.BUFFERING && s.started) {
+                    s.fin.pause(); setState('buffering', 'Buffering…');
+                  } else if (e.data === YS_.ENDED) {
+                    e.target.seekTo(0, true); e.target.playVideo();
+                  }
+                },
+                onError: fail
+              }
+            });
+          }).catch(fail);
+        }
+      };
+      if (boxVisible) s.begin();
+    }
+
+    // load and play only while the Playground is the section on screen. (Sections are stacked
+    // and stay pinned underneath later ones, so IntersectionObserver would call them "visible".)
+    var host = box.closest('main > section');
+    function onVisChange() {
+      if (!sync) return;
+      if (boxVisible) { if (!sync.begun) sync.begin(); else if (sync.started) { if (sync.player) sync.player.playVideo(); if (sync.rawVid) sync.rawVid.play().catch(function () {}); sync.fin.play().catch(function () {}); } }
+      else if (sync.started) { if (sync.player && sync.player.pauseVideo) sync.player.pauseVideo(); if (sync.rawVid) sync.rawVid.pause(); sync.fin.pause(); }
+    }
+    function checkVis() {
+      var vis;
+      if (YS.sections && YS.currentIndex && host) {
+        var r = box.getBoundingClientRect();
+        vis = YS.sections[YS.currentIndex()] === host && r.bottom > 0 && r.top < innerHeight;
+      } else {
+        var rr = box.getBoundingClientRect();
+        vis = rr.bottom > 0 && rr.top < innerHeight;
+      }
+      if (vis !== boxVisible) { boxVisible = vis; onVisChange(); }
+    }
+    var visRaf = 0;
+    window.addEventListener('scroll', function () { if (!visRaf) visRaf = requestAnimationFrame(function () { visRaf = 0; checkVis(); }); }, { passive: true });
+    window.addEventListener('resize', checkVis);
+    setTimeout(checkVis, 0);
+    document.addEventListener('visibilitychange', function () {
+      if (!sync || !sync.started) return;
+      if (document.hidden) { if (sync.player && sync.player.pauseVideo) sync.player.pauseVideo(); if (sync.rawVid) sync.rawVid.pause(); sync.fin.pause(); }
+      else if (boxVisible) { if (sync.player) sync.player.playVideo(); if (sync.rawVid) sync.rawVid.play().catch(function () {}); sync.fin.play().catch(function () {}); }
+    });
+
     var cur = 0;
     function show(i, scrollStrip) {
       cur = (i + pairs.length) % pairs.length;
       var pr = pairs[cur], p = pr.p;
       before.innerHTML = ''; after.innerHTML = '';
       before.classList.toggle('demo', pr.demo); after.classList.toggle('demo', pr.demo);
-      var a = mediaEl(pr.after, pr.poster), b = mediaEl(pr.before, '');
-      after.appendChild(a); before.appendChild(b);
-      // Raw only on YouTube: show a still frame (YouTube embeds can be switched off or blocked); the button opens YouTube
-      if (a.tagName === 'VIDEO' && b.tagName === 'VIDEO') {
-        a.addEventListener('timeupdate', function () {
-          if (Math.abs(b.currentTime - a.currentTime) > 0.15) b.currentTime = a.currentTime;
-        });
-      }
+      setupMedia(pr);
       document.getElementById('cmp-l').textContent = pr.l;
       document.getElementById('cmp-r').textContent = pr.r;
       kicker.textContent = (pr.cat ? pr.cat + ' · ' : '') + 'Transformation ' + String(cur + 1).padStart(2, '0');
