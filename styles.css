@@ -1167,3 +1167,8 @@ main > section[data-scheme]::after {
 .pthumb:hover, .pthumb[aria-current="true"] { opacity: 1; color: var(--text); }
 .pthumb:hover .pt-img { transform: translateY(-3px); }
 .pthumb[aria-current="true"] .pt-img { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+.still-fallback { position: absolute; inset: 0; display: grid; place-content: center; justify-items: start; gap: 8px; padding: 0 8%; background: repeating-linear-gradient(135deg, #1b1a1d 0 14px, #161518 14px 28px); color: #cfc8bf; }
+.still-fallback span { font-family: var(--display); font-weight: 800; font-stretch: 72%; text-transform: uppercase; font-size: clamp(1.8rem, 5vw, 4rem); line-height: 1; }
+.still-fallback small { color: #8f877e; letter-spacing: .1em; text-transform: uppercase; font-size: .72rem; }
+.pthumb { flex-basis: clamp(160px, 18vw, 230px); }

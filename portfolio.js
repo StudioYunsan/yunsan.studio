@@ -190,11 +190,11 @@
   var current = -1;
 
   function mediaHTML(p) {
+    if (p.video_url) return '<video src="' + esc(p.video_url) + '" controls autoplay playsinline></video>';
     if (p.youtube_id) {
       return '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(p.youtube_id) +
         '?autoplay=1&rel=0&modestbranding=1" title="' + esc(p.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
     }
-    if (p.video_url) return '<video src="' + esc(p.video_url) + '" controls autoplay playsinline></video>';
     var t = thumbUrl(p);
     return (t ? '<img src="' + esc(t) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : posterHTML(p)) +
       '<span class="lb-soon mono">Video coming soon</span>';
@@ -219,6 +219,7 @@
           (facts ? '<dl class="lb-facts mono">' + facts + '</dl>' : '') +
           (p.services && p.services.length ? '<div class="tags mono">' + p.services.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
           (p.result ? '<p class="card-result">' + esc(p.result) + '</p>' : '') +
+          (p.youtube_id ? '<a class="more-link mono" href="https://www.youtube.com/watch?v=' + encodeURIComponent(p.youtube_id) + '" target="_blank" rel="noopener noreferrer">Watch on YouTube <span class="arrow" aria-hidden="true">↗</span></a>' : '') +
           '<a class="more-link mono" href="#contact" data-close>Start something similar <span class="arrow" aria-hidden="true">→</span></a>' +
         '</div>' +
       '</div>' +
@@ -306,7 +307,14 @@
         });
       } else {
         el = document.createElement('img');
-        el.alt = ''; ytFallback(el); el.src = url;
+        el.alt = ''; ytFallback(el);
+        el.addEventListener('error', function () {
+          var ph = document.createElement('div');
+          ph.className = 'still-fallback';
+          ph.innerHTML = '<span>Raw footage</span><small class="mono">Unedited, as received</small>';
+          if (el.parentNode) el.replaceWith(ph);
+        });
+        el.src = url;
       }
       return el;
     }
@@ -358,8 +366,9 @@
       b.addEventListener('click', function () { show(i, true); });
       tabs.appendChild(b);
     });
-    tabs.hidden = pairs.length < 2;
-    nav.hidden = pairs.length < 2;
+    var real = !pairs[0].demo;
+    tabs.hidden = !real;
+    nav.hidden = !real;
     nav.addEventListener('click', function (e) { var s = e.target.closest('[data-pstep]'); if (s) show(cur + Number(s.getAttribute('data-pstep')), true); });
     show(0);
 
