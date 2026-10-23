@@ -277,6 +277,7 @@
       return {
         p: p, label: p.title, cat: cat.label || '',
         before: p.before_url || p.raw_thumbnail_url || yt(p.raw_youtube_id),
+        beforeYt: !p.before_url && p.raw_youtube_id ? p.raw_youtube_id : '',
         after: p.after_url || p.preview_url || p.thumbnail_url || yt(p.youtube_id),
         poster: p.thumbnail_url || (p.youtube_id ? yt(p.youtube_id) : ''),
         thumb: p.thumbnail_url || (p.youtube_id ? yt(p.youtube_id) : ''),
@@ -335,6 +336,19 @@
       before.classList.toggle('demo', pr.demo); after.classList.toggle('demo', pr.demo);
       var a = mediaEl(pr.after, pr.poster), b = mediaEl(pr.before, '');
       after.appendChild(a); before.appendChild(b);
+      // Raw only on YouTube: once its still loads (so YouTube is reachable) play the raw upload, muted and looping, under the slider
+      if (pr.beforeYt && !reduced && b.tagName === 'IMG') {
+        var mine = cur;
+        b.addEventListener('load', function () {
+          if (mine !== cur || before.querySelector('iframe')) return;
+          var id = encodeURIComponent(pr.beforeYt);
+          var f = document.createElement('iframe');
+          f.className = 'yt-loop'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = 'Raw footage';
+          f.allow = 'autoplay; encrypted-media';
+          f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + id + '&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1';
+          before.appendChild(f);
+        }, { once: true });
+      }
       if (a.tagName === 'VIDEO' && b.tagName === 'VIDEO') {
         a.addEventListener('timeupdate', function () {
           if (Math.abs(b.currentTime - a.currentTime) > 0.15) b.currentTime = a.currentTime;
