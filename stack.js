@@ -115,10 +115,13 @@
       if (r.top <= vh * 0.5 && r.bottom >= vh * 0.5) { tone = cats[c].getAttribute('data-tone'); break; }
     }
     if (tone && root.getAttribute('data-tone') !== tone) root.setAttribute('data-tone', tone);
-    if (steps) {
-      var sp = reduced ? 1 : progressIn(steps);
+    if (steps) {      // the rail fills to the line at 65% of the screen; each step lights as it reaches it
+      var sHost = steps.closest('main > section'), si = secs.indexOf(sHost);
+      var sTop = (si > -1 ? tops[si] : 0) + steps.offsetTop, sH = steps.offsetHeight || 1;
+      var line = scrollY + vh * 0.65 - sTop;
+      var sp = reduced ? 1 : Math.max(0, Math.min(1, line / sH));
       steps.style.setProperty('--p', sp.toFixed(3));
-      for (var k = 0; k < stepItems.length; k++) stepItems[k].classList.toggle('lit', sp >= (k + 0.4) / stepItems.length);
+      for (var k = 0; k < stepItems.length; k++) stepItems[k].classList.toggle('lit', reduced || line >= stepItems[k].offsetTop + 30);
     }
     if (scrubWords.length) {
       var wp = reduced ? 1 : Math.min(1, progressIn(scrub) * 1.15);
@@ -158,15 +161,17 @@
   var feel = document.getElementById('feel');
   if (feel && !reduced) {
     var words = feel.children, at = 0;
-    var delay = root.classList.contains('leader-on') ? 4200 : 2800;
-    setTimeout(function cycle() {
+    var startFeel = function () { setTimeout(cycle, 2900); };
+    function cycle() {
       var cur = words[at], next = words[(at + 1) % words.length];
       cur.classList.remove('on'); cur.classList.add('out');
       next.classList.remove('out'); next.classList.add('on');
+      feel.classList.remove('cut'); void feel.offsetWidth; feel.classList.add('cut');
       setTimeout(function () { cur.classList.remove('out'); }, 800);
       at = (at + 1) % words.length;
-      setTimeout(cycle, at === 0 ? 3600 : 2200);
-    }, delay);
+      setTimeout(cycle, at === 0 ? 3600 : 2300);
+    }
+    if (root.classList.contains('ready')) startFeel(); else document.addEventListener('ys:ready', startFeel, { once: true });
   }
 
   /* ---------- services ticker (speeds up with scrolling) ---------- */

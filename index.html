@@ -27,8 +27,12 @@
       try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
       try {
         var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!calm && !sessionStorage.getItem('ys-intro')) { d.classList.add('leader-on'); sessionStorage.setItem('ys-intro', '1'); }
-      } catch (e) {}
+        if (calm) d.classList.add('ready');
+        else {
+          d.classList.add('loading');
+          try { if (sessionStorage.getItem('ys-intro')) d.classList.add('quick'); sessionStorage.setItem('ys-intro', '1'); } catch (e) {}
+        }
+      } catch (e) { d.classList.add('ready'); }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,10 +43,52 @@
 </head>
 <body>
 
-  <div class="leader" aria-hidden="true">
-    <div class="leader-ring"><div class="leader-num"><span>3</span><span>2</span><span>1</span></div></div>
-    <p class="leader-cap">Yunsan Studio — Rolling</p>
+  <!-- loading screen: an edit "rendering" while the page loads -->
+  <div class="loader" aria-hidden="true">
+    <div class="ld-top mono"><span><i class="ld-rec"></i>Yunsan Studio</span><span id="ld-tc">00:00:00:00</span></div>
+    <div class="ld-mark"><span class="ld-word" data-text="YUNSAN.">YUNSAN.</span><i class="ld-head"></i></div>
+    <div class="ld-bottom">
+      <div class="ld-bar"><i></i></div>
+      <div class="ld-foot mono"><span id="ld-status">Importing footage</span><span id="ld-pct">000%</span></div>
+    </div>
   </div>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      if (!d.classList.contains('loading')) return;
+      var L = document.querySelector('.loader'), pct = document.getElementById('ld-pct'),
+          st = document.getElementById('ld-status'), tc = document.getElementById('ld-tc');
+      var minT = d.classList.contains('quick') ? 750 : 2000, t0 = performance.now(), target = 0.12, shown = 0, finished = false;
+      var stages = [[0, 'Importing footage'], [0.28, 'Syncing audio'], [0.52, 'Colour grading'], [0.78, 'Rendering'], [0.995, 'Ready']];
+      function bump(v) { if (v > target) target = v; }
+      document.addEventListener('DOMContentLoaded', function () { bump(0.45); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { bump(0.7); }); else bump(0.7);
+      window.addEventListener('load', function () { bump(1); });
+      setTimeout(function () { bump(1); }, 4200);           // never hold a visitor longer than this
+      function p2(n) { return (n < 10 ? '0' : '') + n; }
+      function frame(now) {
+        if (finished) return;
+        var el = now - t0, ramp = Math.min(1, el / minT);
+        ramp = 1 - Math.pow(1 - ramp, 2);
+        shown += (Math.min(target, ramp) - shown) * 0.14;
+        if (target >= 1 && el >= minT && shown > 0.985) shown = 1;
+        L.style.setProperty('--p', (shown * 100).toFixed(2) + '%');
+        pct.textContent = ('00' + Math.round(shown * 100)).slice(-3) + '%';
+        for (var i = stages.length - 1; i >= 0; i--) if (shown >= stages[i][0]) { if (st.textContent !== stages[i][1]) st.textContent = stages[i][1]; break; }
+        var f = Math.floor(el / (1000 / 24)); tc.textContent = '00:00:' + p2(Math.floor(f / 24) % 60) + ':' + p2(f % 24);
+        if (shown >= 1) {
+          finished = true;
+          L.classList.add('done');
+          d.classList.add('ready');
+          document.dispatchEvent(new Event('ys:ready'));
+          setTimeout(function () { d.classList.remove('loading'); }, 1100);
+          return;
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
 
   <div class="cursor" aria-hidden="true"></div>
   <div class="cursor-dot" aria-hidden="true"></div>
@@ -52,12 +98,12 @@
     <a href="#top" class="logo" data-split aria-label="Yunsan Studio, back to top">YUNSAN.</a>
     <div class="header-right">
       <nav class="nav mono" aria-label="Main">
-        <a class="roll" href="#work"><span data-text="Work">Work</span></a>
-        <a class="roll" href="#process"><span data-text="Process">Process</span></a>
-        <a class="roll" href="#playground"><span data-text="Playground">Playground</span></a>
-        <a class="roll" href="#about"><span data-text="Studio">Studio</span></a>
-        <a class="roll" href="founders.html"><span data-text="Team">Team</span></a>
-        <a class="roll" href="#contact"><span data-text="Contact">Contact</span></a>
+        <a href="#work"><span class="nl"><span data-text="Work">Work</span></span></a>
+        <a href="#process"><span class="nl"><span data-text="Process">Process</span></span></a>
+        <a href="#playground"><span class="nl"><span data-text="Playground">Playground</span></span></a>
+        <a href="#about"><span class="nl"><span data-text="Studio">Studio</span></span></a>
+        <a href="founders.html"><span class="nl"><span data-text="Team">Team</span></span></a>
+        <a href="#contact"><span class="nl"><span data-text="Contact">Contact</span></span></a>
       </nav>
       <button class="theme-switch mono" type="button" data-theme-toggle aria-label="Switch between dark and corporate theme"><span class="t-dark">Dark</span><span class="t-corp">Corporate</span></button>
       <button class="menu-btn mono roll" type="button" aria-expanded="false" aria-controls="mobile-menu"><span data-text="Close">Menu</span></button>
@@ -113,17 +159,127 @@
     </section>
 
     <!-- PROCESS -->
-    <section class="section" id="process" data-scheme="midnight" data-title="Process" data-tone="amber" data-figure="cat 0.9 0.22 0.6 -0.6">
-      <p class="label mono" data-reveal>How we work</p>
-      <h2 class="sec-title" data-wave data-reveal>Brief to <em>final cut.</em></h2>
-      <p class="lead" data-reveal>A clear, simple process. You always know what happens next and when.</p>
+    <section class="section process" id="process" data-scheme="midnight" data-title="Process" data-tone="amber" data-figure="cat 0.9 0.22 0.6 -0.6">
+      <div class="proc-head">
+        <div>
+          <p class="label mono" data-reveal>How we work together</p>
+          <h2 class="sec-title" data-wave data-reveal>Brief to <em>final cut.</em></h2>
+        </div>
+        <p class="lead" data-reveal>No account managers, no ticket queues. You talk to the two people editing your video, from the first message to the final export. Here is exactly what happens.</p>
+      </div>
+
       <ol class="steps" id="steps">
-        <li class="step"><span class="num mono">01</span><h3>Brief</h3><p>Tell us about the project with the form below or by email. Links to footage and references help.</p></li>
-        <li class="step"><span class="num mono">02</span><h3>Intro call</h3><p>A short call to agree goals, format, style and timeline.</p></li>
-        <li class="step"><span class="num mono">03</span><h3>Proposal</h3><p>A written scope with deliverables, review rounds, schedule and price.</p></li>
-        <li class="step"><span class="num mono">04</span><h3>Edit &amp; review</h3><p>A first cut, then structured feedback rounds until it is right.</p></li>
-        <li class="step"><span class="num mono">05</span><h3>Delivery</h3><p>Final exports in every format and aspect ratio you need.</p></li>
+        <li class="step">
+          <div class="step-text">
+            <span class="num mono">01 · Day 0</span>
+            <h3>Say hello</h3>
+            <p>Send a brief with the form, an email or a DM. A few lines is enough: what you are making, links to your channel or footage, and when you need it.</p>
+            <p class="step-note mono">We read every brief ourselves and reply personally.</p>
+          </div>
+          <div class="viz viz-chat" aria-hidden="true">
+            <div class="bubble you"><b>You</b>Hey! I run a gaming channel. Looking for an editor for 2 long videos a week. Footage is on Drive.</div>
+            <div class="bubble us"><img src="./assets/yuna.webp" alt=""><span><b>Yuna · Yunsan Studio</b>Hi! Loved your last upload. Can we jump on a quick call this week?</span></div>
+            <div class="typing"><i></i><i></i><i></i></div>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-text">
+            <span class="num mono">02 · Day 1–2</span>
+            <h3>Meet the editors</h3>
+            <p>A free 20–30 minute call on whatever you already use. We talk about your audience, style, references and goals, and you meet the people who will actually cut your video.</p>
+            <div class="chips mono"><span>Zoom</span><span>Google Meet</span><span>Discord</span><span>Slack huddle</span><span>WhatsApp</span><span>Email only</span></div>
+          </div>
+          <div class="viz viz-call" aria-hidden="true">
+            <div class="call-bar mono"><span><i class="live"></i>Intro call</span><span class="call-time">00:12:48</span></div>
+            <div class="tiles">
+              <div class="tile"><img src="./assets/yuna.webp" alt=""><span class="mono">Yuna</span></div>
+              <div class="tile"><img src="./assets/insaan.webp" alt=""><span class="mono">Insaan</span></div>
+              <div class="tile you"><b>You</b><span class="mono">You</span><i class="wave"><em></em><em></em><em></em><em></em></i></div>
+            </div>
+            <div class="call-ctrl"><span></span><span></span><span class="end"></span></div>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-text">
+            <span class="num mono">03 · Day 2–3</span>
+            <h3>A clear proposal</h3>
+            <p>A short written plan: deliverables, number of review rounds, schedule and a fixed price. No hidden fees. Ask questions, change anything, then accept it with one click.</p>
+          </div>
+          <div class="viz viz-doc" aria-hidden="true">
+            <div class="doc-head"><span class="mono">Proposal · YS-0142</span><span class="mono doc-status">Ready to sign</span></div>
+            <dl>
+              <div><dt>Scope</dt><dd>8 long-form edits / month</dd></div>
+              <div><dt>Includes</dt><dd>Captions, SFX, colour, thumbnails</dd></div>
+              <div><dt>Reviews</dt><dd>2 rounds per video</dd></div>
+              <div><dt>Turnaround</dt><dd>72 hours per video</dd></div>
+            </dl>
+            <div class="doc-foot"><span class="price">Fixed price</span><span class="accept">Accept proposal <b>✓</b></span></div>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-text">
+            <span class="num mono">04 · Kick-off</span>
+            <h3>Pay your way</h3>
+            <p>A deposit books your slot and the balance is due on delivery, or monthly for retainers. Pay with whatever is easiest for you, wherever you are.</p>
+            <p class="step-note mono">Invoices with every payment. Details are always in your proposal.</p>
+          </div>
+          <div class="viz viz-pay" aria-hidden="true">
+            <div class="pay-card"><span class="mono">Invoice · Deposit</span><b>Paid</b><i class="tick">✓</i></div>
+            <div class="pay-grid mono">
+              <span>Visa</span><span>Mastercard</span><span>Amex</span><span>UPI</span><span>PayPal</span><span>Bank transfer</span>
+              <span class="crypto">USDT</span><span class="crypto">USDC</span><span class="crypto">BTC</span><span class="crypto">ETH</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-text">
+            <span class="num mono">05 · Edit &amp; review</span>
+            <h3>Watch it come together</h3>
+            <p>You get a first cut, then leave notes right on the timestamps. We share a private Slack or Discord channel so quick questions get quick answers, and you always know where your video is.</p>
+          </div>
+          <div class="viz viz-edit" aria-hidden="true">
+            <div class="tracks">
+              <div class="track-row"><span class="mono">V2</span><i style="--l:8%;--w:18%"></i><i style="--l:44%;--w:12%"></i><i style="--l:70%;--w:20%"></i></div>
+              <div class="track-row"><span class="mono">V1</span><i style="--l:0%;--w:34%"></i><i style="--l:35%;--w:28%"></i><i style="--l:64%;--w:36%"></i></div>
+              <div class="track-row a"><span class="mono">A1</span><i style="--l:0%;--w:100%"></i></div>
+              <b class="playhead"></b>
+            </div>
+            <div class="note"><span class="mono">00:42</span>Can we hold this reaction a beat longer?<em class="mono">Resolved ✓</em></div>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-text">
+            <span class="num mono">06 · Delivery</span>
+            <h3>Final cut, every format</h3>
+            <p>Exports ready to upload, in every aspect ratio you need, plus thumbnails and project files on request. Need a tweak after launch? Message us. Most clients stay on for the next one.</p>
+          </div>
+          <div class="viz viz-export" aria-hidden="true">
+            <ul class="mono">
+              <li><span>Master · 16:9 · 4K</span><b>✓</b></li>
+              <li><span>Shorts · 9:16</span><b>✓</b></li>
+              <li><span>Square · 1:1</span><b>✓</b></li>
+              <li><span>Thumbnails · 3 options</span><b>✓</b></li>
+            </ul>
+            <div class="export-bar"><i></i><span class="mono">Exported · ready to upload</span></div>
+          </div>
+        </li>
       </ol>
+
+      <div class="proc-cta" data-reveal>
+        <div>
+          <h3>Start with a hello.</h3>
+          <p>Tell us about your project. The first call is free and there is no obligation.</p>
+        </div>
+        <div class="proc-actions">
+          <a class="send" href="#contact">Send a brief <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="watch" href="mailto:studio.yunsan@gmail.com?subject=Intro%20call"><i aria-hidden="true">✉</i><span>Email us<small class="mono">studio.yunsan@gmail.com</small></span></a>
+        </div>
+      </div>
     </section>
 
     <!-- PLAYGROUND -->
@@ -263,12 +419,11 @@
   </main>
 
   <a class="next-tile" id="next-tile" href="#work" aria-label="Scroll to the next section">
-    <svg class="nt-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="nt-circle" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#nt-circle" class="nt-path" textLength="257" lengthAdjust="spacing">Next · Work · 02/06 · Next · Work · 02/06 ·</textPath></text></svg>
-    <span class="nt-core" aria-hidden="true">
-      <svg class="nt-reel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="31" class="rim"/><g class="holes"><circle cx="65.00" cy="50.00" r="5.2"/><circle cx="54.64" cy="64.27" r="5.2"/><circle cx="37.87" cy="58.82" r="5.2"/><circle cx="37.86" cy="41.18" r="5.2"/><circle cx="54.63" cy="35.73" r="5.2"/></g><circle cx="50" cy="50" r="4.2" class="hub"/></svg>
-      <span class="nt-arrow"><i>↓</i></span>
+    <span class="nt-card" aria-hidden="true">
+      <span class="nt-top mono"><span class="nt-kicker">Next</span><span class="nt-count">02/06</span></span>
+      <span class="nt-name"><span>Work</span></span>
     </span>
-    <span class="nt-sr"><span class="nt-kicker">Next</span> <span class="nt-count">02/06</span> <span class="nt-name"><span>Work</span></span></span>
+    <span class="nt-btn" aria-hidden="true"><span class="nt-arrow"><i>↓</i><i>↓</i></span></span>
   </a>
 
   <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title"></dialog>

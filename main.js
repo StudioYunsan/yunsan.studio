@@ -129,6 +129,11 @@
           glow.style.setProperty('--gx', gx + 'px');
           glow.style.setProperty('--gy', gy + 'px');
         }
+        if (finePointer && !reduced) {      // the two title lines drift apart slightly with the cursor
+          var mx = (pointer.x / innerWidth - 0.5), my = (pointer.y / innerHeight - 0.5);
+          hero.style.setProperty('--mx', mx.toFixed(3));
+          hero.style.setProperty('--my', my.toFixed(3));
+        }
         if (tc && now - lastTc > 40) {
           lastTc = now;
           // the page is a 60-second reel: scrolling moves the playhead
@@ -252,9 +257,15 @@
     var tileRaf = 0;
     window.addEventListener('scroll', function () {
       cancelAnimationFrame(tileRaf);
-      tileRaf = requestAnimationFrame(function () { updateTile(); if (!reduced) tile.style.setProperty('--roll', (scrollY * 0.18).toFixed(1) + 'deg'); });
+      tileRaf = requestAnimationFrame(function () { updateTile(); liftTile(); });
     }, { passive: true });
-    window.addEventListener('resize', updateTile);
+    var footer = document.querySelector('.site-footer');
+    function liftTile() {     // rise above the footer instead of covering its links
+      var lift = footer ? Math.max(0, innerHeight - footer.getBoundingClientRect().top) : 0;
+      tile.style.setProperty('--lift', Math.round(lift) + 'px');
+    }
+    window.addEventListener('resize', function () { updateTile(); liftTile(); });
+    liftTile();
     updateTile();
     tile.addEventListener('click', function (e) {
       var target = document.querySelector(tile.getAttribute('href'));
