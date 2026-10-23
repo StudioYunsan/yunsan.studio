@@ -2,6 +2,9 @@
 
 This repo is set up so design work happens in Claude and lands here as code.
 
+Design system: **Yunsan Studio** — https://claude.ai/artifact/CscSs3whswnPDBU1xijr2W
+(private to Insaan's account; share it with Yuna from its Share menu).
+
 ## The loop
 
 1. **Design in Claude.** Ask for a Design (e.g. "mock up a 3D showreel section for the Yunsan site").
