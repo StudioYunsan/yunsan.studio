@@ -3,3 +3,8 @@ Thumbs.db
 *.log
 .vscode/
 borg.zip
+node_modules/
+
+# Blender working files (export renders/GLB to /assets instead)
+*.blend1
+*.blend@

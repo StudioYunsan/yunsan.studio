@@ -1,0 +1,14 @@
+{
+  "name": "yunsan.studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boutique post-production studio website",
+  "scripts": {
+    "dev": "live-server --port=5500",
+    "start": "live-server --port=5500",
+    "build": "echo Static site ready"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

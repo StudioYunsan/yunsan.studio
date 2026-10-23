@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-tone="ember">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team — Yunsan Studio</title>
+  <meta name="description" content="Meet the co-founders of Yunsan Studio: Yuna, Lead Editor, and Insaan, Strategy &amp; Technology.">
+  <meta name="theme-color" content="#0c0a09">
+  <link rel="canonical" href="https://yunsanstudio.vercel.app/founders">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Yunsan Studio">
+  <meta property="og:title" content="Team — Yunsan Studio">
+  <meta property="og:description" content="Meet the co-founders of Yunsan Studio: Yuna, Lead Editor, and Insaan, Strategy &amp; Technology.">
+  <meta property="og:url" content="https://yunsanstudio.vercel.app/founders">
+  <meta property="og:image" content="https://yunsanstudio.vercel.app/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Yunsan_Studio">
+  <script>
+    (function () {
+      var d = document.documentElement; d.classList.add('js');
+      try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <div class="cursor" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a href="index.html" class="logo" data-split aria-label="Yunsan Studio home">YUNSAN.</a>
+    <div class="header-right">
+      <nav class="nav mono" aria-label="Main">
+        <a class="roll" href="index.html#work"><span data-text="Work">Work</span></a>
+        <a class="roll" href="index.html#process"><span data-text="Process">Process</span></a>
+        <a class="roll" href="index.html#playground"><span data-text="Playground">Playground</span></a>
+        <a class="roll" href="index.html#about"><span data-text="Studio">Studio</span></a>
+        <a class="roll is-current" href="founders.html" aria-current="page"><span data-text="Team">Team</span></a>
+        <a class="roll" href="index.html#contact"><span data-text="Contact">Contact</span></a>
+      </nav>
+      <button class="theme-switch mono" type="button" data-theme-toggle aria-label="Switch between dark and corporate theme"><span class="t-dark">Dark</span><span class="t-corp">Corporate</span></button>
+      <button class="menu-btn mono roll" type="button" aria-expanded="false" aria-controls="mobile-menu"><span data-text="Close">Menu</span></button>
+    </div>
+  </header>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+    <a href="index.html#work" data-wave>Work</a>
+    <a href="index.html#process" data-wave>Process</a>
+    <a href="index.html#playground" data-wave>Playground</a>
+    <a href="index.html#about" data-wave>Studio</a>
+    <a href="founders.html" data-wave>Team</a>
+    <a href="index.html#contact" data-wave>Contact</a>
+  </nav>
+
+  <main>
+    <section class="page-hero" id="intro" data-scheme="warm" data-title="Team" data-tone="amber" data-figure="cat 0.8 0.46 1.0 -0.4">
+      <p class="label mono" data-reveal>Yunsan Studio · Team</p>
+      <h1 class="sec-title" data-wave data-reveal>The <em>founders.</em></h1>
+      <p class="lead" data-reveal>Yunsan Studio pairs hands-on editing craft with more than a decade of technology and startup experience. Every project is led directly by its two co-founders, from the first call to final delivery.</p>
+    </section>
+
+    <section class="section" id="founders" data-scheme="cocoa" data-title="Yuna & Insaan" data-tone="ember" data-figure="cat 0.97 0.92 0.5 -0.7" aria-label="Founders">
+      <div class="founders-grid" id="founder-list"><p class="work-empty mono">Loading…</p></div>
+    </section>
+
+    <section class="section" id="toolkit" data-scheme="teal" data-title="Toolkit" data-tone="teal" data-figure="cat 0.86 0.3 0.7 -0.5">
+      <p class="label mono" data-reveal>Shared toolkit</p>
+      <h2 class="sec-title" data-wave data-reveal>Industry-standard <em>tools.</em></h2>
+      <p class="lead" data-reveal>Both founders work across the same professional toolkit, so editing, motion, design and 3D stay in one pipeline.</p>
+      <div class="toolkit" data-reveal>
+        <span>Adobe Premiere Pro</span><span>Adobe After Effects</span><span>Adobe Photoshop</span><span>Adobe Illustrator</span><span>Clip Studio Paint</span><span>Blender</span>
+      </div>
+      <a class="more-link mono" href="index.html#process" data-reveal>See how we work <span class="arrow" aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="section contact" id="contact" data-scheme="wine" data-title="Work with us" data-tone="rose" data-figure="cat 0.86 0.4 0.7 -0.5">
+      <p class="label mono" data-reveal>Contact</p>
+      <h2 class="sec-title" data-wave data-reveal>Work <em>with us.</em></h2>
+      <p class="lead" data-reveal>Send us a short message about your project and one of the founders will reply personally.</p>
+      <a class="send" href="index.html#contact" data-reveal style="margin-top:28px;display:inline-flex">Start a conversation <span class="arrow" aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <a class="next-tile" id="next-tile" href="#founders" aria-label="Scroll to the next section">
+    <svg class="nt-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="nt-circle" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#nt-circle" class="nt-path" textLength="257" lengthAdjust="spacing">Next · Yuna &amp; Insaan · 02/04 · Next · Yuna &amp; Insaan · 02/04 ·</textPath></text></svg>
+    <span class="nt-core" aria-hidden="true">
+      <svg class="nt-reel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="31" class="rim"/><g class="holes"><circle cx="65.00" cy="50.00" r="5.2"/><circle cx="54.64" cy="64.27" r="5.2"/><circle cx="37.87" cy="58.82" r="5.2"/><circle cx="37.86" cy="41.18" r="5.2"/><circle cx="54.63" cy="35.73" r="5.2"/></g><circle cx="50" cy="50" r="4.2" class="hub"/></svg>
+      <span class="nt-arrow"><i>↓</i></span>
+    </span>
+    <span class="nt-sr"><span class="nt-kicker">Next</span> <span class="nt-count">02/04</span> <span class="nt-name"><span>Yuna &amp; Insaan</span></span></span>
+  </a>
+
+  <footer class="site-footer mono" data-scheme="warm">
+    <span>© <span id="year">2026</span> Yunsan Studio</span>
+    <nav aria-label="Footer">
+      <a class="roll" href="index.html"><span data-text="Home">Home</span></a>
+      <a class="roll" href="legal.html#terms"><span data-text="Terms">Terms</span></a>
+      <a class="roll" href="legal.html#privacy"><span data-text="Privacy">Privacy</span></a>
+      <a class="roll" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="YouTube">YouTube</span></a>
+      <a class="roll" href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="Instagram">Instagram</span></a>
+      <a class="roll" href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="X">X</span></a>
+      <a class="roll" href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer"><span data-text="LinkedIn">LinkedIn</span></a>
+    </nav>
+  </footer>
+
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js" defer></script>
+  <script src="./data.js" defer></script>
+  <script src="./cat-mesh.js" defer></script>
+  <script src="./cat3d.js" defer></script>
+  <script src="./main.js" defer></script>
+  <script src="./stack.js" defer></script>
+  <script src="./bg3d.js" defer></script>
+  <script src="./founders.js" defer></script>
+</body>
+</html>

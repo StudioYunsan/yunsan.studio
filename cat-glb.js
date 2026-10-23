@@ -1,0 +1,101 @@
+/* Yunsan Studio — your Blender cat.
+   Export from Blender: File → Export → glTF 2.0 (.glb), cat facing the Front view (Numpad 1),
+   save as assets/cat.glb. If that file exists, it replaces the procedural cat in the About
+   viewport and turns to follow the cursor the same way. If it doesn't, nothing here runs. */
+
+const MODEL_URL = './assets/cat.glb';
+const canvasEl = document.getElementById('cat');
+
+async function exists(url) {
+  try { const r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch (e) { return false; }
+}
+
+if (canvasEl && await exists(MODEL_URL)) {
+  try {
+    const THREE = await import('three');
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const gltf = await new GLTFLoader().loadAsync(MODEL_URL);
+
+    const holder = canvasEl.parentNode;
+    const gl = document.createElement('canvas');
+    gl.setAttribute('role', 'img');
+    gl.setAttribute('aria-label', canvasEl.getAttribute('aria-label') || 'Yunsan cat');
+    gl.className = 'is-live';
+    gl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    holder.insertBefore(gl, canvasEl);
+    if (window.YS && window.YS.cat) window.YS.cat.stop();
+    canvasEl.remove();
+    const file = document.getElementById('hud-file');
+    if (file) file.textContent = 'cat.glb';
+
+    const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+
+    scene.add(new THREE.HemisphereLight(0xfff1dc, 0x2a211e, 1.4));
+    const key = new THREE.DirectionalLight(0xffe2b8, 2.2);
+    key.position.set(-2, 3, 4);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xf0a53a, 1.2);
+    rim.position.set(3, 1, -2);
+    scene.add(rim);
+
+    // Centre the model and scale it to a 2-unit box so any export size works.
+    const model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const centre = box.getCenter(new THREE.Vector3());
+    model.position.sub(centre);
+    const pivot = new THREE.Group();
+    pivot.add(model);
+    pivot.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
+    scene.add(pivot);
+    camera.position.set(0, 0.1, 5.2);
+    camera.lookAt(0, 0, 0);
+
+    const mixer = gltf.animations.length ? new THREE.AnimationMixer(model) : null;
+    if (mixer) gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
+
+    function resize() {
+      const r = gl.getBoundingClientRect();
+      renderer.setSize(r.width, r.height, false);
+      camera.aspect = r.width / Math.max(1, r.height);
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(gl);
+    resize();
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let pointer = null, lastMove = -1e9, yaw = 0, pitch = 0, visible = true;
+    addEventListener('pointermove', (e) => { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
+    new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(gl);
+    const hud = document.getElementById('hud-rot');
+    const clock = new THREE.Clock();
+
+    renderer.setAnimationLoop(() => {
+      if (!visible) return;
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      let ty, tp;
+      if (!pointer || performance.now() - lastMove > 3500) {
+        ty = reduced ? 0 : Math.sin(t * 0.35) * 0.3;
+        tp = reduced ? 0 : Math.sin(t * 0.5 + 1) * 0.08;
+      } else {
+        const r = gl.getBoundingClientRect();
+        ty = 0.58 * Math.tanh(((pointer[0] - (r.left + r.width / 2)) / (innerWidth * 0.5)) * 1.7);
+        tp = 0.34 * Math.tanh(((pointer[1] - (r.top + r.height * 0.45)) / (innerHeight * 0.5)) * 1.7);
+      }
+      const k = 1 - Math.exp(-dt * 7);
+      yaw += (ty - yaw) * k;
+      pitch += (tp - pitch) * k;
+      pivot.rotation.set(pitch, yaw, -yaw * 0.16, 'YXZ');
+      if (mixer) mixer.update(dt);
+      renderer.render(scene, camera);
+      if (hud) hud.textContent = 'Yaw ' + (yaw * 57.3).toFixed(1) + '° / Pitch ' + (pitch * 57.3).toFixed(1) + '°';
+    });
+  } catch (err) {
+    console.warn('cat.glb could not be loaded; keeping the built-in cat.', err);
+  }
+}

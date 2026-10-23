@@ -1,0 +1,223 @@
+/*
+ * stack.js — Apple-style guided scrolling and the scroll-driven touches.
+ *
+ *   • Every <main> section pins (sticky) and the next one slides over it; the covered
+ *     section shrinks and dims a little (--cover 0→1). Tall sections pin at their bottom
+ *     edge (--stick), so all of their content is still reachable.
+ *   • When you stop scrolling near a section's start (or a tall section's end), the page
+ *     glides onto it. Touch scrolling is left alone.
+ *   • Links to #sections scroll to the right place even though sections are pinned.
+ *   • Also: accent tone per section, hero feelings rotation, services ticker, process
+ *     playhead, stat counters and the paragraph that lights up word by word.
+ */
+(function () {
+  'use strict';
+  var YS = window.YS = window.YS || {};
+  var root = document.documentElement;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var main = document.querySelector('main');
+  if (!main) return;
+  var secs = Array.prototype.filter.call(main.children, function (el) { return el.tagName === 'SECTION'; });
+  var tops = [], heights = [];
+  var vh = innerHeight;
+
+  /* ---------- layout: static positions of pinned sections ---------- */
+  function layout() {
+    vh = innerHeight;
+    var y = main.getBoundingClientRect().top + scrollY;
+    secs.forEach(function (s, i) {
+      var h = s.offsetHeight;
+      heights[i] = h; tops[i] = y; y += h;
+      s.style.zIndex = String(i + 1);
+      s.style.setProperty('--stick', Math.min(0, vh - h) + 'px');
+    });
+    update();
+  }
+  var layoutRaf = 0;
+  function queueLayout() { cancelAnimationFrame(layoutRaf); layoutRaf = requestAnimationFrame(layout); }
+  if (typeof ResizeObserver === 'function') { var ro = new ResizeObserver(queueLayout); secs.forEach(function (s) { ro.observe(s); }); }
+  window.addEventListener('resize', queueLayout);
+
+  function currentIndex() {
+    var idx = 0, y = scrollY + vh * 0.4;
+    for (var i = 0; i < secs.length; i++) if (tops[i] <= y) idx = i;
+    return idx;
+  }
+  YS.currentIndex = currentIndex;
+  YS.sections = secs;
+  YS.sectionRect = function (el) {
+    var i = secs.indexOf(el);
+    if (i < 0) return el.getBoundingClientRect();
+    return { top: tops[i] - scrollY, height: heights[i], bottom: tops[i] - scrollY + heights[i] };
+  };
+
+  /* ---------- go to a section / element ---------- */
+  function scrollToY(y, dur) {
+    y = Math.max(0, Math.round(y));
+    if (YS.lenis) YS.lenis.scrollTo(y, { duration: dur || 1.3, easing: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } });
+    else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function yOf(target) {
+    if (!target || target.id === 'top') return 0;
+    var i = secs.indexOf(target);
+    if (i > -1) return tops[i];
+    var host = target.closest('main > section');
+    i = secs.indexOf(host);
+    if (i < 0) return target.getBoundingClientRect().top + scrollY - 90;
+    return tops[i] + (target.getBoundingClientRect().top - host.getBoundingClientRect().top) - 90;
+  }
+  YS.goto = function (target, dur) { scrollToY(yOf(target), dur); };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.id === 'next-tile') return;
+    var id = a.getAttribute('href').slice(1);
+    var target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    e.preventDefault();
+    YS.goto(target);
+  }, true);
+
+  /* ---------- per-frame: cover, tone, scroll-driven bits ---------- */
+  var lastCover = [];
+  var steps = document.getElementById('steps');
+  var stepItems = steps ? steps.querySelectorAll('.step') : [];
+  var scrub = document.querySelector('[data-scrub]');
+  var scrubWords = [];
+  if (scrub) {
+    var txt = scrub.textContent.trim().split(/\s+/);
+    scrub.textContent = '';
+    txt.forEach(function (w, i) {
+      var s = document.createElement('span'); s.className = 'w'; s.textContent = w;
+      scrub.appendChild(s);
+      if (i < txt.length - 1) scrub.appendChild(document.createTextNode(' '));
+      scrubWords.push(s);
+    });
+  }
+  function progressIn(el) {   // 0 when the section's top is at the bottom of the screen, 1 when it reaches the top
+    var host = el.closest('main > section'); var i = secs.indexOf(host);
+    if (i < 0) return 1;
+    return Math.max(0, Math.min(1, (scrollY + vh - tops[i]) / (vh * 0.85)));
+  }
+
+  function update() {
+    var y = scrollY;
+    for (var i = 0; i < secs.length; i++) {
+      var p = i < secs.length - 1 ? Math.max(0, Math.min(1, (y + vh - tops[i + 1]) / vh)) : 0;
+      p = Math.round(p * 1000) / 1000;
+      if (p !== lastCover[i]) { lastCover[i] = p; secs[i].style.setProperty('--cover', p); }
+    }
+    var idx = currentIndex();
+    var sec = secs[idx];
+    var tone = sec.getAttribute('data-tone');
+    var cats = sec.querySelectorAll('.cat[data-tone]');
+    for (var c = 0; c < cats.length; c++) {
+      var r = cats[c].getBoundingClientRect();
+      if (r.top <= vh * 0.5 && r.bottom >= vh * 0.5) { tone = cats[c].getAttribute('data-tone'); break; }
+    }
+    if (tone && root.getAttribute('data-tone') !== tone) root.setAttribute('data-tone', tone);
+    if (steps) {
+      var sp = reduced ? 1 : progressIn(steps);
+      steps.style.setProperty('--p', sp.toFixed(3));
+      for (var k = 0; k < stepItems.length; k++) stepItems[k].classList.toggle('lit', sp >= (k + 0.4) / stepItems.length);
+    }
+    if (scrubWords.length) {
+      var wp = reduced ? 1 : Math.min(1, progressIn(scrub) * 1.15);
+      var n = Math.round(wp * scrubWords.length);
+      for (var w = 0; w < scrubWords.length; w++) scrubWords[w].classList.toggle('lit', w < n);
+    }
+  }
+  YS.watchTone = function () {};
+  var upRaf = 0;
+  window.addEventListener('scroll', function () { cancelAnimationFrame(upRaf); upRaf = requestAnimationFrame(update); }, { passive: true });
+
+  /* ---------- guided snapping when scrolling stops ---------- */
+  var lastInput = 'wheel', snapTimer = 0, snapping = false;
+  window.addEventListener('wheel', function () { lastInput = 'wheel'; }, { passive: true });
+  window.addEventListener('touchstart', function () { lastInput = 'touch'; }, { passive: true });
+  window.addEventListener('keydown', function (e) { if (/^(Arrow|Page|Home|End| )/.test(e.key)) lastInput = 'key'; });
+  function snap() {
+    if (reduced || lastInput === 'touch' || snapping) return;
+    if (root.classList.contains('modal-open') || root.classList.contains('menu-open')) return;
+    var ae = document.activeElement;
+    if (ae && ae.closest && ae.closest('form')) return;
+    var y = scrollY, best = null;
+    for (var i = 0; i < secs.length; i++) {
+      var pts = [tops[i]];
+      if (heights[i] > vh * 1.05) pts.push(tops[i] + heights[i] - vh);
+      pts.forEach(function (p) { if (best === null || Math.abs(p - y) < Math.abs(best - y)) best = p; });
+    }
+    var maxY = document.documentElement.scrollHeight - vh;
+    if (best === null || Math.abs(best - y) < 3 || Math.abs(best - y) > vh * 0.32 || y >= maxY - 2) return;
+    snapping = true;
+    scrollToY(best, 0.9);
+    setTimeout(function () { snapping = false; }, 1000);
+  }
+  window.addEventListener('scroll', function () { clearTimeout(snapTimer); snapTimer = setTimeout(snap, 170); }, { passive: true });
+
+  /* ---------- hero: feelings rotate like cuts ---------- */
+  var feel = document.getElementById('feel');
+  if (feel && !reduced) {
+    var words = feel.children, at = 0;
+    var delay = root.classList.contains('leader-on') ? 4200 : 2800;
+    setTimeout(function cycle() {
+      var cur = words[at], next = words[(at + 1) % words.length];
+      cur.classList.remove('on'); cur.classList.add('out');
+      next.classList.remove('out'); next.classList.add('on');
+      setTimeout(function () { cur.classList.remove('out'); }, 800);
+      at = (at + 1) % words.length;
+      setTimeout(cycle, at === 0 ? 3600 : 2200);
+    }, delay);
+  }
+
+  /* ---------- services ticker (speeds up with scrolling) ---------- */
+  var ticker = document.getElementById('ticker');
+  if (ticker) {
+    var items = ['Gaming edits', 'Documentaries', '2D animation', '3D in Blender', 'Shorts & Reels', 'Colour grading', 'Sound design', 'Thumbnails', 'Motion graphics'];
+    var html = items.map(function (t) { return '<span>' + t + '</span><span class="dot">✦</span>'; }).join('');
+    ticker.innerHTML = html + html;
+    var tx = 0, last = performance.now(), lastY = scrollY, vel = 0;
+    (function loop(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var dy = scrollY - lastY; lastY = scrollY;
+      vel += ((dt > 0 ? dy / dt : 0) - vel) * 0.1;
+      if (!reduced) {
+        var half = ticker.scrollWidth / 2;
+        tx -= (38 + Math.min(900, Math.abs(vel)) * 0.35) * dt * (vel < -30 ? -1 : 1);
+        if (tx <= -half) tx += half;
+        if (tx > 0) tx -= half;
+        ticker.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
+      }
+      requestAnimationFrame(loop);
+    })(last);
+  }
+
+  /* ---------- counters ---------- */
+  var counters = document.querySelectorAll('[data-count]');
+  if (counters.length && 'IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        var el = e.target, to = Number(el.getAttribute('data-count')), suf = el.getAttribute('data-suffix') || '';
+        if (reduced) { el.textContent = to + suf; return; }
+        var t0 = performance.now();
+        (function tick(now) {
+          var k = Math.min(1, (now - t0) / 1200), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+          el.textContent = v + (k === 1 ? suf : '');
+          if (k < 1) requestAnimationFrame(tick);
+        })(t0);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (c) { cio.observe(c); });
+  } else counters.forEach(function (c) { c.textContent = c.getAttribute('data-count') + (c.getAttribute('data-suffix') || ''); });
+
+  /* ---------- start ---------- */
+  layout();
+  window.addEventListener('load', function () {
+    layout();
+    if (location.hash.length > 1) {
+      var t = document.getElementById(location.hash.slice(1));
+      if (t) setTimeout(function () { layout(); window.scrollTo(0, yOf(t)); }, 60);
+    }
+  });
+})();
