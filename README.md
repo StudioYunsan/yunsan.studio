@@ -1,11 +1,13 @@
 # Yunsan Studio
 
-> Boutique post-production studio specializing in high-retention gaming, faceless documentaries, and bespoke 2D animation.
+> Boutique post-production studio: gaming, documentaries, 2D animation and 3D.
 
 ## Overview
-* **Architecture:** Static HTML5 / Vanilla JS
-* **Styling:** Tailwind CSS (Void Black `#050507` theme)
-* **Smooth Scrolling:** Lenis Momentum Scroll
+* **Architecture:** Static HTML5 / Vanilla JS — no build step
+* **Styling:** Plain CSS (`styles.css`), palette sampled from the Yunsan cat (warm void `#0c0a09`, amber `#f0a53a`)
+* **3D mascot:** `cat3d.js` — dependency-free low-poly cat that turns to watch the cursor (About section)
+* **Interactions:** `main.js` — letter magnify / wave hovers, roll links, work-row previews, magnetic CTA, custom cursor
+* **Smooth Scrolling:** Lenis Momentum Scroll (optional; the page works without it)
 * **Typography:** Borg (Logo / Wordmark), Playfair Display (Editorial Display), Inter (Body), JetBrains Mono (HUD)
 * **Form Handler:** Web3Forms integration
 * **Deployment Target:** Vercel
