@@ -1,0 +1,33 @@
+/*
+ * Yunsan Studio — design tokens
+ * Single source of truth for colour, type and motion.
+ * Mirrors the Tailwind `brand` config in index.html and the
+ * "Yunsan Studio" Design System in Claude. Change a value here,
+ * then update the Tailwind config + Design System to match.
+ */
+:root {
+  /* Colour — "Void Black" */
+  --ys-bg:        #050507;  /* page background */
+  --ys-surface:   #0a0a0e;  /* cards, contact section */
+  --ys-border:    #1a1a24;  /* hairlines, inputs */
+  --ys-text:      #f4f4f5;  /* primary text */
+  --ys-muted:     #8a8a93;  /* secondary text, labels */
+  --ys-accent:    #d4af37;  /* gold — sparingly: focus, HUD, dividers */
+
+  /* Type */
+  --ys-font-logo:    'Borg', sans-serif;               /* wordmark only */
+  --ys-font-display: 'Playfair Display', serif;        /* headlines, often italic */
+  --ys-font-body:    'Inter', sans-serif;              /* 300 weight body */
+  --ys-font-hud:     'JetBrains Mono', monospace;      /* 9–11px uppercase labels */
+
+  --ys-hud-size:     10px;
+  --ys-hud-tracking: 0.2em;
+
+  /* Shape */
+  --ys-radius: 2px;  /* rounded-sm everywhere; never pill */
+
+  /* Motion */
+  --ys-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ys-dur-reveal:  1.2s;
+  --ys-dur-hover:   300ms;
+}
