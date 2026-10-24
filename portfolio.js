@@ -110,6 +110,12 @@
 
     var stage = box.querySelector('.ch-stage'), tv = box.querySelector('.ch-tv'), wall = box.querySelector('.ch-wall');
     var rawEl = document.getElementById('ch-raw');   // Raw to Final lives inside Work as its own view
+    if (rawEl) {
+      rawEl.querySelector('.ch-raw-back').addEventListener('click', function () { setMode('screen'); if (YS.sfx) YS.sfx('tick'); });
+      document.addEventListener('keydown', function (e) {   // Escape also leaves the comparison
+        if (e.key === 'Escape' && mode === 'raw' && !document.documentElement.classList.contains('modal-open')) setMode('screen');
+      });
+    }
     var recipeEl = box.querySelector('.ch-recipe'), playBtn = box.querySelector('.ch-play');
     var btns = Array.prototype.slice.call(box.querySelectorAll('.ch-btn'));
     var stop = null, on = null, visible = false, mode = 'screen', shown = null;

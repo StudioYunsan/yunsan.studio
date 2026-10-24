@@ -248,7 +248,8 @@
             </div>
             </div>
             <div class="play-bar">
-              <div><p class="label mono" style="margin:0" id="cmp-kicker"></p><h3 id="cmp-title"></h3><p class="mono muted play-stat" id="cmp-stat"></p></div>
+              <button type="button" class="ch-raw-back" aria-label="Back to the video"><span aria-hidden="true">←</span> Back to video</button>
+              <div class="ch-raw-id"><p class="label mono" style="margin:0" id="cmp-kicker"></p><h3 id="cmp-title"></h3><p class="mono muted play-stat" id="cmp-stat"></p></div>
               <div class="play-actions" id="cmp-actions"></div>
             </div>
             <div class="arrows play-nav ch-raw-nav" id="play-nav" hidden>
@@ -267,101 +268,25 @@
     <section class="section process one" id="process" data-scheme="ember" data-title="Process" data-tone="copper" data-figure="cat 0.9 0.22 0.6 -0.6">
       <div class="proc-head">
         <div>
-          <p class="label mono" data-reveal>How we work together</p>
+          <p class="label mono" data-reveal>How we work together · playable</p>
           <h2 class="sec-title" data-wave data-reveal>Brief to <em>final cut.</em></h2>
         </div>
       </div>
 
-      <div class="journey">
-        <ol class="steps" id="steps">
-          <li class="step" data-day="Step 1 / 6">
-            <span class="num mono">01</span>
-            <h3>Hello</h3>
-          </li>
-          <li class="step" data-day="Step 2 / 6">
-            <span class="num mono">02</span>
-            <h3>Kickoff call</h3>
-          </li>
-          <li class="step" data-day="Step 3 / 6">
-            <span class="num mono">03</span>
-            <h3>Proposal</h3>
-          </li>
-          <li class="step" data-day="Step 4 / 6">
-            <span class="num mono">04</span>
-            <h3>Book</h3>
-          </li>
-          <li class="step" data-day="Step 5 / 6">
-            <span class="num mono">05</span>
-            <h3>Edit &amp; review</h3>
-          </li>
-          <li class="step" data-day="Step 6 / 6">
-            <span class="num mono">06</span>
-            <h3>Final cut</h3>
-          </li>
+      <div class="pgame" id="pgame" data-reveal>
+        <ol class="pg-map mono" aria-label="Levels">
+          <li data-l="0"><i>👋</i><span>Hello</span></li>
+          <li data-l="1"><i>🎯</i><span>Kickoff</span></li>
+          <li data-l="2"><i>✍️</i><span>Proposal</span></li>
+          <li data-l="3"><i>📅</i><span>Book</span></li>
+          <li data-l="4"><i>✂️</i><span>Edit</span></li>
+          <li data-l="5"><i>🚀</i><span>Final cut</span></li>
         </ol>
-
-        <div class="stage" id="stage" aria-hidden="true">
-          <div class="stage-bar mono"><span class="sb-dots"><i></i><i></i><i></i></span><span class="sb-title">Project YS-0142 · <b id="sb-step">Say hello</b></span><span id="sb-day">Step 1 / 6</span></div>
-          <div class="stage-prog"><i></i></div>
-          <div class="scenes">
-            <div class="scene s-chat">
-              <div class="chat-head"><span class="av"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ys-cat"/></svg></span><div><b>Yunsan Studio</b><small class="mono">Instagram · Email · Brief</small></div></div>
-              <div class="msg you m1">Gaming channel, 2 videos a week 🎮 Can you help?</div>
-              <div class="typing m2"><i></i><i></i><i></i></div>
-              <div class="msg us m3"><span class="av sm"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ys-cat"/></svg></span><span>Love your energy! Call this week? ✨</span></div>
-              <div class="msg you m4">Thursday 🙌</div>
-              <span class="react m5">🔥</span>
-            </div>
-            <div class="scene s-call">
-              <div class="call-top mono"><span><i class="live"></i>Kickoff call</span><span>00:12:48</span></div>
-              <div class="call-grid">
-                <div class="ctile studio"><span class="av lg"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ys-cat"/></svg></span><span class="nm mono">Yunsan Studio</span></div>
-                <div class="ctile you"><b>You</b><span class="nm mono">You</span><i class="wave"><em></em><em></em><em></em><em></em><em></em></i></div>
-              </div>
-              <div class="notes"><p class="mono">Call notes</p>
-                <ul><li class="n1"><b>Audience</b>18–24, phones</li><li class="n2"><b>Style</b>fast, memes</li><li class="n3"><b>Refs</b>3 videos</li><li class="n4"><b>Due</b>Friday</li></ul>
-              </div>
-            </div>
-            <div class="scene s-doc">
-              <div class="doc-head mono"><span>Proposal · YS-0142</span><span class="doc-status">Ready to sign</span></div>
-              <dl>
-                <div class="n1"><dt>Scope</dt><dd>8 edits / month</dd></div>
-                <div class="n2"><dt>Includes</dt><dd>Captions, SFX, colour</dd></div>
-                <div class="n3"><dt>Reviews</dt><dd>2 rounds</dd></div>
-                <div class="n4"><dt>Turnaround</dt><dd>72 h</dd></div>
-              </dl>
-              <div class="doc-foot"><span class="price">Fixed price</span><span class="accept">Accept proposal<svg class="pointer" viewBox="0 0 24 24"><path d="M4 2l15 10-7 1.5L8.5 21z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg></span></div>
-              <span class="stamp mono">Accepted ✓</span>
-            </div>
-            <div class="scene s-pay">
-              <div class="pay-card"><span class="mono">Invoice · Deposit</span><b>Paid</b><i class="tick">✓</i></div>
-              <div class="pay-grid mono"><span>Visa</span><span>Mastercard</span><span>UPI</span><span>PayPal</span><span>Bank transfer</span><span class="crypto">USDT</span><span class="crypto">USDC</span><span class="crypto">BTC</span></div>
-              <p class="mono pay-note">Slot booked ✓</p>
-            </div>
-            <div class="scene s-edit">
-              <div class="tracks">
-                <div class="track-row"><span class="mono">V2</span><i style="--l:8%;--w:18%;--k:1"></i><i style="--l:44%;--w:12%;--k:2"></i><i style="--l:70%;--w:20%;--k:3"></i></div>
-                <div class="track-row"><span class="mono">V1</span><i style="--l:0%;--w:34%;--k:0"></i><i style="--l:35%;--w:28%;--k:1"></i><i style="--l:64%;--w:36%;--k:2"></i></div>
-                <div class="track-row a"><span class="mono">A1</span><i style="--l:0%;--w:100%;--k:0"></i></div>
-                <b class="playhead"></b>
-                <span class="pin mono">00:42</span>
-              </div>
-              <div class="msg you c1"><b class="mono">00:42 · You</b>Hold this a beat longer?</div>
-              <div class="msg us c2"><span class="av sm"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ys-cat"/></svg></span><span><b class="mono">Yunsan Studio</b>Done ✓ v2 is up.</span></div>
-            </div>
-            <div class="scene s-export">
-              <div class="exp-top"><b class="exp-n mono"></b><span class="mono">Exporting</span></div>
-              <div class="export-bar"><i></i></div>
-              <ul class="mono">
-                <li><span>Master · 16:9 · 4K</span><b>✓</b></li>
-                <li><span>Shorts · 9:16</span><b>✓</b></li>
-                <li><span>Square · 1:1</span><b>✓</b></li>
-                <li><span>Thumbnails · 3 options</span><b>✓</b></li>
-              </ul>
-              <p class="exp-done">Ready to upload 🎉</p>
-            </div>
-          </div>
-          <canvas class="cat-peek stage-cat" data-auto data-watch="#stage" aria-hidden="true"></canvas>
+        <div class="pg-screen" aria-live="polite">
+          <div class="pg-hud mono"><span class="pg-lvl">Speedrun</span><span class="pg-time">0:00.0</span><span class="pg-best"></span></div>
+          <div class="pg-bar"><i></i></div>
+          <div class="pg-play"></div>
+          <canvas class="cat-peek stage-cat" data-auto data-watch="#pgame" aria-hidden="true"></canvas>
         </div>
       </div>
 
@@ -557,6 +482,7 @@
   <script src="./sound.js" defer></script>
   <script src="./stack.js" defer></script>
   <script src="./bg3d.js" defer></script>
+  <script src="./process-game.js" defer></script>
   <script src="./flow.js" defer></script>
   <script src="./portfolio.js" defer></script>
   <script src="./contact.js" defer></script>
