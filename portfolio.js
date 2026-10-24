@@ -176,7 +176,7 @@
         var src = p.preview_url || (isVideo(p.video_url) ? p.video_url : ''), t = thumbUrl(p);
         stage.innerHTML = src
           ? '<video class="ch-vid" muted loop playsinline preload="none" ' + (t ? 'poster="' + esc(t) + '" ' : '') + 'data-src="' + esc(src) + '"></video>'
-          : (t ? '<img class="ch-vid" src="' + esc(t) + '" alt="">' : posterHTML(p));
+          : (t ? '<img class="ch-vid" src="' + esc(t) + '" alt="' + esc(p.title || '') + '">' : posterHTML(p));
         var v = stage.querySelector('video');
         stop = v ? playWhileVisible(v) : null;
         YS.work.select(p, 'work');
@@ -417,7 +417,7 @@
         '?autoplay=1&rel=0&modestbranding=1" title="' + esc(p.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
     }
     var t = thumbUrl(p);
-    return (t ? '<img src="' + esc(t) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : posterHTML(p)) +
+    return (t ? '<img src="' + esc(t) + '" alt="' + esc(p.title || '') + '" style="width:100%;height:100%;object-fit:cover">' : posterHTML(p)) +
       '<span class="lb-soon mono">Video coming soon</span>';
   }
 
