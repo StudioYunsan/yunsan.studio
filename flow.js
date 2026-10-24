@@ -53,7 +53,7 @@
     var cs = getComputedStyle(sec || root), rs = getComputedStyle(root);
     col = [rs.getPropertyValue('--accent').trim() || col[0], cs.getPropertyValue('--hue-1').trim() || col[1], cs.getPropertyValue('--hue-2').trim() || col[2]];
   }
-  var kick = 0, swell = 0;
+  var kick = 0, swell = 0, mBass = 0, mMid = 0, mHigh = 0;
   document.addEventListener('ys:tile', function (e) {
     readColours();
     if (e.detail && e.detail.changed) { kick = e.detail.dir || 1; swell = 1; }
@@ -126,21 +126,26 @@
     t += step;
     kick *= Math.pow(0.12, step); swell *= Math.pow(0.25, step);
     var lvl = YS.audioLevel ? YS.audioLevel() : 0;
+    // in time with the music: bass lifts the waves, mids push them along, highs add ripple, and each beat pulses
+    var bands = YS.audioBands ? YS.audioBands() : null, k = 1 - Math.pow(0.02, step);
+    mBass += ((bands ? bands.bass : 0) - mBass) * k; mMid += ((bands ? bands.mid : 0) - mMid) * k; mHigh += ((bands ? bands.high : 0) - mHigh) * k;
+    var pulse = bands && bands.beat != null ? Math.exp(-(bands.beat % 1) * 5) * Math.min(1, mBass * 3) : 0;
+    t += step * mMid * 1.6;
     g.clearRect(0, 0, W, H);
 
     /* ribbons: bundles of thin waves, like a waveform drawn in light; they swell on the beat */
-    var amp = H * (0.035 + lvl * 0.07 + swell * 0.05);
+    var amp = H * (0.035 + mBass * 0.08 + pulse * 0.035 + swell * 0.05);
     for (var b = 0; b < 3; b++) {
       var baseY = H * (0.22 + b * 0.3) + Math.sin(t * 0.13 + b * 2) * H * 0.06 - kick * H * 0.08;
       g.strokeStyle = col[b];
       for (var l = 0; l < 6; l++) {
-        g.globalAlpha = 0.06 + (l === 2 ? 0.06 : 0) + lvl * 0.1;
-        g.lineWidth = l === 2 ? 1.6 : 1;
+        g.globalAlpha = 0.06 + (l === 2 ? 0.06 : 0) + lvl * 0.08 + pulse * 0.08;
+        g.lineWidth = l === 2 ? 1.6 + pulse * 1.2 : 1;
         g.beginPath();
         for (var x = -20; x <= W + 20; x += 18) {
           var u = x / W;
           var y = baseY + Math.sin(u * 5.2 + t * (0.5 + b * 0.12) + l * 0.32) * amp * (0.6 + l * 0.12) +
-            Math.sin(u * 13 - t * 0.8 + b) * amp * 0.18;
+            Math.sin(u * 13 - t * 0.8 + b) * amp * (0.18 + mHigh * 0.5);
           if (x === -20) g.moveTo(x, y); else g.lineTo(x, y);
         }
         g.stroke();

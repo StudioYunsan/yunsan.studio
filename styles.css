@@ -1974,7 +1974,7 @@ main > section[data-scheme]::before {
 
 /* the cat peeks over the brief and watches the send button */
 .cform { position: relative; }
-.form-cat { position: absolute; bottom: calc(100% - 2px); right: 8%; width: clamp(120px, 11vw, 170px); height: clamp(90px, 8.5vw, 128px); pointer-events: none; }
+.form-cat { position: absolute; bottom: calc(100% - 2px); right: 8%; width: clamp(130px, 12vw, 180px); height: clamp(112px, 10.5vw, 160px); pointer-events: none; }
 .contact2 { margin-top: clamp(90px, 10vw, 140px); }
 @media (max-width: 900px) {
   .stage { background: var(--surface); height: 420px; }
@@ -2901,24 +2901,16 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 .snd-group:hover, .snd-group:focus-within { border-color: var(--accent); }
 .snd-group .dock-snd { height: 38px; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 6px 0 14px; }
 .snd-group .snd-label { display: none; }
-.purr { position: relative; display: block; width: 120px; height: 38px; padding: 2px 4px; }
-.purr svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.purr-w path { fill: none; stroke: color-mix(in srgb, var(--muted) 70%, transparent); stroke-width: 2; stroke-linecap: round; }
-.purr-on path { stroke: var(--accent); stroke-width: 2.6; }
-.purr-heart { fill: var(--accent); transition: transform .3s var(--spring, ease); }
-.purr-halo { fill: color-mix(in srgb, var(--accent) 18%, transparent); opacity: 0; transition: opacity .2s; }
-.purr-mouth { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
-.purr:hover .purr-halo, .purr:focus-within .purr-halo { opacity: 1; }
-.purr:active .purr-heart { transform: scale(1.25); }
-.purr.is-zero .purr-heart { fill: var(--muted); }
-html.sound-on .purr:not(.is-zero) .purr-heart { animation: purr-beat 1.25s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes purr-beat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 28% { transform: scale(1.05); } }
-.purr input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
-.dock .next-tile { order: 4; }
-@media (max-width: 720px) { .snd-group { height: 44px; } .purr { width: 96px; height: 42px; } .snd-group .dock-snd { width: 40px; height: 42px; padding: 0 0 0 6px; } }
-@media (prefers-reduced-motion: reduce) { html.sound-on .purr .purr-heart { animation: none; } }
+.vol { --v: 60%; position: relative; display: flex; align-items: center; width: 96px; height: 38px; padding: 0 6px 0 2px; cursor: pointer; }
+.vol input { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; margin: 0; border-radius: 999px; background: linear-gradient(90deg, var(--accent) var(--v), color-mix(in srgb, var(--muted) 35%, transparent) var(--v)); cursor: pointer; outline: none; }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); transition: transform .2s var(--spring, ease); }
+.vol input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--accent); box-sizing: border-box; }
+.vol input::-moz-range-track { height: 4px; border-radius: 999px; background: transparent; }
+.vol input:hover::-webkit-slider-thumb, .vol input:active::-webkit-slider-thumb { transform: scale(1.2); }
+.vol input:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+.vol.is-zero input { background: color-mix(in srgb, var(--muted) 35%, transparent); }
 @media (max-width: 600px) { .mascots { top: 46px; } .mascots button { padding: 7px 13px 7px 9px; } }
-@media (max-width: 400px) { .purr { width: 80px; } }
+@media (max-width: 400px) { .vol { width: 66px; } }
 
 /* Coach Panda, next to the Bonus level game */
 .pg-coach { position: relative; justify-self: end; display: flex; align-items: center; gap: 4px; margin: 0; }
@@ -2930,3 +2922,8 @@ html.sound-on .purr:not(.is-zero) .purr-heart { animation: purr-beat 1.25s ease-
 @keyframes pg-say { from { transform: scale(.8) rotate(-3deg); opacity: .3; } }
 @media (max-width: 900px) { .pg-coach { justify-self: start; } .pg-coach canvas { width: 96px; } }
 @media (prefers-reduced-motion: reduce) { .pg-coach .pg-say.pop { animation: none; } }
+
+/* the studio cat peeks over the top edge of the Work screen */
+.work-main { position: relative; }
+.work-cat { right: auto; left: 7%; width: clamp(130px, 12vw, 180px); height: clamp(112px, 10.5vw, 160px); z-index: 4; }
+@media (max-width: 720px) { .work-cat { display: none; } }
