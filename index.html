@@ -24,6 +24,18 @@
   <script>
     (function () {
       var d = document.documentElement; d.classList.add('js', 'intro');
+      // light mode: slow or software-rendered computers get a lighter page (decided once per visit)
+      try {
+        var lite = sessionStorage.getItem('ys-lite');
+        if (lite === null) {
+          var gl = document.createElement('canvas').getContext('webgl');
+          var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+          var gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : (gl ? '' : 'none');
+          lite = /swiftshader|llvmpipe|software|basic render|none/i.test(gpu) ? '1' : '';
+          if (lite) sessionStorage.setItem('ys-lite', '1');
+        }
+        if (lite === '1') d.classList.add('lite');
+      } catch (e) {}
       try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
       try {
         var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -160,9 +172,9 @@
         </div>
         <p class="lead work-lead" data-reveal>Every project gets a breakdown: how fast it moves, how it sounds and what we did to keep people watching.</p>
       </div>
-      <div class="reel" id="reel" hidden></div>
+      <div class="reel" id="reel"><div class="skel skel-reel"></div><div class="skel-report"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
       <div class="chips mono work-chips" id="work-chips" data-reveal aria-label="Jump to a video type"></div>
-      <div id="work-cats"><p class="work-empty mono">Loading projects…</p></div>
+      <div id="work-cats"><div class="skel-cards" aria-label="Loading projects"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
     </section>
 
     <!-- PROCESS -->
@@ -376,17 +388,29 @@
                 <option value="other">Something else</option>
               </select>
             </div>
-            <div class="f"><label for="f-budget">Budget (USD)</label>
+            <div class="f"><label for="f-budget">Budget <small>(USD)</small></label>
               <select id="f-budget" name="budget">
                 <option value="">Not sure yet</option>
-                <option>Under $500</option>
-                <option>$500 – $1,500</option>
-                <option>$1,500 – $5,000</option>
-                <option>$5,000+</option>
+                <option>Under $100</option>
+                <option>$100 – $250</option>
+                <option>$250 – $500</option>
+                <option>$500 – $1,000</option>
+                <option>$1,000 – $2,500</option>
+                <option>$2,500+</option>
               </select>
             </div>
           </div>
+          <p class="budget-note"><b>Projects start under $100.</b> Share a rough range and we’ll shape the scope to fit it: fewer revisions, a shorter cut or a simpler style can all bring the price down. Prefer INR, EUR or GBP? Just mention it in your message.</p>
           <div class="grid2">
+            <div class="f"><label for="f-scope">Budget is for</label>
+              <select id="f-scope" name="budget_scope">
+                <option value="">Choose one</option>
+                <option>One video</option>
+                <option>A batch or series</option>
+                <option>Monthly (ongoing edits)</option>
+                <option>The whole project</option>
+              </select>
+            </div>
             <div class="f"><label for="f-timeline">Timeline</label>
               <select id="f-timeline" name="timeline">
                 <option value="">Flexible</option>
@@ -396,8 +420,8 @@
                 <option>Ongoing</option>
               </select>
             </div>
-            <div class="f"><label for="f-links">Links to footage or references <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000"></div>
           </div>
+          <div class="f"><label for="f-links">Links to footage or references <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000" placeholder="Google Drive, Dropbox, YouTube…"></div>
           <div class="f"><label for="f-message">About the project</label><textarea id="f-message" name="message" required maxlength="4000" placeholder="What are you making, who is it for, and what would a great result look like?"></textarea></div>
           <label class="check"><input type="checkbox" id="f-consent" name="consent" required><span>I agree that Yunsan Studio may store these details to reply to my enquiry, as described in the <a href="legal.html#privacy">Privacy Policy</a>.</span></label>
           <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">

@@ -87,7 +87,7 @@
         card.innerHTML =
           '<div class="thumb">' +
             (p.is_sample ? '<span class="badge mono">Sample</span>' : '') +
-            (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : posterHTML(p)) +
+            (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ld\')" onerror="this.classList.add(\'ld\')">' : posterHTML(p)) +
             (p.preview_url ? '<video class="hover-prev" muted loop playsinline preload="none" data-src="' + esc(p.preview_url) + '"></video>' : '') +
             '<span class="play" aria-hidden="true">▶</span>' +
           '</div>' +

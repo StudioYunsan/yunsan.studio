@@ -34,7 +34,14 @@
     }
 
     var type = String(fd.get('project_type') || '');
+    var typeLabel = (form.querySelector('#f-type option:checked') || {}).textContent || type;
+    // a short reference for follow-ups and automations: YS-YYMMDD-XXXX
+    var now = new Date();
+    var ref = 'YS-' + String(now.getFullYear()).slice(2) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' +
+      Array.from(crypto.getRandomValues(new Uint8Array(4)), function (n) { return 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 31]; }).join('');
     var row = {
+      ref: ref,
+      budget_scope: String(fd.get('budget_scope') || '') || null,
       name: name,
       contact: email,
       alt_contact: String(fd.get('alt_contact') || '').trim() || null,
@@ -57,18 +64,21 @@
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         access_key: window.YS.config.web3formsKey,
-        subject: 'New enquiry — ' + name + (row.company ? ' (' + row.company + ')' : ''),
-        from_name: 'yunsan.studio',
+        subject: 'New brief ' + ref + ' · ' + (typeLabel || 'Video') + ' · ' + row.budget + ' — ' + name,
+        from_name: 'Yunsan Studio website',
         replyto: email,
-        name: name,
-        email: email,
-        phone_or_discord: row.alt_contact || '—',
-        company_or_channel: row.company || '—',
-        project_type: type || '—',
-        budget: row.budget,
-        timeline: row.timeline,
-        links: row.footage_links || '—',
-        message: message
+        'Reference': ref,
+        'Name': name,
+        'Email': email,
+        'Company / channel': row.company || '—',
+        'Phone / Discord': row.alt_contact || '—',
+        'Project type': typeLabel || '—',
+        'Budget': row.budget + (row.budget_scope ? ' · ' + row.budget_scope : ''),
+        'Timeline': row.timeline,
+        'Footage / links': row.footage_links || '—',
+        'Message': message,
+        'Sent from': location.href,
+        'Outreach data (JSON)': JSON.stringify({ ref: ref, name: name, email: email, company: row.company, alt_contact: row.alt_contact, project_type: type, budget: row.budget, budget_scope: row.budget_scope, timeline: row.timeline, links: row.footage_links, created_at: now.toISOString() })
       })
     }).then(function (r) { return r.json(); }).then(function (j) { if (!j.success) throw new Error(j.message || 'Email failed'); return true; });
 
@@ -86,6 +96,7 @@
       done.innerHTML = '<p class="label mono" style="margin:0">Message sent</p>' +
         '<h3>Thank you, ' + window.YS.escape(name.split(' ')[0]) + '.</h3>' +
         '<p>We have received your enquiry and will reply to ' + window.YS.escape(email) + ' to arrange a short call.</p>' +
+        '<p class="mono" style="margin:0;font-size:12px;opacity:.75">Your reference: ' + ref + '</p>' +
         '<button type="button" class="btn-sm" style="justify-self:start">Send another message</button>';
       form.parentNode.insertBefore(done, form);
       done.focus();

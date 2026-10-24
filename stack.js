@@ -106,7 +106,16 @@
     for (var i = 0; i < secs.length; i++) {
       var p = i < secs.length - 1 ? Math.max(0, Math.min(1, (y + vh - tops[i + 1]) / vh)) : 0;
       p = Math.round(p * 1000) / 1000;
-      if (p !== lastCover[i]) { lastCover[i] = p; secs[i].style.setProperty('--cover', p); }
+      if (p !== lastCover[i]) {
+        // set the transform and the dim directly (no inherited custom property → no style recalc of the whole section)
+        lastCover[i] = p;
+        var sec_ = secs[i];
+        sec_.style.transform = p > 0 ? 'scale(' + (1 - p * 0.06).toFixed(4) + ')' : '';
+        sec_.classList.toggle('covering', p > 0 && p < 1);
+        sec_.classList.toggle('covered', p > 0);
+        if (!sec_._dim) { sec_._dim = document.createElement('div'); sec_._dim.className = 'sec-dim'; sec_._dim.setAttribute('aria-hidden', 'true'); sec_.appendChild(sec_._dim); }
+        sec_._dim.style.opacity = (p * (root.getAttribute('data-theme') === 'corporate' ? 0.18 : 0.55)).toFixed(3);
+      }
     }
     var idx = currentIndex();
     var sec = secs[idx];

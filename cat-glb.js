@@ -10,7 +10,21 @@ async function exists(url) {
   try { const r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch (e) { return false; }
 }
 
-if (canvasEl && await exists(MODEL_URL)) {
+// wait until the Studio section is about to come on screen: three.js is ~600KB of work we don't need at startup
+function nearView(el) {
+  return new Promise((resolve) => {
+    const host = el.closest('main > section') || el;
+    const check = () => {
+      const rect = window.YS && YS.sectionRect ? YS.sectionRect(host) : host.getBoundingClientRect();
+      if (rect.top < innerHeight * 1.6) { window.removeEventListener('scroll', check); resolve(); }
+    };
+    window.addEventListener('scroll', check, { passive: true });
+    check();
+  });
+}
+const lite = () => document.documentElement.classList.contains('lite');
+if (canvasEl) await nearView(canvasEl);
+if (canvasEl && !lite() && await exists(MODEL_URL)) {
   try {
     const THREE = await import('three');
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');

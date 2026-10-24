@@ -45,17 +45,21 @@
 
     function resize() {
       var r = canvas.getBoundingClientRect();
-      S.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var area = Math.max(1, r.width * r.height);
+      S.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / area));       // never render more than ~2.2M pixels
+      if (root.classList.contains('lite')) S.dpr = Math.min(S.dpr, 1);
       S.w = r.width; S.h = r.height;
       canvas.width = Math.max(1, Math.round(r.width * S.dpr)); canvas.height = Math.max(1, Math.round(r.height * S.dpr));
     }
     function layout() {
       var mobile = innerWidth < 720;
       if (mode === 'hero') {
+        // keep the cat inside the content column on wide screens (same maths as --gutter in styles.css)
+        var g = Math.max(20, innerWidth * 0.04, (innerWidth - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
         var p = Math.max(0, Math.min(1, scrollY / Math.max(1, innerHeight)));
         var e = S.enter < 0 ? 0 : spring(S.enter);
-        var size = Math.min(S.w, S.h) * (mobile ? 0.56 : 0.66) * (0.35 + 0.65 * e) * (1 - p * 0.15);
-        return { cx: S.w * (mobile ? 0.7 : 0.76), cy: S.h * (mobile ? 0.8 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.55 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
+        var size = Math.min(cw, S.h) * (mobile ? 0.56 : 0.66) * (0.35 + 0.65 * e) * (1 - p * 0.15);
+        return { cx: g + cw * (mobile ? 0.7 : 0.78), cy: S.h * (mobile ? 0.8 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.55 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
       }
       // peeking: at full peek ~73% of the head shows above the edge, so the eyes (58% down from the ear tips) are clear of it
       var sizeP = Math.min(S.w * 0.6, S.h / 0.8);
@@ -142,6 +146,7 @@
     function frame(now) {
       raf = 0;
       if (!running) return;
+      if (root.classList.contains('lite') && now - last < 30) { raf = requestAnimationFrame(frame); return; }   // ~30fps in light mode
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       step(dt); draw();
       if (!onScreen()) { running = false; return; }
@@ -165,6 +170,7 @@
       S.blinkT = 0; S.squash = 1; start();
     }, { passive: true });
     document.addEventListener('ys:theme', function () { S.blinkT = 0; S.excite = 1; start(); });
+    document.addEventListener('ys:lite', function () { resize(); draw(); });
 
     resize();
     if (mode === 'hero') {

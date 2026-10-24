@@ -504,4 +504,27 @@
     setInterval(scheduleDodge, 1200);
     scheduleDodge();
   }
+
+  /* ---------- light mode by measurement: if frames are slow after the intro, lighten the page ---------- */
+  (function probe() {
+    if (root.classList.contains('lite') || reduced) return;
+    function run() {
+      var times = [], last = 0, n = 0;
+      (function f(now) {
+        if (last) times.push(now - last);
+        last = now;
+        if (++n < 100 && !document.hidden) { requestAnimationFrame(f); return; }
+        if (times.length < 60) return;
+        times.sort(function (a, b) { return a - b; });
+        var median = times[Math.floor(times.length / 2)], slow = times.filter(function (t) { return t > 34; }).length / times.length;
+        if (median > 24 || slow > 0.25) {
+          root.classList.add('lite');
+          try { sessionStorage.setItem('ys-lite', '1'); } catch (e) {}
+          document.dispatchEvent(new Event('ys:lite'));
+        } else { try { sessionStorage.setItem('ys-lite', ''); } catch (e) {} }
+      })(performance.now());
+    }
+    var go = function () { setTimeout(run, 2500); };
+    if (root.classList.contains('ready')) go(); else document.addEventListener('ys:ready', go, { once: true });
+  })();
 })();

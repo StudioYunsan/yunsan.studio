@@ -22,7 +22,7 @@
   <meta name="twitter:site" content="@Yunsan_Studio">
   <script>
     (function () {
-      var d = document.documentElement; d.classList.add('js');
+      var d = document.documentElement; d.classList.add('js'); try { if (sessionStorage.getItem('ys-lite') === '1') d.classList.add('lite'); } catch (e) {}
       try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
     })();
   </script>
