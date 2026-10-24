@@ -23,7 +23,7 @@
 
   // Shown only if Supabase can't be reached. Mirrors the sample rows seeded in the database.
   var FALLBACK_PROJECTS = [
-    { title: 'Gaming creator showreel', category: 'gaming', year: 2026, runtime: '00:34', summary: 'A fast, high-energy cut for a gaming and collectibles creator: punch-in reactions, pop-up graphics and on-screen captions timed to every beat.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: 'SB5terJo-0M', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
+    { title: 'Gaming creator showreel', category: 'gaming', year: 2026, runtime: '00:34', summary: 'A fast, high-energy cut for a gaming and collectibles creator: punch-in reactions, pop-up graphics and on-screen captions timed to every beat.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: 'SB5terJo-0M', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
       analysis: { runtime: '00:34', fps: 60, resolution: '1920×1080', aspect: '16:9', beats: 31, beat_every_s: 1.1, hard_cuts: 12, first_change_s: 0.97,
         loudness_lufs: -15.8, lra_lu: 1.7, true_peak_db: -3.9, bin_seconds: 2, pace_bins: [2, 1, 1, 0, 0, 2, 2, 3, 3, 3, 1, 2, 2, 2, 3, 2, 2],
         palette: ['#977361', '#d0b8a4', '#456b3b', '#393428', '#654334', '#58b064'],

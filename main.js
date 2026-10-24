@@ -455,6 +455,15 @@
       else if (!document.hidden && audio.dataset.hiddenPause) { delete audio.dataset.hiddenPause; if (wantOn) play(); }
     });
     window.addEventListener('pagehide', function () { try { sessionStorage.setItem('ys-sound-t', String(audio.currentTime || 0)); } catch (e) {} });
+    // a video with its sound on takes over; the theme comes back when every video is muted again
+    var mediaOn = {}, mediaPaused = false;
+    document.addEventListener('ys:media-sound', function (e) {
+      mediaOn[e.detail.id] = !!e.detail.on;
+      var any = Object.keys(mediaOn).some(function (k) { return mediaOn[k]; });
+      sndBtn.classList.toggle('ducked', any);
+      if (any && !audio.paused) { mediaPaused = true; fadeTo(0, 300, function () { audio.pause(); }); }
+      else if (!any && mediaPaused) { mediaPaused = false; if (wantOn && !root.classList.contains('modal-open')) play(); }
+    });
   }
 
   /* ---------- next button: dodge anything clickable underneath (carousel arrows, buttons, links) ---------- */

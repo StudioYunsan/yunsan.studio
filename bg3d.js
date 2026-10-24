@@ -37,7 +37,7 @@
     if (!ctx) return null;
     var mode = opts.mode || 'hero';
     var S = { w: 0, h: 0, dpr: 1, t: 0, yaw: mode === 'hero' ? 1.1 : 0, pitch: 0, roll: 0, excite: 0, blink: 0, blinkT: null, nextBlink: 2.5,
-              ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
+              ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, pv: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
     var raf = 0, running = false, last = 0;
     var host = opts.host || canvas.closest('section');
     var watch = opts.watch || null, watching = false;
@@ -57,8 +57,9 @@
         var size = Math.min(S.w, S.h) * (mobile ? 0.56 : 0.66) * (0.35 + 0.65 * e) * (1 - p * 0.15);
         return { cx: S.w * (mobile ? 0.7 : 0.76), cy: S.h * (mobile ? 0.8 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.55 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
       }
-      var sizeP = Math.min(S.w * 0.62, S.h * 1.25);
-      return { cx: S.w * 0.5, cy: S.h + sizeP * (0.55 - 0.6 * S.peek), size: sizeP * (1 - S.squash * 0.06), alpha: 1 };
+      // peeking: at full peek ~73% of the head shows above the edge, so the eyes (58% down from the ear tips) are clear of it
+      var sizeP = Math.min(S.w * 0.6, S.h / 0.8);
+      return { cx: S.w * 0.5, cy: S.h + sizeP * (0.55 - 0.78 * S.peek), size: sizeP * (1 - S.squash * 0.06), alpha: 1 };
     }
     function step(dt) {
       if (!reduced) S.t += dt;
@@ -76,8 +77,11 @@
           if (S.nextDuck <= 0 && !watching && !reduced) { S.duckUntil = now + 700; S.nextDuck = 9 + Math.random() * 8; }
           if (now < S.duckUntil) target = 0.25;
         } else { S.peekT = 0; }
-        var kp = 1 - Math.exp(-dt * (target > S.peek ? 5 : 8));
-        S.peek += (target - S.peek) * kp;
+        // springy pop: overshoots a little when it comes up, settles fast when it ducks
+        var stiff = target > S.peek ? 70 : 110, damp = target > S.peek ? 9 : 14;
+        S.pv += ((target - S.peek) * stiff - S.pv * damp) * dt;
+        S.peek = Math.max(0, S.peek + S.pv * dt);
+        if (reduced) { S.peek = target; S.pv = 0; }
       }
       // scroll velocity → nod
       var v = dt > 0 ? (scrollY - S.lastY) / dt : 0; S.lastY = scrollY;
@@ -89,7 +93,7 @@
       var tyaw = mode === 'hero' ? -0.35 : 0, tpitch = 0.05;
       if (mode === 'peek' && watching && watch) {
         var wr = watch.getBoundingClientRect();
-        tyaw = Math.tanh(((wr.left + wr.width / 2) - cxv) / innerWidth * 2.5) * 0.5; tpitch = 0.55;
+        tyaw = Math.tanh(((wr.left + wr.width / 2) - cxv) / innerWidth * 2.5) * 0.5; tpitch = 0.14;
       } else if (pointer && now - lastMove < 4000 && !reduced) {
         tyaw += Math.tanh((pointer[0] - cxv) / innerWidth * 3) * 0.6;
         tpitch += Math.tanh((pointer[1] - cyv) / innerHeight * 3) * 0.35;
@@ -99,6 +103,7 @@
       }
       if (mode === 'hero' && S.enter >= 0 && S.enter < 1) tyaw += (1 - spring(S.enter)) * 1.6;   // spins in
       tpitch += nod * 0.22;
+      if (mode === 'peek') tpitch = Math.max(-0.18, Math.min(0.12, tpitch));   // keep the face (and eyes) turned up out of the edge
       var kk = 1 - Math.exp(-dt * 4);
       S.yaw += (tyaw - S.yaw) * kk; S.pitch += (tpitch - S.pitch) * kk;
       S.roll += ((-S.yaw * 0.12 + nod * 0.05) - S.roll) * kk;

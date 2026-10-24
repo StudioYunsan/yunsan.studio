@@ -1324,7 +1324,7 @@ main > section[data-scheme]::after {
 .work-lead { margin: 0; max-width: 44ch; }
 .reel { display: grid; gap: 18px; margin: clamp(28px, 4vw, 48px) 0 clamp(36px, 5vw, 64px); }
 .reel[hidden] { display: none; }
-.reel-stage { position: relative; width: min(100%, calc(66svh * 16 / 9)); justify-self: center; margin-top: clamp(70px, 9vw, 130px); }
+.reel-stage { position: relative; width: min(100%, calc(66svh * 16 / 9)); justify-self: center; margin-top: clamp(150px, 15vw, 230px); }
 .reel-media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #000; cursor: pointer; color: inherit; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
 .reel-media video, .reel-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .reel-media:hover video, .reel-media:hover img { transform: scale(1.025); }
@@ -1336,7 +1336,7 @@ main > section[data-scheme]::after {
 .reel-tc { right: 20px; font-variant-numeric: tabular-nums; }
 @keyframes recblink { 50% { opacity: .55; } }
 /* the cat peeks over the top edge of the video */
-.cat-peek { position: absolute; right: 7%; bottom: calc(100% - 2px); width: clamp(170px, 22vw, 290px); height: clamp(110px, 14vw, 180px); pointer-events: none; z-index: 1; }
+.cat-peek { position: absolute; right: 7%; bottom: calc(100% - 2px); width: clamp(200px, 24vw, 340px); height: clamp(150px, 15vw, 230px); pointer-events: none; z-index: 1; }
 
 /* report: solid panels with high-contrast text */
 .report { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; }
@@ -1368,7 +1368,7 @@ main > section[data-scheme]::after {
 .rp-method { grid-column: 1 / -1; margin: 2px 4px 0; font-size: 10px; letter-spacing: .06em; color: var(--ink); opacity: .55; }
 .work-chips { margin-bottom: clamp(24px, 3vw, 36px); }
 @media (max-width: 1100px) { .report { grid-template-columns: 1fr 1fr; } .rp-head { grid-column: 1 / -1; } }
-@media (max-width: 640px) { .report { grid-template-columns: 1fr; } .reel-stage { margin-top: 90px; } }
+@media (max-width: 640px) { .report { grid-template-columns: 1fr; } .reel-stage { margin-top: 150px; } }
 @media (prefers-reduced-motion: reduce) { .reel-rec { animation: none; } }
 
 /* hover preview on project cards */
@@ -1553,3 +1553,27 @@ main > section[data-scheme]::after {
 /* next button steps out of the way of anything clickable under it */
 .next-tile { transform: translateY(calc((var(--lift, 0px) + var(--dodge, 0px)) * -1)); }
 .next-tile.dodged { opacity: 0; visibility: hidden; }
+
+
+/* ---------- per-video sound controls ---------- */
+.vctl { position: absolute; right: 16px; bottom: 16px; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; }
+.vctl-btn, .cs-k { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: inherit; }
+.vctl-btn { padding: 4px 8px 4px 4px; border-radius: 999px; }
+.vctl-btn:hover { color: var(--accent); }
+.vctl svg, .cs-k svg { width: 18px; height: 18px; }
+.vctl svg .w1, .vctl svg .w2, .cmp-sound.on .cs-k svg .x { display: none; }
+.vctl.on svg .w1, .vctl.on svg .w2, .cmp-sound.on .cs-k svg .w1, .cmp-sound.on .cs-k svg .w2 { display: inline; }
+.vctl.on svg .x, .cmp-sound svg .w1, .cmp-sound svg .w2 { display: none; }
+.vctl:not(.on) svg .x { display: inline; }
+.vctl-vol { width: 0; opacity: 0; accent-color: var(--accent); transition: width 0.3s var(--ease), opacity 0.3s; }
+.vctl:hover .vctl-vol, .vctl.on .vctl-vol, .vctl:focus-within .vctl-vol { width: 84px; opacity: 1; }
+.cmp-sound { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%; padding-top: 14px; border-top: 1px solid var(--line); }
+.cs-k { color: var(--ink); }
+.cs-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.cs-seg button { padding: 7px 14px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); transition: background 0.25s, color 0.25s; }
+.cs-seg button + button { border-left: 1px solid var(--line); }
+.cs-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.cmp-sound .vctl-vol { width: 110px; opacity: 1; }
+
+.sound-btn.ducked .eq i { animation-play-state: paused; }
+.sound-btn.ducked { opacity: 0.6; }

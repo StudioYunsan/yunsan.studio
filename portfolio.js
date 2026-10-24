@@ -21,6 +21,10 @@
       '<span class="p-meta mono">' + esc(p.runtime ? 'Runtime' : 'Thumbnail coming soon') + '</span></div>';
   }
 
+  /* ---- sound on videos: one source at a time; background music steps aside while any video has sound ---- */
+  var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function announce(id, on) { document.dispatchEvent(new CustomEvent('ys:media-sound', { detail: { id: id, on: on } })); }
+
   YS.getProjects().then(function (res) {
     var projects = res.rows || [];
     renderWork(projects);
@@ -176,8 +180,28 @@
     var cr = 0;
     window.addEventListener('scroll', function () { if (!cr) cr = requestAnimationFrame(function () { cr = 0; check(); }); }, { passive: true });
     setTimeout(check, 0);
+    if (v && p.preview_url) {
+      var ctl = document.createElement('div');
+      ctl.className = 'vctl mono';
+      ctl.innerHTML = '<button type="button" class="vctl-btn" aria-pressed="false" aria-label="Turn sound on">' + SPEAKER + '<span>Sound</span></button>' +
+        '<input class="vctl-vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">';
+      box.querySelector('.reel-stage').appendChild(ctl);
+      var sb = ctl.querySelector('.vctl-btn'), vr = ctl.querySelector('.vctl-vol');
+      v.volume = 0.8;
+      function setReelSound(on) {
+        v.muted = !on; sb.setAttribute('aria-pressed', String(on)); sb.setAttribute('aria-label', on ? 'Mute' : 'Turn sound on');
+        ctl.classList.toggle('on', on); announce('reel', on);
+        if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); }
+      }
+      sb.addEventListener('click', function (e) { e.stopPropagation(); setReelSound(v.muted); });
+      vr.addEventListener('input', function () { v.volume = Number(vr.value); if (v.muted && v.volume > 0) setReelSound(true); if (v.volume === 0) setReelSound(false); });
+      v.addEventListener('pause', function () { if (!v.muted) announce('reel', false); });
+      v.addEventListener('play', function () { if (!v.muted) announce('reel', true); });
+      // the full cut in the popup takes over: mute the inline loop when it opens
+      box.querySelector('.reel-media').addEventListener('click', function () { if (!v.muted) setReelSound(false); });
+    }
     var peek = box.querySelector('.cat-peek');
-    if (peek && YS.catStage) YS.catStage(peek, { mode: 'peek', host: host, watch: box.querySelector('.reel-media') });
+    if (peek && YS.catStage) YS.peekCat = YS.catStage(peek, { mode: 'peek', host: host, watch: box.querySelector('.reel-media') });
   }
 
   /* the measured breakdown: stats, pace graph (click a bar to jump there), techniques, palette */
@@ -415,6 +439,29 @@
     }
 
     var sync = null, boxVisible = false;
+    var soundSide = 'off', soundVol = 0.8;
+    var sndWrap = document.createElement('div');
+    sndWrap.className = 'cmp-sound mono';
+    sndWrap.innerHTML = '<span class="cs-k">' + SPEAKER + 'Sound</span>' +
+      '<div class="cs-seg" role="group" aria-label="Which side plays sound">' +
+        '<button type="button" data-side="off" aria-pressed="true">Off</button><button type="button" data-side="raw" aria-pressed="false">Raw</button><button type="button" data-side="final" aria-pressed="false">Final</button></div>' +
+      '<input class="vctl-vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">';
+    var barEl = document.querySelector('.play-bar');
+    if (barEl) barEl.appendChild(sndWrap);
+    function applySound() {
+      Array.prototype.forEach.call(sndWrap.querySelectorAll('[data-side]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-side') === soundSide)); });
+      sndWrap.classList.toggle('on', soundSide !== 'off');
+      if (!sync) { announce('compare', false); return; }
+      var playing = sync.started && boxVisible && !document.hidden;
+      if (sync.fin) { sync.fin.muted = soundSide !== 'final'; sync.fin.volume = soundVol; }
+      if (sync.rawVid) { sync.rawVid.muted = soundSide !== 'raw'; sync.rawVid.volume = soundVol; }
+      if (sync.player && sync.player.mute) {
+        if (soundSide === 'raw') { sync.player.unMute(); sync.player.setVolume(Math.round(soundVol * 100)); } else sync.player.mute();
+      }
+      announce('compare', soundSide !== 'off' && playing);
+    }
+    sndWrap.addEventListener('click', function (e) { var b = e.target.closest('[data-side]'); if (!b) return; soundSide = b.getAttribute('data-side'); applySound(); });
+    sndWrap.querySelector('.vctl-vol').addEventListener('input', function (e) { soundVol = Number(e.target.value); applySound(); });
     function teardown() {
       if (!sync) return;
       sync.dead = true;
@@ -481,6 +528,7 @@
         box.classList.add('raw-live');
         setState('live', '');
         playBoth();
+        applySound();
       }
       function fail() {
         if (s.dead || s.started) return;
@@ -547,6 +595,7 @@
     // and stay pinned underneath later ones, so IntersectionObserver would call them "visible".)
     var host = box.closest('main > section');
     function onVisChange() {
+      setTimeout(applySound, 0);
       if (!sync) return;
       if (boxVisible) { if (!sync.begun) sync.begin(); else if (sync.started) { if (sync.player) sync.player.playVideo(); if (sync.rawVid) sync.rawVid.play().catch(function () {}); sync.fin.play().catch(function () {}); } }
       else if (sync.started) { if (sync.player && sync.player.pauseVideo) sync.player.pauseVideo(); if (sync.rawVid) sync.rawVid.pause(); sync.fin.pause(); }
