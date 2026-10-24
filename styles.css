@@ -2665,3 +2665,27 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 @media (max-width: 520px) { .wall-cap .mono, .wall-cap small { display: none; } .wall-cap b { font-size: .85rem; } }
 :root[data-theme="corporate"] .ch-name { font-size: 1.1rem; }
 :root[data-theme="corporate"] .ch-btn { grid-template-columns: auto minmax(0, 1fr) auto; }
+.soc.k-linktree { --brand: #3fae5f; --soc-bg: color-mix(in oklab, #3fae5f 40%, var(--surface)); }
+/* Work: near full-bleed screen, slim channel rail */
+@media (min-width: 901px) {
+  #work { padding-inline: clamp(20px, 2.4vw, 44px); }
+  html.tiled #work { padding-top: 84px; padding-bottom: 20px; }
+  #work .work-grid { grid-template-columns: clamp(190px, 14vw, 240px) minmax(0, 1fr); gap: clamp(16px, 1.8vw, 32px); }
+  #work .work-side .sec-title { font-size: clamp(2.4rem, 4.2vw, 4.4rem); }
+  #work .ch-screen, #work .ch-info, #work .ch-strip, #work .ch-wall { width: min(100%, calc((100svh - 170px) * 16 / 9)); }
+  #work .work-main .ch-tv, #work .work-main .ch-wall { justify-self: stretch; }
+  #work .work-main .ch-tv { justify-items: center; }
+}
+/* Video popup: the Close bar sits on top and stays there while the popup scrolls (phones especially) */
+.lb-bar { position: sticky; top: 0; z-index: 5; border-top: 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@media (max-width: 900px) {
+  .lightbox { max-height: calc(100svh - 24px); margin-top: 12px; }
+  .lb-close { font-size: 11px; padding: 10px 16px; min-height: 40px; }
+}
+/* Phones: Work buttons wrap inside the screen width; the Raw to Final box uses the full width */
+@media (max-width: 900px) {
+  .ch-acts { flex: 1 1 100%; flex-wrap: wrap; min-width: 0; }
+  html.tiled #playground .compare-wrap, html.tiled #playground .play-bar { width: 100%; }
+}
+@media (max-width: 420px) { .compare .raw-tap { font-size: .85rem; padding: 8px 14px; } }
+@media (max-width: 900px) { html.tiled #playground .compare-wrap { margin-top: clamp(64px, 9vh, 90px); } }

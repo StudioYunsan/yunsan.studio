@@ -38,7 +38,7 @@
     var mode = opts.mode || 'hero';
     var S = { w: 0, h: 0, dpr: 1, t: 0, yaw: mode === 'hero' ? 1.1 : 0, pitch: 0, roll: 0, excite: 0, blink: 0, blinkT: null, nextBlink: 2.5,
               ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, pv: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
-    var raf = 0, running = false, last = 0;
+    var raf = 0, running = false, last = 0, buf = null, bctx = null;
     var host = opts.host || canvas.closest('section');
     var watch = opts.watch || null, watching = false;
     if (watch) { watch.addEventListener('pointerenter', function () { watching = true; S.blinkT = 0; }); watch.addEventListener('pointerleave', function () { watching = false; }); }
@@ -58,8 +58,8 @@
         var g = Math.max(20, innerWidth * 0.04, (innerWidth - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
         var p = Math.max(0, Math.min(1, scrollY / Math.max(1, innerHeight)));
         var e = S.enter < 0 ? 0 : spring(S.enter);
-        var size = Math.min(cw, S.h) * (mobile ? 0.46 : 0.5) * (0.35 + 0.65 * e) * (1 - p * 0.15);
-        return { cx: g + cw * (mobile ? 0.72 : 0.8), cy: S.h * (mobile ? 0.8 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.55 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
+        var size = Math.min(cw, S.h) * (mobile ? 0.42 : 0.5) * (0.35 + 0.65 * e) * (1 - p * 0.15);
+        return { cx: g + cw * (mobile ? 0.72 : 0.8), cy: S.h * (mobile ? 0.74 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.42 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
       }
       // peeking: at full peek ~73% of the head shows above the edge, so the eyes (58% down from the ear tips) are clear of it
       var sizeP = Math.min(S.w * 0.6, S.h / 0.8);
@@ -133,9 +133,17 @@
       ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
       ctx.clearRect(0, 0, S.w, S.h);
       if (L.alpha <= 0.01 || L.size < 2) return;
-      ctx.globalAlpha = L.alpha;
-      window.YunsanCat.render(ctx, { w: S.w, h: S.h, cx: L.cx, cy: L.cy, size: L.size, yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite, disp: disp });
-      ctx.globalAlpha = 1;
+      var view = { w: S.w, h: S.h, cx: L.cx, cy: L.cy, size: L.size, yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite, disp: disp };
+      if (L.alpha >= 0.99) { window.YunsanCat.render(ctx, view); return; }
+      // A see-through cat is drawn whole first and faded as one picture. Fading each triangle on its own
+      // let the seams between them stack up into a bright wireframe (and the eyes/whiskers ignored the fade),
+      // which is what made the phone version look so bright.
+      if (!buf) { buf = document.createElement('canvas'); bctx = buf.getContext('2d'); }
+      if (buf.width !== canvas.width || buf.height !== canvas.height) { buf.width = canvas.width; buf.height = canvas.height; }
+      bctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); bctx.clearRect(0, 0, S.w, S.h);
+      window.YunsanCat.render(bctx, view);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = L.alpha; ctx.drawImage(buf, 0, 0); ctx.globalAlpha = 1;
     }
     function onScreen() {
       var r = canvas.getBoundingClientRect();

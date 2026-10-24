@@ -92,7 +92,7 @@
   }
 
   /* places the cats must stay off */
-  var KEEP_OFF = '.reel-media, .compare, .stage, .lb-stage';
+  var KEEP_OFF = '.reel-media, .compare, .stage, .lb-stage, .ch-screen, .ch-wall';
   var holes = [], holesAt = 0;
   function readHoles(now) {
     if (now - holesAt < 250) return;

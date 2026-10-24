@@ -5,6 +5,13 @@
   if (!YS || !document.getElementById('work-cats')) return;
   var esc = YS.escape;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* the showcase videos are mastered loud for YouTube; every video on the page starts at this volume
+     (the visitor can still turn it up in the player) */
+  var VIDEO_VOL = 0.4;
+  document.addEventListener('play', function (e) {
+    var v = e.target;
+    if (v && v.tagName === 'VIDEO' && !v.hasAttribute('data-vol')) { v.setAttribute('data-vol', ''); v.volume = VIDEO_VOL; }
+  }, true);
   var catById = {};
   YS.categories.forEach(function (c) { catById[c.id] = c; });
   var HERO_VIDEO = './assets/hero-ink.mp4';
@@ -428,6 +435,13 @@
     var summary = cleanSummary(p);
     lb.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
     lb.innerHTML =
+      '<div class="lb-bar mono">' +
+        (single || flat.length < 2 ? '<span class="muted">' + esc(single ? p.kicker || '' : '') + '</span>' :
+        '<div class="arrows" style="display:flex"><button class="arrow-btn" type="button" data-step="-1" aria-label="Previous project">←</button>' +
+        '<button class="arrow-btn" type="button" data-step="1" aria-label="Next project">→</button></div>' +
+        '<span class="muted">' + (current + 1) + ' / ' + flat.length + '</span>') +
+        '<button class="lb-close" type="button" data-close>Close ✕</button>' +
+      '</div>' +
       '<div class="lb-room' + (A ? ' has-a' : '') + '">' +
         '<div class="lb-main">' +
           '<div class="lb-stage"><div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + '">' + mediaHTML(p) + '</div></div>' +
@@ -450,13 +464,6 @@
             '</div>' +
           '</div>' +
         '</aside>' +
-      '</div>' +
-      '<div class="lb-bar mono">' +
-        (single ? '<span class="muted">' + esc(p.kicker || '') + '</span>' :
-        '<div class="arrows" style="display:flex"><button class="arrow-btn" type="button" data-step="-1" aria-label="Previous project">←</button>' +
-        '<button class="arrow-btn" type="button" data-step="1" aria-label="Next project">→</button></div>' +
-        '<span class="muted">' + (current + 1) + ' / ' + flat.length + '</span>') +
-        '<button class="lb-close" type="button" data-close>Close ✕</button>' +
       '</div>';
     if (!lb.open) { lb.showModal(); document.documentElement.classList.add('modal-open'); }
     // always start at the top with focus on Close (otherwise the browser focuses the video and scrolls to it)
@@ -624,7 +631,7 @@
     }
 
     var sync = null, boxVisible = false;
-    var soundSide = 'off', soundVol = 0.8;
+    var soundSide = 'off', soundVol = VIDEO_VOL;
     // one sound button on the video: Off, then Final, then Raw
     var SIDES = ['off', 'final', 'raw'], LBL = { off: 'Sound off', final: 'Final sound', raw: 'Raw sound' };
     var sndWrap = document.createElement('button');
@@ -869,8 +876,8 @@
     });
     var real = !pairs[0].demo;
     dragScroll(tabs);
-    tabs.hidden = !real;
-    nav.hidden = !real;
+    tabs.hidden = !real || pairs.length < 2;
+    nav.hidden = !real || pairs.length < 2;
     nav.addEventListener('click', function (e) { var s = e.target.closest('[data-pstep]'); if (s) show(cur + Number(s.getAttribute('data-pstep')), true); });
     // follow Work: a project picked there comes up here too, when it has a raw-to-final pair
     YS.work.on(function (p, from) {

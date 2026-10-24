@@ -49,7 +49,7 @@ A live row without `line`, `work` or `ties` borrows them from `data.js` by name.
 
 ## Socials
 
-Instagram, YouTube, X and LinkedIn cards get their brand colour and icon automatically from the link
+Instagram, YouTube, X, LinkedIn, GitHub and Linktree cards get their brand colour and icon automatically from the link
 (`people.js`, `decorate`). Any new `<a class="soc">` or link inside `.socials` is picked up the same way.
 
 ## Project briefs from the contact form
@@ -66,8 +66,8 @@ Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front vie
 
 `sound.js` runs the site's audio. First-time visitors choose "Enter with sound" or "Enter quietly" on the loading screen, and the choice is remembered.
 
-* **Music:** `assets/audio/music.mp3` if it's there, otherwise `assets/audio/theme.mp3` (loops). Use a loopable edit so the join is seamless.
-* **Tempo and tone per section:** edit `SCORE` at the top of `sound.js`. `rate` is speed (it also bends the pitch), `cutoff` is brightness in Hz, and `level` is loudness. Contact is slowed and softened on purpose.
+* **Music:** `assets/audio/music.mp3` if it's there, otherwise `assets/audio/theme.mp3` (loops). `music.mp3` is now an original 40-second "magical forest" loop (D major, 96 BPM, music box, flute, soft drums) made for the site, so there is no licence to worry about. To swap it, save a loopable track over `music.mp3`; to go back to the old darker loop, delete `music.mp3`.
+* **Tempo and tone per section:** edit `SCORE` at the top of `sound.js`. `rate` is speed (it also bends the pitch), `cutoff` is brightness in Hz, and `level` is loudness. Contact is a touch slower and softer on purpose.
 * **Effects:** save real files in `assets/audio/` as `sting.mp3` (entering with sound), `land.mp3` (page lands), `whoosh.mp3` (tile moves), `tick.mp3` (small clicks) and `chime.mp3` (a tour quest is done). Any that are missing are synthesised in the browser instead. Each one's loudness is in `LEVEL` in `sound.js`.
 * **Licences:** only ship music and effects your plan allows on a business website (for Epidemic Sound that means Pro, Business or Enterprise, not Creator).
 * Other scripts can fire an effect with `document.dispatchEvent(new CustomEvent('ys:sfx', { detail: 'chime' }))`. Every tile move also fires `ys:tile` with `{ id, index, dir, changed }`.
@@ -97,6 +97,11 @@ them every 6.5 seconds until someone touches the screen.
 
 "How we cut it" is on every channel. A project with an `analysis` opens the measured breakdown;
 anything else shows the short recipe in `RECIPE` (portfolio.js), one per channel.
+
+## Video volume
+
+Every video on the page starts at 40% volume (`VIDEO_VOL` in `portfolio.js`), because the showcase
+files are mastered loud. Visitors can still turn it up in the player.
 
 ## Raw to final
 
