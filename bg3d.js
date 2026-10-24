@@ -61,9 +61,9 @@
         var size = Math.min(cw, S.h) * (mobile ? 0.42 : 0.5) * (0.35 + 0.65 * e) * (1 - p * 0.15);
         return { cx: g + cw * (mobile ? 0.72 : 0.8), cy: S.h * (mobile ? 0.74 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.42 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
       }
-      // peeking: at full peek ~73% of the head shows above the edge, so the eyes (58% down from the ear tips) are clear of it
-      var sizeP = Math.min(S.w * 0.6, S.h / 0.8);
-      return { cx: S.w * 0.5, cy: S.h + sizeP * (0.55 - 0.78 * S.peek), size: sizeP * (1 - S.squash * 0.06), alpha: 1 };
+      // peeking: at full peek the whole face, eyes and muzzle, clears the edge; only the chin stays behind it
+      var sizeP = Math.min(S.w * 0.6, S.h);
+      return { cx: S.w * 0.5, cy: S.h + sizeP * (0.55 - 0.95 * S.peek), size: sizeP * (1 - S.squash * 0.06), alpha: 1 };
     }
     function step(dt) {
       if (!reduced) S.t += dt;
@@ -197,6 +197,6 @@
   Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-hero'), function (c) { stage(c, { mode: 'hero' }); });
   // cameos: <canvas class="cat-peek" data-auto data-watch="#selector"> peeks over (or, flipped in CSS, under) its spot
   Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-peek[data-auto]'), function (c) {
-    stage(c, { mode: 'peek', watch: c.dataset.watch ? document.querySelector(c.dataset.watch) : null });
+    stage(c, { mode: 'peek', host: c.closest('main > section'), watch: c.dataset.watch ? document.querySelector(c.dataset.watch) : null });
   });
 })();

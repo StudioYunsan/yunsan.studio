@@ -40,11 +40,12 @@
   var LEVEL = { sting: 0.9, land: 0.7, whoosh: 0.45, tick: 0.35, chime: 0.6 };
   /* the theme: the first file that loads wins, so a new track can sit beside the old one */
   var MUSIC = ['./assets/audio/music.mp3', './assets/audio/theme.mp3'];
+  var MUSIC_BPM = [96, null];   // tempo of each file above, so the background waves can pulse on the beat (null = unknown)
   var MUSIC_LEVEL = 0.32, SFX_LEVEL = 0.55;
 
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
   var want = null;   // null = never asked, true/false = the visitor's choice
-  // the whisker slider in the dock: 0..1, 0.6 = the level the music was mixed at
+  // the volume slider in the dock: 0..1, 0.6 = the level the music was mixed at
   var VOL_DEFAULT = 0.6, vol = VOL_DEFAULT;
   try { var sv = parseFloat(localStorage.getItem('ys-vol')); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) {}
   try { var stored = localStorage.getItem('ys-sound'); if (stored === 'on') want = true; else if (stored === 'off') want = false; } catch (e) {}
@@ -144,35 +145,34 @@
       if (playing) { remember(false); stop(); } else { remember(true); start(false); sfx('tick'); }
     });
   });
-  /* music volume: the whisker slider (heart nose = the handle) */
-  var purrs = Array.prototype.slice.call(document.querySelectorAll('[data-purr]'));
-  function drawPurr() {
-    purrs.forEach(function (el) {
-      var x = 8 + vol * 104, r = el.querySelector('input');
+  /* music volume: the slider beside the sound button */
+  var vols = Array.prototype.slice.call(document.querySelectorAll('[data-vol]'));
+  function drawVol() {
+    vols.forEach(function (el) {
+      var r = el.querySelector('input');
       if (r && +r.value !== Math.round(vol * 100)) r.value = Math.round(vol * 100);
       if (r) r.setAttribute('aria-valuetext', vol === 0 ? 'Music muted' : Math.round(vol * 100) + '%');
-      var c = el.querySelector('.purr-clip'); if (c) c.setAttribute('width', x);
-      var h = el.querySelector('.purr-nose'); if (h) h.setAttribute('transform', 'translate(' + x + ' 15) scale(1.3)');
+      el.style.setProperty('--v', (vol * 100).toFixed(1) + '%');
       el.classList.toggle('is-zero', vol === 0);
     });
   }
   YS.musicVolume = function (v) {
     if (v == null) return vol;
-    vol = Math.max(0, Math.min(1, v)); drawPurr();
+    vol = Math.max(0, Math.min(1, v)); drawVol();
     try { localStorage.setItem('ys-vol', String(vol)); } catch (e) {}
     if (ctx) applyMix(0.15); else audio.volume = Math.min(1, MUSIC_LEVEL * vol / VOL_DEFAULT);
     if (vol > 0 && !playing) { remember(true); start(false); }
   };
-  purrs.forEach(function (el) {
+  vols.forEach(function (el) {
     var r = el.querySelector('input'); if (!r) return;
     r.addEventListener('input', function () { YS.musicVolume(r.value / 100); });
     r.addEventListener('change', function () { sfx('tick'); });
   });
-  drawPurr();
+  drawVol();
 
   // a returning visitor who left the sound on: start on their first click / tap / key
   function firstGesture(e) {
-    if (e && e.target && e.target.closest && e.target.closest('[data-sound], [data-purr], .ld-gate')) return;
+    if (e && e.target && e.target.closest && e.target.closest('[data-sound], [data-vol], .ld-gate')) return;
     ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { window.removeEventListener(ev, firstGesture, true); });
     if (want === true && !playing) start(false);
   }
@@ -262,6 +262,16 @@
     analyser.getByteFrequencyData(levels);
     var s = 0; for (var i = 2; i < 40; i++) s += levels[i];
     return Math.min(1, s / (38 * 190));
+  };
+
+  /* the background waves (flow.js) read this: bass / mid / high 0..1, and the beat count from the track's
+     own clock (null when the tempo is unknown), so they move with the music rather than just its loudness */
+  YS.audioBands = function () {
+    if (!playing || !analyser || audio.paused) return null;
+    analyser.getByteFrequencyData(levels);
+    function avg(a, b) { var t = 0; for (var i = a; i <= b; i++) t += levels[i]; return t / ((b - a + 1) * 255); }
+    var bpm = MUSIC_BPM[musicAt];
+    return { bass: avg(1, 3), mid: avg(4, 20), high: avg(21, 64), beat: bpm ? audio.currentTime * bpm / 60 : null };
   };
 
   /* ---------- ducking ---------- */
