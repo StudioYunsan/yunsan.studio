@@ -23,7 +23,12 @@
 
   // Shown only if Supabase can't be reached. Mirrors the sample rows seeded in the database.
   var FALLBACK_PROJECTS = [
-    { title: 'Gaming creator showreel', category: 'gaming', year: 2026, runtime: '00:34', summary: 'A fast, high-energy cut for a gaming and collectibles creator: punch-in reactions, pop-up graphics and on-screen captions timed to every beat.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: 'SB5terJo-0M', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false },
+    { title: 'Gaming creator showreel', category: 'gaming', year: 2026, runtime: '00:34', summary: 'A fast, high-energy cut for a gaming and collectibles creator: punch-in reactions, pop-up graphics and on-screen captions timed to every beat.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: 'SB5terJo-0M', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
+      analysis: { runtime: '00:34', fps: 60, resolution: '1920×1080', aspect: '16:9', beats: 31, beat_every_s: 1.1, hard_cuts: 12, first_change_s: 0.97,
+        loudness_lufs: -15.8, lra_lu: 1.7, true_peak_db: -3.9, bin_seconds: 2, pace_bins: [2, 1, 1, 0, 0, 2, 2, 3, 3, 3, 1, 2, 2, 2, 3, 2, 2],
+        palette: ['#977361', '#d0b8a4', '#456b3b', '#393428', '#654334', '#58b064'],
+        techniques: ['Hook under 1 s', 'Captions', 'Pop-up graphics', 'Face-tracked overlay', 'Punch-in zooms', 'Picture-in-picture', 'Meme inserts', 'Glitch transition', 'Animated product showcase'],
+        method: 'Measured from the final export: scene detection for visual beats and cuts, EBU R128 for loudness.' } },
     { title: 'Sample — Let’s Play series', category: 'gaming', client: 'Your client here', year: 2026, runtime: '18:40', summary: 'Long-form gameplay cut for retention: dead air removed, punch-ins on reactions, meme SFX on beats.', services: ['Editing', 'Sound design', 'Thumbnails'], result: 'e.g. +32% average view duration', is_sample: true },
     { title: 'Sample — Speedrun highlights', category: 'gaming', client: 'Your client here', year: 2025, runtime: '12:05', summary: 'Fast-paced highlight reel with on-screen timers and splits.', services: ['Editing', 'Motion graphics'], is_sample: true },
     { title: 'Sample — Esports recap', category: 'gaming', client: 'Your client here', year: 2025, runtime: '09:30', summary: 'Tournament recap with commentary sync and stat overlays.', services: ['Editing', 'Graphics'], is_sample: true },

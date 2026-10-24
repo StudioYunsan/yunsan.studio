@@ -1,238 +1,179 @@
 /*
- * bg3d.js — the Yunsan cat, large and faint, living behind the whole site.
+ * bg3d.js — the Yunsan cat on stage. Not a faint overlay any more: the cat appears, in full
+ * colour, only where it has a part to play.
  *
- * Each section can place it: <section data-figure="cat x y scale yaw">
- *   x, y   centre as a fraction of the viewport, scale relative to the viewport,
- *   yaw    which way it faces while that section is centred (radians, optional).
+ *   <canvas class="cat-hero">   inside a hero section: stands behind the headline, pops in when
+ *                               the loader hands over, watches the cursor, nods as you scroll away,
+ *                               blinks/ripples when clicked, bristles over links.
+ *   YS.catStage(canvas, { mode: 'peek', host, watch })
+ *                               a cat that peeks over the top edge of an element (the featured reel):
+ *                               rises when its section comes on screen, watches the cursor, leans in
+ *                               and looks down at the video while you hover it, ducks now and then.
  *
- *   resting      → breathes, glances around, blinks
- *   scrolling    → glides between section poses, nods with the scroll direction
- *   pointer      → watches the cursor; pupils widen and fur bristles over links/cards
- *   clicks       → blinks, and a ripple travels across the head
- *   typing       → small pulses;  theme switch → a ripple burst
- *
- * Colours: the cat's own palette faded toward the page background (and nudged toward the
- * current accent), so it sits quietly in both Dark and Corporate. Uses YunsanCat.render
- * from cat3d.js. One animation loop only (guarded), paused when the tab is hidden.
+ * Uses YunsanCat.render (cat3d.js) with the Blender model's own colours. Each stage runs its own
+ * loop only while it is on screen; everything stops when the tab is hidden.
  */
 (function () {
   'use strict';
-  var canvas = document.getElementById('bg3d');
-  if (!canvas || !window.YunsanCat) return;
-  var ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
+  if (!window.YunsanCat) return;
   var root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DATA = window.YUNSAN_CAT;
-  var NV = DATA.v.length;
   var jitter = DATA.v.map(function (p, i) { var h = Math.sin(i * 127.1 + p[0] * 311.7) * 43758.5453; return (h - Math.floor(h)) - 0.5; });
   var dirs = DATA.v.map(function (p) { var l = Math.hypot(p[0], p[1] - 0.3, p[2]) || 1; return [p[0] / l, (p[1] - 0.3) / l, p[2] / l]; });
-
-  /* ---------- anchors ---------- */
-  var anchors = [];
-  function readAnchors() {
-    anchors = Array.prototype.map.call(document.querySelectorAll('[data-figure]'), function (el) {
-      var v = el.getAttribute('data-figure').trim().split(/\s+/);
-      return { el: el, x: parseFloat(v[1]) || 0.5, y: parseFloat(v[2]) || 0.5, s: parseFloat(v[3]) || 1, yaw: parseFloat(v[4]) || 0 };
-    });
-  }
-  readAnchors();
-
-  /* ---------- colours from the page ---------- */
-  function parseColor(str) {
-    str = (str || '').trim();
-    var m = str.match(/^#([0-9a-f]{6})$/i);
-    if (m) { var n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-    m = str.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
-    if (m) return [+m[1], +m[2], +m[3]];
-    return null;
-  }
-  var col = { bg: [12, 10, 9], accent: [240, 165, 58], tBg: [12, 10, 9], tAccent: [240, 165, 58], light: false };
-  function readColors() {
-    var cs = getComputedStyle(root);
-    var bg = parseColor(cs.getPropertyValue('--bg')), ac = parseColor(cs.getPropertyValue('--accent'));
-    if (bg) col.tBg = bg;
-    if (ac) col.tAccent = ac;
-    col.light = root.getAttribute('data-theme') === 'corporate';
-  }
-  readColors();
-  col.bg = col.tBg.slice(); col.accent = col.tAccent.slice();
-
-  /* ---------- state ---------- */
-  var S = {
-    w: 0, h: 0, dpr: 1, t: 0, cx: 0.75, cy: 0.5, scale: 1, poseYaw: 0,
-    yaw: 0, pitch: 0, roll: 0, pointer: null, lastMove: -1e9,
-    excite: 0, tExcite: 0, burst: 0, blink: 0, blinkT: null, nextBlink: 2,
-    lastScroll: window.scrollY, vel: 0, ripples: []
-  };
-  var raf = 0, running = false;
-
-  function resize() {
-    S.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    S.w = window.innerWidth; S.h = window.innerHeight;
-    canvas.width = Math.round(S.w * S.dpr); canvas.height = Math.round(S.h * S.dpr);
+  var pointer = null, lastMove = -1e9, overLink = false;
+  window.addEventListener('pointermove', function (e) { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
+  document.addEventListener('pointerover', function (e) { overLink = !!(e.target.closest && e.target.closest('a, button, .card, label, [data-magnify], .compare')); });
+  function ease(t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); }
+  function spring(t) { if (t <= 0) return 0; if (t >= 1) return 1; return 1 - Math.exp(-6 * t) * Math.cos(9 * t); }
+  function sectionIsCurrent(host) {
+    if (!host) return true;
+    if (window.YS && YS.sections && YS.currentIndex) return YS.sections[YS.currentIndex()] === host;
+    var r = host.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5;
   }
 
-  function target() {
-    var sumW = 0, x = 0, y = 0, s = 0, yaw = 0;
-    anchors.forEach(function (a) {
-      var r = window.YS && YS.sectionRect ? YS.sectionRect(a.el) : a.el.getBoundingClientRect();
-      if (!r.height) return;
-      var d = ((r.top + r.height / 2) - S.h / 2) / Math.max(r.height * 0.75, S.h * 0.6);
-      var w = Math.exp(-d * d * 3);
-      if (w < 1e-4) return;
-      sumW += w; x += a.x * w; y += a.y * w; s += a.s * w; yaw += a.yaw * w;
-    });
-    if (!sumW) return { x: 0.75, y: 0.5, s: 1, yaw: 0 };
-    return { x: x / sumW, y: y / sumW, s: s / sumW, yaw: yaw / sumW };
-  }
+  function stage(canvas, opts) {
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var mode = opts.mode || 'hero';
+    var S = { w: 0, h: 0, dpr: 1, t: 0, yaw: mode === 'hero' ? 1.1 : 0, pitch: 0, roll: 0, excite: 0, blink: 0, blinkT: null, nextBlink: 2.5,
+              ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
+    var raf = 0, running = false, last = 0;
+    var host = opts.host || canvas.closest('section');
+    var watch = opts.watch || null, watching = false;
+    if (watch) { watch.addEventListener('pointerenter', function () { watching = true; S.blinkT = 0; }); watch.addEventListener('pointerleave', function () { watching = false; }); }
 
-  function step(dt) {
-    var tg = target();
-    var mobile = S.w < 720;
-    var tx = mobile ? 0.5 + (tg.x - 0.5) * 0.3 : tg.x;
-    var ty = mobile ? 0.72 + (tg.y - 0.5) * 0.25 : tg.y;
-    var k = 1 - Math.exp(-dt * 2.4);
-    S.cx += (tx - S.cx) * k; S.cy += (ty - S.cy) * k;
-    S.scale += (tg.s * (mobile ? 0.8 : 1) - S.scale) * k;
-    S.poseYaw += (tg.yaw - S.poseYaw) * k;
-
-    var sy = window.scrollY;
-    var v = dt > 0 ? (sy - S.lastScroll) / dt : 0;
-    S.lastScroll = sy;
-    S.vel += (v - S.vel) * (1 - Math.exp(-dt * 5));
-    S.vel *= Math.exp(-dt * 1.5);                       // settles back to zero when you stop
-    var nod = Math.max(-1, Math.min(1, S.vel / 2500));
-
-    if (!reduced) S.t += dt;
-    var t = S.t;
-
-    // where to look: the cursor if it moved recently, otherwise an idle glance
-    var tyaw = S.poseYaw, tpitch = 0.05;
-    if (S.pointer && performance.now() - S.lastMove < 4000 && !reduced) {
-      tyaw += Math.tanh((S.pointer[0] / S.w - S.cx) * 2.2) * 0.55;
-      tpitch += Math.tanh((S.pointer[1] / S.h - S.cy) * 2.2) * 0.32;
-    } else if (!reduced) {
-      tyaw += Math.sin(t * 0.31) * 0.28 + Math.sin(t * 0.77) * 0.06;
-      tpitch += Math.sin(t * 0.43 + 1) * 0.07;
+    function resize() {
+      var r = canvas.getBoundingClientRect();
+      S.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      S.w = r.width; S.h = r.height;
+      canvas.width = Math.max(1, Math.round(r.width * S.dpr)); canvas.height = Math.max(1, Math.round(r.height * S.dpr));
     }
-    tpitch += nod * 0.22;                                // looks down while you scroll down
-    var kk = 1 - Math.exp(-dt * 4);
-    S.yaw += (tyaw - S.yaw) * kk;
-    S.pitch += (tpitch - S.pitch) * kk;
-    S.roll += ((-S.yaw * 0.12 + nod * 0.05) - S.roll) * kk;
-
-    S.excite += (S.tExcite - S.excite) * (1 - Math.exp(-dt * 5));
-    S.burst *= Math.exp(-dt * 2.5);
-
-    S.nextBlink -= dt;
-    if (S.nextBlink <= 0 && !reduced) { S.blinkT = 0; S.nextBlink = 3 + Math.random() * 4; }
-    if (S.blinkT !== null) {
-      S.blinkT += dt;
-      var bt = S.blinkT / 0.18;
-      S.blink = bt < 1 ? Math.sin(bt * Math.PI) : 0;
-      if (bt >= 1) S.blinkT = null;
+    function layout() {
+      var mobile = innerWidth < 720;
+      if (mode === 'hero') {
+        var p = Math.max(0, Math.min(1, scrollY / Math.max(1, innerHeight)));
+        var e = S.enter < 0 ? 0 : spring(S.enter);
+        var size = Math.min(S.w, S.h) * (mobile ? 0.56 : 0.66) * (0.35 + 0.65 * e) * (1 - p * 0.15);
+        return { cx: S.w * (mobile ? 0.7 : 0.76), cy: S.h * (mobile ? 0.8 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.55 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
+      }
+      var sizeP = Math.min(S.w * 0.62, S.h * 1.25);
+      return { cx: S.w * 0.5, cy: S.h + sizeP * (0.55 - 0.6 * S.peek), size: sizeP * (1 - S.squash * 0.06), alpha: 1 };
     }
-
-    var ck = 1 - Math.exp(-dt * 3);
-    for (var c = 0; c < 3; c++) {
-      col.bg[c] += (col.tBg[c] - col.bg[c]) * ck;
-      col.accent[c] += (col.tAccent[c] - col.accent[c]) * ck;
+    function step(dt) {
+      if (!reduced) S.t += dt;
+      var now = performance.now();
+      // entrance / peeking
+      if (mode === 'hero') {
+        if (S.enter >= 0 && S.enter < 1) S.enter = Math.min(1, S.enter + dt / 1.2);
+      } else {
+        var current = sectionIsCurrent(host);
+        var target = 0;
+        if (current) {
+          S.peekT += dt;
+          if (S.peekT > 0.5) target = watching ? 1.18 : 1;
+          S.nextDuck -= dt;
+          if (S.nextDuck <= 0 && !watching && !reduced) { S.duckUntil = now + 700; S.nextDuck = 9 + Math.random() * 8; }
+          if (now < S.duckUntil) target = 0.25;
+        } else { S.peekT = 0; }
+        var kp = 1 - Math.exp(-dt * (target > S.peek ? 5 : 8));
+        S.peek += (target - S.peek) * kp;
+      }
+      // scroll velocity → nod
+      var v = dt > 0 ? (scrollY - S.lastY) / dt : 0; S.lastY = scrollY;
+      S.vel += (v - S.vel) * (1 - Math.exp(-dt * 5)); S.vel *= Math.exp(-dt * 1.5);
+      var nod = Math.max(-1, Math.min(1, S.vel / 2500));
+      // where to look
+      var L = layout(), r = canvas.getBoundingClientRect();
+      var cxv = r.left + L.cx, cyv = r.top + L.cy;
+      var tyaw = mode === 'hero' ? -0.35 : 0, tpitch = 0.05;
+      if (mode === 'peek' && watching && watch) {
+        var wr = watch.getBoundingClientRect();
+        tyaw = Math.tanh(((wr.left + wr.width / 2) - cxv) / innerWidth * 2.5) * 0.5; tpitch = 0.55;
+      } else if (pointer && now - lastMove < 4000 && !reduced) {
+        tyaw += Math.tanh((pointer[0] - cxv) / innerWidth * 3) * 0.6;
+        tpitch += Math.tanh((pointer[1] - cyv) / innerHeight * 3) * 0.35;
+      } else if (!reduced) {
+        tyaw += Math.sin(S.t * 0.31) * 0.28 + Math.sin(S.t * 0.77) * 0.06;
+        tpitch += Math.sin(S.t * 0.43 + 1) * 0.07;
+      }
+      if (mode === 'hero' && S.enter >= 0 && S.enter < 1) tyaw += (1 - spring(S.enter)) * 1.6;   // spins in
+      tpitch += nod * 0.22;
+      var kk = 1 - Math.exp(-dt * 4);
+      S.yaw += (tyaw - S.yaw) * kk; S.pitch += (tpitch - S.pitch) * kk;
+      S.roll += ((-S.yaw * 0.12 + nod * 0.05) - S.roll) * kk;
+      S.excite += ((overLink ? 1 : 0) - S.excite) * (1 - Math.exp(-dt * 5));
+      S.squash *= Math.exp(-dt * 6);
+      S.nextBlink -= dt;
+      if (S.nextBlink <= 0 && !reduced) { S.blinkT = 0; S.nextBlink = 3 + Math.random() * 4; }
+      if (S.blinkT !== null) { S.blinkT += dt; var bt = S.blinkT / 0.18; S.blink = bt < 1 ? Math.sin(bt * Math.PI) : 0; if (bt >= 1) S.blinkT = null; }
+      S.ripples = S.ripples.filter(function (q) { return S.t - q.t0 < 2.4; });
     }
-    S.ripples = S.ripples.filter(function (r) { return S.t - r.t0 < 2.4; });
-  }
-
-  function disp(i, d) {
-    var t = S.t;
-    var off = Math.sin(t * 1.6) * 0.012                                  // breathing
-      + Math.max(0, jitter[i]) * (S.excite * 0.06 + S.burst * 0.14);     // bristle
-    for (var j = 0; j < S.ripples.length; j++) {
-      var rp = S.ripples[j], age = t - rp.t0;
-      var dd = dirs[i][0] * rp.dir[0] + dirs[i][1] * rp.dir[1] + dirs[i][2] * rp.dir[2];
-      var ang = Math.acos(Math.max(-1, Math.min(1, dd)));
-      off += rp.amp * Math.exp(-Math.pow((ang - age * 2.2) / 0.35, 2)) * Math.exp(-age * 1.5);
+    function disp(i) {
+      var off = Math.sin(S.t * 1.6) * 0.012 + Math.max(0, jitter[i]) * S.excite * 0.05;
+      for (var j = 0; j < S.ripples.length; j++) {
+        var rp = S.ripples[j], age = S.t - rp.t0;
+        var dd = dirs[i][0] * rp.dir[0] + dirs[i][1] * rp.dir[1] + dirs[i][2] * rp.dir[2];
+        var ang = Math.acos(Math.max(-1, Math.min(1, dd)));
+        off += rp.amp * Math.exp(-Math.pow((ang - age * 2.2) / 0.35, 2)) * Math.exp(-age * 1.5);
+      }
+      return off;
     }
-    return off;
-  }
+    function draw() {
+      var L = layout();
+      ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+      ctx.clearRect(0, 0, S.w, S.h);
+      if (L.alpha <= 0.01 || L.size < 2) return;
+      ctx.globalAlpha = L.alpha;
+      window.YunsanCat.render(ctx, { w: S.w, h: S.h, cx: L.cx, cy: L.cy, size: L.size, yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite, disp: disp });
+      ctx.globalAlpha = 1;
+    }
+    function onScreen() {
+      var r = canvas.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || document.hidden) return false;
+      if (mode === 'hero') return scrollY < innerHeight * 1.2;
+      return sectionIsCurrent(host) || S.peek > 0.01;
+    }
+    function frame(now) {
+      raf = 0;
+      if (!running) return;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      step(dt); draw();
+      if (!onScreen()) { running = false; return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function start() { if (running || !onScreen()) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+    window.addEventListener('scroll', start, { passive: true });
+    document.addEventListener('visibilitychange', start);
+    window.addEventListener('pointermove', start, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { resize(); draw(); }).observe(canvas);
+    window.addEventListener('resize', function () { resize(); draw(); });
 
-  function draw() {
-    ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-    ctx.clearRect(0, 0, S.w, S.h);
-    var a = col.accent;
-    window.YunsanCat.render(ctx, {
-      w: S.w, h: S.h, cx: S.cx * S.w, cy: S.cy * S.h, size: Math.min(S.w, S.h) * 0.62 * S.scale,
-      yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite,
-      tint: { bg: col.bg, accent: a, amt: col.light ? 0.34 : 0.4, accentAmt: 0.18 },
-      disp: disp
-    });
-  }
-
-  /* ---------- one loop, never two ---------- */
-  var last = performance.now();
-  function frame(now) {
-    raf = 0;
-    if (!running) return;
-    var dt = Math.min(0.05, (now - last) / 1000); last = now;
-    step(dt); draw();
-    raf = requestAnimationFrame(frame);
-  }
-  function start() {
-    if (running || document.hidden) return;
-    running = true; last = performance.now();
-    if (!raf) raf = requestAnimationFrame(frame);
-  }
-  function stop() { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-
-  /* ---------- inputs ---------- */
-  function addRipple(view, amp) {
-    if (reduced) return;
-    // view direction → model space: undo yaw then pitch
-    var cy = Math.cos(-S.yaw), sy = Math.sin(-S.yaw), cp = Math.cos(-S.pitch), sp = Math.sin(-S.pitch);
-    var x = view[0], y = view[1], z = view[2];
-    var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
-    var y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
-    var l = Math.hypot(x1, y2, z2) || 1;
-    S.ripples.push({ dir: [x1 / l, y2 / l, z2 / l], t0: S.t, amp: amp });
-    if (S.ripples.length > 6) S.ripples.shift();
-  }
-  window.addEventListener('pointermove', function (e) { S.pointer = [e.clientX, e.clientY]; S.lastMove = performance.now(); }, { passive: true });
-  document.addEventListener('pointerover', function (e) {
-    S.tExcite = e.target.closest && e.target.closest('a, button, .card, label, [data-wave], [data-magnify], .compare') ? 1 : 0;
-  });
-  window.addEventListener('pointerdown', function (e) {
-    var unit = Math.min(S.w, S.h) * 0.31 * S.scale;
-    var dx = (e.clientX - S.cx * S.w) / unit, dy = (e.clientY - S.cy * S.h) / unit;
-    var inside = Math.hypot(dx, dy) < 1.1;
-    addRipple([dx, -dy, inside ? 1 : 0.6], inside ? 0.16 : 0.08);
-    if (inside || Math.random() < 0.4) S.blinkT = 0;
-  }, { passive: true });
-  var lastKey = 0;
-  document.addEventListener('input', function () {
-    var now = performance.now();
-    if (now - lastKey < 140) return;
-    lastKey = now;
-    addRipple([Math.random() - 0.5, Math.random() - 0.5, 1], 0.05);
-  });
-  document.addEventListener('ys:theme', function () { S.burst = 1; S.blinkT = 0; addRipple([0, 0, 1], 0.18); setTimeout(readColors, 30); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
-  window.addEventListener('resize', function () { resize(); if (!running) { step(0); draw(); } });
-  new MutationObserver(function () { setTimeout(readColors, 40); if (reduced) { step(0.5); draw(); } })
-    .observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-tone'] });
-  setInterval(readColors, 300);
-
-  resize();
-  if (reduced) {
-    var pending = false;
-    window.addEventListener('scroll', function () {
-      if (pending) return; pending = true;
-      requestAnimationFrame(function () { pending = false; step(0.3); draw(); });
+    // clicks on the cat: a ripple travels across the head and it blinks
+    window.addEventListener('pointerdown', function (e) {
+      var L = layout(), r = canvas.getBoundingClientRect();
+      var dx = (e.clientX - r.left - L.cx) / (L.size * 0.5), dy = (e.clientY - r.top - L.cy) / (L.size * 0.5);
+      if (Math.hypot(dx, dy) > 1.1 || !onScreen()) return;
+      var cy = Math.cos(-S.yaw), sy = Math.sin(-S.yaw), cp = Math.cos(-S.pitch), sp = Math.sin(-S.pitch);
+      var x = dx, y = -dy, z = 1, x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, l = Math.hypot(x1, y2, z2) || 1;
+      S.ripples.push({ dir: [x1 / l, y2 / l, z2 / l], t0: S.t, amp: 0.16 }); if (S.ripples.length > 6) S.ripples.shift();
+      S.blinkT = 0; S.squash = 1; start();
     }, { passive: true });
-    step(1); draw();
-  } else {
-    start();
+    document.addEventListener('ys:theme', function () { S.blinkT = 0; S.excite = 1; start(); });
+
+    resize();
+    if (mode === 'hero') {
+      var go = function () { S.enter = reduced ? 1 : 0; start(); };
+      if (root.classList.contains('ready') || !root.classList.contains('loading')) setTimeout(go, root.classList.contains('intro') ? 450 : 0);
+      else document.addEventListener('ys:ready', function () { setTimeout(go, 450); }, { once: true });
+    }
+    if (reduced) { S.enter = 1; S.peek = sectionIsCurrent(host) ? 1 : 0; }
+    step(0); draw(); start();
+    canvas.classList.add('is-live');
+    return { state: S, start: start };
   }
-  canvas.classList.add('is-live');
+
   window.YS = window.YS || {};
-  window.YS.figure = { state: S, refresh: readAnchors, start: start, stop: stop };
+  YS.catStage = stage;
+  Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-hero'), function (c) { stage(c, { mode: 'hero' }); });
 })();

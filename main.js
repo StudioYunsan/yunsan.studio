@@ -106,15 +106,18 @@
   /* ---------- hero: glow, video and running timecode ---------- */
   var hero = document.querySelector('.hero');
   var glow = document.querySelector('.hero-glow');
-  var video = document.querySelector('.hero-media video');
+  var heroVideos = Array.prototype.slice.call(document.querySelectorAll('.hero-media video'));
+  var video = heroVideos[0];
   var tc = document.getElementById('timecode');
-  if (video && reduced) { video.removeAttribute('autoplay'); video.pause(); }
-  if (video && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (en) {
-      if (reduced) return;
-      if (en[0].isIntersecting) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else video.pause();
-    }).observe(video);
+  if (reduced) heroVideos.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+  // the hero is a pinned section, so "visible" means: we have not scrolled past it
+  function heroVideoCheck() {
+    if (reduced) return;
+    var on = scrollY < innerHeight * 1.05 && !document.hidden;
+    heroVideos.forEach(function (v) { if (on && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!on && !v.paused) v.pause(); });
   }
+  window.addEventListener('scroll', heroVideoCheck, { passive: true });
+  document.addEventListener('visibilitychange', heroVideoCheck);
   var t0 = performance.now();
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   if (hero) {
@@ -340,5 +343,67 @@
         twitch();
       }, 6000 + Math.random() * 7000);
     })();
+  }
+
+  /* ---------- hero viewfinder: REC timer, audio meters, histogram, autofocus box ---------- */
+  var hud = document.querySelector('.hero-hud');
+  if (hud) {
+    var recEl = document.getElementById('rec-time'), mL = document.getElementById('meter-l'), mR = document.getElementById('meter-r');
+    var histo = document.getElementById('histo'), af = document.getElementById('af');
+    var heroEl = hud.closest('.hero');
+    if (histo) for (var hb = 0; hb < 16; hb++) histo.appendChild(document.createElement('b'));
+    var hbars = histo ? histo.children : [];
+    var recStart = performance.now(), lvL = 0.2, lvR = 0.2, energy = 0, lastPX = null, lastPY = null, lastSY = scrollY, hT = 0;
+    var afX = 0, afY = 0, afW = 120, afH = 80, afReady = false;
+    document.addEventListener('ys:ready', function () { recStart = performance.now(); }, { once: true });
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    function hudFrame(now) {
+      requestAnimationFrame(hudFrame);
+      if (document.hidden || scrollY > innerHeight * 1.1) return;
+      var s = Math.floor((now - recStart) / 1000);
+      if (recEl) recEl.textContent = p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60);
+      // "audio": movement and scrolling make the meters jump
+      if (finePointer && pointer.x != null) {
+        if (lastPX !== null) energy += Math.min(1, Math.hypot(pointer.x - lastPX, pointer.y - lastPY) / 60) * 0.5;
+        lastPX = pointer.x; lastPY = pointer.y;
+      }
+      energy += Math.min(1, Math.abs(scrollY - lastSY) / 40) * 0.6; lastSY = scrollY;
+      energy *= 0.9;
+      if (!reduced) {
+        var base = 0.22 + Math.sin(now / 410) * 0.06 + Math.sin(now / 157) * 0.05;
+        lvL += ((base + energy * 0.7 + Math.random() * 0.12) - lvL) * 0.35;
+        lvR += ((base + energy * 0.65 + Math.random() * 0.12) - lvR) * 0.35;
+        if (mL) mL.style.transform = 'scaleY(' + Math.min(1, lvL).toFixed(3) + ')';
+        if (mR) mR.style.transform = 'scaleY(' + Math.min(1, lvR).toFixed(3) + ')';
+        if (now - hT > 140) {
+          hT = now;
+          for (var k = 0; k < hbars.length; k++) {
+            var x = k / (hbars.length - 1);
+            var hgt = 3 + 13 * Math.exp(-Math.pow((x - 0.38 - Math.sin(now / 2300) * 0.08) / 0.22, 2)) * (0.75 + Math.random() * 0.25);
+            hbars[k].style.height = hgt.toFixed(1) + 'px';
+          }
+        }
+      }
+      // autofocus: follows the cursor, locks onto whatever you hover in the hero
+      if (af && finePointer && !reduced) {
+        var hr = hud.getBoundingClientRect(), tx, ty, tw = 120, th = 80, lock = false;
+        var under = pointer.x != null ? document.elementFromPoint(pointer.x, pointer.y) : null;
+        var hit = under && under.closest && heroEl && heroEl.contains(under) ? under.closest('.hero-title .line, .hero-line, .hero-foot p, a, button') : null;
+        if (hit) {
+          var r = hit.getBoundingClientRect();
+          tx = r.left - hr.left - 10; ty = r.top - hr.top - 10; tw = r.width + 20; th = r.height + 20; lock = true;
+        } else if (pointer.x != null && pointer.y > hr.top && pointer.y < hr.bottom) {
+          tx = pointer.x - hr.left - tw / 2; ty = pointer.y - hr.top - th / 2;
+        } else {
+          tx = hr.width * 0.5 - tw / 2; ty = hr.height * 0.5 - th / 2;
+        }
+        if (!afReady) { afX = tx; afY = ty; afReady = true; }
+        afX += (tx - afX) * 0.16; afY += (ty - afY) * 0.16; afW += (tw - afW) * 0.2; afH += (th - afH) * 0.2;
+        af.style.setProperty('--ax', afX.toFixed(1) + 'px'); af.style.setProperty('--ay', afY.toFixed(1) + 'px');
+        af.style.setProperty('--aw', afW.toFixed(1) + 'px'); af.style.setProperty('--ah', afH.toFixed(1) + 'px');
+        af.classList.toggle('lock', lock);
+      }
+    }
+    requestAnimationFrame(hudFrame);
   }
 })();

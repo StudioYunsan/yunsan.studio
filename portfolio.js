@@ -116,20 +116,28 @@
     var cat = catById[p.category] || {};
     var poster = thumbUrl(p);
     box.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
+    var A = p.analysis || null;
     box.innerHTML =
-      '<button class="reel-media" type="button" aria-label="Play ' + esc(p.title) + ' with sound">' +
-        (p.preview_url
-          ? '<video muted loop playsinline preload="none"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' data-src="' + esc(p.preview_url) + '"></video>'
-          : (poster ? '<img src="' + esc(poster) + '" alt="">' : posterHTML(p))) +
-        '<span class="reel-play mono"><i aria-hidden="true">▶</i> Play with sound</span>' +
-        '<span class="reel-rec mono" aria-hidden="true">● Featured</span>' +
-      '</button>' +
-      '<div class="reel-info">' +
-        '<p class="label mono" style="margin:0">Featured · ' + esc(cat.label || '') + '</p>' +
-        '<h3>' + esc(p.title) + '</h3>' +
-        (p.summary ? '<p>' + esc(p.summary) + '</p>' : '') +
-        '<span class="card-meta mono">' + metaLine(p) + '</span>' +
-        (p.services && p.services.length ? '<span class="tags mono">' + p.services.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</span>' : '') +
+      '<div class="reel-stage">' +
+        '<canvas class="cat-peek" aria-hidden="true"></canvas>' +
+        '<button class="reel-media" type="button" aria-label="Play ' + esc(p.title) + ' with sound">' +
+          (p.preview_url
+            ? '<video muted loop playsinline preload="none"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' data-src="' + esc(p.preview_url) + '"></video>'
+            : (poster ? '<img src="' + esc(poster) + '" alt="">' : posterHTML(p))) +
+          '<span class="reel-play mono"><i aria-hidden="true">▶</i> Play with sound</span>' +
+          '<span class="reel-rec mono" aria-hidden="true">● Featured</span>' +
+          '<span class="reel-tc mono" aria-hidden="true">00:00</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="report">' +
+        '<div class="rp-head">' +
+          '<p class="label mono">Featured · ' + esc(cat.label || '') + ' · Edit breakdown</p>' +
+          '<h3>' + esc(p.title) + '</h3>' +
+          (p.summary ? '<p class="rp-sum">' + esc(p.summary) + '</p>' : '') +
+          '<p class="rp-meta mono">' + [p.year, A && A.runtime || p.runtime, A && A.resolution, A && A.fps ? A.fps + ' fps' : '', A && A.aspect].filter(Boolean).map(esc).join(' · ') + '</p>' +
+          (p.services && p.services.length ? '<div class="rp-tags mono">' + p.services.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
+        '</div>' +
+        (A ? reportBody(A) : '') +
       '</div>';
     box.setAttribute('data-reveal', '');
     YS.reveal(box);
@@ -138,14 +146,61 @@
       if (i > -1) openLightbox(i);
     });
     var v = box.querySelector('video');
-    if (v && !reduced && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) {
-        en.forEach(function (e) {
-          if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); }
-          else v.pause();
+    var tcEl = box.querySelector('.reel-tc');
+    var bars = box.querySelectorAll('.rp-bar');
+    if (v) {
+      v.addEventListener('timeupdate', function () {
+        var t = v.currentTime; tcEl.textContent = '00:' + String(Math.floor(t)).padStart(2, '0');
+        var bi = Math.floor(t / ((A && A.bin_seconds) || 2));
+        bars.forEach(function (b, j) { b.classList.toggle('now', j === bi); });
+      });
+      bars.forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!v.src) v.src = v.dataset.src;
+          v.currentTime = Number(b.getAttribute('data-t')) || 0;
+          v.play().catch(function () {});
         });
-      }, { threshold: 0.25 }).observe(v);
-    } else if (v) { v.src = v.dataset.src; }
+      });
+    }
+    // play the silent loop only while Work is the section on screen (sections stay pinned underneath later ones)
+    var host = box.closest('main > section');
+    var playing = false;
+    function check() {
+      var r = box.getBoundingClientRect();
+      var on = !!(v && !reduced && r.bottom > 0 && r.top < innerHeight && (!YS.sections || !YS.currentIndex || YS.sections[YS.currentIndex()] === host));
+      if (on === playing) return;
+      playing = on;
+      if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else if (v) v.pause();
+    }
+    if (v && reduced) v.src = v.dataset.src;
+    var cr = 0;
+    window.addEventListener('scroll', function () { if (!cr) cr = requestAnimationFrame(function () { cr = 0; check(); }); }, { passive: true });
+    setTimeout(check, 0);
+    var peek = box.querySelector('.cat-peek');
+    if (peek && YS.catStage) YS.catStage(peek, { mode: 'peek', host: host, watch: box.querySelector('.reel-media') });
+  }
+
+  /* the measured breakdown: stats, pace graph (click a bar to jump there), techniques, palette */
+  function reportBody(A) {
+    function stat(v, label, note) { return '<div class="rp-stat"><b>' + esc(v) + '</b><span>' + esc(label) + '</span>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>'; }
+    var bins = A.pace_bins || [], bs = A.bin_seconds || 2, max = Math.max.apply(null, bins.concat([1]));
+    var barsHTML = bins.map(function (n, i) {
+      return '<button type="button" class="rp-bar" data-t="' + (i * bs) + '" style="--h:' + (n / max) + '" aria-label="' + (i * bs) + '–' + ((i + 1) * bs) + ' seconds: ' + n + ' visual beats"><i></i><em class="mono">' + (i * bs) + 's · ' + n + '</em></button>';
+    }).join('');
+    var total = bins.length * bs;
+    return '<div class="rp-stats">' +
+        (A.beats != null ? stat(A.beats, 'visual beats', A.beat_every_s ? 'a new visual every ' + A.beat_every_s + ' s' : '') : '') +
+        (A.hard_cuts != null ? stat(A.hard_cuts, 'hard cuts', 'plus punch-ins and pop-ups') : '') +
+        (A.first_change_s != null ? stat(A.first_change_s + ' s', 'first change', A.first_change_s < 1 ? 'hooks in under a second' : '') : '') +
+        (A.loudness_lufs != null ? stat(A.loudness_lufs + ' LUFS', 'loudness', A.lra_lu != null ? 'range ' + A.lra_lu + ' LU, steady level' : '') : '') +
+      '</div>' +
+      '<div class="rp-side">' +
+        (bins.length ? '<div class="rp-pace"><p class="mono rp-k">Pace · visual beats per ' + bs + ' s <span>click to jump</span></p><div class="rp-bars">' + barsHTML + '</div>' +
+          '<div class="rp-axis mono"><span>0s</span><span>' + Math.round(total / 2) + 's</span><span>' + total + 's</span></div></div>' : '') +
+        (A.techniques && A.techniques.length ? '<div><p class="mono rp-k">Techniques spotted</p><div class="rp-tags mono">' + A.techniques.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div></div>' : '') +
+        (A.palette && A.palette.length ? '<div><p class="mono rp-k">Colour palette</p><div class="rp-pal">' + A.palette.map(function (c) { return '<i style="background:' + esc(c) + '" title="' + esc(c) + '"></i>'; }).join('') + '</div></div>' : '') +
+      '</div>' +
+      (A.method ? '<p class="rp-method mono">' + esc(A.method) + '</p>' : '');
   }
 
   function wireTrack(block, track) {
