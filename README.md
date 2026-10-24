@@ -38,3 +38,10 @@ This repository is configured for zero-config deployment on [Vercel](https://ver
 * Entrypoint: `index.html`
 * Header / Caching Rules: `vercel.json`
 * The Vercel project `yunsan.studio` is linked to `github.com/StudioYunsan/yunsan.studio` → every push to `main` deploys to https://yunsanstudio.vercel.app; other branches get a preview URL (login-protected).
+
+## Enquiry emails
+* Every form submission is saved to Supabase `inquiries` with a reference like `YS-261024-K7Q2` (shown to the client after sending).
+* A database trigger (`inquiries_email`, via pg_net) calls the Edge Function `inquiry-email` with the new row's id. The function reads the row itself, sends a designed email through **Resend**, and stamps `notified_at` so each enquiry is emailed once.
+* Setup: create a free Resend account, make an API key, then add it in Supabase → Edge Functions → Secrets as `RESEND_API_KEY`. Optional secrets: `TO_EMAIL`, `FROM_EMAIL` (needs a verified domain), `AUTO_REPLY=on` (also sends the client a branded confirmation; needs a verified domain).
+* Design: `assets/email/template.js` (preview with `node tools/preview-email.mjs > email.html`). The function bundles a copy at `supabase/functions/inquiry-email/template.js` — keep them identical and redeploy the function after changes.
+* Web3Forms still sends a plain copy as a fallback; remove it in `contact.js` once the Resend email is arriving.
