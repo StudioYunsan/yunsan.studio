@@ -2538,3 +2538,7 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 :root[data-theme="corporate"] .tc-facets { opacity: .85; }
 .pf-soc .pf-sep { width: 1px; align-self: stretch; margin: 4px 6px; background: var(--line); }
 @media (max-width: 520px) { .about .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .soc { padding-right: 30px; } .soc span { right: 10px; } }
+
+/* the custom cursor sits under the loading screen, so the entry screen uses the normal pointer */
+.has-cursor.loading .loader, .has-cursor.loading .loader * { cursor: default; }
+.has-cursor.loading .loader button { cursor: pointer; }
