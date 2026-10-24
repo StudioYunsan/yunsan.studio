@@ -292,7 +292,7 @@
       <figure class="viewport" data-reveal style="--d:120ms">
         <canvas id="cat" role="img" aria-label="Yunsan's cat, turning to watch your cursor"></canvas>
         <canvas id="panda" role="img" aria-label="Yunsan's panda, turning to watch your cursor" hidden></canvas>
-        <div class="mascots mono" role="group" aria-label="Pick a mascot"><button type="button" data-mascot="cat" aria-pressed="true">Cat</button><button type="button" data-mascot="panda" aria-pressed="false">Panda</button></div>
+        <div class="mascots mono" role="group" aria-label="Pick a mascot"><button type="button" data-mascot="cat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 3.5 3 9 7.5h6L20.5 3 20 11c1 1.3 1.5 2.7 1.5 4 0 4-4.2 6.5-9.5 6.5S2.5 19 2.5 15c0-1.3.5-2.7 1.5-4z" fill="currentColor"/><path d="M8 13.5l2.4 1.4L8 16.3zM16 13.5l-2.4 1.4 2.4 1.4z" fill="var(--mz-ink)"/></svg>Cat</button><button type="button" data-mascot="panda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="6" r="3.2" fill="currentColor"/><circle cx="18.5" cy="6" r="3.2" fill="currentColor"/><ellipse cx="12" cy="13.5" rx="9" ry="8" fill="currentColor" opacity=".45"/><ellipse cx="8.4" cy="12.6" rx="2" ry="2.7" transform="rotate(-25 8.4 12.6)" fill="currentColor"/><ellipse cx="15.6" cy="12.6" rx="2" ry="2.7" transform="rotate(25 15.6 12.6)" fill="currentColor"/><ellipse cx="12" cy="16.6" rx="1.4" ry="1" fill="currentColor"/></svg>Panda<i class="mz-new" aria-hidden="true">new</i></button></div>
         <img class="fallback" src="./assets/cat-front.webp" alt="Yunsan's cat">
         <div class="hud mono" aria-hidden="true">
           <div><span class="live">Viewport // Live</span><span id="hud-file">yunsan_cat.blend</span></div>
@@ -413,18 +413,29 @@
 
       <div class="paybox" id="pay" data-reveal>
         <div class="pb-head">
-          <p class="mono pb-k">Pay your way</p>
-          <h3>Card, PayPal, Wise, bank transfer <em>or crypto.</em></h3>
-          <p>A deposit books your slot. Invoices in USD, or INR, EUR or GBP if you prefer.</p>
+          <svg class="pb-jar" viewBox="0 0 120 120" aria-hidden="true">
+            <g class="pb-coins"><circle cx="60" cy="8" r="7" style="--c:#4a77b8"/><circle cx="60" cy="8" r="7" style="--c:#8fc56a"/><circle cx="60" cy="8" r="7" style="--c:#f0b44c"/></g>
+            <path class="pb-ear" d="M30 50 L27 24 L48 40 Z M90 50 L93 24 L72 40 Z"/>
+            <rect class="pb-body" x="22" y="38" width="76" height="72" rx="26"/>
+            <rect class="pb-slot" x="48" y="44" width="24" height="5" rx="2.5"/>
+            <path class="pb-eye" d="M40 66 l9 5 -9 5z M80 66 l-9 5 9 5z"/>
+            <path class="pb-nose" d="M60 86 C54 81 55 77 58 77 C59.2 77 60 78 60 79 C60 78 60.8 77 62 77 C65 77 66 81 60 86 Z"/>
+            <path class="pb-mouth" d="M53 91 Q56.5 95 60 91 Q63.5 95 67 91"/>
+            <path class="pb-whisk" d="M20 80 L6 77 M20 86 L6 89 M100 80 L114 77 M100 86 L114 89"/>
+          </svg>
+          <p class="mono pb-k">Paying us is the easy part</p>
+          <h3>We take it <em>all.</em></h3>
+          <p>Card, PayPal, Wise, bank, UPI or crypto. A small deposit books your slot, in USD, INR, EUR or GBP.</p>
         </div>
         <ul class="pb-grid" aria-label="Ways to pay">
-          <li class="pm" style="--pm:#4a77b8;--i:0"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.2 20.5H4.6L7.4 3.5h6.4c3.4 0 5.4 1.8 4.9 4.9-.6 3.6-3.1 5.4-6.6 5.4H9.6z" fill="currentColor" opacity=".55"/><path d="M10.6 22H7.2l.5-3.2h-.1L10 5h6.1c3 0 4.9 1.7 4.4 4.6-.6 3.4-3 5.1-6.3 5.1h-2.4z" fill="currentColor"/></svg></i><b>PayPal</b><small class="mono">Balance or card</small></li>
-          <li class="pm" style="--pm:#8fc56a;--i:1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h9.5L9 10.2h6.2L5.6 20l3.1-6.6H2.6z" fill="currentColor"/><path d="M13.5 6H21l-6.5 14h-3.3l4.8-10.4h-5z" fill="currentColor" opacity=".6"/></svg></i><b>Wise</b><small class="mono">Low-fee transfer</small></li>
-          <li class="pm" style="--pm:#e0a04a;--i:2"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19" stroke="currentColor" stroke-width="2.4"/><path d="M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><b>Card</b><small class="mono">Visa · Mastercard</small></li>
-          <li class="pm" style="--pm:#c98a5e;--i:3"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5z" fill="currentColor"/><path d="M5 11v6M9.7 11v6M14.3 11v6M19 11v6M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><b>Bank transfer</b><small class="mono">Straight to our account</small></li>
-          <li class="pm" style="--pm:#d9774a;--i:4"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4 5 20h3.2L12.2 4z" fill="currentColor"/><path d="m13.6 4 5.6 8-5.6 8h-3.2l5.6-8-5.6-8z" fill="currentColor" opacity=".6"/></svg></i><b>UPI</b><small class="mono">For clients in India</small></li>
+          <li class="pm" style="--pm:#4a77b8;--i:0"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.2 20.5H4.6L7.4 3.5h6.4c3.4 0 5.4 1.8 4.9 4.9-.6 3.6-3.1 5.4-6.6 5.4H9.6z" fill="currentColor" opacity=".55"/><path d="M10.6 22H7.2l.5-3.2h-.1L10 5h6.1c3 0 4.9 1.7 4.4 4.6-.6 3.4-3 5.1-6.3 5.1h-2.4z" fill="currentColor"/></svg></i><b>PayPal</b><small class="mono">Tap and done</small></li>
+          <li class="pm" style="--pm:#8fc56a;--i:1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h9.5L9 10.2h6.2L5.6 20l3.1-6.6H2.6z" fill="currentColor"/><path d="M13.5 6H21l-6.5 14h-3.3l4.8-10.4h-5z" fill="currentColor" opacity=".6"/></svg></i><b>Wise</b><small class="mono">Low fees, happy wallet</small></li>
+          <li class="pm" style="--pm:#e0a04a;--i:2"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19" stroke="currentColor" stroke-width="2.4"/><path d="M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><b>Card</b><small class="mono">Any card, really</small></li>
+          <li class="pm" style="--pm:#c98a5e;--i:3"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5z" fill="currentColor"/><path d="M5 11v6M9.7 11v6M14.3 11v6M19 11v6M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><b>Bank transfer</b><small class="mono">Old school works too</small></li>
+          <li class="pm" style="--pm:#d9774a;--i:4"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4 5 20h3.2L12.2 4z" fill="currentColor"/><path d="m13.6 4 5.6 8-5.6 8h-3.2l5.6-8-5.6-8z" fill="currentColor" opacity=".6"/></svg></i><b>UPI</b><small class="mono">Scan and smile</small></li>
           <li class="pm crypto" style="--pm:#f0b44c;--i:5"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 7.5v9M11.5 6v1.5M11.5 16.5V18M9.5 7.5h3.6a2.1 2.1 0 0 1 0 4.2H9.5h4.1a2.4 2.4 0 0 1 0 4.8H9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Crypto</b><small class="mono">USDT · USDC · BTC</small></li>
         </ul>
+        <p class="pb-foot mono">Don't see yours? Ask. We'll probably say yes.</p>
       </div>
     </section>
 
@@ -469,6 +480,7 @@
 
   <nav class="dock-dots side-dots mono" id="dock-dots" aria-label="Sections"></nav>
   <div class="dock" id="dock">
+    <label class="purr" data-purr title="Music volume"><svg viewBox="0 0 120 34" aria-hidden="true"><defs><clipPath id="purr-c"><rect class="purr-clip" x="0" y="0" width="70" height="34"/></clipPath></defs><g class="purr-w"><path d="M4 9 Q60 15 116 9 M4 17 H116 M4 25 Q60 19 116 25"/></g><g class="purr-w purr-on" clip-path="url(#purr-c)"><path d="M4 9 Q60 15 116 9 M4 17 H116 M4 25 Q60 19 116 25"/></g><g class="purr-nose" transform="translate(70 15) scale(1.3)"><circle r="11" class="purr-halo"/><path class="purr-heart" d="M0 6.5 C-8 1 -7 -6.5 -3.5 -6.5 C-1.6 -6.5 0 -5 0 -3.2 C0 -5 1.6 -6.5 3.5 -6.5 C7 -6.5 8 1 0 6.5 Z"/><path class="purr-mouth" d="M-5 10 Q-2.5 13 0 10 Q2.5 13 5 10"/></g></svg><input type="range" min="0" max="100" step="1" value="60" aria-label="Music volume"></label>
     <button class="sound-btn dock-snd mono" type="button" data-sound aria-pressed="false" aria-label="Turn the sound on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound off</span></button>
     <a class="next-tile" id="next-tile" href="#work" aria-label="Scroll to the next section">
       <span class="nt-card" aria-hidden="true">
