@@ -253,7 +253,7 @@
       document.querySelectorAll('.nav a').forEach(function (a) {
         var h = a.getAttribute('href') || '';
         if (h.charAt(0) !== '#') return;
-        a.classList.toggle('is-current', h.split('#')[1] === sections[idx].id);
+        a.classList.toggle('is-current', h.split('#')[1] === (sections[idx].getAttribute('data-nav') || sections[idx].id));
       });
       dots.forEach(function (d, i) { d.classList.toggle('on', i === idx); if (i === idx) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
       var key = (atEnd ? 'up:' : inside ? 'in:' : 'down:') + target.id + ':' + idx;

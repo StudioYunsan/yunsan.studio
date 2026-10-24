@@ -9,8 +9,8 @@ Table **`projects`**, one row per video:
 
 | Column | What to put |
 |---|---|
-| `title` | Project name shown on the card |
-| `category` | `gaming`, `documentary`, `animation`, `3d` or `shorts`; picks the carousel |
+| `title` | Project name shown under the channel screen and in the popup |
+| `category` | `gaming`, `documentary`, `animation`, `3d` or `shorts`; picks the channel |
 | `client`, `year`, `runtime` | Shown under the card and in the popup (`runtime` is free text: `18:40`, `60s × 12`) |
 | `summary` | One or two sentences for the popup |
 | `services` | List, e.g. `{Editing,Sound design,Thumbnails}` |
@@ -18,10 +18,13 @@ Table **`projects`**, one row per video:
 | `youtube_id` | The part after `v=` in a YouTube link. Gives the thumbnail and the player |
 | `video_url` | Instead of YouTube: a direct `.mp4` link (e.g. from the `media` bucket) |
 | `thumbnail_url` | Optional custom thumbnail (otherwise YouTube's is used) |
-| `sort` | Lower numbers come first within a category |
+| `preview_url` | Optional short silent `.mp4` loop that plays on the channel screen |
+| `sort` | Lower numbers come first within a channel |
 | `published` | Untick to hide without deleting |
 
-The nine rows called **"Sample — …"** are placeholders (`is_sample = true`, shown with a SAMPLE badge). Delete or overwrite them with real projects.
+The rows called **"Sample — …"** are placeholders (`is_sample = true`). The site no longer shows them, so they can be deleted whenever you like.
+
+**Channels.** Under the featured reel, the Channels screen lists every category as a TV channel. A channel with real projects plays the first one (add a `preview_url` loop for best results), with a strip of the others underneath once there are two or more. A channel with nothing public yet plays a short style demo built into the site, labelled "Style demo", with a button to brief that kind of video. As soon as a real project lands in a category, its demo steps aside on its own. The demo wording lives in `DEMO` and `DEMOS` in `portfolio.js`.
 
 ## Put a project in the Playground (raw → final slider)
 

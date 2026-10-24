@@ -42,10 +42,7 @@
 
   function renderWork(projects) {
     var host = document.getElementById('work-cats');
-    var chips = document.getElementById('work-chips');
     host.innerHTML = '';
-    chips.innerHTML = '';
-    var any = false;
 
     // Featured reel: the first real (non-sample) project with a playable video
     var feat = projects.filter(function (p) { return !p.is_sample && (p.video_url || p.youtube_id); })[0];
@@ -53,81 +50,214 @@
     if (featBox) featBox.hidden = !feat;
     if (feat && featBox) renderFeatured(featBox, feat);
 
-    YS.categories.forEach(function (cat) {
-      var items = projects.filter(function (p) { return p.category === cat.id; });
-      if (!items.length) return;
-      any = true;
-      var start = flat.length;
-      items.forEach(function (p) { flat.push(p); });
-
-      var chip = document.createElement('a');
-      chip.className = 'chip-link';
-      chip.href = '#cat-' + cat.id;
-      chip.innerHTML = esc(cat.label) + ' <b>' + String(items.length).padStart(2, '0') + '</b>';
-      chips.appendChild(chip);
-
-      var block = document.createElement('div');
-      block.className = 'cat';
-      block.id = 'cat-' + cat.id;
-      block.setAttribute('data-cat', cat.id);
-      block.setAttribute('data-tone', cat.tone);
-      block.style.setProperty('--tone', 'var(--tone-' + cat.tone + ')');
-      block.innerHTML =
-        '<div class="cat-head"><div>' +
-          '<h3 data-wave>' + esc(cat.label) + '</h3><span class="count mono">' + items.length + (items.length === 1 ? ' project' : ' projects') + '</span>' +
-          '<p class="cat-desc">' + esc(cat.desc) + '</p>' +
-        '</div><div class="arrows">' +
-          '<button class="arrow-btn" type="button" data-dir="-1" aria-label="Previous ' + esc(cat.label) + ' projects">←</button>' +
-          '<button class="arrow-btn" type="button" data-dir="1" aria-label="Next ' + esc(cat.label) + ' projects">→</button>' +
-        '</div></div>' +
-        '<div class="track" role="list"></div>';
-      var track = block.querySelector('.track');
-
-      items.forEach(function (p, j) {
-        var t = thumbUrl(p);
-        var card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'card';
-        card.setAttribute('role', 'listitem');
-        card.setAttribute('aria-label', cleanTitle(p) + ', open project');
-        card.innerHTML =
-          '<div class="thumb">' +
-            (p.is_sample ? '<span class="badge mono">Sample</span>' : '') +
-            (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ld\')" onerror="this.classList.add(\'ld\')">' : posterHTML(p)) +
-            (p.preview_url ? '<video class="hover-prev" muted loop playsinline preload="none" data-src="' + esc(p.preview_url) + '"></video>' : '') +
-            '<span class="play" aria-hidden="true">▶</span>' +
-          '</div>' +
-          '<span class="card-title">' + esc(cleanTitle(p)) + '</span>' +
-          '<span class="card-meta mono">' + metaLine(p) + '</span>';
-        card.addEventListener('click', function () { if (!track.dataset.dragged) openLightbox(start + j); });
-        var hv = card.querySelector('.hover-prev');
-        if (hv && !reduced) {
-          card.addEventListener('pointerenter', function () { if (!hv.src) hv.src = hv.dataset.src; hv.play().catch(function () {}); card.classList.add('previewing'); });
-          card.addEventListener('pointerleave', function () { hv.pause(); card.classList.remove('previewing'); });
-        }
-        track.appendChild(card);
-      });
-      // the last slot in every row is theirs
-      var slot = document.createElement('a');
-      slot.className = 'card slot';
-      slot.href = '#contact';
-      slot.setAttribute('role', 'listitem');
-      slot.setAttribute('data-goto-contact', cat.id);
-      slot.innerHTML = '<div class="thumb"><span class="slot-plus" aria-hidden="true">+</span><span class="slot-txt mono">This spot is free</span></div>' +
-        '<span class="card-title">Your ' + esc(cat.label.toLowerCase()) + ' video here</span>' +
-        '<span class="card-meta mono">Tell us about it <span aria-hidden="true">→</span></span>';
-      track.appendChild(slot);
-
-      host.appendChild(block);
-      YS.split(block.querySelector('[data-wave]'));
-      block.setAttribute('data-reveal', '');
-      YS.reveal(block);
-      YS.watchTone(block);
-      wireTrack(block, track);
-    });
-
-    if (!any) host.innerHTML = '<p class="work-empty mono">New work is on the way.</p>';
+    // only real client work is shown; sample rows stay in the database but never reach the page
+    var real = projects.filter(function (p) { return !p.is_sample; });
+    flat = real.slice();
+    if (feat && flat.indexOf(feat) < 0) flat.unshift(feat);
+    renderChannels(host, real);
   }
+
+  /* ---- Channels: one screen to browse video types. A list of channels beside a monitor.
+     A channel with real work plays it (a strip underneath when there are several). A channel with
+     nothing public yet shows a short live demo of how we cut that kind of video, labelled as such,
+     with a way to brief one. Add a real project in a category and its demo steps aside by itself. ---- */
+  var DEMO = {
+    documentary: { line: 'Archive, maps and a voice that carries the story.' },
+    animation: { line: 'Hand-built 2D: characters, kinetic type, explainers.' },
+    '3d': { line: 'Our Blender cat, rendered live in your browser.' },
+    shorts: { line: 'Hooked in the first second, captions on every word.' },
+    gaming: { line: 'Punch-ins, pop-ups and meme timing.' }
+  };
+  function renderChannels(host, real) {
+    var reel = real.filter(function (p) { return p.preview_url || isVideo(p.video_url); })[0];   // footage the demos can borrow
+    var box = document.createElement('div');
+    box.className = 'chan';
+    box.id = 'channels';
+    box.setAttribute('data-stop', '');
+    var listHTML = YS.categories.map(function (cat, i) {
+      var n = real.filter(function (p) { return p.category === cat.id; }).length;
+      return '<button class="ch-btn" type="button" role="tab" id="ch-' + esc(cat.id) + '" data-cat="' + esc(cat.id) + '" aria-selected="false" tabindex="-1" style="--tone:var(--tone-' + esc(cat.tone) + ')">' +
+        '<span class="ch-no mono">CH ' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="ch-name">' + esc(cat.label) + '</span>' +
+        '<span class="ch-count mono">' + (n ? n + (n === 1 ? ' video' : ' videos') : 'Demo') + '</span></button>';
+    }).join('');
+    box.innerHTML =
+      '<div class="chan-head"><p class="label mono">Pick a channel</p><h3 class="chan-title">What we cut.</h3></div>' +
+      '<div class="chan-body">' +
+        '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>' +
+        '<div class="ch-tv" role="tabpanel">' +
+          '<div class="ch-screen"><div class="ch-stage"></div><canvas class="ch-noise" aria-hidden="true"></canvas>' +
+            '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span></div>' +
+          '<div class="ch-info"><div><p class="ch-desc"></p><p class="ch-sub mono"></p></div><div class="ch-acts"></div></div>' +
+          '<div class="ch-strip" hidden></div>' +
+        '</div>' +
+      '</div>';
+    host.appendChild(box);
+
+    var stage = box.querySelector('.ch-stage'), tv = box.querySelector('.ch-tv');
+    var btns = Array.prototype.slice.call(box.querySelectorAll('.ch-btn'));
+    var stop = null, on = null, visible = false;
+
+    function pick(id, opts) {
+      opts = opts || {};
+      var cat = catById[id]; if (!cat) return;
+      var items = real.filter(function (p) { return p.category === id; });
+      on = id;
+      btns.forEach(function (b) { var me = b.getAttribute('data-cat') === id; b.setAttribute('aria-selected', String(me)); b.tabIndex = me ? 0 : -1; });
+      tv.setAttribute('aria-labelledby', 'ch-' + id);
+      box.style.setProperty('--tone', 'var(--tone-' + cat.tone + ')');
+      if (opts.user) { static_(); if (YS.sfx) YS.sfx('tick'); }
+      if (stop) { stop(); stop = null; }
+      stage.innerHTML = '';
+      box.querySelector('.ch-osd').textContent = 'CH ' + String(YS.categories.indexOf(cat) + 1).padStart(2, '0') + ' · ' + cat.label;
+      var flag = box.querySelector('.ch-flag'), acts = box.querySelector('.ch-acts'), strip = box.querySelector('.ch-strip');
+      var kind = cat.id === '3d' ? '3D' : cat.label.toLowerCase();
+      var brief = '<a class="ch-brief" href="#contact" data-goto-contact="' + esc(id) + '">Brief ' + (/^[aeiou]/i.test(kind) ? 'an ' : 'a ') + esc(kind) + ' video <span aria-hidden="true">→</span></a>';
+      if (items.length) {
+        showItem(items[0]);
+        flag.textContent = '● Client work';
+        flag.className = 'ch-flag mono live';
+        box.querySelector('.ch-desc').textContent = cat.desc;
+        strip.hidden = items.length < 2;
+        strip.innerHTML = items.length < 2 ? '' : items.map(function (p, k) {
+          var t = thumbUrl(p);
+          return '<button class="ch-thumb" type="button" data-k="' + k + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + '<span>' + esc(cleanTitle(p)) + '</span></button>';
+        }).join('');
+        Array.prototype.forEach.call(strip.querySelectorAll('.ch-thumb'), function (b) {
+          b.addEventListener('click', function () { if (stop) { stop(); stop = null; } stage.innerHTML = ''; static_(); showItem(items[Number(b.getAttribute('data-k'))]); });
+        });
+      } else {
+        stop = (DEMOS[id] || DEMOS.generic)(stage, reel, cat);
+        flag.textContent = 'Style demo';
+        flag.className = 'ch-flag mono';
+        box.querySelector('.ch-desc').textContent = (DEMO[id] || {}).line || cat.desc;
+        box.querySelector('.ch-sub').textContent = 'Made for this site. Client work lands here as it goes public.';
+        acts.innerHTML = brief;
+        strip.hidden = true; strip.innerHTML = '';
+      }
+      function showItem(p) {
+        var src = p.preview_url || (isVideo(p.video_url) ? p.video_url : ''), t = thumbUrl(p);
+        stage.innerHTML = src
+          ? '<video class="ch-vid" muted loop playsinline preload="none" ' + (t ? 'poster="' + esc(t) + '" ' : '') + 'data-src="' + esc(src) + '"></video>'
+          : (t ? '<img class="ch-vid" src="' + esc(t) + '" alt="">' : posterHTML(p));
+        var v = stage.querySelector('video');
+        stop = v ? playWhileVisible(v) : null;
+        box.querySelector('.ch-sub').textContent = [cleanTitle(p), metaLine(p).replace(/&amp;/g, '&')].filter(Boolean).join(' · ');
+        acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' + brief;
+        var open = function () { var i = flat.indexOf(p); openLightbox(i < 0 ? p : i, i < 0 ? { single: true } : undefined); };
+        acts.querySelector('.ch-watch').addEventListener('click', open);
+        stage.onclick = open;
+      }
+      if (!items.length) stage.onclick = null;
+    }
+    function playWhileVisible(v) {
+      var alive = true;
+      function sync() { if (!alive) return; if (visible && !document.hidden) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause(); }
+      var t = setInterval(sync, 500); sync();
+      return function () { alive = false; clearInterval(t); v.pause(); };
+    }
+
+    // the flicker between channels
+    var noise = box.querySelector('.ch-noise'), nctx = noise.getContext('2d');
+    function static_() {
+      if (reduced || !nctx) return;
+      noise.width = 160; noise.height = 90;
+      var img = nctx.createImageData(160, 90), end = performance.now() + 260;
+      noise.classList.add('on');
+      (function f() {
+        for (var i = 0; i < img.data.length; i += 4) { var g = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = g; img.data[i + 3] = 255; }
+        nctx.putImageData(img, 0, 0);
+        if (performance.now() < end) requestAnimationFrame(f); else noise.classList.remove('on');
+      })();
+    }
+
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () { if (on !== b.getAttribute('data-cat')) pick(b.getAttribute('data-cat'), { user: true }); });
+      b.addEventListener('keydown', function (e) {
+        var d = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        var n = btns[(i + d + btns.length) % btns.length];
+        n.focus(); n.click();
+      });
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; box.classList.toggle('in-view', visible); }, { threshold: 0.35 }).observe(box);
+    } else visible = true;
+    pick(YS.categories[0].id);
+    if (YS.reveal) { box.setAttribute('data-reveal', ''); YS.reveal(box); }
+  }
+
+  /* ---- the demos: each builds itself into the screen and returns a stop() ---- */
+  function loopWords(el, words, ms) {
+    var i = 0, t = setInterval(function () { i = (i + 1) % words.length; el.textContent = words[i]; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }, ms);
+    el.textContent = words[0];
+    return function () { clearInterval(t); };
+  }
+  function borrow(reel, cls) {
+    if (!reel) return '';
+    var src = reel.preview_url || reel.video_url;
+    return '<video class="' + cls + '" src="' + esc(src) + '" muted loop playsinline autoplay ' + (reel.thumbnail_url ? 'poster="' + esc(reel.thumbnail_url) + '"' : '') + '></video>';
+  }
+  var DEMOS = {
+    documentary: function (stage) {
+      stage.innerHTML =
+        '<div class="dm dm-doc">' +
+          '<svg class="dm-map" viewBox="0 0 400 225" aria-hidden="true">' +
+            '<g class="dm-grid">' + [40, 80, 120, 160, 200].map(function (y) { return '<path d="M0 ' + y + ' H400"/>'; }).join('') + [80, 160, 240, 320].map(function (x) { return '<path d="M' + x + ' 0 V225"/>'; }).join('') + '</g>' +
+            '<path class="dm-land" d="M30 150 C60 110 90 120 120 95 S190 60 230 80 S300 70 330 100 S380 140 370 170 S300 200 250 185 S150 195 100 185 S20 180 30 150 Z"/>' +
+            '<path class="dm-route" d="M70 160 C110 140 130 110 170 105 S240 120 270 100 S320 120 340 150"/>' +
+            '<circle class="dm-pin p1" cx="70" cy="160" r="4"/><circle class="dm-pin p2" cx="170" cy="105" r="4"/><circle class="dm-pin p3" cx="340" cy="150" r="4"/>' +
+          '</svg>' +
+          '<div class="dm-lower"><span class="mono">Part one</span><b>The long road north</b></div>' +
+          '<p class="dm-vo"></p><i class="dm-bars" aria-hidden="true"></i>' +
+        '</div>';
+      return loopWords(stage.querySelector('.dm-vo'), ['“Nobody expected the letter to arrive.”', '“It took eleven years to find out why.”', '“And it started here.”'], 2600);
+    },
+    animation: function (stage) {
+      stage.innerHTML =
+        '<div class="dm dm-ani">' +
+          '<span class="dm-shape s1"></span><span class="dm-shape s2"></span><span class="dm-shape s3"></span>' +
+          '<svg class="dm-cat" viewBox="0 0 64 64" aria-hidden="true"><use href="#ys-cat"/></svg>' +
+          '<b class="dm-kin pop"></b>' +
+        '</div>';
+      return loopWords(stage.querySelector('.dm-kin'), ['Hand-built.', 'Frame by frame.', 'Squash & stretch.', 'Made to move.'], 1400);
+    },
+    '3d': function (stage) {
+      stage.innerHTML = '<div class="dm dm-3d"><canvas class="dm-cv"></canvas><span class="dm-wire mono">Blender · 588 faces · live</span></div>';
+      var cv = stage.querySelector('canvas'), g = cv.getContext('2d'), raf = 0, t0 = performance.now();
+      if (!window.YunsanCat || !g) return function () {};
+      function f(now) {
+        raf = requestAnimationFrame(f);
+        var r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+        if (!r.width) return;
+        if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+        var t = reduced ? 0.4 : (now - t0) / 1000;
+        YunsanCat.render(g, { w: r.width, h: r.height, cx: r.width / 2, cy: r.height * 0.54, size: Math.min(r.width, r.height) * 0.62, yaw: Math.sin(t * 0.6) * 0.75, pitch: -0.05 + Math.sin(t * 0.4) * 0.06, roll: 0, blink: 0, dilate: 0, edge: 'rgba(0,0,0,0.25)' });
+      }
+      raf = requestAnimationFrame(f);
+      return function () { cancelAnimationFrame(raf); };
+    },
+    shorts: function (stage, reel) {
+      stage.innerHTML =
+        '<div class="dm dm-short">' + borrow(reel, 'dm-bg') +
+          '<div class="dm-phone">' + borrow(reel, 'dm-fg') +
+            '<i class="dm-prog"></i><b class="dm-cap pop"></b>' +
+            '<span class="dm-side" aria-hidden="true"><i>♥</i><i>💬</i><i>↗</i></span>' +
+          '</div>' +
+        '</div>';
+      return loopWords(stage.querySelector('.dm-cap'), ['WAIT', 'FOR', 'IT…', 'THIS', 'IS', 'THE', 'HOOK'], 520);
+    },
+    generic: function (stage, reel, cat) {
+      stage.innerHTML = '<div class="dm dm-ani"><b class="dm-kin pop">' + esc(cat.label) + '</b></div>';
+      return function () {};
+    }
+  };
+  DEMOS.gaming = function (stage, reel) {
+    stage.innerHTML = '<div class="dm dm-game">' + borrow(reel, 'dm-bg') + '<b class="dm-pop pop"></b></div>';
+    return loopWords(stage.querySelector('.dm-pop'), ['NO WAY', 'CLUTCH', 'GG'], 1200);
+  };
 
   /* Featured reel: just the video with the cat peeking over it. The silent loop plays while on screen;
      click plays the full cut with sound. Title and tags sit underneath; the measured breakdown lives in the popup. */
@@ -234,23 +364,6 @@
         (A.palette && A.palette.length ? '<div><p class="mono rp-k">Colour palette</p><div class="rp-pal">' + A.palette.map(function (c) { return '<i style="background:' + esc(c) + '" title="' + esc(c) + '"></i>'; }).join('') + '</div></div>' : '') +
         (A.method ? '<p class="rp-method mono">' + esc(A.method) + '</p>' : '')
     };
-  }
-
-  function wireTrack(block, track) {
-    var prev = block.querySelector('[data-dir="-1"]');
-    var next = block.querySelector('[data-dir="1"]');
-    function step() { var c = track.querySelector('.card'); return c ? c.getBoundingClientRect().width + 20 : 300; }
-    function update() {
-      prev.disabled = track.scrollLeft < 4;
-      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-    }
-    prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: reduced ? 'auto' : 'smooth' }); });
-    next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: reduced ? 'auto' : 'smooth' }); });
-    track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-
-    dragScroll(track);
   }
 
   // mouse drag to scroll a row (touch already scrolls natively); a drag doesn't count as a click
