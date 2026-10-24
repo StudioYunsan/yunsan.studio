@@ -330,24 +330,22 @@
     });
   }
 
-  /* ---------- the panda: the second mascot, swapped in from the viewport's Cat / Panda switch ---------- */
-  var pandaCv = document.getElementById('panda'), mascots = document.querySelector('.mascots');
-  if (pandaCv && mascots) {   // panda3d.js loads after this file, so it is looked up on the first click
-    var panda = null, hudFile = document.getElementById('hud-file'), catFile = 'yunsan_cat.blend', cap = canvas && canvas.closest('figure').querySelector('figcaption');
-    try { if (localStorage.getItem('ys-panda-seen')) mascots.classList.add('seen'); } catch (e) {}
+  /* ---------- the crew: the viewport's Cat / Panda / Rabbit / Fox switch ----------
+     The viewer swaps model (cat-glb.js's WebGL one, or the drawn one), and every peek and avatar on the page follows. */
+  var mascots = document.querySelector('.mascots');
+  if (mascots && window.YunsanCat) {
+    var hudFile = document.getElementById('hud-file'), cap = canvas && canvas.closest('figure').querySelector('figcaption');
+    var CAPS = { cat: 'Move your cursor. He’s watching.', panda: 'Move your cursor. Tap for a bounce.', rabbit: 'Move your cursor. Ears up.', fox: 'Move your cursor. Sly, isn’t it?' };
+    try { if (localStorage.getItem('ys-crew-seen')) mascots.classList.add('seen'); } catch (e) {}
     mascots.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-mascot]'); if (!b || !window.YunsanPanda) return;
-      var isPanda = b.getAttribute('data-mascot') === 'panda';
-      if (isPanda) { mascots.classList.add('seen'); try { localStorage.setItem('ys-panda-seen', '1'); } catch (e) {} }
+      var b = e.target.closest('[data-mascot]'); if (!b) return;
+      var name = b.getAttribute('data-mascot');
+      if (b.querySelector('.mz-new')) { mascots.classList.add('seen'); try { localStorage.setItem('ys-crew-seen', '1'); } catch (e) {} }
       Array.prototype.forEach.call(mascots.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      pandaCv.hidden = !isPanda;
-      // the cat is either the drawn canvas or, once assets/cat.glb loads, cat-glb.js's WebGL canvas in its place
-      Array.prototype.forEach.call(pandaCv.parentNode.querySelectorAll('canvas:not(#panda)'), function (c) { c.style.visibility = isPanda ? 'hidden' : ''; });
-      if (isPanda && hudFile) catFile = hudFile.textContent;
-      if (isPanda) { if (!panda) panda = window.YunsanPanda.mount(pandaCv); if (panda) panda.start(); if (YS.cat && YS.cat.stop) YS.cat.stop(); }
-      else { if (panda) panda.stop(); if (YS.cat && YS.cat.start) YS.cat.start(); }
-      if (hudFile) hudFile.textContent = isPanda ? 'yunsan_panda.mesh' : catFile;
-      if (cap) cap.textContent = isPanda ? 'Move your cursor. Tap for a bounce.' : 'Move your cursor. He’s watching.';
+      if (YS.cat && YS.cat.setMascot) YS.cat.setMascot(name);
+      if (hudFile) hudFile.textContent = /\.glb$/.test(hudFile.textContent) ? name + '.glb' : 'yunsan_' + name + '.blend';
+      if (cap) cap.textContent = CAPS[name] || CAPS.cat;
+      window.YunsanCat.setLead(name);
       if (YS.sfx) YS.sfx('tick');
     });
   }

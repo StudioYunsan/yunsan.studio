@@ -2862,8 +2862,7 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 }
 @media (prefers-reduced-motion: reduce) { .pg-start, .pg-seg.dead, .pg-head, .pg-hint { animation: none !important; } }
 /* the viewport's Cat / Panda switch */
-.viewport #panda[hidden] { display: none; }
-.mascots { --mz-ink: var(--surface); position: absolute; z-index: 3; top: 22px; left: 50%; transform: translateX(-50%); display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--accent) 60%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.mascots { --mz-ink: var(--surface); position: absolute; z-index: 3; top: 50px; left: 50%; transform: translateX(-50%); display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--accent) 60%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .mascots button { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px 8px 11px; border-radius: 999px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); cursor: pointer; transition: background .25s, color .25s, transform .3s var(--spring, ease); }
 .mascots button svg { width: 20px; height: 20px; }
 .mascots button:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--accent) 14%, transparent); }
@@ -2925,6 +2924,7 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 .vol input:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
 .vol.is-zero input { background: color-mix(in srgb, var(--muted) 35%, transparent); }
 @media (max-width: 600px) { .mascots { top: 46px; } .mascots button { padding: 7px 13px 7px 9px; } }
+@media (max-width: 720px) { .mascots button { padding: 8px 10px; } .mascots button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 @media (max-width: 400px) { .vol { width: 66px; } }
 
 /* Coach Panda, next to the Bonus level game */

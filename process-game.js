@@ -17,7 +17,15 @@
   var vibe = null, t0 = 0, raf = 0, at = -1, hintT = 0, running = false;
 
   function sfx(n) { if (YS.sfx) YS.sfx(n); }
-  function coach(i) { document.dispatchEvent(new CustomEvent('ys:pg', { detail: { level: i } })); }
+  // Coach Panda (the Blender panda, drawn by cat3d.js) bounces and cheers at each level
+  var coachCv = document.querySelector('.pg-coach canvas'), coachSay = document.querySelector('.pg-coach .pg-say');
+  var coachLive = coachCv && window.YunsanCat ? window.YunsanCat.mount(coachCv, { mascot: coachCv.getAttribute('data-mascot') || 'panda' }) : null;
+  var CHEER = ['Say hi!', 'Pick a vibe, quick!', 'Hold it… hold it…', 'Grab a free day!', 'Snip the dead air!', 'Mash it! Render!', 'Shipped! Nice cut.'];
+  function coach(i) {
+    document.dispatchEvent(new CustomEvent('ys:pg', { detail: { level: i } }));
+    if (coachLive) coachLive.poke();
+    if (coachSay) { coachSay.textContent = CHEER[Math.min(i, CHEER.length - 1)]; coachSay.classList.remove('pop'); void coachSay.offsetWidth; coachSay.classList.add('pop'); }
+  }
   function quest(id) { document.dispatchEvent(new CustomEvent('ys:quest', { detail: id })); }
   function fmt(ms) { var s = ms / 1000; return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0'); }
   function best() { try { return Number(localStorage.getItem('ys-pg-best')) || 0; } catch (e) { return 0; } }
