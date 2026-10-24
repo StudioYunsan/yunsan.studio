@@ -44,6 +44,9 @@
 
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
   var want = null;   // null = never asked, true/false = the visitor's choice
+  // the whisker slider in the dock: 0..1, 0.6 = the level the music was mixed at
+  var VOL_DEFAULT = 0.6, vol = VOL_DEFAULT;
+  try { var sv = parseFloat(localStorage.getItem('ys-vol')); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) {}
   try { var stored = localStorage.getItem('ys-sound'); if (stored === 'on') want = true; else if (stored === 'off') want = false; } catch (e) {}
 
   var audio = new Audio(MUSIC[0]), musicAt = 0;
@@ -102,7 +105,7 @@
     param.setValueAtTime(param.value, t);
     param.linearRampToValueAtTime(v, t + secs);
   }
-  function musicTarget() { return playing && !ducked() ? MUSIC_LEVEL * scene.level : 0; }
+  function musicTarget() { return playing && !ducked() ? MUSIC_LEVEL * scene.level * vol / VOL_DEFAULT : 0; }
   function applyMix(secs) {
     if (!ctx) return;
     ramp(musicGain.gain, musicTarget(), secs == null ? 0.8 : secs);
@@ -110,7 +113,7 @@
     filter.frequency.setTargetAtTime(scene.cutoff, ctx.currentTime, 0.35);
   }
   function start(withSting) {
-    if (!build()) audio.volume = MUSIC_LEVEL;     // no Web Audio: plain music, no effects
+    if (!build()) audio.volume = Math.min(1, MUSIC_LEVEL * vol / VOL_DEFAULT);     // no Web Audio: plain music, no effects
     else if (ctx.state === 'suspended') ctx.resume();
     var p = audio.play();
     var ok = function () {
@@ -141,9 +144,35 @@
       if (playing) { remember(false); stop(); } else { remember(true); start(false); sfx('tick'); }
     });
   });
+  /* music volume: the whisker slider (heart nose = the handle) */
+  var purrs = Array.prototype.slice.call(document.querySelectorAll('[data-purr]'));
+  function drawPurr() {
+    purrs.forEach(function (el) {
+      var x = 8 + vol * 104, r = el.querySelector('input');
+      if (r && +r.value !== Math.round(vol * 100)) r.value = Math.round(vol * 100);
+      if (r) r.setAttribute('aria-valuetext', vol === 0 ? 'Music muted' : Math.round(vol * 100) + '%');
+      var c = el.querySelector('.purr-clip'); if (c) c.setAttribute('width', x);
+      var h = el.querySelector('.purr-nose'); if (h) h.setAttribute('transform', 'translate(' + x + ' 15) scale(1.3)');
+      el.classList.toggle('is-zero', vol === 0);
+    });
+  }
+  YS.musicVolume = function (v) {
+    if (v == null) return vol;
+    vol = Math.max(0, Math.min(1, v)); drawPurr();
+    try { localStorage.setItem('ys-vol', String(vol)); } catch (e) {}
+    if (ctx) applyMix(0.15); else audio.volume = Math.min(1, MUSIC_LEVEL * vol / VOL_DEFAULT);
+    if (vol > 0 && !playing) { remember(true); start(false); }
+  };
+  purrs.forEach(function (el) {
+    var r = el.querySelector('input'); if (!r) return;
+    r.addEventListener('input', function () { YS.musicVolume(r.value / 100); });
+    r.addEventListener('change', function () { sfx('tick'); });
+  });
+  drawPurr();
+
   // a returning visitor who left the sound on: start on their first click / tap / key
   function firstGesture(e) {
-    if (e && e.target && e.target.closest && e.target.closest('[data-sound], .ld-gate')) return;
+    if (e && e.target && e.target.closest && e.target.closest('[data-sound], [data-purr], .ld-gate')) return;
     ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { window.removeEventListener(ev, firstGesture, true); });
     if (want === true && !playing) start(false);
   }
