@@ -48,17 +48,6 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "yunsanstudio.vercel.app"
-        }
-      ],
-      "destination": "https://yunsan.studio/:path*",
-      "permanent": true
-    },
-    {
       "source": "/founders",
       "destination": "/#about",
       "permanent": true
