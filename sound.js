@@ -10,7 +10,7 @@
      • Popups and videos with their sound on duck the theme; hidden tabs pause it.
 
    Browsers only allow sound after a click, tap or key press, so nothing plays until then, and
-   the choice (on/off) is remembered. Swap any effect for a real file by filling in FILES. */
+   the choice (on/off) is remembered. Real sound files go in FILES and MUSIC below. */
 (function () {
   'use strict';
   var YS = window.YS = window.YS || {};
@@ -28,16 +28,31 @@
     contact:    { rate: 0.86, cutoff: 1500,  level: 0.80 },
     _default:   { rate: 1.00, cutoff: 20000, level: 1.00 }
   };
-  /* drop in your own effects (e.g. './assets/audio/sting.mp3'); empty = the built-in synth version */
-  var FILES = { sting: '', land: '', whoosh: '', tick: '', chime: '' };
-  var MUSIC = './assets/audio/theme.mp3';
+  /* real sound files (e.g. from Epidemic Sound). Save them under these names in assets/audio/;
+     any file that isn't there falls back to the built-in synth version. LEVEL sets each one's loudness. */
+  var FILES = {
+    sting:  './assets/audio/sting.mp3',    // logo sting when the visitor enters with sound
+    land:   './assets/audio/land.mp3',     // soft hit as the page lands
+    whoosh: './assets/audio/whoosh.mp3',   // moving between tiles
+    tick:   './assets/audio/tick.mp3',     // small UI clicks (idea machine reels, steps)
+    chime:  './assets/audio/chime.mp3'     // a studio tour quest is done
+  };
+  var LEVEL = { sting: 0.9, land: 0.7, whoosh: 0.45, tick: 0.35, chime: 0.6 };
+  /* the theme: the first file that loads wins, so a new track can sit beside the old one */
+  var MUSIC = ['./assets/audio/music.mp3', './assets/audio/theme.mp3'];
   var MUSIC_LEVEL = 0.32, SFX_LEVEL = 0.55;
 
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
   var want = null;   // null = never asked, true/false = the visitor's choice
   try { var stored = localStorage.getItem('ys-sound'); if (stored === 'on') want = true; else if (stored === 'off') want = false; } catch (e) {}
 
-  var audio = new Audio(MUSIC);
+  var audio = new Audio(MUSIC[0]), musicAt = 0;
+  audio.addEventListener('error', function () {
+    if (++musicAt >= MUSIC.length) return;
+    var wasPlaying = playing;
+    audio.src = MUSIC[musicAt];
+    if (wasPlaying) audio.play().catch(function () {});
+  });
   audio.loop = true; audio.preload = 'auto'; audio.crossOrigin = 'anonymous';
   try { audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false; } catch (e) {}
   try { var at = parseFloat(sessionStorage.getItem('ys-sound-t')); if (at > 0) audio.currentTime = at; } catch (e) {}
@@ -60,7 +75,7 @@
       sfxGain = ctx.createGain(); sfxGain.gain.value = SFX_LEVEL; sfxGain.connect(master);
       Object.keys(FILES).forEach(function (k) {
         if (!FILES[k]) return;
-        fetch(FILES[k]).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return ctx.decodeAudioData(b); })
+        fetch(FILES[k]).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return ctx.decodeAudioData(b); })
           .then(function (buf) { buffers[k] = buf; }).catch(function () {});
       });
     } catch (e) { ctx = null; return false; }
@@ -182,7 +197,12 @@
   function sfx(name, o) {
     if (!playing || !ctx) return;
     var t = ctx.currentTime + 0.01;
-    if (buffers[name]) { var s = ctx.createBufferSource(); s.buffer = buffers[name]; s.connect(sfxGain); s.start(t); return; }
+    if (buffers[name]) {
+      var s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = buffers[name]; g.gain.value = LEVEL[name] == null ? 1 : LEVEL[name];
+      s.connect(g); g.connect(sfxGain); s.start(t);
+      return;
+    }
     if (SYNTH[name]) SYNTH[name](t, o || {});
   }
   YS.sfx = sfx;

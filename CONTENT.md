@@ -49,10 +49,15 @@ Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front vie
 
 `sound.js` runs the site's audio. First-time visitors choose "Enter with sound" or "Enter quietly" on the loading screen, and the choice is remembered.
 
-* **Music:** `assets/audio/theme.mp3` (loops).
+* **Music:** `assets/audio/music.mp3` if it's there, otherwise `assets/audio/theme.mp3` (loops). Use a loopable edit so the join is seamless.
 * **Tempo and tone per section:** edit `SCORE` at the top of `sound.js`. `rate` is speed (it also bends the pitch), `cutoff` is brightness in Hz, and `level` is loudness. Contact is slowed and softened on purpose.
-* **Effects:** the logo sting, landing hit, tile whoosh, tick and chime are synthesised in the browser. To use real files, put them in `assets/audio/` and fill in `FILES` in `sound.js` (for example `sting: './assets/audio/sting.mp3'`).
+* **Effects:** save real files in `assets/audio/` as `sting.mp3` (entering with sound), `land.mp3` (page lands), `whoosh.mp3` (tile moves), `tick.mp3` (small clicks) and `chime.mp3` (a tour quest is done). Any that are missing are synthesised in the browser instead. Each one's loudness is in `LEVEL` in `sound.js`.
+* **Licences:** only ship music and effects your plan allows on a business website (for Epidemic Sound that means Pro, Business or Enterprise, not Creator).
 * Other scripts can fire an effect with `document.dispatchEvent(new CustomEvent('ys:sfx', { detail: 'chime' }))`. Every tile move also fires `ys:tile` with `{ id, index, dir, changed }`.
+
+## Nudges (sound and Corporate view)
+
+`nudge.js` shows two small cards above the dock, each at most once per visit. The sound card appears when someone reaches Process with the sound off (or after 16 seconds on the hero). The Corporate card appears on the Studio tile, or early for visitors from LinkedIn or a link ending in `?for=brand` (also `?for=business`, `?for=corporate` or `utm_medium=b2b`). Use that link when you send the site to companies. Closing a card with × hides it for good, and anyone who already turned the sound on or picked a theme never sees the matching card. Edit the wording in `NUDGES` at the top of the file.
 
 ## Floating logos
 
