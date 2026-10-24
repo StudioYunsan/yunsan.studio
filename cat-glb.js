@@ -34,13 +34,19 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     const gl = document.createElement('canvas');
     gl.setAttribute('role', 'img');
     gl.setAttribute('aria-label', canvasEl.getAttribute('aria-label') || 'Yunsan cat');
-    gl.className = 'is-live';
+    gl.className = 'is-live cat-gl';
     gl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
     holder.insertBefore(gl, canvasEl);
     if (window.YS && window.YS.cat) window.YS.cat.stop();
     canvasEl.remove();
     const file = document.getElementById('hud-file');
     if (file) file.textContent = 'cat.glb';
+    // the Cat / Panda switch (main.js) pauses and hides whichever cat is live through YS.cat
+    let paused = false;
+    window.YS = window.YS || {};
+    window.YS.cat = { start() { paused = false; }, stop() { paused = true; } };
+    const pandaOn = document.querySelector('[data-mascot="panda"][aria-pressed="true"]');
+    if (pandaOn) { paused = true; gl.style.visibility = 'hidden'; if (file) file.textContent = 'yunsan_panda.mesh'; }
 
     const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -89,7 +95,7 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     const clock = new THREE.Clock();
 
     renderer.setAnimationLoop(() => {
-      if (!visible) return;
+      if (!visible || paused) return;
       const dt = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
       let ty, tp;

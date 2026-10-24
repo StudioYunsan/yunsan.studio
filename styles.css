@@ -2306,9 +2306,9 @@ html.tiled .work-main .reel-stage { width: min(100%, calc((100svh - 300px) * 16 
 :root[data-theme="corporate"] .ld-opt { border-color: rgba(0, 0, 0, 0.14); background: rgba(0, 0, 0, 0.03); }
 :root[data-theme="corporate"] .ld-opt button[aria-checked="true"] { background: #1c1917; color: #fff; }
 /* after entering quietly, the sound button glows a few times so people know where it is */
-html.ready:not(.sound-on) .dock-snd { animation: snd-hint 2.4s ease-in-out 1.2s 3; }
+html.ready:not(.sound-on) .snd-group { animation: snd-hint 2.4s ease-in-out 1.2s 3; }
 @keyframes snd-hint { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 28%, transparent); border-color: var(--accent); } }
-@media (prefers-reduced-motion: reduce) { .ld-opt .eq i, html.ready:not(.sound-on) .dock-snd { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ld-opt .eq i, html.ready:not(.sound-on) .snd-group { animation: none; } }
 /* the wordmark steps up to make room for the choices */
 .ld-mark { transition: transform 0.7s var(--ease); }
 .loader.gated .ld-mark { transform: translateY(-16vh) scale(0.78); }
@@ -2897,8 +2897,11 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 @media (prefers-reduced-motion: reduce) { .pm, .pm.crypto i, .pb-jar *, .pb-head h3 em { animation: none !important; } }
 
 /* music volume: whiskers for a track, the heart nose is the handle */
-.purr { order: 2; position: relative; display: block; width: 136px; height: 40px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); align-self: flex-end; transition: border-color .3s; }
-.purr:hover, .purr:focus-within { border-color: var(--accent); }
+.snd-group { order: 2; display: flex; align-items: center; height: 40px; padding-right: 6px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: border-color .3s; }
+.snd-group:hover, .snd-group:focus-within { border-color: var(--accent); }
+.snd-group .dock-snd { height: 38px; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 6px 0 14px; }
+.snd-group .snd-label { display: none; }
+.purr { position: relative; display: block; width: 120px; height: 38px; padding: 2px 4px; }
 .purr svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .purr-w path { fill: none; stroke: color-mix(in srgb, var(--muted) 70%, transparent); stroke-width: 2; stroke-linecap: round; }
 .purr-on path { stroke: var(--accent); stroke-width: 2.6; }
@@ -2911,8 +2914,19 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 html.sound-on .purr:not(.is-zero) .purr-heart { animation: purr-beat 1.25s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes purr-beat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 28% { transform: scale(1.05); } }
 .purr input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
-.dock-snd { order: 3; } .dock .next-tile { order: 4; }
-@media (max-width: 720px) { .purr { width: 92px; padding: 3px 6px; } }
+.dock .next-tile { order: 4; }
+@media (max-width: 720px) { .snd-group { height: 44px; } .purr { width: 96px; height: 42px; } .snd-group .dock-snd { width: 40px; height: 42px; padding: 0 0 0 6px; } }
 @media (prefers-reduced-motion: reduce) { html.sound-on .purr .purr-heart { animation: none; } }
 @media (max-width: 600px) { .mascots { top: 46px; } .mascots button { padding: 7px 13px 7px 9px; } }
-@media (max-width: 400px) { .purr { width: 78px; } }
+@media (max-width: 400px) { .purr { width: 80px; } }
+
+/* Coach Panda, next to the Bonus level game */
+.pg-coach { position: relative; justify-self: end; display: flex; align-items: center; gap: 4px; margin: 0; }
+.pg-coach canvas { width: clamp(110px, 11vw, 150px); aspect-ratio: 1; cursor: pointer; }
+.pg-coach figcaption { position: relative; display: grid; gap: 4px; max-width: 220px; padding: 10px 14px; border-radius: 16px 16px 16px 4px; border: 1px solid var(--line); background: var(--surface); }
+.pg-coach figcaption .mono { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.pg-coach .pg-say { font-weight: 700; font-size: .95rem; }
+.pg-coach .pg-say.pop { animation: pg-say .45s var(--spring, ease); }
+@keyframes pg-say { from { transform: scale(.8) rotate(-3deg); opacity: .3; } }
+@media (max-width: 900px) { .pg-coach { justify-self: start; } .pg-coach canvas { width: 96px; } }
+@media (prefers-reduced-motion: reduce) { .pg-coach .pg-say.pop { animation: none; } }

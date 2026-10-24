@@ -17,6 +17,7 @@
   var vibe = null, t0 = 0, raf = 0, at = -1, hintT = 0, running = false;
 
   function sfx(n) { if (YS.sfx) YS.sfx(n); }
+  function coach(i) { document.dispatchEvent(new CustomEvent('ys:pg', { detail: { level: i } })); }
   function quest(id) { document.dispatchEvent(new CustomEvent('ys:quest', { detail: id })); }
   function fmt(ms) { var s = ms / 1000; return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0'); }
   function best() { try { return Number(localStorage.getItem('ys-pg-best')) || 0; } catch (e) { return 0; } }
@@ -190,6 +191,7 @@
     play.innerHTML = '';
     setMap(i);
     if (i >= LEVELS.length) { finish(); return; }
+    coach(i);
     var L = LEVELS[i];
     lvlEl.textContent = 'Level ' + (i + 1) + ' / ' + LEVELS.length + ' · ' + L.name;
     var task = el('p', 'pg-task', L.task);
@@ -211,6 +213,7 @@
     timeEl.textContent = fmt(ms); showBest();
     game.classList.remove('playing'); game.classList.add('won');
     lvlEl.textContent = 'Shipped 🎉';
+    coach(LEVELS.length);
     var rank = ms < 9000 ? 'Speedrunner' : ms < 16000 ? 'Pro editor' : 'Steady hands';
     var card = el('div', 'pg-win',
       '<p class="mono pg-rank">' + rank + (record && prev ? ' · new best!' : '') + '</p>' +

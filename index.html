@@ -446,6 +446,10 @@
           <p class="label mono" data-reveal>Bonus level · just for fun</p>
           <h2 class="sec-title" data-wave data-reveal>Brief to <em>final cut.</em></h2>
         </div>
+        <figure class="pg-coach" data-reveal>
+          <canvas data-panda role="img" aria-label="Coach Panda"></canvas>
+          <figcaption><span class="mono">Coach Panda</span><b class="pg-say">Tap Start. I'll time you.</b></figcaption>
+        </figure>
       </div>
 
       <div class="pgame" id="pgame" data-reveal>
@@ -480,8 +484,10 @@
 
   <nav class="dock-dots side-dots mono" id="dock-dots" aria-label="Sections"></nav>
   <div class="dock" id="dock">
-    <label class="purr" data-purr title="Music volume"><svg viewBox="0 0 120 34" aria-hidden="true"><defs><clipPath id="purr-c"><rect class="purr-clip" x="0" y="0" width="70" height="34"/></clipPath></defs><g class="purr-w"><path d="M4 9 Q60 15 116 9 M4 17 H116 M4 25 Q60 19 116 25"/></g><g class="purr-w purr-on" clip-path="url(#purr-c)"><path d="M4 9 Q60 15 116 9 M4 17 H116 M4 25 Q60 19 116 25"/></g><g class="purr-nose" transform="translate(70 15) scale(1.3)"><circle r="11" class="purr-halo"/><path class="purr-heart" d="M0 6.5 C-8 1 -7 -6.5 -3.5 -6.5 C-1.6 -6.5 0 -5 0 -3.2 C0 -5 1.6 -6.5 3.5 -6.5 C7 -6.5 8 1 0 6.5 Z"/><path class="purr-mouth" d="M-5 10 Q-2.5 13 0 10 Q2.5 13 5 10"/></g></svg><input type="range" min="0" max="100" step="1" value="60" aria-label="Music volume"></label>
-    <button class="sound-btn dock-snd mono" type="button" data-sound aria-pressed="false" aria-label="Turn the sound on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound off</span></button>
+    <div class="snd-group" role="group" aria-label="Sound">
+  <button class="sound-btn dock-snd mono" type="button" data-sound aria-pressed="false" aria-label="Turn the sound on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound off</span></button>
+  <label class="purr" data-purr title="Music volume"><svg viewBox="0 0 120 34" aria-hidden="true"><defs><clipPath id="purr-c"><rect class="purr-clip" x="0" y="0" width="70" height="34"/></clipPath></defs><g class="purr-w"><path d="M4 9 Q60 15 116 9 M4 17 H116 M4 25 Q60 19 116 25"/></g><g class="purr-w purr-on" clip-path="url(#purr-c)"><path d="M4 9 Q60 15 116 9 M4 17 H116 M4 25 Q60 19 116 25"/></g><g class="purr-nose" transform="translate(70 15) scale(1.3)"><circle r="11" class="purr-halo"/><path class="purr-heart" d="M0 6.5 C-8 1 -7 -6.5 -3.5 -6.5 C-1.6 -6.5 0 -5 0 -3.2 C0 -5 1.6 -6.5 3.5 -6.5 C7 -6.5 8 1 0 6.5 Z"/><path class="purr-mouth" d="M-5 10 Q-2.5 13 0 10 Q2.5 13 5 10"/></g></svg><input type="range" min="0" max="100" step="1" value="60" aria-label="Music volume"></label>
+    </div>
     <a class="next-tile" id="next-tile" href="#work" aria-label="Scroll to the next section">
       <span class="nt-card" aria-hidden="true">
         <span class="nt-top mono"><span class="nt-kicker">Next</span><span class="nt-count">02/06</span></span>
