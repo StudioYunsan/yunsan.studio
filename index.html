@@ -63,6 +63,11 @@
       <div class="ld-bar"><i></i></div>
       <div class="ld-foot mono"><span id="ld-status">Importing footage</span><span id="ld-pct">000%</span></div>
     </div>
+    <div class="ld-gate" hidden>
+      <p class="ld-gate-k mono">This site is cut to music</p>
+      <button type="button" class="ld-enter" data-enter="sound"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Enter with sound</button>
+      <button type="button" class="ld-quiet mono" data-enter="quiet">Enter quietly</button>
+    </div>
   </div>
   <script>
     (function () {
@@ -90,13 +95,41 @@
         var f = Math.floor(el / (1000 / 24)); tc.textContent = '00:00:' + p2(Math.floor(f / 24) % 60) + ':' + p2(f % 24);
         if (shown >= 1) {
           finished = true;
-          L.classList.add('done');
-          d.classList.add('ready');
-          document.dispatchEvent(new Event('ys:ready'));
-          setTimeout(function () { d.classList.remove('loading'); }, 1100);
+          // first visit: ask once about sound (browsers need this click before any audio can play)
+          var choice = null;
+          try { choice = localStorage.getItem('ys-sound'); } catch (e) {}
+          if (choice === null && !d.classList.contains('quick')) gate(); else open_();
           return;
         }
         requestAnimationFrame(frame);
+      }
+      function open_() {
+        L.classList.add('done');
+        d.classList.add('ready');
+        document.dispatchEvent(new Event('ys:ready'));
+        setTimeout(function () { d.classList.remove('loading'); }, 1100);
+      }
+      function gate() {
+        var G = L.querySelector('.ld-gate'), done = false;
+        L.removeAttribute('aria-hidden');
+        L.classList.add('gated');
+        G.hidden = false;
+        var first = G.querySelector('.ld-enter');
+        setTimeout(function () { first.focus(); }, 60);
+        function enter(withSound) {
+          if (done) return;
+          done = true;
+          window.removeEventListener('wheel', quiet);
+          window.removeEventListener('keydown', onKey, true);
+          L.setAttribute('aria-hidden', 'true');
+          if (window.YS && window.YS.enter) window.YS.enter(withSound); else window.__ysEnter = withSound;
+          open_();
+        }
+        function quiet() { enter(false); }
+        function onKey(e) { if (e.key === 'Escape') enter(false); }
+        G.addEventListener('click', function (e) { var b = e.target.closest('[data-enter]'); if (b) enter(b.getAttribute('data-enter') === 'sound'); });
+        window.addEventListener('wheel', quiet, { passive: true });
+        window.addEventListener('keydown', onKey, true);
       }
       requestAnimationFrame(frame);
     })();
@@ -113,10 +146,8 @@
         <a href="#process"><span class="nl"><span data-text="Process">Process</span></span></a>
         <a href="#playground"><span class="nl"><span data-text="Playground">Playground</span></span></a>
         <a href="#about"><span class="nl"><span data-text="Studio">Studio</span></span></a>
-        <a href="founders.html"><span class="nl"><span data-text="Team">Team</span></span></a>
         <a href="#contact"><span class="nl"><span data-text="Contact">Contact</span></span></a>
       </nav>
-      <button class="sound-btn mono" type="button" data-sound aria-pressed="false" aria-label="Background music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound</span></button>
       <button class="theme-switch mono" type="button" data-theme-toggle aria-label="Switch between dark and corporate theme"><span class="t-dark">Dark</span><span class="t-corp">Corporate</span></button>
       <button class="menu-btn mono roll" type="button" aria-expanded="false" aria-controls="mobile-menu"><span data-text="Close">Menu</span></button>
     </div>
@@ -126,11 +157,10 @@
     <a href="#process" data-wave>Process</a>
     <a href="#playground" data-wave>Playground</a>
     <a href="#about" data-wave>Studio</a>
-    <a href="founders.html" data-wave>Team</a>
     <a href="#contact" data-wave>Contact</a>
   </nav>
 
-  <main>
+  <main data-tiles>
     <!-- HERO -->
     <section class="hero" id="top" data-scheme="warm" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.5 1.0 -0.35">
       <div class="hero-media" aria-hidden="true">
@@ -383,9 +413,20 @@
     <section class="section contact" id="contact" data-scheme="wine" data-title="Contact" data-tone="rose" data-figure="cat 0.9 0.2 0.6 -0.5">
       <p class="label mono" data-reveal>Contact</p>
       <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
-      <div class="hello" data-reveal>
-        <span class="hello-faces" aria-hidden="true"><img src="./assets/yuna.webp" alt=""><img src="./assets/insaan.webp" alt=""></span>
-        <p class="lead">Hi, we’re <b>Yuna</b> and <b>Insaan</b>. Tell us what you’re making. We read every message ourselves and reply by email to set up a short call.</p>
+      <div class="spin" id="spin" data-reveal>
+        <div class="spin-head">
+          <p class="mono spin-k">Idea machine</p>
+          <p class="spin-q">Not sure what to ask for? Pull the lever.</p>
+        </div>
+        <div class="spin-win" aria-live="polite">
+          <div class="spin-col" data-col="vibe"><span class="spin-lab mono">Vibe</span><span class="spin-val">Hype</span></div>
+          <div class="spin-col" data-col="format"><span class="spin-lab mono">Format</span><span class="spin-val">Gaming highlight</span></div>
+          <div class="spin-col" data-col="length"><span class="spin-lab mono">Length</span><span class="spin-val">60 seconds</span></div>
+        </div>
+        <div class="spin-act">
+          <button type="button" class="spin-go"><span class="spin-lever" aria-hidden="true"><i></i></span>Spin</button>
+          <a class="spin-use" href="#brief" hidden>Brief this idea <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
       </div>
 
       <div class="paths" data-reveal aria-label="Pick how you’d like to reach us">
@@ -396,7 +437,7 @@
       </div>
 
       <div class="contact2">
-        <form class="cform" id="brief" novalidate data-reveal>
+        <form class="cform" id="brief" novalidate data-reveal data-stop>
           <canvas class="cat-peek form-cat" data-auto data-watch="#brief .send" aria-hidden="true"></canvas>
           <div class="brief-meter" aria-live="polite"><div class="bm-top mono"><span class="bm-msg">Let’s start with your name.</span><span class="bm-pct">0%</span></div><div class="bm-bar"><i></i></div></div>
           <div class="grid2">
@@ -480,20 +521,23 @@
     </section>
   </main>
 
-  <a class="next-tile" id="next-tile" href="#work" aria-label="Scroll to the next section">
-    <span class="nt-card" aria-hidden="true">
-      <span class="nt-top mono"><span class="nt-kicker">Next</span><span class="nt-count">02/06</span></span>
-      <span class="nt-name"><span>Work</span></span>
-    </span>
-    <span class="nt-btn" aria-hidden="true"><span class="nt-arrow"><i>↓</i><i>↓</i></span></span>
-  </a>
+  <div class="dock" id="dock">
+    <nav class="dock-dots mono" id="dock-dots" aria-label="Sections"></nav>
+    <button class="sound-btn dock-snd mono" type="button" data-sound aria-pressed="false" aria-label="Turn the sound on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound off</span></button>
+    <a class="next-tile" id="next-tile" href="#work" aria-label="Scroll to the next section">
+      <span class="nt-card" aria-hidden="true">
+        <span class="nt-top mono"><span class="nt-kicker">Next</span><span class="nt-count">02/06</span></span>
+        <span class="nt-name"><span>Work</span></span>
+      </span>
+      <span class="nt-btn" aria-hidden="true"><span class="nt-arrow"><i>↓</i><i>↓</i></span></span>
+    </a>
+  </div>
 
   <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title"></dialog>
 
   <footer class="site-footer mono" data-scheme="warm">
     <span>© <span id="year">2026</span> Yunsan Studio</span>
     <nav aria-label="Footer">
-      <a class="roll" href="founders.html"><span data-text="Team">Team</span></a>
       <a class="roll" href="legal.html#terms"><span data-text="Terms">Terms</span></a>
       <a class="roll" href="legal.html#privacy"><span data-text="Privacy">Privacy</span></a>
       <a class="roll" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="YouTube">YouTube</span></a>
@@ -508,8 +552,10 @@
   <script src="./cat-mesh.js" defer></script>
   <script src="./cat3d.js" defer></script>
   <script src="./main.js" defer></script>
+  <script src="./sound.js" defer></script>
   <script src="./stack.js" defer></script>
   <script src="./bg3d.js" defer></script>
+  <script src="./flow.js" defer></script>
   <script src="./portfolio.js" defer></script>
   <script src="./contact.js" defer></script>
   <script src="./people.js" defer></script>

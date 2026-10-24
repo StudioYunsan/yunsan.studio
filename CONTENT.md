@@ -44,3 +44,12 @@ Visitors can only add rows; nobody can read them through the website. Change `st
 
 Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front view (Numpad 1) and save it as
 `assets/cat.glb`. The site picks it up automatically and the model follows the cursor; embedded animations play too.
+
+## Sound
+
+`sound.js` runs the site's audio. First-time visitors choose "Enter with sound" or "Enter quietly" on the loading screen, and the choice is remembered.
+
+* **Music:** `assets/audio/theme.mp3` (loops).
+* **Tempo and tone per section:** edit `SCORE` at the top of `sound.js`. `rate` is speed (it also bends the pitch), `cutoff` is brightness in Hz, and `level` is loudness. Contact is slowed and softened on purpose.
+* **Effects:** the logo sting, landing hit, tile whoosh, tick and chime are synthesised in the browser. To use real files, put them in `assets/audio/` and fill in `FILES` in `sound.js` (for example `sting: './assets/audio/sting.mp3'`).
+* Other scripts can fire an effect with `document.dispatchEvent(new CustomEvent('ys:sfx', { detail: 'chime' }))`. Every tile move also fires `ys:tile` with `{ id, index, dir, changed }`.

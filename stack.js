@@ -20,6 +20,8 @@
   var secs = Array.prototype.filter.call(main.children, function (el) { return el.tagName === 'SECTION'; });
   var tops = [], heights = [];
   var vh = innerHeight;
+  var tiled = main.hasAttribute('data-tiles');
+  if (tiled) root.classList.add('tiled');
 
   /* ---------- layout: static positions of pinned sections ---------- */
   function layout() {
@@ -31,6 +33,7 @@
       s.style.zIndex = String(i + 1);
       s.style.setProperty('--stick', Math.min(0, vh - h) + 'px');
     });
+    if (tiled) buildStops();
     update();
   }
   var layoutRaf = 0;
@@ -55,6 +58,7 @@
   var navUntil = 0;   // while a jump is in flight, the idle-snap stays out of the way
   function scrollToY(y, dur) {
     y = Math.max(0, Math.round(y));
+    if (tiled) { tileTo(nearestStop(y), dur); return; }
     navUntil = performance.now() + ((dur || 1.3) * 1000) + (YS.lenis ? 300 : 1400);
     if (YS.lenis) YS.lenis.scrollTo(y, { duration: dur || 1.3, easing: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } });
     else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
@@ -85,6 +89,185 @@
     }
     YS.goto(target);
   }, true);
+
+
+  /* ---------- tiles: one scroll = one fitted screen ----------
+     The page moves in fixed steps ("stops"): the top of every section, and for a section taller
+     than the screen, a few screens inside it. Wheel, trackpad, swipe and keys each move exactly one
+     stop with our own glide; the scrollbar or find-in-page settle onto the nearest stop.
+     Every move announces itself as  ys:tile  { index, id, dir, changed }  for the sound and the cut. */
+  var stops = [], stopSec = [], tileAt = 0, gliding = false, glideRaf = 0, lastTileSec = -1;
+  function maxY() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
+  function buildStops() {
+    stops = []; stopSec = [];
+    secs.forEach(function (s, i) {
+      stops.push(tops[i]); stopSec.push(i);
+      var end = tops[i] + heights[i] - vh;
+      if (end > tops[i] + 24) {
+        // inside a tall section, stop at its natural blocks (a Work row, a Process step, the form)
+        var pts = [];
+        Array.prototype.forEach.call(s.querySelectorAll('[data-stop], .cat, .step'), function (el) {
+          var off = 0;    // layout offset (not affected by the cover scale)
+          for (var n_ = el; n_ && n_ !== s; n_ = n_.offsetParent) off += n_.offsetTop;
+          var y = tops[i] + off - (el.classList.contains('step') ? vh * 0.3 : 84);
+          if (y > tops[i] + vh * 0.25 && y < end - vh * 0.15) pts.push(Math.round(y));
+        });
+        pts.push(end);
+        pts.sort(function (a, b) { return a - b; });
+        var prev = tops[i];
+        pts.forEach(function (y) {
+          if (y - prev < vh * 0.55) return;
+          var n = Math.ceil((y - prev) / (vh * 0.9));      // never jump more than about a screen
+          for (var k = 1; k <= n; k++) { stops.push(Math.round(prev + (y - prev) * k / n)); stopSec.push(i); }
+          prev = y;
+        });
+      }
+    });
+    var mY = maxY();
+    var lastY = stops[stops.length - 1];
+    if (mY > lastY + vh * 0.3) { stops.push(mY); stopSec.push(secs.length - 1); }
+    else if (mY > lastY) stops[stops.length - 1] = mY;     // the footer: fold it into the last screen
+    stops = stops.map(function (y) { return Math.min(y, mY); });
+    if (!gliding) tileAt = nearestStop(scrollY);
+  }
+  function nearestStop(y) {
+    var best = 0;
+    for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - y) < Math.abs(stops[best] - y)) best = i;
+    return best;
+  }
+  var cut = null;
+  function showCut(secIdx, dir) {   // the section change: a band wipes across with the next title
+    if (reduced) return;
+    if (!cut) {
+      cut = document.createElement('div'); cut.className = 'tile-cut'; cut.setAttribute('aria-hidden', 'true');
+      cut.innerHTML = '<i class="tc-band"></i><span class="tc-label mono"><b></b><em></em></span>';
+      document.body.appendChild(cut);
+    }
+    var s = secs[secIdx];
+    cut.querySelector('b').textContent = String(secIdx + 1).padStart(2, '0') + ' / ' + String(secs.length).padStart(2, '0');
+    cut.querySelector('em').textContent = s.getAttribute('data-title') || s.id;
+    cut.classList.remove('run', 'up'); void cut.offsetWidth;
+    cut.classList.toggle('up', dir < 0);
+    cut.classList.add('run');
+  }
+  function tileTo(i, dur) {
+    i = Math.max(0, Math.min(stops.length - 1, i));
+    var from = scrollY, to = stops[i], dir = i >= tileAt ? 1 : -1;
+    var changed = stopSec[i] !== lastTileSec;
+    tileAt = i;
+    if (changed && lastTileSec > -1) showCut(stopSec[i], dir);
+    lastTileSec = stopSec[i];
+    document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: i, id: secs[stopSec[i]].id, dir: dir, changed: changed } }));
+    cancelAnimationFrame(glideRaf);
+    if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; return; }
+    var ms = (dur ? dur * 1000 : (changed ? 1050 : 750)) * Math.min(1.6, Math.max(0.8, Math.abs(to - from) / vh));
+    var t0 = performance.now();
+    gliding = true;
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / ms);
+      var e = k < 0.5 ? 8 * k * k * k * k : 1 - Math.pow(-2 * k + 2, 4) / 2;
+      window.scrollTo(0, from + (to - from) * e);
+      if (k < 1) glideRaf = requestAnimationFrame(step);
+      else { gliding = false; settleAt = performance.now(); }
+    })(t0);
+  }
+  YS.tileTo = function (i) { tileTo(i); };
+  YS.tileStep = function (d) { tileTo(tileAt + d); };
+  YS.tileInfo = function () { return { at: tileAt, stops: stops.slice(), stopSec: stopSec.slice() }; };
+  function blocked(t) {
+    return root.classList.contains('modal-open') || root.classList.contains('menu-open') ||
+      !!(t && t.closest && t.closest('dialog, .qpanel, .mobile-menu'));
+  }
+  function scrollableInside(t, dy) {     // let real scroll areas (text boxes, side panels) scroll themselves
+    for (var el = t; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 2) {
+        var oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') || el.tagName === 'TEXTAREA') {
+          if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+        }
+      }
+    }
+    return false;
+  }
+  var settleAt = 0;
+  if (tiled) {
+    var lastWheel = 0, lastMag = 0, wheelAcc = 0, used = false;
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || blocked(e.target)) return;
+      var dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      if (Math.abs(e.deltaX) > Math.abs(dy)) return;          // sideways: carousels
+      if (scrollableInside(e.target, dy)) return;
+      e.preventDefault();
+      var now = performance.now(), mag = Math.abs(dy);
+      // one gesture = one move: trackpad momentum keeps firing smaller events, so a new move
+      // needs a pause or a fresh, harder push
+      var fresh = now - lastWheel > 180 || mag > lastMag * 1.8 + 6;
+      lastWheel = now; lastMag = mag;
+      if (fresh) { used = false; wheelAcc = 0; }
+      if (gliding || used) return;
+      wheelAcc += dy;
+      if (Math.abs(wheelAcc) < 14) return;
+      used = true;
+      tileTo(tileAt + (wheelAcc > 0 ? 1 : -1));
+      wheelAcc = 0;
+    }, { passive: false });
+
+    var tY = null, tX = 0, tT = 0, tScroll = false;
+    window.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || blocked(e.target)) { tY = null; return; }
+      tY = e.touches[0].clientY; tX = e.touches[0].clientX; tT = performance.now(); tScroll = false;
+    }, { passive: true });
+    window.addEventListener('touchmove', function (e) {
+      if (tY === null) return;
+      var dy = tY - e.touches[0].clientY, dx = tX - e.touches[0].clientX;
+      if (Math.abs(dx) > Math.abs(dy)) return;                // sideways swipes stay native
+      if (tScroll || scrollableInside(e.target, dy)) { tScroll = true; return; }
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('touchend', function (e) {
+      if (tY === null || tScroll) return;
+      var dy = tY - e.changedTouches[0].clientY, dx = tX - e.changedTouches[0].clientX, dt = performance.now() - tT;
+      tY = null;
+      if (Math.abs(dy) < Math.abs(dx) || (Math.abs(dy) < 40 && !(Math.abs(dy) > 16 && dt < 180))) return;
+      if (gliding) return;
+      tileTo(tileAt + (dy > 0 ? 1 : -1));
+    }, { passive: true });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || blocked(e.target)) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select, [contenteditable], button, [role="slider"]') && e.key !== 'PageDown' && e.key !== 'PageUp') return;
+      var d = 0;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) d = 1;
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) d = -1;
+      else if (e.key === 'Home') { e.preventDefault(); tileTo(0); return; }
+      else if (e.key === 'End') { e.preventDefault(); tileTo(stops.length - 1); return; }
+      if (!d) return;
+      e.preventDefault();
+      if (!gliding) tileTo(tileAt + d);
+    });
+
+    // anything else that moved the page (scrollbar, find in page, tabbing to a field): settle on the nearest stop
+    var idleT = 0;
+    window.addEventListener('scroll', function () {
+      if (gliding) return;
+      clearTimeout(idleT);
+      idleT = setTimeout(function () {
+        if (gliding || blocked(document.activeElement)) return;
+        var a = document.activeElement;
+        if (a && a.closest && a.closest('input, textarea, select')) { tileAt = nearestStop(scrollY); return; }   // typing: never yank the page
+        var n = nearestStop(scrollY);
+        if (a && a !== document.body && main.contains(a)) {      // tabbing: settle where the focused thing is in view
+          var r = a.getBoundingClientRect(), ay = r.top + scrollY, best = -1;
+          for (var q = 0; q < stops.length; q++) {
+            if (stops[q] <= ay - 70 && ay + Math.min(r.height, vh * 0.5) <= stops[q] + vh - 20 && (best < 0 || Math.abs(stops[q] - scrollY) < Math.abs(stops[best] - scrollY))) best = q;
+          }
+          if (best > -1) n = best;
+        }
+        if (Math.abs(stops[n] - scrollY) > 3) tileTo(n, 0.6); else { tileAt = n; lastTileSec = stopSec[n]; }
+      }, 160);
+    }, { passive: true });
+  }
 
   /* ---------- per-frame: cover, tone, scroll-driven bits ---------- */
   var lastCover = [];
@@ -324,7 +507,8 @@
     layout();
     if (location.hash.length > 1) {
       var t = document.getElementById(location.hash.slice(1));
-      if (t) setTimeout(function () { layout(); window.scrollTo(0, yOf(t)); }, 60);
+      if (t) setTimeout(function () { layout(); window.scrollTo(0, yOf(t)); if (tiled) { tileAt = nearestStop(scrollY); lastTileSec = stopSec[tileAt]; } }, 60);
     }
+    if (tiled) { lastTileSec = stopSec[tileAt]; document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: tileAt, id: secs[stopSec[tileAt]].id, dir: 1, changed: false } })); }
   });
 })();
