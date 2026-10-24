@@ -41,13 +41,13 @@
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
+  /* Bios stay short on purpose: one line, then slots. Fill `work` with { title, url, thumb } and
+     `ties` with client or collaborator names; empty slots show as "soon". */
   var FALLBACK_TEAM = [
-    { name: 'Yuna', role: 'Co-founder · Lead Editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
-      bio: 'Yuna leads the edit at Yunsan Studio. She has worked professionally with multiple clients over the past year and has been editing for three to four years across desktop and mobile platforms. Her work covers long-form YouTube, short-form vertical video, motion graphics and illustration, with a focus on pacing, clarity and keeping audiences engaged.',
-      highlights: ['Professional client work since 2025', '3–4 years of editing', 'Desktop and mobile workflows'] },
-    { name: 'Insaan', role: 'Co-founder · Strategy & Technology', photo_url: './assets/insaan.webp', skills: TOOLS, links: { x: 'https://x.com/InsaanHD' },
-      bio: 'Insaan brings more than ten years of experience in information technology, including helping to build and grow several startups. At Yunsan Studio he leads client partnerships, production workflow and technology, so every project runs on a clear plan from brief to delivery. He also works hands-on across the studio\'s creative toolkit.',
-      highlights: ['10+ years in information technology', 'Startup building and growth', 'Client partnerships and delivery'] }
+    { name: 'Yuna', role: 'Co-founder · Lead editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
+      line: 'Lives in the timeline. Pacing, motion, the first three seconds.', work: [], ties: [] },
+    { name: 'Insaan', role: 'Co-founder · Studio & tech', photo_url: './assets/insaan.webp', skills: TOOLS, links: { x: 'https://x.com/InsaanHD' },
+      line: 'Runs the studio, the tech and the plan from brief to delivery.', work: [], ties: [] }
   ];
 
   function rest(path, init) {
@@ -69,6 +69,7 @@
   window.YS = window.YS || {};
   window.YS.config = CONFIG;
   window.YS.categories = CATEGORIES;
+  window.YS.fallbackTeam = FALLBACK_TEAM;
   window.YS.getProjects = function () {
     return getJSON('projects?select=*&published=eq.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
   };

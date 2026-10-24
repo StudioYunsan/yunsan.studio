@@ -16,7 +16,7 @@
     { id: 'breakdown', label: 'Open an edit breakdown', xp: 20 },
     { id: 'slider', label: 'Drag the Raw to final slider', xp: 20 },
     { id: 'spin', label: 'Spin up a video idea', xp: 20 },
-    { id: 'team', label: 'Meet Yuna and Insaan', xp: 20 },
+    { id: 'team', label: 'Meet the studio', xp: 20 },
     { id: 'hello', label: 'Say hi', xp: 100, boss: true }
   ];
   var byId = {};
@@ -67,8 +67,8 @@
       '<span class="q-lbl">' + (state.done.hello ? 'Tour complete' : 'Studio tour') + '<small>' + xp() + ' XP</small></span>';
     hud.setAttribute('aria-label', 'Studio tour: ' + n + ' of ' + total + ' done. Open the checklist');
     panel.innerHTML =
-      '<div class="qp-head"><span class="hello-faces sm" aria-hidden="true"><img src="./assets/yuna.webp" alt=""><img src="./assets/insaan.webp" alt=""></span>' +
-        '<div><b>Yuna &amp; Insaan here</b><p>Have a look around. When you’re ready, the last level is the fun one.</p></div>' +
+      '<div class="qp-head"><span class="studio-av" aria-hidden="true"><canvas class="cat-av"></canvas></span>' +
+        '<div><b>Yunsan Studio here</b><p>Have a look around. When you’re ready, the last level is the fun one.</p></div>' +
         '<button type="button" class="qp-x" data-qclose aria-label="Close">✕</button></div>' +
       '<ol class="qp-list">' + QUESTS.map(function (q) {
         return '<li class="' + (state.done[q.id] ? 'done' : '') + (q.boss ? ' boss' : '') + '"><i aria-hidden="true">' + (state.done[q.id] ? '✓' : '') + '</i><span>' + (q.boss ? '<em class="mono">Final level</em>' : '') + esc(q.label) + '</span><small class="mono">+' + q.xp + ' XP</small></li>';
@@ -111,7 +111,7 @@
     var contact = document.getElementById('contact');
     if (contact && YS.sections && YS.currentIndex && YS.sections[YS.currentIndex()] === contact) return;   // already there
     try { if (sessionStorage.getItem('ys-nudged')) return; sessionStorage.setItem('ys-nudged', '1'); } catch (e) {}
-    toast('<span class="hello-faces sm" aria-hidden="true"><img src="./assets/yuna.webp" alt=""><img src="./assets/insaan.webp" alt=""></span>' +
+    toast('<span class="studio-av" aria-hidden="true"><canvas class="cat-av"></canvas></span>' +
       '<div class="qt-body"><b>You’ve seen how we work.</b><p>Last level: say hi. Tell us what you’re making, we’d love to hear it.</p>' +
       '<div class="qt-go"><a class="send" href="#contact" data-path="brief">Send a brief <span class="arrow" aria-hidden="true">→</span></a>' +
       '<a class="qp-alt" href="' + IG + '" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a></div></div>' +

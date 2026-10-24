@@ -54,7 +54,7 @@
     var real = projects.filter(function (p) { return !p.is_sample; });
     flat = real.slice();
     if (feat && flat.indexOf(feat) < 0) flat.unshift(feat);
-    renderChannels(host, real);
+    renderChannels(host, real, feat);
   }
 
   /* ---- Channels: one screen to browse video types. A list of channels beside a monitor.
@@ -68,12 +68,11 @@
     shorts: { line: 'Hooked in the first second, captions on every word.' },
     gaming: { line: 'Punch-ins, pop-ups and meme timing.' }
   };
-  function renderChannels(host, real) {
+  function renderChannels(host, real, feat) {
     var reel = real.filter(function (p) { return p.preview_url || isVideo(p.video_url); })[0];   // footage the demos can borrow
-    var box = document.createElement('div');
-    box.className = 'chan';
-    box.id = 'channels';
-    box.setAttribute('data-stop', '');
+    var box = document.querySelector('#work .work-grid') || host;
+    var featBox = document.getElementById('reel');
+    box.classList.add('chan');
     var listHTML = YS.categories.map(function (cat, i) {
       var n = real.filter(function (p) { return p.category === cat.id; }).length;
       return '<button class="ch-btn" type="button" role="tab" id="ch-' + esc(cat.id) + '" data-cat="' + esc(cat.id) + '" aria-selected="false" tabindex="-1" style="--tone:var(--tone-' + esc(cat.tone) + ')">' +
@@ -81,18 +80,15 @@
         '<span class="ch-name">' + esc(cat.label) + '</span>' +
         '<span class="ch-count mono">' + (n ? n + (n === 1 ? ' video' : ' videos') : 'Demo') + '</span></button>';
     }).join('');
-    box.innerHTML =
-      '<div class="chan-head"><p class="label mono">Pick a channel</p><h3 class="chan-title">What we cut.</h3></div>' +
-      '<div class="chan-body">' +
-        '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>' +
-        '<div class="ch-tv" role="tabpanel">' +
-          '<div class="ch-screen"><div class="ch-stage"></div><canvas class="ch-noise" aria-hidden="true"></canvas>' +
-            '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span></div>' +
-          '<div class="ch-info"><div><p class="ch-desc"></p><p class="ch-sub mono"></p></div><div class="ch-acts"></div></div>' +
-          '<div class="ch-strip" hidden></div>' +
-        '</div>' +
+    host.innerHTML = '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>';
+    var tvHost = document.getElementById('ch-tv-host') || host;
+    tvHost.innerHTML =
+      '<div class="ch-tv" role="tabpanel">' +
+        '<div class="ch-screen"><div class="ch-stage"></div><canvas class="ch-noise" aria-hidden="true"></canvas>' +
+          '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span></div>' +
+        '<div class="ch-info"><div><p class="ch-desc"></p><p class="ch-sub mono"></p></div><div class="ch-acts"></div></div>' +
+        '<div class="ch-strip" hidden></div>' +
       '</div>';
-    host.appendChild(box);
 
     var stage = box.querySelector('.ch-stage'), tv = box.querySelector('.ch-tv');
     var btns = Array.prototype.slice.call(box.querySelectorAll('.ch-btn'));
@@ -107,12 +103,19 @@
       tv.setAttribute('aria-labelledby', 'ch-' + id);
       box.style.setProperty('--tone', 'var(--tone-' + cat.tone + ')');
       if (opts.user) { static_(); if (YS.sfx) YS.sfx('tick'); }
+      var me = box.querySelector('#ch-' + id), list = box.querySelector('.ch-list');
+      if (me && list && list.scrollWidth > list.clientWidth) list.scrollTo({ left: Math.max(0, me.offsetLeft - 24), behavior: reduced ? 'auto' : 'smooth' });
       if (stop) { stop(); stop = null; }
       stage.innerHTML = '';
       box.querySelector('.ch-osd').textContent = 'CH ' + String(YS.categories.indexOf(cat) + 1).padStart(2, '0') + ' · ' + cat.label;
       var flag = box.querySelector('.ch-flag'), acts = box.querySelector('.ch-acts'), strip = box.querySelector('.ch-strip');
       var kind = cat.id === '3d' ? '3D' : cat.label.toLowerCase();
       var brief = '<a class="ch-brief" href="#contact" data-goto-contact="' + esc(id) + '">Brief ' + (/^[aeiou]/i.test(kind) ? 'an ' : 'a ') + esc(kind) + ' video <span aria-hidden="true">→</span></a>';
+      var onFeat = !!(feat && featBox && items[0] === feat);
+      if (featBox) featBox.hidden = !onFeat;
+      tv.hidden = onFeat;
+      if (onFeat && opts.user) { featBox.classList.remove('flick'); void featBox.offsetWidth; featBox.classList.add('flick'); }
+      if (onFeat) return;
       if (items.length) {
         showItem(items[0]);
         flag.textContent = '● Client work';

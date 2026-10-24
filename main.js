@@ -57,6 +57,7 @@
     if (themeMeta) themeMeta.setAttribute('content', t === 'corporate' ? '#f6f5f2' : '#0c0a09');
     document.dispatchEvent(new CustomEvent('ys:theme', { detail: t }));
   }
+  document.addEventListener('ys:theme', function (e) { if (themeMeta) themeMeta.setAttribute('content', e.detail === 'corporate' ? '#f6f5f2' : '#0c0a09'); });
   document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var next = root.getAttribute('data-theme') === 'corporate' ? 'dark' : 'corporate';
