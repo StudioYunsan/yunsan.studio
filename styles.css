@@ -192,19 +192,24 @@ em { font-style: normal; }   /* no italics anywhere: the second beat is set apar
 .logo-mark { width: 30px; height: 30px; flex: none; overflow: visible; fill: var(--accent); transition: transform 0.5s var(--spring), fill 0.4s; }
 .logo-mark .ears path { stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; transition: stroke 0.4s; }
 .logo-mark .ear-l { transform-origin: 17px 25px; } .logo-mark .ear-r { transform-origin: 47px 25px; }
+.logo-mark .whiskers { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; transform-origin: 32px 43px; transition: stroke 0.4s; }
+.logo:hover .logo-mark .whiskers, .logo-mark.twitch .whiskers { animation: whisk 0.6s var(--ease) 0.12s; }
+@keyframes whisk { 30% { transform: scaleX(1.12) translateY(-0.6px); } 60% { transform: scaleX(0.96); } }
 .logo:hover .logo-mark { transform: rotate(-6deg) scale(1.08); }
 .logo:hover .logo-mark .ear-l, .logo-mark.twitch .ear-l { animation: ear-l 0.6s var(--ease); }
 .logo:hover .logo-mark .ear-r, .logo-mark.twitch .ear-r { animation: ear-r 0.6s var(--ease) 0.08s; }
 @keyframes ear-l { 30% { transform: rotate(-16deg); } 60% { transform: rotate(6deg); } }
 @keyframes ear-r { 30% { transform: rotate(16deg); } 60% { transform: rotate(-6deg); } }
 .intro.ready .site-header .logo-mark .ears path { animation: ear-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both 0.25s; }
+.intro.ready .site-header .logo-mark .whiskers { animation: face-pop 0.6s var(--ease) both 0.3s; }
 .intro.ready .site-header .logo-mark .face { animation: face-pop 0.6s var(--ease) both 0.1s; transform-origin: 32px 40px; }
 @keyframes ear-pop { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes face-pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .ld-cat { display: block; width: clamp(48px, 7vw, 84px); height: auto; margin: 0 auto 22px; fill: #f0a53a; }
+.ld-cat .whiskers { stroke: #f0a53a; animation: face-pop 0.6s var(--ease) both 0.2s; transform-origin: 32px 43px; }
 .ld-cat .ears path { stroke: #f0a53a; animation: ear-pop 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) both 0.35s; }
 .ld-cat .face { animation: face-pop 0.6s var(--ease) both; transform-origin: 32px 40px; }
-:root[data-theme="corporate"] .ld-cat { fill: #b3561a; } :root[data-theme="corporate"] .ld-cat .ears path { stroke: #b3561a; }
+:root[data-theme="corporate"] .ld-cat { fill: #b3561a; } :root[data-theme="corporate"] .ld-cat .ears path, :root[data-theme="corporate"] .ld-cat .whiskers { stroke: #b3561a; }
 .lost-mark { width: 64px; height: 64px; margin-bottom: 8px; }
 .header-right { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 36px); }
 .nav { display: flex; gap: clamp(6px, 1.2vw, 18px); }
