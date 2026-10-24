@@ -49,7 +49,7 @@ A live row without `line`, `work` or `ties` borrows them from `data.js` by name.
 
 ## Socials
 
-Instagram, YouTube, X and LinkedIn cards get their brand colour and icon automatically from the link
+Instagram, YouTube, X, LinkedIn, GitHub and Linktree cards get their brand colour and icon automatically from the link
 (`people.js`, `decorate`). Any new `<a class="soc">` or link inside `.socials` is picked up the same way.
 
 ## Project briefs from the contact form

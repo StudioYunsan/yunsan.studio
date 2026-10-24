@@ -2665,3 +2665,4 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 @media (max-width: 520px) { .wall-cap .mono, .wall-cap small { display: none; } .wall-cap b { font-size: .85rem; } }
 :root[data-theme="corporate"] .ch-name { font-size: 1.1rem; }
 :root[data-theme="corporate"] .ch-btn { grid-template-columns: auto minmax(0, 1fr) auto; }
+.soc.k-linktree { --brand: #3fae5f; --soc-bg: color-mix(in oklab, #3fae5f 40%, var(--surface)); }

@@ -16,7 +16,7 @@
     { k: 'github', label: 'GitHub', sub: 'StudioYunsan', act: 'Follow', href: 'https://github.com/StudioYunsan' },
     { k: 'email', label: 'Email', sub: 'studio.yunsan@gmail.com', act: 'Write', href: 'mailto:studio.yunsan@gmail.com?subject=Hello%20Yunsan', hello: true }
   ];
-  var LABELS = { github: 'GitHub', youtube: 'YouTube', instagram: 'Instagram', x: 'X', twitter: 'X', linkedin: 'LinkedIn', website: 'Website', email: 'Email', tiktok: 'TikTok', behance: 'Behance' };
+  var LABELS = { linktree: 'Linktree', github: 'GitHub', youtube: 'YouTube', instagram: 'Instagram', x: 'X', twitter: 'X', linkedin: 'LinkedIn', website: 'Website', email: 'Email', tiktok: 'TikTok', behance: 'Behance' };
   YS.studioSocials = STUDIO;
 
   function personal(m) {
@@ -36,6 +36,7 @@
     x: '<path d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9z"/>',
     linkedin: '<path d="M5 3.3a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM3.1 9.2h3.8V21H3.1zM9.3 9.2h3.6v1.6h.1c.5-.9 1.7-1.9 3.6-1.9 3.8 0 4.5 2.5 4.5 5.8V21h-3.8v-5.6c0-1.3 0-3-1.9-3s-2.2 1.5-2.2 3V21H9.3z"/>',
     github: '<path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/>',
+    linktree: '<path d="M10.5 2h3v5.2l3.7-3.7 2.1 2.1L15.6 9H21v3h-5.4l3.7 3.7-2.1 2.1L12 12.6l-5.2 5.2-2.1-2.1L8.4 12H3V9h5.4L4.7 5.6l2.1-2.1 3.7 3.7zM10.5 15h3v7h-3z"/>',
     email: '<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/>'
   };
   var ALIAS = { ig: 'instagram', yt: 'youtube', twitter: 'x', li: 'linkedin', gh: 'github', mail: 'email' };
@@ -130,7 +131,7 @@
     var base = YS.fallbackTeam || [];
     team = (res.rows || []).map(function (r) {
       var f = base.filter(function (b) { return String(b.name).toLowerCase() === String(r.name).toLowerCase(); })[0] || {};
-      return Object.assign({}, r, { line: r.line || f.line, work: r.work || f.work, ties: r.ties || f.ties });
+      return Object.assign({}, r, { line: r.line || f.line, work: r.work || f.work, ties: r.ties || f.ties, links: Object.assign({}, f.links || {}, r.links || {}) });
     });
     return team;
   });
