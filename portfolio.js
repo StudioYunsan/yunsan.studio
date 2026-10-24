@@ -15,7 +15,13 @@
     if (p.youtube_id) return 'https://i.ytimg.com/vi/' + encodeURIComponent(p.youtube_id) + '/hqdefault.jpg';
     return '';
   }
-  function metaLine(p) { return [p.client, p.year, p.runtime].filter(Boolean).map(esc).join(' · '); }
+  // placeholder rows carry instructions for us ("Your client here", "Replace this row."): keep those off the page
+  function client(p) { return p.client && !/your client here/i.test(p.client) ? p.client : ''; }
+  function cleanTitle(p) { return String(p.title || '').replace(/^Sample\s*[—–-]\s*/i, ''); }
+  function cleanSummary(p) { return String(p.summary || '').replace(/^Replace this row[^.]*\.\s*/i, ''); }
+  function metaLine(p) { return [client(p), p.year, p.runtime].filter(Boolean).map(esc).join(' · '); }
+  function tagsHTML(list, max) { return list && list.length ? '<div class="rp-tags mono">' + list.slice(0, max || list.length).map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' : ''; }
+  function quest(id) { document.dispatchEvent(new CustomEvent('ys:quest', { detail: id })); }
   function posterHTML(p) {
     return '<div class="poster" aria-hidden="true"><span class="p-title">' + esc(p.runtime || (catById[p.category] || {}).label || '') + '</span>' +
       '<span class="p-meta mono">' + esc(p.runtime ? 'Runtime' : 'Thumbnail coming soon') + '</span></div>';
@@ -83,7 +89,7 @@
         card.type = 'button';
         card.className = 'card';
         card.setAttribute('role', 'listitem');
-        card.setAttribute('aria-label', p.title + ', open project');
+        card.setAttribute('aria-label', cleanTitle(p) + ', open project');
         card.innerHTML =
           '<div class="thumb">' +
             (p.is_sample ? '<span class="badge mono">Sample</span>' : '') +
@@ -91,10 +97,8 @@
             (p.preview_url ? '<video class="hover-prev" muted loop playsinline preload="none" data-src="' + esc(p.preview_url) + '"></video>' : '') +
             '<span class="play" aria-hidden="true">▶</span>' +
           '</div>' +
-          '<span class="card-title">' + esc(p.title) + '</span>' +
-          '<span class="card-meta mono">' + metaLine(p) + '</span>' +
-          (p.services && p.services.length ? '<span class="tags mono">' + p.services.slice(0, 4).map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</span>' : '') +
-          (p.result ? '<span class="card-result">' + esc(p.result) + '</span>' : '');
+          '<span class="card-title">' + esc(cleanTitle(p)) + '</span>' +
+          '<span class="card-meta mono">' + metaLine(p) + '</span>';
         card.addEventListener('click', function () { if (!track.dataset.dragged) openLightbox(start + j); });
         var hv = card.querySelector('.hover-prev');
         if (hv && !reduced) {
@@ -103,6 +107,16 @@
         }
         track.appendChild(card);
       });
+      // the last slot in every row is theirs
+      var slot = document.createElement('a');
+      slot.className = 'card slot';
+      slot.href = '#contact';
+      slot.setAttribute('role', 'listitem');
+      slot.setAttribute('data-goto-contact', cat.id);
+      slot.innerHTML = '<div class="thumb"><span class="slot-plus" aria-hidden="true">+</span><span class="slot-txt mono">This spot is free</span></div>' +
+        '<span class="card-title">Your ' + esc(cat.label.toLowerCase()) + ' video here</span>' +
+        '<span class="card-meta mono">Tell us about it <span aria-hidden="true">→</span></span>';
+      track.appendChild(slot);
 
       host.appendChild(block);
       YS.split(block.querySelector('[data-wave]'));
@@ -115,14 +129,17 @@
     if (!any) host.innerHTML = '<p class="work-empty mono">New work is on the way.</p>';
   }
 
-  /* Featured reel: silent preview loops while on screen; click plays the full cut with sound */
+  /* Featured reel: just the video with the cat peeking over it. The silent loop plays while on screen;
+     click plays the full cut with sound. Title and tags sit underneath; the measured breakdown lives in the popup. */
   function renderFeatured(box, p) {
     var cat = catById[p.category] || {};
     var poster = thumbUrl(p);
     box.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
     var A = p.analysis || null;
+    var teaser = A ? [A.beats != null ? A.beats + ' beats' : '', A.hard_cuts != null ? A.hard_cuts + ' cuts' : '', A.first_change_s != null ? 'hook in ' + A.first_change_s + ' s' : ''].filter(Boolean).join(' · ') : '';
     box.innerHTML =
       '<div class="reel-stage">' +
+        (poster ? '<div class="reel-glow" aria-hidden="true" style="background-image:url(\'' + esc(poster) + '\')"></div>' : '') +
         '<canvas class="cat-peek" aria-hidden="true"></canvas>' +
         '<button class="reel-media" type="button" aria-label="Play ' + esc(p.title) + ' with sound">' +
           (p.preview_url
@@ -133,15 +150,13 @@
           '<span class="reel-tc mono" aria-hidden="true">00:00</span>' +
         '</button>' +
       '</div>' +
-      '<div class="report">' +
-        '<div class="rp-head">' +
-          '<p class="label mono">Featured · ' + esc(cat.label || '') + ' · Edit breakdown</p>' +
+      '<div class="reel-caption">' +
+        '<div class="rc-text">' +
+          '<p class="label mono">' + [cat.label, p.year, p.runtime].filter(Boolean).map(esc).join(' · ') + '</p>' +
           '<h3>' + esc(p.title) + '</h3>' +
-          (p.summary ? '<p class="rp-sum">' + esc(p.summary) + '</p>' : '') +
-          '<p class="rp-meta mono">' + [p.year, A && A.runtime || p.runtime, A && A.resolution, A && A.fps ? A.fps + ' fps' : '', A && A.aspect].filter(Boolean).map(esc).join(' · ') + '</p>' +
-          (p.services && p.services.length ? '<div class="rp-tags mono">' + p.services.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
+          tagsHTML(p.services, 3) +
         '</div>' +
-        (A ? reportBody(A) : '') +
+        (A ? '<button class="breakdown-btn" type="button"><span class="bb-dot" aria-hidden="true"></span><span class="bb-txt">See how we cut it<small class="mono">' + esc(teaser) + '</small></span><span class="arrow" aria-hidden="true">→</span></button>' : '') +
       '</div>';
     box.setAttribute('data-reveal', '');
     YS.reveal(box);
@@ -149,22 +164,15 @@
       var i = flat.indexOf(p);
       if (i > -1) openLightbox(i);
     });
+    var bb = box.querySelector('.breakdown-btn');
+    if (bb) bb.addEventListener('click', function () {
+      var i = flat.indexOf(p);
+      if (i > -1) openLightbox(i, { breakdown: true });
+    });
     var v = box.querySelector('video');
     var tcEl = box.querySelector('.reel-tc');
-    var bars = box.querySelectorAll('.rp-bar');
     if (v) {
-      v.addEventListener('timeupdate', function () {
-        var t = v.currentTime; tcEl.textContent = '00:' + String(Math.floor(t)).padStart(2, '0');
-        var bi = Math.floor(t / ((A && A.bin_seconds) || 2));
-        bars.forEach(function (b, j) { b.classList.toggle('now', j === bi); });
-      });
-      bars.forEach(function (b) {
-        b.addEventListener('click', function () {
-          if (!v.src) v.src = v.dataset.src;
-          v.currentTime = Number(b.getAttribute('data-t')) || 0;
-          v.play().catch(function () {});
-        });
-      });
+      v.addEventListener('timeupdate', function () { tcEl.textContent = '00:' + String(Math.floor(v.currentTime)).padStart(2, '0'); });
     }
     // play the silent loop only while Work is the section on screen (sections stay pinned underneath later ones)
     var host = box.closest('main > section');
@@ -205,7 +213,7 @@
   }
 
   /* the measured breakdown: stats, pace graph (click a bar to jump there), techniques, palette */
-  function reportBody(A) {
+  function reportBody(A, seekable) {
     function stat(v, label, note) { return '<div class="rp-stat"><b>' + esc(v) + '</b><span>' + esc(label) + '</span>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>'; }
     var bins = A.pace_bins || [], bs = A.bin_seconds || 2, max = Math.max.apply(null, bins.concat([1]));
     var barsHTML = bins.map(function (n, i) {
@@ -219,9 +227,9 @@
         (A.loudness_lufs != null ? stat(A.loudness_lufs + ' LUFS', 'loudness', A.lra_lu != null ? 'range ' + A.lra_lu + ' LU, steady level' : '') : '') +
       '</div>' +
       '<div class="rp-side">' +
-        (bins.length ? '<div class="rp-pace"><p class="mono rp-k">Pace · visual beats per ' + bs + ' s <span>click to jump</span></p><div class="rp-bars">' + barsHTML + '</div>' +
+        (bins.length ? '<div class="rp-pace"><p class="mono rp-k">Pace · visual beats per ' + bs + ' s' + (seekable ? ' <span>click to jump</span>' : '') + '</p><div class="rp-bars">' + barsHTML + '</div>' +
           '<div class="rp-axis mono"><span>0s</span><span>' + Math.round(total / 2) + 's</span><span>' + total + 's</span></div></div>' : '') +
-        (A.techniques && A.techniques.length ? '<div><p class="mono rp-k">Techniques spotted</p><div class="rp-tags mono">' + A.techniques.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div></div>' : '') +
+        (A.techniques && A.techniques.length ? '<div><p class="mono rp-k">Techniques spotted</p>' + tagsHTML(A.techniques) + '</div>' : '') +
         (A.palette && A.palette.length ? '<div><p class="mono rp-k">Colour palette</p><div class="rp-pal">' + A.palette.map(function (c) { return '<i style="background:' + esc(c) + '" title="' + esc(c) + '"></i>'; }).join('') + '</div></div>' : '') +
       '</div>' +
       (A.method ? '<p class="rp-method mono">' + esc(A.method) + '</p>' : '');
@@ -279,28 +287,40 @@
       '<span class="lb-soon mono">Video coming soon</span>';
   }
 
-  function openLightbox(i) {
+  /* The popup is the "maximised" view: the video big, then the story (title, a line, three tags, how to get one),
+     then the measured edit breakdown for projects that have one. opts.breakdown opens it scrolled to the breakdown. */
+  function openLightbox(i, opts) {
     if (!lb || typeof lb.showModal !== 'function') return;
+    opts = opts || {};
     var single = typeof i === 'object';
     var p = single ? i : flat[current = (i + flat.length) % flat.length];
     var cat = catById[p.category] || {};
-    var facts = [['Type', cat.label], ['Client', p.client], ['Year', p.year], ['Runtime', p.runtime]]
-      .filter(function (f) { return f[1]; })
-      .map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('');
+    var A = !single && p.analysis ? p.analysis : null;
+    var seekable = !!(A && p.video_url);
+    var summary = cleanSummary(p);
     lb.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
     lb.innerHTML =
-      '<div class="lb-grid">' +
-        '<div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + '">' + mediaHTML(p) + '</div>' +
-        '<div class="lb-info">' +
-          '<p class="label mono" style="margin:0">' + esc(p.kicker || cat.label || '') + (p.is_sample ? ' · Sample' : '') + '</p>' +
-          '<h3 id="lb-title">' + esc(p.title) + '</h3>' +
-          (p.summary ? '<p>' + esc(p.summary) + '</p>' : '') +
-          (facts ? '<dl class="lb-facts mono">' + facts + '</dl>' : '') +
-          (p.services && p.services.length ? '<div class="tags mono">' + p.services.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
-          (p.result ? '<p class="card-result">' + esc(p.result) + '</p>' : '') +
-          (p.youtube_id ? '<a class="more-link mono" href="https://www.youtube.com/watch?v=' + encodeURIComponent(p.youtube_id) + '" target="_blank" rel="noopener noreferrer">Watch on YouTube <span class="arrow" aria-hidden="true">↗</span></a>' : '') +
-          '<a class="more-link mono" href="#contact" data-close>Start something similar <span class="arrow" aria-hidden="true">→</span></a>' +
+      '<div class="lb-stage"><div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + '">' + mediaHTML(p) + '</div></div>' +
+      '<div class="lb-body">' +
+        '<div class="lb-intro">' +
+          '<div class="lb-story">' +
+            '<p class="label mono">' + [p.kicker || cat.label, client(p), p.year, p.runtime].filter(Boolean).map(esc).join(' · ') + (p.is_sample ? ' · Sample' : '') + '</p>' +
+            '<h3 id="lb-title">' + esc(cleanTitle(p)) + '</h3>' +
+            (summary ? '<p>' + esc(summary) + '</p>' : '') +
+            tagsHTML(p.services, 3) +
+          '</div>' +
+          '<div class="lb-cta">' +
+            (A ? '<button type="button" class="breakdown-btn" data-jump><span class="bb-dot" aria-hidden="true"></span><span class="bb-txt">Edit breakdown<small class="mono">How we kept them watching</small></span><span class="arrow" aria-hidden="true">↓</span></button>' : '') +
+            '<a class="send" href="#contact" data-goto-contact="' + esc(p.category || '') + '" data-project="' + esc(cleanTitle(p)) + '">Want one like this? <span class="arrow" aria-hidden="true">→</span></a>' +
+            '<div class="lb-alt mono">' +
+              '<a href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a>' +
+              (p.youtube_id ? '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(p.youtube_id) + '" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>' : '') +
+            '</div>' +
+          '</div>' +
         '</div>' +
+        (A ? '<section class="lb-breakdown" id="lb-breakdown" aria-label="Edit breakdown">' +
+          '<div class="lbb-head"><p class="label mono">Edit breakdown</p><h4>What makes it work</h4></div>' +
+          '<div class="report">' + reportBody(A, seekable) + '</div></section>' : '') +
       '</div>' +
       '<div class="lb-bar mono">' +
         (single ? '<span class="muted">' + esc(p.kicker || '') + '</span>' :
@@ -315,7 +335,30 @@
     var closeBtn = lb.querySelector('.lb-close');
     if (closeBtn) closeBtn.focus({ preventScroll: true });
     requestAnimationFrame(function () { lb.scrollTop = 0; });
+    if (opts.breakdown) setTimeout(jumpToBreakdown, reduced ? 0 : 450);   // after the pop-in, so the glide reads
     if (YS.lenis) YS.lenis.stop();
+    quest('watch');
+
+    // the pace graph follows this video and seeks it
+    var v = lb.querySelector('.lb-media video');
+    var bars = lb.querySelectorAll('.rp-bar');
+    if (v && bars.length) {
+      var bs = A.bin_seconds || 2;
+      v.addEventListener('timeupdate', function () {
+        var bi = Math.floor(v.currentTime / bs);
+        bars.forEach(function (b, j) { b.classList.toggle('now', j === bi); });
+      });
+      bars.forEach(function (b) {
+        b.addEventListener('click', function () { v.currentTime = Number(b.getAttribute('data-t')) || 0; v.play().catch(function () {}); });
+      });
+    }
+  }
+  function jumpToBreakdown() {
+    var sec = lb.querySelector('.lb-breakdown');
+    if (!sec) return;
+    var top = sec.getBoundingClientRect().top - lb.getBoundingClientRect().top + lb.scrollTop - 12;
+    lb.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+    quest('breakdown');
   }
 
   if (lb) {
@@ -323,6 +366,7 @@
       if (e.target === lb) { lb.close(); return; }
       var s = e.target.closest('[data-step]');
       if (s) { openLightbox(current + Number(s.getAttribute('data-step'))); return; }
+      if (e.target.closest('[data-jump]')) { jumpToBreakdown(); return; }
       if (e.target.closest('[data-close]')) lb.close();
     });
     // arrows step between projects while the popup is open (unless a video player has focus)
@@ -671,10 +715,10 @@
     function setPos(v) { v = Math.max(0, Math.min(100, v)); box.style.setProperty('--pos', v + '%'); range.value = v; }
     function fromEvent(e) { var r = box.getBoundingClientRect(); setPos((e.clientX - r.left) / r.width * 100); }
     var dragging = false;
-    box.addEventListener('pointerdown', function (e) { dragging = true; box.classList.add('active'); box.setPointerCapture(e.pointerId); fromEvent(e); });
+    box.addEventListener('pointerdown', function (e) { quest('slider'); dragging = true; box.classList.add('active'); box.setPointerCapture(e.pointerId); fromEvent(e); });
     box.addEventListener('pointermove', function (e) { if (dragging) fromEvent(e); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { box.addEventListener(ev, function () { dragging = false; box.classList.remove('active'); }); });
-    range.addEventListener('input', function () { setPos(Number(range.value)); });
+    range.addEventListener('input', function () { setPos(Number(range.value)); quest('slider'); });
     var hovering = false;
     box.addEventListener('pointerenter', function () { hovering = true; });
     box.addEventListener('pointerleave', function () { hovering = false; });

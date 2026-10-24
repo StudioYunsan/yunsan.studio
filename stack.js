@@ -76,6 +76,13 @@
     var target = id ? document.getElementById(id) : null;
     if (!target) return;
     e.preventDefault();
+    // a link inside a popup: the page can't scroll while it's open, so close it first and go once it has
+    var dlg = a.closest('dialog');
+    if (dlg && dlg.open) {
+      dlg.addEventListener('close', function () { requestAnimationFrame(function () { YS.goto(target); }); }, { once: true });
+      dlg.close();
+      return;
+    }
     YS.goto(target);
   }, true);
 

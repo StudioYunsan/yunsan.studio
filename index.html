@@ -165,12 +165,11 @@
 
     <!-- WORK -->
     <section class="section" id="work" data-scheme="copper" data-title="Work" data-tone="copper" data-figure="cat 0.86 0.3 0.8 -0.5">
-      <div class="sec-head">
+      <div class="sec-head work-head">
         <div>
           <p class="label mono" data-reveal>The edits</p>
           <h2 class="sec-title" data-wave data-reveal>Work.</h2>
         </div>
-        <p class="lead work-lead" data-reveal>Every project gets a breakdown: how fast it moves, how it sounds and what we did to keep people watching.</p>
       </div>
       <div class="reel" id="reel"><div class="skel skel-reel"></div><div class="skel-report"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
       <div class="chips mono work-chips" id="work-chips" data-reveal aria-label="Jump to a video type"></div>
@@ -296,7 +295,8 @@
         </div>
         <div class="proc-actions">
           <a class="send" href="#contact">Send a brief <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="watch" href="mailto:studio.yunsan@gmail.com?subject=Intro%20call"><i aria-hidden="true">✉</i><span>Email us<small class="mono">studio.yunsan@gmail.com</small></span></a>
+          <a class="watch" href="mailto:studio.yunsan@gmail.com?subject=Intro%20call" data-hello><i aria-hidden="true">✉</i><span>Email us<small class="mono">studio.yunsan@gmail.com</small></span></a>
+          <a class="watch" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><i aria-hidden="true">✦</i><span>DM on Instagram<small class="mono">@Yunsan_Studio</small></span></a>
         </div>
       </div>
     </section>
@@ -364,10 +364,21 @@
     <section class="section contact" id="contact" data-scheme="wine" data-title="Contact" data-tone="rose" data-figure="cat 0.9 0.2 0.6 -0.5">
       <p class="label mono" data-reveal>Contact</p>
       <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
-      <p class="lead" data-reveal>Tell us a little about your project. We’ll reply by email to arrange a short call.</p>
+      <div class="hello" data-reveal>
+        <span class="hello-faces" aria-hidden="true"><img src="./assets/yuna.webp" alt=""><img src="./assets/insaan.webp" alt=""></span>
+        <p class="lead">Hi, we’re <b>Yuna</b> and <b>Insaan</b>. Tell us what you’re making. We read every message ourselves and reply by email to set up a short call.</p>
+      </div>
+
+      <div class="paths" data-reveal aria-label="Pick how you’d like to reach us">
+        <p class="mono paths-k">Pick your way in</p>
+        <a class="path" href="#brief" data-path="brief"><i aria-hidden="true">✎</i><span><b>Send a brief</b><small>Two minutes. Best for new projects.</small></span><em class="mono">Recommended</em></a>
+        <a class="path" href="mailto:studio.yunsan@gmail.com?subject=Hello%20Yunsan" data-hello><i aria-hidden="true">✉</i><span><b>Email us</b><small>studio.yunsan@gmail.com</small></span></a>
+        <a class="path" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><i aria-hidden="true">✦</i><span><b>DM on Instagram</b><small>@Yunsan_Studio, say hi anytime</small></span></a>
+      </div>
 
       <div class="contact2">
         <form class="cform" id="brief" novalidate data-reveal>
+          <div class="brief-meter" aria-live="polite"><div class="bm-top mono"><span class="bm-msg">Let’s start with your name.</span><span class="bm-pct">0%</span></div><div class="bm-bar"><i></i></div></div>
           <div class="grid2">
             <div class="f"><label for="f-name">Full name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name"></div>
             <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
@@ -425,7 +436,7 @@
           <div class="f"><label for="f-message">About the project</label><textarea id="f-message" name="message" required maxlength="4000" placeholder="What are you making, who is it for, and what would a great result look like?"></textarea></div>
           <label class="check"><input type="checkbox" id="f-consent" name="consent" required><span>I agree that Yunsan Studio may store these details to reply to my enquiry, as described in the <a href="legal.html#privacy">Privacy Policy</a>.</span></label>
           <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="submit" class="send">Send message <span class="arrow" aria-hidden="true">→</span></button>
+          <button type="submit" class="send">Send it our way <span class="arrow" aria-hidden="true">→</span></button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </form>
 
@@ -439,9 +450,9 @@
             </ol>
           </div>
           <div class="card2">
-            <h3>Prefer email?</h3>
-            <div class="mailrow"><code>studio.yunsan@gmail.com</code><button type="button" class="btn-sm" id="copy-mail">Copy</button></div>
-            <div class="socials"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
+            <h3>Rather just email?</h3>
+            <div class="mailrow"><code>studio.yunsan@gmail.com</code><button type="button" class="btn-sm" id="copy-mail" data-hello>Copy</button></div>
+            <div class="socials"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
           </div>
           <div class="card2 qr-mini"><img src="./qr-yunsan.png" alt="QR code for yunsan.studio" width="84" height="84" loading="lazy"><span>Scan to open yunsan.studio on your phone.</span></div>
         </aside>
@@ -481,6 +492,7 @@
   <script src="./bg3d.js" defer></script>
   <script src="./portfolio.js" defer></script>
   <script src="./contact.js" defer></script>
+  <script src="./quest.js" defer></script>
   <script type="module" src="./cat-glb.js"></script>
 </body>
 </html>
