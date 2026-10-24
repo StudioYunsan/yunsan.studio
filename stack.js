@@ -139,7 +139,14 @@
       var line = scrollY + vh * 0.65 - sTop;
       var sp = reduced ? 1 : Math.max(0, Math.min(1, line / sH));
       steps.style.setProperty('--p', sp.toFixed(3));
-      for (var k = 0; k < stepItems.length; k++) stepItems[k].classList.toggle('lit', reduced || line >= stepItems[k].offsetTop + 30);
+      // the screen plays the step whose middle has passed 60% of the screen
+      var act = 0, mid = scrollY + vh * (innerWidth < 900 ? 0.95 : 0.6) - sTop;   // on phones the screen sits on top, so read lower
+      for (var k = 0; k < stepItems.length; k++) {
+        var it = stepItems[k];
+        stepItems[k].classList.toggle('lit', reduced || line >= it.offsetTop + 30);
+        if (mid >= it.offsetTop + it.offsetHeight * 0.5 - vh * 0.1) act = k;
+      }
+      setScene(act, sp);
     }
     if (scrubWords.length) {
       var wp = reduced ? 1 : Math.min(1, progressIn(scrub) * 1.15);
@@ -147,6 +154,21 @@
       for (var w = 0; w < scrubWords.length; w++) scrubWords[w].classList.toggle('lit', w < n);
     }
   }
+  /* the process stage: one screen beside the steps that plays the scene of the step you're on */
+  var stage = document.getElementById('stage');
+  var scenes = stage ? stage.querySelectorAll('.scene') : [];
+  var sbStep = document.getElementById('sb-step'), sbDay = document.getElementById('sb-day');
+  var curScene = -1;
+  function setScene(i, p) {
+    if (!stage) return;
+    stage.style.setProperty('--sp', p.toFixed(3));
+    if (i === curScene) return;
+    curScene = i;
+    for (var j = 0; j < scenes.length; j++) scenes[j].classList.toggle('on', j === i);
+    var st = stepItems[i];
+    if (st) { sbStep.textContent = st.querySelector('h3').textContent; sbDay.textContent = st.getAttribute('data-day') || ''; }
+  }
+
   YS.watchTone = function () {};
   var upRaf = 0;
   window.addEventListener('scroll', function () { cancelAnimationFrame(upRaf); upRaf = requestAnimationFrame(update); }, { passive: true });

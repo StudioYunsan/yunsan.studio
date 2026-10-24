@@ -187,4 +187,8 @@
   window.YS = window.YS || {};
   YS.catStage = stage;
   Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-hero'), function (c) { stage(c, { mode: 'hero' }); });
+  // cameos: <canvas class="cat-peek" data-auto data-watch="#selector"> peeks over (or, flipped in CSS, under) its spot
+  Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-peek[data-auto]'), function (c) {
+    stage(c, { mode: 'peek', watch: c.dataset.watch ? document.querySelector(c.dataset.watch) : null });
+  });
 })();

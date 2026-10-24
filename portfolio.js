@@ -212,27 +212,29 @@
     if (peek && YS.catStage) YS.peekCat = YS.catStage(peek, { mode: 'peek', host: host, watch: box.querySelector('.reel-media') });
   }
 
-  /* the measured breakdown: stats, pace graph (click a bar to jump there), techniques, palette */
-  function reportBody(A, seekable) {
+  /* the measured breakdown, in pieces: stats for the side rail, the pace graph as a timeline under the video
+     (click a bar to jump there), then techniques and palette */
+  function breakdown(A, seekable) {
     function stat(v, label, note) { return '<div class="rp-stat"><b>' + esc(v) + '</b><span>' + esc(label) + '</span>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>'; }
     var bins = A.pace_bins || [], bs = A.bin_seconds || 2, max = Math.max.apply(null, bins.concat([1]));
     var barsHTML = bins.map(function (n, i) {
       return '<button type="button" class="rp-bar" data-t="' + (i * bs) + '" style="--h:' + (n / max) + '" aria-label="' + (i * bs) + '–' + ((i + 1) * bs) + ' seconds: ' + n + ' visual beats"><i></i><em class="mono">' + (i * bs) + 's · ' + n + '</em></button>';
     }).join('');
     var total = bins.length * bs;
-    return '<div class="rp-stats">' +
-        (A.beats != null ? stat(A.beats, 'visual beats', A.beat_every_s ? 'a new visual every ' + A.beat_every_s + ' s' : '') : '') +
-        (A.hard_cuts != null ? stat(A.hard_cuts, 'hard cuts', 'plus punch-ins and pop-ups') : '') +
-        (A.first_change_s != null ? stat(A.first_change_s + ' s', 'first change', A.first_change_s < 1 ? 'hooks in under a second' : '') : '') +
-        (A.loudness_lufs != null ? stat(A.loudness_lufs + ' LUFS', 'loudness', A.lra_lu != null ? 'range ' + A.lra_lu + ' LU, steady level' : '') : '') +
-      '</div>' +
-      '<div class="rp-side">' +
-        (bins.length ? '<div class="rp-pace"><p class="mono rp-k">Pace · visual beats per ' + bs + ' s' + (seekable ? ' <span>click to jump</span>' : '') + '</p><div class="rp-bars">' + barsHTML + '</div>' +
-          '<div class="rp-axis mono"><span>0s</span><span>' + Math.round(total / 2) + 's</span><span>' + total + 's</span></div></div>' : '') +
-        (A.techniques && A.techniques.length ? '<div><p class="mono rp-k">Techniques spotted</p>' + tagsHTML(A.techniques) + '</div>' : '') +
+    return {
+      stats: '<div class="rp-stats">' +
+          (A.beats != null ? stat(A.beats, 'visual beats', A.beat_every_s ? 'a new visual every ' + A.beat_every_s + ' s' : '') : '') +
+          (A.hard_cuts != null ? stat(A.hard_cuts, 'hard cuts', 'plus punch-ins and pop-ups') : '') +
+          (A.first_change_s != null ? stat(A.first_change_s + ' s', 'first change', A.first_change_s < 1 ? 'hooks in under a second' : '') : '') +
+          (A.loudness_lufs != null ? stat(A.loudness_lufs + ' LUFS', 'loudness', A.lra_lu != null ? 'range ' + A.lra_lu + ' LU, steady level' : '') : '') +
+        '</div>',
+      timeline: bins.length ? '<div class="lb-tl"><p class="mono rp-k">Pace · visual beats per ' + bs + ' s' + (seekable ? ' <span>click a bar to jump</span>' : '') + '</p>' +
+          '<div class="rp-bars">' + barsHTML + '<b class="tl-head" aria-hidden="true"></b></div>' +
+          '<div class="rp-axis mono"><span>0s</span><span>' + Math.round(total / 2) + 's</span><span>' + total + 's</span></div></div>' : '',
+      extra: (A.techniques && A.techniques.length ? '<div><p class="mono rp-k">Techniques spotted</p>' + tagsHTML(A.techniques) + '</div>' : '') +
         (A.palette && A.palette.length ? '<div><p class="mono rp-k">Colour palette</p><div class="rp-pal">' + A.palette.map(function (c) { return '<i style="background:' + esc(c) + '" title="' + esc(c) + '"></i>'; }).join('') + '</div></div>' : '') +
-      '</div>' +
-      (A.method ? '<p class="rp-method mono">' + esc(A.method) + '</p>' : '');
+        (A.method ? '<p class="rp-method mono">' + esc(A.method) + '</p>' : '')
+    };
   }
 
   function wireTrack(block, track) {
@@ -249,7 +251,11 @@
     window.addEventListener('resize', update);
     update();
 
-    // mouse drag to scroll (touch already scrolls natively)
+    dragScroll(track);
+  }
+
+  // mouse drag to scroll a row (touch already scrolls natively); a drag doesn't count as a click
+  function dragScroll(track) {
     var down = false, sx = 0, sl = 0, moved = 0;
     track.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -270,6 +276,7 @@
       }
       track.classList.remove('dragging');
     });
+    track.addEventListener('click', function (e) { if (track.dataset.dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
 
   /* ================= LIGHTBOX ================= */
@@ -287,8 +294,9 @@
       '<span class="lb-soon mono">Video coming soon</span>';
   }
 
-  /* The popup is the "maximised" view: the video big, then the story (title, a line, three tags, how to get one),
-     then the measured edit breakdown for projects that have one. opts.breakdown opens it scrolled to the breakdown. */
+  /* The popup is the "maximised" view and the edit room in one: the video with its pace timeline underneath,
+     and beside it the story (title, a line, three tags) followed by the measured breakdown and how to get one.
+     opts.breakdown spotlights the numbers (and scrolls to them on narrow screens). */
   function openLightbox(i, opts) {
     if (!lb || typeof lb.showModal !== 'function') return;
     opts = opts || {};
@@ -296,31 +304,32 @@
     var p = single ? i : flat[current = (i + flat.length) % flat.length];
     var cat = catById[p.category] || {};
     var A = !single && p.analysis ? p.analysis : null;
-    var seekable = !!(A && p.video_url);
+    var B = A ? breakdown(A, !!p.video_url) : null;
     var summary = cleanSummary(p);
     lb.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
     lb.innerHTML =
-      '<div class="lb-stage"><div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + '">' + mediaHTML(p) + '</div></div>' +
-      '<div class="lb-body">' +
-        '<div class="lb-intro">' +
+      '<div class="lb-room' + (A ? ' has-a' : '') + '">' +
+        '<div class="lb-main">' +
+          '<div class="lb-stage"><div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + '">' + mediaHTML(p) + '</div></div>' +
+          (B ? B.timeline : '') +
+        '</div>' +
+        '<aside class="lb-rail">' +
           '<div class="lb-story">' +
             '<p class="label mono">' + [p.kicker || cat.label, client(p), p.year, p.runtime].filter(Boolean).map(esc).join(' · ') + (p.is_sample ? ' · Sample' : '') + '</p>' +
             '<h3 id="lb-title">' + esc(cleanTitle(p)) + '</h3>' +
             (summary ? '<p>' + esc(summary) + '</p>' : '') +
             tagsHTML(p.services, 3) +
           '</div>' +
+          (B ? '<button type="button" class="lb-jump mono" data-jump>How we cut it ↓</button>' +
+            '<section class="lb-breakdown" aria-label="Edit breakdown"><p class="label mono">How we cut it</p>' + B.stats + B.extra + '</section>' : '') +
           '<div class="lb-cta">' +
-            (A ? '<button type="button" class="breakdown-btn" data-jump><span class="bb-dot" aria-hidden="true"></span><span class="bb-txt">Edit breakdown<small class="mono">How we kept them watching</small></span><span class="arrow" aria-hidden="true">↓</span></button>' : '') +
             '<a class="send" href="#contact" data-goto-contact="' + esc(p.category || '') + '" data-project="' + esc(cleanTitle(p)) + '">Want one like this? <span class="arrow" aria-hidden="true">→</span></a>' +
             '<div class="lb-alt mono">' +
               '<a href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a>' +
               (p.youtube_id ? '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(p.youtube_id) + '" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>' : '') +
             '</div>' +
           '</div>' +
-        '</div>' +
-        (A ? '<section class="lb-breakdown" id="lb-breakdown" aria-label="Edit breakdown">' +
-          '<div class="lbb-head"><p class="label mono">Edit breakdown</p><h4>What makes it work</h4></div>' +
-          '<div class="report">' + reportBody(A, seekable) + '</div></section>' : '') +
+        '</aside>' +
       '</div>' +
       '<div class="lb-bar mono">' +
         (single ? '<span class="muted">' + esc(p.kicker || '') + '</span>' :
@@ -335,31 +344,42 @@
     var closeBtn = lb.querySelector('.lb-close');
     if (closeBtn) closeBtn.focus({ preventScroll: true });
     requestAnimationFrame(function () { lb.scrollTop = 0; });
-    if (opts.breakdown) setTimeout(jumpToBreakdown, reduced ? 0 : 450);   // after the pop-in, so the glide reads
+    if (opts.breakdown) setTimeout(jumpToBreakdown, reduced ? 0 : 450);   // after the pop-in, so it reads
     if (YS.lenis) YS.lenis.stop();
     quest('watch');
+    if (A) quest('breakdown');
+    // side by side, the rail is as tall as the video + timeline and scrolls on its own
+    var main = lb.querySelector('.lb-main'), rail = lb.querySelector('.lb-rail');
+    function fitRail() { rail.style.maxHeight = innerWidth > 900 ? Math.max(360, main.offsetHeight) + 'px' : ''; }
+    fitRail();
+    var mv = main.querySelector('video'); if (mv) mv.addEventListener('loadedmetadata', fitRail);
 
-    // the pace graph follows this video and seeks it
+    // the timeline follows this video and seeks it
     var v = lb.querySelector('.lb-media video');
     var bars = lb.querySelectorAll('.rp-bar');
+    var head = lb.querySelector('.tl-head');
     if (v && bars.length) {
-      var bs = A.bin_seconds || 2;
+      var bs = A.bin_seconds || 2, total = bars.length * bs;
       v.addEventListener('timeupdate', function () {
         var bi = Math.floor(v.currentTime / bs);
         bars.forEach(function (b, j) { b.classList.toggle('now', j === bi); });
+        if (head) head.style.left = Math.min(100, v.currentTime / total * 100) + '%';
       });
       bars.forEach(function (b) {
         b.addEventListener('click', function () { v.currentTime = Number(b.getAttribute('data-t')) || 0; v.play().catch(function () {}); });
       });
-    }
+    } else if (head) head.hidden = true;
   }
   function jumpToBreakdown() {
     var sec = lb.querySelector('.lb-breakdown');
     if (!sec) return;
-    var top = sec.getBoundingClientRect().top - lb.getBoundingClientRect().top + lb.scrollTop - 12;
-    lb.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
-    quest('breakdown');
+    sec.classList.remove('spot'); void sec.offsetWidth; sec.classList.add('spot');
+    var rail = lb.querySelector('.lb-rail');
+    var scroller = rail && rail.scrollHeight > rail.clientHeight + 4 && getComputedStyle(rail).overflowY !== 'visible' ? rail : lb;
+    var top = sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 12;
+    scroller.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
   }
+
 
   if (lb) {
     lb.addEventListener('click', function (e) {
@@ -375,6 +395,7 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); openLightbox(current + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); openLightbox(current - 1); }
     });
+    window.addEventListener('resize', function () { var m = lb.querySelector('.lb-main'), r = lb.querySelector('.lb-rail'); if (m && r) r.style.maxHeight = innerWidth > 900 ? Math.max(360, m.offsetHeight) + 'px' : ''; });
     lb.addEventListener('close', function () {
       lb.innerHTML = '';
       document.documentElement.classList.remove('modal-open');
@@ -706,16 +727,18 @@
       tabs.appendChild(b);
     });
     var real = !pairs[0].demo;
+    dragScroll(tabs);
     tabs.hidden = !real;
     nav.hidden = !real;
     nav.addEventListener('click', function (e) { var s = e.target.closest('[data-pstep]'); if (s) show(cur + Number(s.getAttribute('data-pstep')), true); });
     show(0);
 
     // slider: drag anywhere on the frame; the hidden range keeps keyboard access
-    function setPos(v) { v = Math.max(0, Math.min(100, v)); box.style.setProperty('--pos', v + '%'); range.value = v; }
+    var wrap = box.parentNode;
+    function setPos(v) { v = Math.max(0, Math.min(100, v)); box.style.setProperty('--pos', v + '%'); wrap.style.setProperty('--pos', v + '%'); range.value = v; }
     function fromEvent(e) { var r = box.getBoundingClientRect(); setPos((e.clientX - r.left) / r.width * 100); }
     var dragging = false;
-    box.addEventListener('pointerdown', function (e) { quest('slider'); dragging = true; box.classList.add('active'); box.setPointerCapture(e.pointerId); fromEvent(e); });
+    box.addEventListener('pointerdown', function (e) { quest('slider'); box.classList.add('touched'); dragging = true; box.classList.add('active'); box.setPointerCapture(e.pointerId); fromEvent(e); });
     box.addEventListener('pointermove', function (e) { if (dragging) fromEvent(e); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { box.addEventListener(ev, function () { dragging = false; box.classList.remove('active'); }); });
     range.addEventListener('input', function () { setPos(Number(range.value)); quest('slider'); });
@@ -737,6 +760,10 @@
       box.classList.add('active');
       clearTimeout(box._kt); box._kt = setTimeout(function () { box.classList.remove('active'); }, 400);
     });
+
+    // the cat rides the seam and watches the frame
+    var seamCat = wrap.querySelector('.cmp-cat');
+    if (seamCat && YS.catStage) YS.catStage(seamCat, { mode: 'peek', host: host, watch: box });
 
     // first time it scrolls into view: a little sweep so people see it moves
     if (!reduced && 'IntersectionObserver' in window) {
