@@ -67,7 +67,7 @@ Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front vie
 `sound.js` runs the site's audio. First-time visitors choose "Enter with sound" or "Enter quietly" on the loading screen, and the choice is remembered.
 
 * **Music:** `assets/audio/music.mp3` if it's there, otherwise `assets/audio/theme.mp3` (loops). `music.mp3` is now an original 40-second "magical forest" loop (D major, 96 BPM, music box, flute, soft drums) made for the site, so there is no licence to worry about. To swap it, save a loopable track over `music.mp3`; to go back to the old darker loop, delete `music.mp3`.
-* **Volume slider:** the whiskers in the dock (heart nose = handle) set the music volume, 0 to 100, remembered per browser (`ys-vol`). Moving it up also turns the sound on. 60 is the level the music was mixed at (`VOL_DEFAULT` in `sound.js`).
+* **Volume slider:** the whiskers in the dock's sound pill (the eq icon beside them turns sound on and off) (heart nose = handle) set the music volume, 0 to 100, remembered per browser (`ys-vol`). Moving it up also turns the sound on. 60 is the level the music was mixed at (`VOL_DEFAULT` in `sound.js`).
 * **Tempo and tone per section:** edit `SCORE` at the top of `sound.js`. `rate` is speed (it also bends the pitch), `cutoff` is brightness in Hz, and `level` is loudness. Contact is a touch slower and softer on purpose.
 * **Effects:** save real files in `assets/audio/` as `sting.mp3` (entering with sound), `land.mp3` (page lands), `whoosh.mp3` (tile moves), `tick.mp3` (small clicks) and `chime.mp3` (a tour quest is done). Any that are missing are synthesised in the browser instead. Each one's loudness is in `LEVEL` in `sound.js`.
 * **Licences:** only ship music and effects your plan allows on a business website (for Epidemic Sound that means Pro, Business or Enterprise, not Creator).
@@ -122,8 +122,10 @@ the win card links to the brief form. Level wording lives in `LEVELS` at the top
 
 ## The panda
 
-A Cat / Panda switch sits at the top of the Studio viewport. The panda is drawn in code (`panda3d.js`), no
-model file needed; colours are in `COL` at the top of that file.
+A Cat / Panda switch sits at the top of the Studio viewport; it hides and pauses whichever cat is live (the drawn
+one or the Blender `cat.glb`). The panda is drawn in code (`panda3d.js`), no model file needed; its facet colours
+are in `COL` at the top of that file. It also appears as Coach Panda next to the Bonus level game (any
+`<canvas data-panda>` gets one; its lines are in `CHEER`) and as every fourth floating logo (`flow.js`).
 
 ## Payments
 

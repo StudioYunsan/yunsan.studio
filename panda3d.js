@@ -15,8 +15,16 @@
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function norm(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
 
-  // warm palette, close to the site's: cream fur, charcoal patches, a rose blush
-  var COL = { fur: [239, 230, 216], dark: [46, 36, 38], muzzle: [248, 241, 230], nose: [34, 26, 28], blush: [222, 168, 150] };
+  // warm palette, close to the cat's: each facet picks a shade from its part's set, like the cat's patchwork
+  var COL = {
+    fur: [[244, 234, 216], [230, 214, 192], [250, 242, 228], [236, 206, 172], [222, 196, 168]],
+    dark: [[46, 36, 38], [66, 50, 46], [30, 24, 26], [84, 60, 50]],
+    muzzle: [[250, 244, 232], [238, 226, 208], [246, 230, 206]],
+    nose: [[34, 26, 28], [52, 38, 36]],
+    blush: [[232, 150, 118], [240, 168, 128]]
+  };
+  function hash(x) { var h = Math.sin(x) * 43758.5453; return h - Math.floor(h); }
+  function shade(set, m) { return set[Math.floor(hash(m[0] * 127.1 + m[1] * 311.7 + m[2] * 74.7) * set.length)]; }
   var LIGHT = norm([-0.45, 0.65, 0.62]);
 
   /* ---------- geometry ---------- */
@@ -56,20 +64,27 @@
     }
     return false;
   }
-  ellipsoid([0, 0, 0], [1, 0.9, 0.92], 13, 22, function (m) {
-    if (inPatch(m)) return COL.dark;
-    if (m[2] > 0.5 && m[1] < -0.2 && m[1] > -0.42 && Math.abs(m[0]) > 0.52 && Math.abs(m[0]) < 0.72) return COL.blush;
-    return COL.fur;
+  // fewer, bigger facets than a smooth ball, so it reads as cut and sharp like the cat
+  ellipsoid([0, 0, 0], [1, 0.9, 0.92], 10, 16, function (m) {
+    if (inPatch(m)) return shade(COL.dark, m);
+    if (m[2] > 0.5 && m[1] < -0.2 && m[1] > -0.46 && Math.abs(m[0]) > 0.5 && Math.abs(m[0]) < 0.76) return shade(COL.blush, m);
+    return shade(COL.fur, m);
   }, 'head');
-  ellipsoid([-0.7, 0.66, -0.12], [0.3, 0.3, 0.2], 4, 8, function () { return COL.dark; }, 'ear');
-  ellipsoid([0.7, 0.66, -0.12], [0.3, 0.3, 0.2], 4, 8, function () { return COL.dark; }, 'ear');
-  ellipsoid([0, -0.32, 0.6], [0.4, 0.29, 0.34], 4, 10, function () { return COL.muzzle; }, 'muzzle');
-  ellipsoid([0, -0.2, 0.93], [0.12, 0.08, 0.07], 3, 6, function () { return COL.nose; }, 'nose');
+  ellipsoid([-0.7, 0.68, -0.12], [0.32, 0.32, 0.2], 3, 6, function (m) { return shade(COL.dark, m); }, 'ear');
+  ellipsoid([0.7, 0.68, -0.12], [0.32, 0.32, 0.2], 3, 6, function (m) { return shade(COL.dark, m); }, 'ear');
+  ellipsoid([0, -0.32, 0.6], [0.42, 0.3, 0.34], 3, 8, function (m) { return shade(COL.muzzle, m); }, 'muzzle');
+  ellipsoid([0, -0.2, 0.93], [0.13, 0.09, 0.07], 2, 5, function (m) { return shade(COL.nose, m); }, 'nose');
+  // nudge every vertex a little in or out so the facets are uneven, like a hand-made low-poly mesh.
+  // Points that share a position move together, so the surface stays closed.
+  V.forEach(function (p) {
+    var k = 1 + (hash(p[0] * 12.9 + p[1] * 78.2 + p[2] * 37.7) - 0.5) * 0.09;
+    p[0] *= k; p[1] = p[1] * k; p[2] *= k;
+  });
 
   var min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
   V.forEach(function (p) { for (var i = 0; i < 3; i++) { min[i] = Math.min(min[i], p[i]); max[i] = Math.max(max[i], p[i]); } });
   var HEIGHT = max[1] - min[1], PIVOT = [0, (min[1] + max[1]) / 2, 0];
-  var JIT = F.map(function (f, i) { var h = Math.sin(i * 91.7 + 3.1) * 43758.5453; return 0.94 + ((h - Math.floor(h)) * 0.1); });   // facet-to-facet variation
+  var JIT = F.map(function (f, i) { return 0.9 + hash(i * 91.7 + 3.1) * 0.18; });   // facet-to-facet variation
 
   /* ---------- one frame ---------- */
   function render(ctx, view) {
@@ -89,7 +104,7 @@
       var n = norm(cross(sub(b, a), sub(c, a)));
       var cen = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
       if (dot(n, sub(cam, cen)) <= 0) continue;
-      var k = (0.74 + 0.36 * Math.max(0, dot(n, LIGHT))) * JIT[f], col = F[f][3];
+      var k = (0.6 + 0.55 * Math.max(0, dot(n, LIGHT))) * JIT[f], col = F[f][3];
       var z = cen[2] + (F[f][4] === 'muzzle' ? 0.2 : F[f][4] === 'nose' ? 0.4 : F[f][4] === 'ear' ? -0.1 : 0);
       list.push({ f: F[f], z: z, col: 'rgb(' + Math.min(255, col[0] * k | 0) + ',' + Math.min(255, col[1] * k | 0) + ',' + Math.min(255, col[2] * k | 0) + ')' });
     }
@@ -98,18 +113,20 @@
     list.forEach(function (e) {
       var p0 = P[e.f[0]], p1 = P[e.f[1]], p2 = P[e.f[2]];
       ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath();
-      ctx.fillStyle = e.col; ctx.fill(); ctx.strokeStyle = e.col; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.fillStyle = e.col; ctx.fill(); ctx.strokeStyle = e.col; ctx.lineWidth = 0.5; ctx.stroke();
     });
     // eyes: a bright bead with a glint, looking where the head looks; they squash shut when blinking
     EYE.forEach(function (e) {
       var en = norm([e[0], e[1] / 0.81, e[2] / 0.85]), p = rot([e[0], e[1] + 0.02, e[2] + 0.06]), facing = norm(rot([en[0], en[1] + PIVOT[1], en[2]]))[2];   // the head's own normal at the eye
-      if (facing < 0.35) return;
-      var s = project(p), r = unit * 0.075 * (CAM / (CAM - p[2]));
+      if (facing < 0.45) return;
+      var s = project(p), r = unit * 0.1 * (CAM / (CAM - p[2]));
       var h = Math.max(0.08, 1 - (view.blink || 0));
       ctx.save(); ctx.translate(s[0], s[1]); ctx.scale(Math.max(0.35, facing), h);
-      ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fillStyle = '#f6efe4'; ctx.fill();
-      ctx.beginPath(); ctx.arc(r * 0.12, r * 0.08, r * 0.62, 0, 6.283); ctx.fillStyle = '#1a1416'; ctx.fill();
-      ctx.beginPath(); ctx.arc(-r * 0.12, -r * 0.22, r * 0.22, 0, 6.283); ctx.fillStyle = '#fff'; ctx.fill();
+      var sx = e[0] < 0 ? 1 : -1;   // inner corners point down toward the nose
+      ctx.beginPath(); ctx.moveTo(-r * 1.25 * sx, -r * 0.1); ctx.lineTo(-r * 0.2 * sx, -r * 0.85); ctx.lineTo(r * 1.15 * sx, r * 0.05); ctx.lineTo(r * 0.1 * sx, r * 0.8); ctx.closePath();
+      ctx.fillStyle = '#f0a24c'; ctx.fill(); ctx.lineWidth = Math.max(1.2, r * 0.22); ctx.strokeStyle = '#1a1416'; ctx.lineJoin = 'miter'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -r * 0.7); ctx.lineTo(r * 0.28, 0); ctx.lineTo(0, r * 0.66); ctx.lineTo(-r * 0.28, 0); ctx.closePath(); ctx.fillStyle = '#1a1416'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-r * 0.62 * sx, -r * 0.42); ctx.lineTo(-r * 0.34 * sx, -r * 0.42); ctx.lineTo(-r * 0.5 * sx, -r * 0.18); ctx.closePath(); ctx.fillStyle = '#fff6ea'; ctx.fill();
       ctx.restore();
     });
     // a small happy mouth under the nose
@@ -162,10 +179,28 @@
     window.addEventListener('pointermove', function (e) { S.ptr = [e.clientX, e.clientY]; S.moved = performance.now(); }, { passive: true });
     canvas.addEventListener('pointerdown', function () { S.sv = reduced ? 0 : 3.2; S.bt = 0; });
     window.addEventListener('resize', function () { resize(); draw(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
+    var on = false;   // whether the panda is the picked mascot; tab switches and scrolling pause it, coming back resumes
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (on) start(); });
+    if (typeof window.IntersectionObserver === 'function') new IntersectionObserver(function (en) { if (!on) return; if (en[0].isIntersecting) start(); else stop(); }).observe(canvas);
     resize(); draw();
-    return { start: start, stop: stop };
+    return { start: function () { on = true; start(); }, stop: function () { on = false; stop(); }, poke: function () { S.sv = reduced ? 0 : 3.2; S.bt = 0; } };
   }
 
   window.YunsanPanda = { mount: mount, render: render };
+
+  /* any <canvas data-panda> on the page gets a live panda (the Bonus level's coach) */
+  function auto() {
+    Array.prototype.forEach.call(document.querySelectorAll('canvas[data-panda]'), function (cv) {
+      var p = mount(cv); if (!p) return;
+      p.start(); cv.ysPanda = p;
+    });
+  }
+  // Coach Panda cheers each level of the Bonus level game (process-game.js fires ys:pg)
+  var CHEER = ['Say hi!', 'Pick a vibe, quick!', 'Hold it… hold it…', 'Grab a free day!', 'Snip the dead air!', 'Mash it! Render!', 'Shipped! Nice cut.'];
+  document.addEventListener('ys:pg', function (e) {
+    var cv = document.querySelector('.pg-coach canvas'), say = document.querySelector('.pg-coach .pg-say');
+    if (cv && cv.ysPanda) cv.ysPanda.poke();
+    if (say) { say.textContent = CHEER[Math.min(e.detail.level, CHEER.length - 1)]; say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop'); }
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
 })();
