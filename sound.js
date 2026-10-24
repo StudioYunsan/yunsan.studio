@@ -24,8 +24,8 @@
     work:       { rate: 1.05, cutoff: 20000, level: 0.95 },
     process:    { rate: 1.00, cutoff: 9000,  level: 0.90 },
     playground: { rate: 1.08, cutoff: 20000, level: 1.00 },
-    about:      { rate: 0.97, cutoff: 6000,  level: 0.85 },
-    contact:    { rate: 0.86, cutoff: 1500,  level: 0.80 },
+    about:      { rate: 1.00, cutoff: 9000,  level: 0.85 },
+    contact:    { rate: 0.96, cutoff: 4000,  level: 0.75 },
     _default:   { rate: 1.00, cutoff: 20000, level: 1.00 }
   };
   /* real sound files (e.g. from Epidemic Sound). Save them under these names in assets/audio/;
@@ -168,18 +168,15 @@
     o.start(t); o.stop(t + a + d + 0.05);
   }
   var SYNTH = {
-    sting: function (t) {                // the logo: a bright two-note bell over a sub drop
-      [[659.25, 0], [987.77, 0.09], [1318.5, 0.18]].forEach(function (n) {
-        tone('sine', n[0], t + n[1], 0.008, 0.28, 1.4);
-        tone('triangle', n[0] * 2, t + n[1], 0.004, 0.05, 0.5);
+    sting: function (t) {                // the logo: a rising music-box sparkle in D major
+      [[587.33, 0], [739.99, 0.07], [880, 0.14], [1174.66, 0.21], [1479.98, 0.3]].forEach(function (n, i) {
+        tone('sine', n[0], t + n[1], 0.004, 0.22 - i * 0.02, 1.2);
+        tone('sine', n[0] * 4, t + n[1], 0.002, 0.03, 0.25);
       });
-      tone('sine', 110, t, 0.01, 0.5, 0.9, null, 46);
+      tone('sine', 146.83, t, 0.04, 0.18, 1.4);
     },
-    land: function (t) {                 // the landing hit
-      tone('sine', 72, t, 0.006, 0.7, 0.7, null, 38);
-      var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      s.buffer = noiseBuf(); f.type = 'lowpass'; f.frequency.value = 900;
-      env(g, t, 0.004, 0.25, 0.35); s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t); s.stop(t + 0.5);
+    land: function (t) {                 // the landing: a soft warm chord bloom
+      [293.66, 369.99, 440].forEach(function (f, i) { tone('sine', f, t + i * 0.02, 0.05, 0.12, 1.1); });
     },
     whoosh: function (t, o) {            // moving between tiles; o.dir: 1 down, -1 up
       var dir = (o && o.dir) || 1, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
