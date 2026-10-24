@@ -154,7 +154,6 @@
         '<div class="rc-text">' +
           '<p class="label mono">' + [cat.label, p.year, p.runtime].filter(Boolean).map(esc).join(' · ') + '</p>' +
           '<h3>' + esc(p.title) + '</h3>' +
-          tagsHTML(p.services, 3) +
         '</div>' +
         (A ? '<button class="breakdown-btn" type="button"><span class="bb-dot" aria-hidden="true"></span><span class="bb-txt">See how we cut it<small class="mono">' + esc(teaser) + '</small></span><span class="arrow" aria-hidden="true">→</span></button>' : '') +
       '</div>';
