@@ -32,7 +32,7 @@ On the same row, fill `before_url` and `after_url` with two images or two `.mp4`
 Optional `before_label` / `after_label` change the corner labels (default *Raw* / *Final*).
 Upload files to **Storage → `media`** (public bucket) and paste their public URLs.
 
-## Bios (the Yuna and Insaan pop-ups in Studio)
+## Bios (the Valkyrie and Insaan pop-ups in Studio)
 
 The pop-ups are deliberately short: role, name, one line, three **Work** slots, a **Worked with** row,
 tools and social icons. Empty slots shimmer and read "soon" until you fill them.
@@ -112,9 +112,19 @@ sides play in sync right on the page. With only `raw_youtube_id`, "Watch raw" op
 (embedded YouTube player), and the slider tries to play YouTube silently beside the final; if the browser or YouTube blocks that, a "Play raw + final" button appears
 and starts both on a tap.
 
-## Process: the playable "Brief to final cut"
+## Bonus level: the playable "Brief to final cut"
 
-The Process section is a 10–20 second game (`process-game.js`): six one-tap levels (say hi, pick a
+The game now sits after the contact form as a "Bonus level" (footer link, `#process`), out of the main nav. It is a 10–20 second game (`process-game.js`): six one-tap levels (say hi, pick a
 vibe, hold to sign, grab a slot, cut the dead air, mash to render) against a clock. The best time is
 kept in the visitor's browser, finishing completes the "Speedrun brief to final cut" tour quest, and
 the win card links to the brief form. Level wording lives in `LEVELS` at the top of the file.
+
+## The panda
+
+A Cat / Panda switch sits at the top of the Studio viewport. The panda is drawn in code (`panda3d.js`), no
+model file needed; colours are in `COL` at the top of that file.
+
+## Payments
+
+The "Pay your way" block under the contact form (`#pay` in index.html) lists PayPal, Wise, card, bank
+transfer, UPI and crypto. Edit the `li.pm` items to add or drop a method; `--pm` sets each card's colour.

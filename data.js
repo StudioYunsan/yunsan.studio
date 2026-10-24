@@ -44,7 +44,7 @@
   /* Bios stay short on purpose: one line, then slots. Fill `work` with { title, url, thumb } and
      `ties` with client or collaborator names; empty slots show as "soon". */
   var FALLBACK_TEAM = [
-    { name: 'Yuna', role: 'Co-founder · Lead editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
+    { name: 'Valkyrie', role: 'Co-founder · Lead editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.', work: [], ties: [] },
     { name: 'Insaan', role: 'Co-founder · Studio & tech', photo_url: './assets/insaan.webp', skills: TOOLS, links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' },
       line: 'Runs the studio, the tech and the plan from brief to delivery.', work: [], ties: [] }

@@ -1,4 +1,4 @@
-/* Yunsan Studio — people: profile previews for Yuna and Insaan.
+/* Yunsan Studio — people: profile previews for Valkyrie and Insaan.
    Clicking a face ([data-profile="Name"]) opens a preview like the video popup: portrait, one line,
    three work slots, a "worked with" row and the socials. Data comes from Supabase team_members
    (links JSON); line/work/ties fall back to data.js until those columns exist. */
