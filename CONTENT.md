@@ -26,7 +26,7 @@ The rows called **"Sample — …"** are placeholders (`is_sample = true`). The 
 
 **Channels.** Under the featured reel, the Channels screen lists every category as a TV channel. A channel with real projects plays the first one (add a `preview_url` loop for best results), with a strip of the others underneath once there are two or more. A channel with nothing public yet plays a short style demo built into the site, labelled "Style demo", with a button to brief that kind of video. As soon as a real project lands in a category, its demo steps aside on its own. The demo wording lives in `DEMO` and `DEMOS` in `portfolio.js`.
 
-## Put a project in the Playground (raw → final slider)
+## Raw → Final (the slider, now a view inside Work)
 
 On the same row, fill `before_url` and `after_url` with two images or two `.mp4` clips of the same shot (raw and finished).
 Optional `before_label` / `after_label` change the corner labels (default *Raw* / *Final*).
@@ -89,9 +89,11 @@ video popup all read from it, and each tells the others which project it is show
 project in one moves the other to the same project (the Playground only when that project has raw
 footage).
 
-## Work: Screen, Wall and Surf
+## Work: Screen, Wall, Surf and Raw → Final
 
-Every channel shows on the same 16:9 screen with one line under it. **Screen** shows one channel,
+Every channel shows on the same 16:9 screen with one line under it. **Raw → Final** swaps the screen for
+the raw-vs-final slider (the old Playground section, now merged into Work; old `#playground` links open it).
+A project with raw footage also gets a "Raw vs final" button under the screen. **Screen** shows one channel,
 **Wall** shows all of them as equal tiles (plus a "Your video here" tile), and **Surf** flips through
 them every 6.5 seconds until someone touches the screen.
 
@@ -106,6 +108,6 @@ files are mastered loud. Visitors can still turn it up in the player.
 ## Raw to final
 
 The raw side plays best from a file: set `raw_url` to an mp4 (put it in `assets/reel/`) and both
-sides play in sync right on the page. With only `raw_youtube_id`, the page tries to play YouTube
-silently beside the final; if the browser or YouTube blocks that, a "Play raw + final" button appears
+sides play in sync right on the page. With only `raw_youtube_id`, "Watch raw" opens the raw footage in the same popup as the final
+(embedded YouTube player), and the slider tries to play YouTube silently beside the final; if the browser or YouTube blocks that, a "Play raw + final" button appears
 and starts both on a tap.

@@ -178,7 +178,6 @@
       <nav class="nav mono" aria-label="Main">
         <a href="#work"><span class="nl"><span data-text="Work">Work</span></span></a>
         <a href="#process"><span class="nl"><span data-text="Process">Process</span></span></a>
-        <a href="#playground"><span class="nl"><span data-text="Playground">Playground</span></span></a>
         <a href="#about"><span class="nl"><span data-text="Studio">Studio</span></span></a>
         <a href="#contact"><span class="nl"><span data-text="Contact">Contact</span></span></a>
       </nav>
@@ -189,7 +188,6 @@
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
     <a href="#work" data-wave>Work</a>
     <a href="#process" data-wave>Process</a>
-    <a href="#playground" data-wave>Playground</a>
     <a href="#about" data-wave>Studio</a>
     <a href="#contact" data-wave>Contact</a>
   </nav>
@@ -237,6 +235,29 @@
         <div class="work-main">
           <div class="reel" id="reel"><div class="skel skel-reel"></div></div>
           <div id="ch-tv-host"></div>
+          <div class="ch-raw" id="ch-raw" hidden>
+            <div class="compare-wrap" data-reveal>
+            <canvas class="cat-peek cmp-cat" aria-hidden="true"></canvas>
+            <div class="compare" id="compare">
+              <div class="layer after" id="cmp-after"></div>
+              <div class="layer before" id="cmp-before"></div>
+              <span class="tag-l mono" id="cmp-l">Raw</span>
+              <span class="tag-r mono" id="cmp-r">Final</span>
+              <div class="handle" aria-hidden="true"></div>
+              <input type="range" min="0" max="100" value="50" id="cmp-range" aria-label="Compare raw and final">
+            </div>
+            </div>
+            <div class="play-bar">
+              <div><p class="label mono" style="margin:0" id="cmp-kicker"></p><h3 id="cmp-title"></h3><p class="mono muted play-stat" id="cmp-stat"></p></div>
+              <div class="play-actions" id="cmp-actions"></div>
+            </div>
+            <div class="arrows play-nav ch-raw-nav" id="play-nav" hidden>
+              <button class="arrow-btn" type="button" data-pstep="-1" aria-label="Previous transformation">←</button>
+              <span class="mono play-count" id="play-count">01 / 01</span>
+              <button class="arrow-btn" type="button" data-pstep="1" aria-label="Next transformation">→</button>
+            </div>
+            <div class="play-strip" id="play-tabs" role="list" aria-label="Choose a transformation"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -354,38 +375,6 @@
           <a class="watch" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><i aria-hidden="true">✦</i><span>DM on Instagram<small class="mono">@Yunsan_Studio</small></span></a>
         </div>
       </div>
-    </section>
-
-    <!-- PLAYGROUND -->
-    <section class="section" id="playground" data-scheme="rust" data-title="Playground" data-tone="coral" data-figure="cat 0.88 0.24 0.62 -0.55">
-      <div class="sec-head">
-        <div>
-          <p class="label mono" data-reveal>Playground</p>
-          <h2 class="sec-title" data-wave data-reveal>Raw <em>to final.</em></h2>
-          <p class="lead" data-reveal>Grab the handle and drag. Left is the footage we receive, right is what we send back.</p>
-        </div>
-        <div class="arrows play-nav" id="play-nav" hidden>
-          <button class="arrow-btn" type="button" data-pstep="-1" aria-label="Previous transformation">←</button>
-          <span class="mono play-count" id="play-count">01 / 01</span>
-          <button class="arrow-btn" type="button" data-pstep="1" aria-label="Next transformation">→</button>
-        </div>
-      </div>
-      <div class="compare-wrap" data-reveal>
-      <canvas class="cat-peek cmp-cat" aria-hidden="true"></canvas>
-      <div class="compare" id="compare">
-        <div class="layer after" id="cmp-after"></div>
-        <div class="layer before" id="cmp-before"></div>
-        <span class="tag-l mono" id="cmp-l">Raw</span>
-        <span class="tag-r mono" id="cmp-r">Final</span>
-        <div class="handle" aria-hidden="true"></div>
-        <input type="range" min="0" max="100" value="50" id="cmp-range" aria-label="Compare raw and final">
-      </div>
-      </div>
-      <div class="play-bar">
-        <div><p class="label mono" style="margin:0" id="cmp-kicker"></p><h3 id="cmp-title"></h3><p class="mono muted play-stat" id="cmp-stat"></p></div>
-        <div class="play-actions" id="cmp-actions"></div>
-      </div>
-      <div class="play-strip" id="play-tabs" role="list" aria-label="Choose a transformation"></div>
     </section>
 
     <!-- STUDIO -->
