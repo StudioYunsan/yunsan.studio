@@ -93,15 +93,17 @@
       var done = document.createElement('div');
       done.className = 'cform sent';
       done.setAttribute('tabindex', '-1');
-      done.innerHTML = '<p class="label mono" style="margin:0">Message sent</p>' +
-        '<h3>Thank you, ' + window.YS.escape(name.split(' ')[0]) + '.</h3>' +
-        '<p>We have received your enquiry and will reply to ' + window.YS.escape(email) + ' to arrange a short call.</p>' +
+      done.innerHTML = '<p class="label mono" style="margin:0">Message sent · quest complete</p>' +
+        '<h3>Thank you, ' + window.YS.escape(name.split(' ')[0]) + '!</h3>' +
+        '<p>It’s with us now, and one of us (Yuna or Insaan) will reply to ' + window.YS.escape(email) + ' to set up a short call. Can’t wait to see what you’re making.</p>' +
         '<p class="mono" style="margin:0;font-size:12px;opacity:.75">Your reference: ' + ref + '</p>' +
         '<button type="button" class="btn-sm" style="justify-self:start">Send another message</button>';
       form.parentNode.insertBefore(done, form);
       done.focus();
+      document.dispatchEvent(new CustomEvent('ys:quest', { detail: 'hello' }));
       done.querySelector('button').addEventListener('click', function () {
         form.reset(); form.hidden = false; done.remove(); say('');
+        form.dispatchEvent(new Event('input'));
         document.getElementById('f-name').focus();
       });
     });
