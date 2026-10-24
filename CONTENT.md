@@ -121,12 +121,19 @@ vibe, hold to sign, grab a slot, cut the dead air, mash to render) against a clo
 kept in the visitor's browser, finishing completes the "Speedrun brief to final cut" tour quest, and
 the win card links to the brief form. Level wording lives in `LEVELS` at the top of the file.
 
-## The panda
+## The crew: cat, panda, rabbit, fox
 
-A Cat / Panda switch sits at the top of the Studio viewport; it hides and pauses whichever cat is live (the drawn
-one or the Blender `cat.glb`). The panda is drawn in code (`panda3d.js`), no model file needed; its facet colours
-are in `COL` at the top of that file. It also appears as Coach Panda next to the Bonus level game (any
-`<canvas data-panda>` gets one; its lines are in `CHEER`) and as every fourth floating logo (`flow.js`).
+A Cat / Panda / Rabbit / Fox switch sits at the top of the Studio viewport. Picking one swaps the 3D model
+(`assets/<name>.glb` through `cat-glb.js`, or the drawn version when WebGL is off) and makes it the lead:
+every peek (over the Work screen, the Raw to final slider, the brief form, the Bonus level) ducks and pops
+back up as that one, and the small studio avatars switch to it. Left alone, each peek starts as a different
+member of the crew and swaps to the next one every time it ducks. The hero cat stays the cat.
+
+The panda, rabbit and fox are Blender models like the cat, in `assets/src/yunsan_<name>.blend`. They are
+built by `tools/build_mascots.py` (shapes, facet colours, ears and eyes are all in that file), then exported
+by `tools/mascots_to_web.py` to `assets/<name>.glb` and `mascot-meshes.js`. You can also open a .blend,
+edit it by hand and only run the export. The panda is also Coach Panda next to the Bonus level game (its
+lines are in `CHEER` in `process-game.js`), and the whole crew floats by as flat logos (`flow.js`).
 
 ## Payments
 

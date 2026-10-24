@@ -9,6 +9,9 @@
  *                               a cat that peeks over the top edge of an element (the featured reel):
  *                               rises when its section comes on screen, watches the cursor, leans in
  *                               and looks down at the video while you hover it, ducks now and then.
+ *                               Peeks are shared by the whole crew: each time one ducks, a different
+ *                               mascot (cat, panda, rabbit, fox) pops back up, and picking one in the
+ *                               Studio switch sends every peek down and back up as that one.
  *
  * Uses YunsanCat.render (cat3d.js) with the Blender model's own colours. Each stage runs its own
  * loop only while it is on screen; everything stops when the tab is hidden.
@@ -18,9 +21,16 @@
   if (!window.YunsanCat) return;
   var root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DATA = window.YUNSAN_CAT;
-  var jitter = DATA.v.map(function (p, i) { var h = Math.sin(i * 127.1 + p[0] * 311.7) * 43758.5453; return (h - Math.floor(h)) - 0.5; });
-  var dirs = DATA.v.map(function (p) { var l = Math.hypot(p[0], p[1] - 0.3, p[2]) || 1; return [p[0] / l, (p[1] - 0.3) / l, p[2] / l]; });
+  // per mascot: its renderer plus per-vertex jitter and directions for the ripples and bristling
+  var GEO = {};
+  function geo(name) {
+    if (GEO[name]) return GEO[name];
+    var M = window.YunsanCat.model(name);
+    return (GEO[name] = { render: M.render,
+      jitter: M.v.map(function (p, i) { var h = Math.sin(i * 127.1 + p[0] * 311.7) * 43758.5453; return (h - Math.floor(h)) - 0.5; }),
+      dirs: M.v.map(function (p) { var l = Math.hypot(p[0], p[1] - 0.3, p[2]) || 1; return [p[0] / l, (p[1] - 0.3) / l, p[2] / l]; }) });
+  }
+  var CREW = window.YunsanCat.mascots, peeks = 0;
   var pointer = null, lastMove = -1e9, overLink = false;
   window.addEventListener('pointermove', function (e) { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
   document.addEventListener('pointerover', function (e) { overLink = !!(e.target.closest && e.target.closest('a, button, .card, label, [data-magnify], .compare')); });
@@ -39,6 +49,9 @@
     var S = { w: 0, h: 0, dpr: 1, t: 0, yaw: mode === 'hero' ? 1.1 : 0, pitch: 0, roll: 0, excite: 0, blink: 0, blinkT: null, nextBlink: 2.5,
               ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, pv: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
     var raf = 0, running = false, last = 0, buf = null, bctx = null;
+    // the hero is always the cat; each peek starts with a different member of the crew
+    var who = mode === 'hero' ? 'cat' : CREW[peeks++ % CREW.length], G = geo(who), swapTo = null;
+    function nextUp() { return CREW[(CREW.indexOf(who) + 1) % CREW.length]; }
     var host = opts.host || canvas.closest('section');
     var watch = opts.watch || null, watching = false;
     if (watch) { watch.addEventListener('pointerenter', function () { watching = true; S.blinkT = 0; }); watch.addEventListener('pointerleave', function () { watching = false; }); }
@@ -78,14 +91,16 @@
           S.peekT += dt;
           if (S.peekT > 0.5) target = watching ? 1.18 : 1;
           S.nextDuck -= dt;
-          if (S.nextDuck <= 0 && !watching && !reduced) { S.duckUntil = now + 700; S.nextDuck = 9 + Math.random() * 8; }
-          if (now < S.duckUntil) target = 0.25;
+          if (S.nextDuck <= 0 && !watching && !reduced) { S.duckUntil = now + 700; S.nextDuck = 9 + Math.random() * 8; swapTo = nextUp(); }
+          if (now < S.duckUntil) target = swapTo ? 0 : 0.25;
         } else { S.peekT = 0; }
         // springy pop: overshoots a little when it comes up, settles fast when it ducks
         var stiff = target > S.peek ? 70 : 110, damp = target > S.peek ? 9 : 14;
         S.pv += ((target - S.peek) * stiff - S.pv * damp) * dt;
         S.peek = Math.max(0, S.peek + S.pv * dt);
         if (reduced) { S.peek = target; S.pv = 0; }
+        // out of sight below the edge: swap in the next mascot
+        if (swapTo && (S.peek < 0.15 || !current)) { who = swapTo; G = geo(who); swapTo = null; S.blinkT = 0; }
       }
       // scroll velocity → nod
       var v = dt > 0 ? (scrollY - S.lastY) / dt : 0; S.lastY = scrollY;
@@ -119,7 +134,7 @@
       S.ripples = S.ripples.filter(function (q) { return S.t - q.t0 < 2.4; });
     }
     function disp(i) {
-      var off = Math.sin(S.t * 1.6) * 0.012 + Math.max(0, jitter[i]) * S.excite * 0.05;
+      var off = Math.sin(S.t * 1.6) * 0.012 + Math.max(0, G.jitter[i]) * S.excite * 0.05, dirs = G.dirs;
       for (var j = 0; j < S.ripples.length; j++) {
         var rp = S.ripples[j], age = S.t - rp.t0;
         var dd = dirs[i][0] * rp.dir[0] + dirs[i][1] * rp.dir[1] + dirs[i][2] * rp.dir[2];
@@ -134,14 +149,14 @@
       ctx.clearRect(0, 0, S.w, S.h);
       if (L.alpha <= 0.01 || L.size < 2) return;
       var view = { w: S.w, h: S.h, cx: L.cx, cy: L.cy, size: L.size, yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite, disp: disp };
-      if (L.alpha >= 0.99) { window.YunsanCat.render(ctx, view); return; }
+      if (L.alpha >= 0.99) { G.render(ctx, view); return; }
       // A see-through cat is drawn whole first and faded as one picture. Fading each triangle on its own
       // let the seams between them stack up into a bright wireframe (and the eyes/whiskers ignored the fade),
       // which is what made the phone version look so bright.
       if (!buf) { buf = document.createElement('canvas'); bctx = buf.getContext('2d'); }
       if (buf.width !== canvas.width || buf.height !== canvas.height) { buf.width = canvas.width; buf.height = canvas.height; }
       bctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); bctx.clearRect(0, 0, S.w, S.h);
-      window.YunsanCat.render(bctx, view);
+      G.render(bctx, view);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = L.alpha; ctx.drawImage(buf, 0, 0); ctx.globalAlpha = 1;
     }
@@ -187,6 +202,13 @@
       else document.addEventListener('ys:ready', function () { setTimeout(go, 450); }, { once: true });
     }
     if (reduced) { S.enter = 1; S.peek = sectionIsCurrent(host) ? 1 : 0; }
+    // picked in the Studio switch: duck now and come back up as that one
+    if (mode === 'peek') document.addEventListener('ys:mascot', function (e) {
+      if (e.detail.name === who) return;
+      swapTo = e.detail.name;
+      if (reduced) { who = swapTo; G = geo(who); swapTo = null; draw(); return; }
+      S.duckUntil = performance.now() + 600; S.nextDuck = 9 + Math.random() * 8; start();
+    });
     step(0); draw(); start();
     canvas.classList.add('is-live');
     return { state: S, start: start };

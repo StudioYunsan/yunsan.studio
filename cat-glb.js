@@ -23,12 +23,14 @@ function nearView(el) {
   });
 }
 const lite = () => document.documentElement.classList.contains('lite');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (canvasEl) await nearView(canvasEl);
 if (canvasEl && !lite() && await exists(MODEL_URL)) {
   try {
     const THREE = await import('three');
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(MODEL_URL);
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync(MODEL_URL);
 
     const holder = canvasEl.parentNode;
     const gl = document.createElement('canvas');
@@ -41,12 +43,20 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     canvasEl.remove();
     const file = document.getElementById('hud-file');
     if (file) file.textContent = 'cat.glb';
-    // the Cat / Panda switch (main.js) pauses and hides whichever cat is live through YS.cat
-    let paused = false;
+    // the crew switch (main.js) swaps the model through YS.cat.setMascot: assets/<name>.glb, loaded on first pick
+    let paused = false, pop = 0, popV = 0, want = 'cat';
+    const models = { cat: gltf.scene };
     window.YS = window.YS || {};
-    window.YS.cat = { start() { paused = false; }, stop() { paused = true; } };
-    const pandaOn = document.querySelector('[data-mascot="panda"][aria-pressed="true"]');
-    if (pandaOn) { paused = true; gl.style.visibility = 'hidden'; if (file) file.textContent = 'yunsan_panda.mesh'; }
+    window.YS.cat = { start() { paused = false; }, stop() { paused = true; }, setMascot };
+    async function setMascot(name) {
+      want = name;
+      if (!models[name]) {
+        try { models[name] = (await loader.loadAsync('./assets/' + name + '.glb')).scene; } catch (e) { console.warn(name + '.glb could not be loaded', e); return; }
+      }
+      if (want !== name) return;
+      show(models[name]);
+      if (!reduced) popV = 5;
+    }
 
     const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -62,18 +72,29 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     rim.position.set(3, 1, -2);
     scene.add(rim);
 
-    // Centre the model and scale it to a 2-unit box so any export size works.
-    const model = gltf.scene;
-    const box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3());
-    const centre = box.getCenter(new THREE.Vector3());
-    model.position.sub(centre);
+    // Centre each model and scale it to a 2-unit box so any export size works.
     const pivot = new THREE.Group();
-    pivot.add(model);
-    pivot.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
+    let fit = 1;
+    function show(model) {
+      if (!model.userData.fit) {
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        model.position.sub(box.getCenter(new THREE.Vector3()));
+        model.userData.fit = 2 / Math.max(size.x, size.y, size.z);
+      }
+      pivot.clear();
+      pivot.add(model);
+      fit = model.userData.fit;
+      pivot.scale.setScalar(fit);
+    }
+    show(models.cat);
     scene.add(pivot);
     camera.position.set(0, 0.1, 5.2);
     camera.lookAt(0, 0, 0);
+
+    // picked before this finished loading
+    const picked = document.querySelector('.mascots [aria-pressed="true"]');
+    if (picked && picked.dataset.mascot !== 'cat') { setMascot(picked.dataset.mascot); if (file) file.textContent = picked.dataset.mascot + '.glb'; }
 
     const mixer = gltf.animations.length ? new THREE.AnimationMixer(model) : null;
     if (mixer) gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
@@ -87,7 +108,6 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     new ResizeObserver(resize).observe(gl);
     resize();
 
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let pointer = null, lastMove = -1e9, yaw = 0, pitch = 0, visible = true;
     addEventListener('pointermove', (e) => { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
     new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(gl);
@@ -111,6 +131,8 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
       yaw += (ty - yaw) * k;
       pitch += (tp - pitch) * k;
       pivot.rotation.set(pitch, yaw, -yaw * 0.16, 'YXZ');
+      popV += (-pop * 160 - popV * 10) * dt; pop += popV * dt;   // springy pop when the mascot is swapped
+      pivot.scale.setScalar(fit * (1 + pop * 0.1));
       if (mixer) mixer.update(dt);
       renderer.render(scene, camera);
       if (hud) hud.textContent = 'Yaw ' + (yaw * 57.3).toFixed(1) + '° / Pitch ' + (pitch * 57.3).toFixed(1) + '°';
