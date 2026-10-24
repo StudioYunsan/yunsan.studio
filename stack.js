@@ -137,11 +137,33 @@
     return best;
   }
   var cut = null;
-  function showCut(secIdx, dir) {   // the section change: a band wipes across with the next title
+  /* the section change: a sheet of low-poly facets, like the Blender cat's, flips across the screen
+     and the next title shows through it. Built once: a jittered grid split into triangles, each one
+     shaded by which way it "faces" and timed by where it sits, so the wave sweeps down (or up). */
+  function facets() {
+    var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [], polys = '';
+    for (var r = 0; r <= R; r++) for (var c = 0; c <= C; c++) {
+      var edge = r === 0 || c === 0 || r === R || c === C;
+      pts.push([c / C * 100 + (edge ? 0 : (Math.random() - 0.5) * 60 / C), r / R * 100 + (edge ? 0 : (Math.random() - 0.5) * 60 / R)]);
+    }
+    function P(c, r) { return pts[r * (C + 1) + c]; }
+    function tri(a, b, d, lit) {
+      var cx = (a[0] + b[0] + d[0]) / 3, cy = (a[1] + b[1] + d[1]) / 3;
+      var shade = Math.max(0, Math.min(4, Math.round(lit * 2 + (1 - cy / 100) * 1.4 + Math.random() * 1.6)));
+      polys += '<polygon class="f s' + shade + '" points="' + [a, b, d].map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ') +
+        '" style="--d:' + ((cy * 4 + cx * 1.2) | 0) + 'ms;--u:' + (((100 - cy) * 4 + cx * 1.2) | 0) + 'ms"/>';
+    }
+    for (var r2 = 0; r2 < R; r2++) for (var c2 = 0; c2 < C; c2++) {
+      var a = P(c2, r2), b = P(c2 + 1, r2), d = P(c2 + 1, r2 + 1), e = P(c2, r2 + 1);
+      if ((r2 + c2) % 2) { tri(a, b, d, 1); tri(a, d, e, 0); } else { tri(a, b, e, 1); tri(b, d, e, 0); }
+    }
+    return '<svg class="tc-facets" viewBox="0 0 100 100" preserveAspectRatio="none">' + polys + '</svg>';
+  }
+  function showCut(secIdx, dir) {
     if (reduced) return;
     if (!cut) {
       cut = document.createElement('div'); cut.className = 'tile-cut'; cut.setAttribute('aria-hidden', 'true');
-      cut.innerHTML = '<i class="tc-band"></i><span class="tc-label mono"><b></b><em></em></span>';
+      cut.innerHTML = facets() + '<span class="tc-label mono"><b></b><em></em></span>';
       document.body.appendChild(cut);
     }
     var s = secs[secIdx];

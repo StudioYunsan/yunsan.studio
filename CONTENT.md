@@ -74,8 +74,17 @@ Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front vie
 
 ## Entry screen (sound and look)
 
-First-time visitors pick **Sound on/off** and **Look: Studio or Corporate** on the loading screen, then press Enter. Both choices are remembered. Links ending in `?for=brand` (also `?for=business`, `?for=corporate`, `utm_medium=b2b`) and visitors from LinkedIn start with Corporate selected, so use that link when you send the site to companies. Anyone who enters quietly sees the sound button glow a few times.
+Shown once per visit (per browser tab), with last time's choices already selected. Reloading in the
+same tab skips it. To see it again at any time, open the site with `?intro` (the footer's
+"Sound & look" link does this). Scrolling no longer skips it: only Enter, or Escape for a quiet start.
 
 ## Floating logos
 
 `flow.js` floats small Yunsan cats across the home page. To use your own versions, save them as transparent SVG or PNG files in `assets/logos/` and list them in `LOGO_FILES` at the top of `flow.js`, for example `'./assets/logos/cat-01.svg'`. Each cat on screen picks one of them in turn. If the list is empty, the built-in cat is drawn in the section's colours.
+
+## One list of work for the whole page
+
+`YS.work` (in `data.js`) holds the projects once. Work (channels), the Playground slider and the
+video popup all read from it, and each tells the others which project it is showing, so picking a
+project in one moves the other to the same project (the Playground only when that project has raw
+footage).

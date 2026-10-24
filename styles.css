@@ -2436,3 +2436,105 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 .about .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 480px; }
 .pf-tie:not(.on)::before { content: '+'; color: var(--muted); opacity: .6; }
 @media (max-width: 760px) { .pf { grid-template-columns: 1fr; } .pf-photo { aspect-ratio: 16 / 11; } .pf-photo img { object-position: 50% 18%; } }
+
+/* =====================================================================
+   ROUND 9 — palette-toned socials and contact paths, calmer bios, warm Process
+   ===================================================================== */
+[data-scheme="ember"] { --hue-1: #e2734a; --hue-2: #f0b25a; --accent-2: #e2734a; }
+
+/* socials: still each brand's colour, but mixed into the page so nothing shouts */
+.soc { --brand: var(--accent); --soc-bg: color-mix(in oklab, var(--brand) 46%, var(--surface)); }
+.soc.ig, .soc.k-instagram { --brand: #d9577a; --soc-bg: linear-gradient(135deg, color-mix(in oklab, #f2a541 44%, var(--surface)), color-mix(in oklab, #d9577a 46%, var(--surface)) 70%); }
+.soc.yt, .soc.k-youtube { --brand: #e5483b; --soc-bg: color-mix(in oklab, #e5483b 46%, var(--surface)); }
+.soc.x, .soc.k-x { --brand: #a89a8c; --soc-bg: color-mix(in oklab, #000 40%, var(--surface)); }
+.soc.li, .soc.k-linkedin { --brand: #3b82c4; --soc-bg: color-mix(in oklab, #3b82c4 44%, var(--surface)); }
+.soc.gh, .soc.k-github { --brand: #b9a48f; --soc-bg: color-mix(in oklab, #6e5a48 50%, var(--surface)); }
+.soc.email, .soc.k-email { --brand: var(--accent); --soc-bg: color-mix(in oklab, var(--accent) 44%, var(--surface)); }
+.soc { --c: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 40%, transparent); }
+.soc .soc-i { background: color-mix(in oklab, var(--brand) 40%, transparent); }
+.soc:hover { box-shadow: inset 0 0 0 1px var(--brand), 0 10px 24px -14px var(--brand); }
+:root[data-theme="corporate"] .soc { --soc-bg: color-mix(in oklab, var(--brand) 72%, #3a2a20); }
+.socials a { background: color-mix(in oklab, var(--accent) 40%, var(--surface)); }
+.socials a.k-instagram { background: color-mix(in oklab, #d9577a 46%, var(--surface)); }
+.socials a.k-youtube { background: color-mix(in oklab, #e5483b 46%, var(--surface)); }
+.socials a.k-x { background: color-mix(in oklab, #000 40%, var(--surface)); box-shadow: none; }
+.socials a.k-linkedin { background: color-mix(in oklab, #3b82c4 44%, var(--surface)); }
+.socials a.k-github { background: color-mix(in oklab, #6e5a48 50%, var(--surface)); }
+:root[data-theme="corporate"] .socials a { filter: saturate(.9) brightness(.82); }
+.about .sb-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); max-width: 520px; }
+.site-footer .socials.foot { margin: 0; gap: 8px; }
+.site-footer .socials.foot a { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px 6px 7px; }
+
+/* Studio: matching round crops that stay still; the palette, not effects, does the work */
+.fb-img img { object-position: center; }
+.face-btn:hover .fb-img img { transform: none; }
+.face-btn:hover { transform: translateY(-2px); }
+.about .face-btn { background: color-mix(in oklab, var(--hue-1, var(--accent)) 8%, var(--surface)); }
+.about .fb-img::after { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--hue-1, var(--accent)) 70%, transparent); animation: none; }
+
+/* bio pop-up: a round portrait beside the name, nothing to zoom */
+.pf { grid-template-columns: 1fr; gap: 20px; }
+.pf-top { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 28px); }
+.pf-photo { width: clamp(96px, 12vw, 148px); height: auto; aspect-ratio: 1; border-radius: 50%; flex: none; max-height: none; cursor: default; background: color-mix(in oklab, var(--hue-1, var(--accent)) 14%, var(--surface)); }
+.pf-photo img { object-position: center; animation: media-in .8s var(--ease) both; }
+.pf-ring { border-radius: 50%; }
+.pf-id { display: grid; gap: 6px; min-width: 0; }
+.pf-id .label { margin: 0; }
+.pf-id h3 { margin: 0; font: var(--display-weight) clamp(2rem, 4vw, 3rem) / .9 var(--f-display); font-stretch: var(--display-stretch); text-transform: var(--display-case); letter-spacing: var(--display-track); }
+.lightbox.profile { width: min(720px, calc(100vw - 2 * var(--gutter))); }
+@media (max-width: 760px) { .pf { grid-template-columns: 1fr; } .pf-photo { aspect-ratio: 1; max-height: none; } }
+
+/* Contact: three clear doors, the brief first and widest */
+.paths { grid-template-columns: 1.35fr 1fr 1fr; gap: 12px; }
+.path { --t: var(--hue-2, var(--accent)); overflow: hidden; padding: 18px 44px 18px 18px; border-color: color-mix(in oklab, var(--t) 26%, var(--line)); background: linear-gradient(135deg, color-mix(in oklab, var(--t) 12%, var(--surface)), var(--surface) 70%); animation: path-in .7s var(--spring) calc(var(--i) * 110ms + 150ms) both; }
+.path:nth-of-type(2) { --t: var(--hue-1, var(--accent)); }
+.path.main { --t: var(--accent); }
+.paths:not(.in) .path { animation-play-state: paused; }
+@keyframes path-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.path i { width: 46px; height: 46px; background: color-mix(in oklab, var(--t) 20%, transparent); color: var(--t); transition: transform .5s var(--spring), background .3s, color .3s; }
+.path i svg { width: 22px; height: 22px; }
+.path .pen { stroke-dasharray: 8; animation: pen 2.4s ease-in-out infinite; }
+@keyframes pen { 0%, 100% { stroke-dashoffset: 8; } 50% { stroke-dashoffset: 0; } }
+.path em { background: var(--t); top: 10px; right: 12px; }
+.path u { position: absolute; right: 16px; bottom: 16px; text-decoration: none; color: var(--t); transition: transform .45s var(--spring); }
+.path::after { content: ''; position: absolute; inset: auto 0 0 0; height: 2px; background: var(--t); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+.path:hover { border-color: var(--t); }
+.path:hover i { background: var(--t); color: var(--on-accent, #1a120c); }
+.path:hover u { transform: translateX(5px); }
+.path:hover::after { transform: scaleX(1); }
+.path.main b { font-size: 1.1rem; }
+@media (max-width: 900px) { .paths { grid-template-columns: 1fr; } }
+.contact2 { margin-top: clamp(80px, 9vw, 120px); }
+
+/* the idea machine, boxed under the QR code */
+.side .spin { margin: 0; grid-template-columns: 1fr; gap: 12px; padding: 18px; border-radius: 14px; background: linear-gradient(160deg, color-mix(in oklab, var(--hue-2, var(--accent)) 10%, var(--surface)), var(--surface)); border: 1px dashed color-mix(in oklab, var(--accent) 40%, var(--line)); }
+.side .spin-q { font-size: .92rem; }
+.side .spin-win { grid-template-columns: 1fr; gap: 6px; }
+.side .spin-col { grid-template-columns: 64px 1fr; align-items: center; padding: 8px 10px; }
+.side .spin-val { min-height: 0; font-size: .95rem; }
+.side .spin-act { grid-template-columns: 1fr 1fr; }
+.side .spin-act:has(.spin-use[hidden]) { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) { .path, .path .pen { animation: none; } }
+
+/* section change: low-poly facets flip in, hold a beat, and flip out, in the section's own colours */
+.tile-cut .tc-band { display: none; }
+.tc-facets { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc-facets .f { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0); stroke-width: .15; stroke: color-mix(in oklab, var(--accent) 50%, #000); vector-effect: non-scaling-stroke; }
+.tc-facets .s0 { fill: color-mix(in oklab, var(--accent) 45%, #120c08); }
+.tc-facets .s1 { fill: color-mix(in oklab, var(--hue-1, var(--accent)) 70%, #120c08); }
+.tc-facets .s2 { fill: var(--accent); }
+.tc-facets .s3 { fill: color-mix(in oklab, var(--hue-2, var(--accent)) 85%, #fff); }
+.tc-facets .s4 { fill: color-mix(in oklab, var(--hue-2, var(--accent)) 55%, #fff); }
+.tile-cut.run .f { animation: facet 1s cubic-bezier(.6, 0, .3, 1) var(--d) both; }
+.tile-cut.run.up .f { animation-delay: var(--u); }
+@keyframes facet {
+  0% { opacity: 0; transform: scale(0) rotate(-40deg); }
+  28% { opacity: 1; transform: scale(1.04) rotate(0); }
+  52% { opacity: 1; transform: scale(1.04) rotate(0); }
+  100% { opacity: 0; transform: scale(0) rotate(30deg); }
+}
+.tile-cut .tc-label { z-index: 1; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
+.tile-cut .tc-label b { color: #fff; opacity: .8; }
+:root[data-theme="corporate"] .tc-facets { opacity: .85; }
+.pf-soc .pf-sep { width: 1px; align-self: stretch; margin: 4px 6px; background: var(--line); }
+@media (max-width: 520px) { .about .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .soc { padding-right: 30px; } .soc span { right: 10px; } }

@@ -20,7 +20,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Yunsan_Studio">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Yunsan Studio", "url": "https://yunsanstudio.vercel.app/", "logo": "https://yunsanstudio.vercel.app/assets/apple-touch-icon.png", "description": "Yunsan Studio is a video editing studio for creators and brands: gaming, documentaries, 2D animation, 3D and short-form video.", "email": "studio.yunsan@gmail.com", "founder": [{"@type": "Person", "name": "Yuna"}, {"@type": "Person", "name": "Insaan"}], "sameAs": ["https://youtube.com/@Yunsan_Studio", "https://instagram.com/Yunsan_Studio", "https://x.com/Yunsan_Studio", "https://www.linkedin.com/company/yunsan"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Yunsan Studio", "url": "https://yunsanstudio.vercel.app/", "logo": "https://yunsanstudio.vercel.app/assets/apple-touch-icon.png", "description": "Yunsan Studio is a video editing studio for creators and brands: gaming, documentaries, 2D animation, 3D and short-form video.", "email": "studio.yunsan@gmail.com", "founder": [{"@type": "Person", "name": "Yuna"}, {"@type": "Person", "name": "Insaan"}], "sameAs": ["https://youtube.com/@Yunsan_Studio", "https://instagram.com/Yunsan_Studio", "https://x.com/Yunsan_Studio", "https://www.linkedin.com/company/yunsan", "https://github.com/StudioYunsan"]}</script>
   <script>
     (function () {
       var d = document.documentElement; d.classList.add('js', 'intro');
@@ -107,10 +107,11 @@
         var f = Math.floor(el / (1000 / 24)); tc.textContent = '00:00:' + p2(Math.floor(f / 24) % 60) + ':' + p2(f % 24);
         if (shown >= 1) {
           finished = true;
-          // first visit: ask once about sound (browsers need this click before any audio can play)
-          var choice = null;
-          try { choice = localStorage.getItem('ys-sound'); } catch (e) {}
-          if (choice === null && !d.classList.contains('quick')) gate(); else open_();
+          // each visit (once per tab) asks about sound and look; last time's choices come preselected.
+          // browsers need this click before any audio can play. ?intro shows it again on demand.
+          var seen = null;
+          try { seen = sessionStorage.getItem('ys-gate'); } catch (e) {}
+          if (!seen || /[?&]intro\b/.test(location.search)) gate(); else open_();
           return;
         }
         requestAnimationFrame(frame);
@@ -123,7 +124,9 @@
       }
       function gate() {
         var G = L.querySelector('.ld-gate'), done = false;
-        var pick = { snd: true, look: d.getAttribute('data-theme') === 'corporate' ? 'corporate' : 'dark' };
+        var was = null;
+        try { was = localStorage.getItem('ys-sound'); } catch (e) {}
+        var pick = { snd: was !== 'off', look: d.getAttribute('data-theme') === 'corporate' ? 'corporate' : 'dark' };
         // visitors sent with a brand link (or from LinkedIn) start on the Corporate look
         if (/[?&]for=(brand|business|corporate)|utm_medium=b2b/i.test(location.search) || /linkedin\./i.test(document.referrer)) pick.look = 'corporate';
         var HINT = {
@@ -146,15 +149,13 @@
         function enter(withSound) {
           if (done) return;
           done = true;
-          window.removeEventListener('wheel', quiet);
           window.removeEventListener('keydown', onKey, true);
           L.setAttribute('aria-hidden', 'true');
-          try { localStorage.setItem('ys-theme', pick.look); } catch (e) {}
+          try { localStorage.setItem('ys-theme', pick.look); sessionStorage.setItem('ys-gate', '1'); } catch (e) {}
           document.dispatchEvent(new CustomEvent('ys:theme', { detail: pick.look }));
           if (window.YS && window.YS.enter) window.YS.enter(withSound); else window.__ysEnter = withSound;
           open_();
         }
-        function quiet() { enter(false); }
         function onKey(e) { if (e.key === 'Escape') enter(false); }
         G.addEventListener('click', function (e) {
           var s_ = e.target.closest('[data-snd]'), l_ = e.target.closest('[data-look]');
@@ -162,7 +163,6 @@
           if (l_) { pick.look = l_.getAttribute('data-look'); paint(); return; }
           if (e.target.closest('[data-enter]')) enter(pick.snd);
         });
-        window.addEventListener('wheel', quiet, { passive: true });
         window.addEventListener('keydown', onKey, true);
       }
       requestAnimationFrame(frame);
@@ -243,7 +243,7 @@
 
     <!-- PROCESS -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ys-cat" viewBox="0 0 64 64"><path d="M10.5 30 L8.5 5.5 L26 20.5 Z M53.5 30 L55.5 5.5 L38 20.5 Z" fill="currentColor"/><path fill="currentColor" fill-rule="evenodd" d="M8.5 38 C8.5 25.5 17 19.5 32 19.5 C47 19.5 55.5 25.5 55.5 38 C55.5 51 45.5 58.5 32 58.5 C18.5 58.5 8.5 51 8.5 38 Z M27.5 31 C27.5 29.6 29 28.8 30.2 29.5 L42.2 36.7 C43.4 37.4 43.4 39.1 42.2 39.8 L30.2 47 C29 47.7 27.5 46.9 27.5 45.5 Z"/></symbol></svg>
-    <section class="section process one" id="process" data-scheme="olive" data-title="Process" data-tone="gold" data-figure="cat 0.9 0.22 0.6 -0.6">
+    <section class="section process one" id="process" data-scheme="ember" data-title="Process" data-tone="copper" data-figure="cat 0.9 0.22 0.6 -0.6">
       <div class="proc-head">
         <div>
           <p class="label mono" data-reveal>How we work together</p>
@@ -253,34 +253,34 @@
 
       <div class="journey">
         <ol class="steps" id="steps">
-          <li class="step" data-day="Day 0">
-            <span class="num mono">01 · Day 0</span>
+          <li class="step" data-day="Step 1 / 6">
+            <span class="num mono">01</span>
             <h3>Hello</h3>
           </li>
-          <li class="step" data-day="Day 1">
-            <span class="num mono">02 · Day 1</span>
+          <li class="step" data-day="Step 2 / 6">
+            <span class="num mono">02</span>
             <h3>Kickoff call</h3>
           </li>
-          <li class="step" data-day="Day 2">
-            <span class="num mono">03 · Day 2</span>
+          <li class="step" data-day="Step 3 / 6">
+            <span class="num mono">03</span>
             <h3>Proposal</h3>
           </li>
-          <li class="step" data-day="Day 3">
-            <span class="num mono">04 · Day 3</span>
+          <li class="step" data-day="Step 4 / 6">
+            <span class="num mono">04</span>
             <h3>Book</h3>
           </li>
-          <li class="step" data-day="Day 4–6">
-            <span class="num mono">05 · Day 4–6</span>
+          <li class="step" data-day="Step 5 / 6">
+            <span class="num mono">05</span>
             <h3>Edit &amp; review</h3>
           </li>
-          <li class="step" data-day="Day 7">
-            <span class="num mono">06 · Day 7</span>
+          <li class="step" data-day="Step 6 / 6">
+            <span class="num mono">06</span>
             <h3>Final cut</h3>
           </li>
         </ol>
 
         <div class="stage" id="stage" aria-hidden="true">
-          <div class="stage-bar mono"><span class="sb-dots"><i></i><i></i><i></i></span><span class="sb-title">Project YS-0142 · <b id="sb-step">Say hello</b></span><span id="sb-day">Day 0</span></div>
+          <div class="stage-bar mono"><span class="sb-dots"><i></i><i></i><i></i></span><span class="sb-title">Project YS-0142 · <b id="sb-step">Say hello</b></span><span id="sb-day">Step 1 / 6</span></div>
           <div class="stage-prog"><i></i></div>
           <div class="scenes">
             <div class="scene s-chat">
@@ -393,14 +393,14 @@
       <div>
         <p class="label mono" data-reveal>The studio</p>
         <h2 class="sec-title" data-wave data-reveal>Built on <em>one obsession<svg class="scribble" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 60 4, 120 18, 180 9 S 270 6, 297 12"/></svg></em></h2>
-        <p class="lead about-lead" data-reveal>Two people, one timeline. You talk to the editors, start to finish.</p>
+        <p class="lead about-lead" data-reveal>A small studio that cuts by hand. You talk to the editors, start to finish.</p>
         <ul class="about-spec mono" data-reveal aria-label="The studio in numbers">
-          <li><b>2</b>people</li><li><b>0</b>handoffs</li><li><b>7</b>days to a final cut</li>
+          <li><b>0</b>handoffs</li><li><b>1</b>shared timeline</li>
         </ul>
 
         <div class="faces" data-reveal>
-          <button type="button" class="face-btn" data-profile="Yuna"><span class="fb-img"><img src="./assets/yuna.webp" alt=""></span><span class="fb-txt"><b>Yuna</b><small class="mono">Lead editor</small></span><span class="fb-cta mono">Say hi →</span></button>
-          <button type="button" class="face-btn" data-profile="Insaan"><span class="fb-img"><img src="./assets/insaan.webp" alt=""></span><span class="fb-txt"><b>Insaan</b><small class="mono">Studio &amp; tech</small></span><span class="fb-cta mono">Say hi →</span></button>
+          <button type="button" class="face-btn" data-profile="Yuna"><span class="fb-img"><img src="./assets/yuna-face.webp" alt=""></span><span class="fb-txt"><b>Yuna</b><small class="mono">Lead editor</small></span><span class="fb-cta mono">Say hi →</span></button>
+          <button type="button" class="face-btn" data-profile="Insaan"><span class="fb-img"><img src="./assets/insaan-face.webp" alt=""></span><span class="fb-txt"><b>Insaan</b><small class="mono">Studio &amp; tech</small></span><span class="fb-cta mono">Say hi →</span></button>
         </div>
 
         <div class="socials-band" data-reveal>
@@ -410,6 +410,7 @@
             <a class="soc yt" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><b>YouTube</b><small class="mono">Watch</small><span aria-hidden="true">↗</span></a>
             <a class="soc x" href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><b>X</b><small class="mono">Follow</small><span aria-hidden="true">↗</span></a>
             <a class="soc li" href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer"><b>LinkedIn</b><small class="mono">Connect</small><span aria-hidden="true">↗</span></a>
+            <a class="soc gh" href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer"><b>GitHub</b><small class="mono">Build log</small><span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>
@@ -429,27 +430,11 @@
     <section class="section contact" id="contact" data-scheme="wine" data-title="Contact" data-tone="rose" data-figure="cat 0.9 0.2 0.6 -0.5">
       <p class="label mono" data-reveal>Contact</p>
       <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
-      <div class="spin" id="spin" data-reveal>
-        <div class="spin-head">
-          <p class="mono spin-k">Idea machine</p>
-          <p class="spin-q">Not sure what to ask for? Pull the lever.</p>
-        </div>
-        <div class="spin-win" aria-live="polite">
-          <div class="spin-col" data-col="vibe"><span class="spin-lab mono">Vibe</span><span class="spin-val">Hype</span></div>
-          <div class="spin-col" data-col="format"><span class="spin-lab mono">Format</span><span class="spin-val">Gaming highlight</span></div>
-          <div class="spin-col" data-col="length"><span class="spin-lab mono">Length</span><span class="spin-val">60 seconds</span></div>
-        </div>
-        <div class="spin-act">
-          <button type="button" class="spin-go"><span class="spin-lever" aria-hidden="true"><i></i></span>Spin</button>
-          <a class="spin-use" href="#brief" hidden>Brief this idea <span class="arrow" aria-hidden="true">→</span></a>
-        </div>
-      </div>
-
       <div class="paths" data-reveal aria-label="Pick how you’d like to reach us">
         <p class="mono paths-k">Pick your way in</p>
-        <a class="path" href="#brief" data-path="brief"><i aria-hidden="true">✎</i><span><b>Send a brief</b><small>Two minutes. Best for new projects.</small></span><em class="mono">Recommended</em></a>
-        <a class="path" href="mailto:studio.yunsan@gmail.com?subject=Hello%20Yunsan" data-hello><i aria-hidden="true">✉</i><span><b>Email us</b><small>studio.yunsan@gmail.com</small></span></a>
-        <a class="path" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><i aria-hidden="true">✦</i><span><b>DM on Instagram</b><small>@Yunsan_Studio, say hi anytime</small></span></a>
+        <a class="path main" href="#brief" data-path="brief" style="--i:0"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="pen" d="M9 12h7M9 15.5h5M9 8.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><span><b>Send a brief</b><small>Two minutes. Best for new projects.</small></span><em class="mono">Recommended</em><u aria-hidden="true">→</u></a>
+        <a class="path" href="mailto:studio.yunsan@gmail.com?subject=Hello%20Yunsan" data-hello style="--i:1"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i><span><b>Email us</b><small>studio.yunsan@gmail.com</small></span><u aria-hidden="true">→</u></a>
+        <a class="path" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello style="--i:2"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></i><span><b>DM on Instagram</b><small>@Yunsan_Studio</small></span><u aria-hidden="true">↗</u></a>
       </div>
 
       <div class="contact2">
@@ -529,9 +514,24 @@
           <div class="card2">
             <h3>Rather just email?</h3>
             <div class="mailrow"><code>studio.yunsan@gmail.com</code><button type="button" class="btn-sm" id="copy-mail" data-hello>Copy</button></div>
-            <div class="socials"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
+            <div class="socials"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
           </div>
           <div class="card2 qr-mini"><img src="./qr-yunsan.png" alt="QR code for yunsan.studio" width="84" height="84" loading="lazy"><span>Scan to open yunsan.studio on your phone.</span></div>
+          <div class="spin card2" id="spin">
+            <div class="spin-head">
+              <p class="mono spin-k">Idea machine</p>
+              <p class="spin-q">Stuck for an idea? Pull the lever.</p>
+            </div>
+            <div class="spin-win" aria-live="polite">
+              <div class="spin-col" data-col="vibe"><span class="spin-lab mono">Vibe</span><span class="spin-val">Hype</span></div>
+              <div class="spin-col" data-col="format"><span class="spin-lab mono">Format</span><span class="spin-val">Gaming highlight</span></div>
+              <div class="spin-col" data-col="length"><span class="spin-lab mono">Length</span><span class="spin-val">60 seconds</span></div>
+            </div>
+            <div class="spin-act">
+              <button type="button" class="spin-go"><span class="spin-lever" aria-hidden="true"><i></i></span>Spin</button>
+              <a class="spin-use" href="#brief" hidden>Brief this idea <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </div>
         </aside>
       </div>
     </section>
@@ -556,10 +556,9 @@
     <nav aria-label="Footer">
       <a class="roll" href="legal.html#terms"><span data-text="Terms">Terms</span></a>
       <a class="roll" href="legal.html#privacy"><span data-text="Privacy">Privacy</span></a>
-      <a class="roll" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="YouTube">YouTube</span></a>
-      <a class="roll" href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="Instagram">Instagram</span></a>
-      <a class="roll" href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer"><span data-text="X">X</span></a>
-      <a class="roll" href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer"><span data-text="LinkedIn">LinkedIn</span></a>
+      <a class="roll" href="./?intro"><span data-text="Sound &amp; look">Sound &amp; look</span></a>
+    </nav>
+    <div class="socials foot" aria-label="Yunsan Studio elsewhere"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
     </nav>
   </footer>
 

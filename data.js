@@ -73,6 +73,25 @@
   window.YS.getProjects = function () {
     return getJSON('projects?select=*&published=eq.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
   };
+  /* One shared list of work for every part of the page. Work (the channels), the Playground
+     slider and the video popup all read the same projects from here, and when one of them shows
+     a project it says so with select(), so the others can follow along instead of drifting. */
+  function WorkStore() { this.all = []; this.real = []; this.feat = null; this.current = null; this.subs = []; }
+  WorkStore.prototype.load = function (rows) {
+    this.all = rows || [];
+    this.real = this.all.filter(function (p) { return !p.is_sample; });   // samples never reach the page
+    this.feat = this.real.filter(function (p) { return p.video_url || p.youtube_id; })[0] || null;
+    return this;
+  };
+  WorkStore.prototype.inCategory = function (id) { return this.real.filter(function (p) { return p.category === id; }); };
+  WorkStore.prototype.on = function (fn) { this.subs.push(fn); };
+  WorkStore.prototype.select = function (p, from) {
+    if (!p || p === this.current) return;
+    this.current = p;
+    this.subs.forEach(function (fn) { fn(p, from); });
+  };
+  window.YS.work = new WorkStore();
+
   window.YS.getTeam = function () {
     return getJSON('team_members?select=*&published=eq.true&order=sort.asc', FALLBACK_TEAM);
   };
