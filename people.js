@@ -120,7 +120,7 @@
         '<p class="mono pf-k">Work</p><div class="pf-work">' + workHTML(m) + '</div>' +
         '<p class="mono pf-k">Worked with</p><div class="pf-ties">' + tiesHTML(m) + '</div>' +
         (tools.length ? '<div class="pf-tools mono">' + tools.map(function (s, i) { return '<span style="--i:' + i + '">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
-        '<div class="pf-soc">' + mine.map(linkHTML).join('') + (mine.length ? '<i class="pf-sep" aria-hidden="true"></i>' : '') + STUDIO.map(linkHTML).join('') + '</div>' +
+        '<div class="pf-soc">' + (mine.length ? mine : STUDIO).map(linkHTML).join('') + '</div>' +   // their own socials only (the studio's, if they have none yet)
       '</div>' +
     '</div>';
   };

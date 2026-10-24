@@ -2666,15 +2666,33 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 :root[data-theme="corporate"] .ch-name { font-size: 1.1rem; }
 :root[data-theme="corporate"] .ch-btn { grid-template-columns: auto minmax(0, 1fr) auto; }
 .soc.k-linktree { --brand: #3fae5f; --soc-bg: color-mix(in oklab, #3fae5f 40%, var(--surface)); }
-/* Work: near full-bleed screen, slim channel rail */
+/* Work: on the page's own column (a little wider than other sections), with the screen sized so it and
+   its caption row always clear the dock and tour buttons at the bottom of the window */
 @media (min-width: 901px) {
-  #work { padding-inline: clamp(20px, 2.4vw, 44px); }
-  html.tiled #work { padding-top: 84px; padding-bottom: 20px; }
-  #work .work-grid { grid-template-columns: clamp(190px, 14vw, 240px) minmax(0, 1fr); gap: clamp(16px, 1.8vw, 32px); }
+  #work { padding-inline: max(20px, 4vw, calc((100vw - 1560px) / 2)); }
+  html.tiled #work { padding-top: 88px; padding-bottom: 120px; }
+  #work .work-grid { grid-template-columns: clamp(262px, 18vw, 280px) minmax(0, 1fr); gap: clamp(20px, 2.4vw, 40px); }
   #work .work-side .sec-title { font-size: clamp(2.4rem, 4.2vw, 4.4rem); }
-  #work .ch-screen, #work .ch-info, #work .ch-strip, #work .ch-wall { width: min(100%, calc((100svh - 170px) * 16 / 9)); }
-  #work .work-main .ch-tv, #work .work-main .ch-wall { justify-self: stretch; }
-  #work .work-main .ch-tv { justify-items: center; }
+  #work .ch-screen, #work .ch-info, #work .ch-strip, #work .ch-wall, #work .ch-raw .compare-wrap, #work .ch-raw .play-bar { width: min(100%, calc((100svh - 300px) * 16 / 9)); }
+  #work .work-main .ch-tv, #work .work-main .ch-wall, #work .work-main .ch-raw { justify-self: stretch; }
+  #work .work-main .ch-tv, #work .work-main .ch-raw { justify-items: center; }
+}
+/* Raw to Final inside Work */
+.ch-raw { display: grid; gap: 10px; min-width: 0; }
+.ch-raw[hidden] { display: none; }
+#work .ch-raw .compare-wrap { margin-top: 0; }
+#work .ch-raw .compare { aspect-ratio: 16 / 9; height: auto; }
+#work .ch-raw .play-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+#work .ch-raw .play-bar h3 { font-size: clamp(1rem, 1.4vw, 1.2rem); margin: 2px 0 0; }
+#work .ch-raw .play-bar .label { font-size: 10px; }
+#work .ch-raw .play-stat:empty { display: none; }
+#work .ch-raw .play-nav { justify-self: start; }
+#work .ch-raw .play-strip[hidden] { display: none; }
+.ch-modes button[data-mode="raw"] { white-space: nowrap; }
+@media (max-width: 900px) {
+  #work .ch-raw .compare-wrap, #work .ch-raw .play-bar { width: 100%; }
+  #work .ch-raw .compare-wrap { margin-top: 4px; }
+  #work .ch-raw .play-bar { flex-wrap: wrap; }
 }
 /* Video popup: the Close bar sits on top and stays there while the popup scrolls (phones especially) */
 .lb-bar { position: sticky; top: 0; z-index: 5; border-top: 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -2689,3 +2707,11 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 }
 @media (max-width: 420px) { .compare .raw-tap { font-size: .85rem; padding: 8px 14px; } }
 @media (max-width: 900px) { html.tiled #playground .compare-wrap { margin-top: clamp(64px, 9vh, 90px); } }
+#work .ch-raw .watch { padding: 6px 14px 6px 6px; gap: 8px; font-size: .85rem; }
+#work .ch-raw .watch i { width: 24px; height: 24px; }
+#work .ch-modes button { padding: 6px 9px; letter-spacing: .08em; }
+#work .ch-raw .cmp-cat { display: none; }
+#work .ch-tv { min-width: 0; }
+#work .ch-info { flex-wrap: wrap; row-gap: 8px; }
+#work .ch-acts { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+@media (max-width: 900px) { #work .ch-acts { justify-content: flex-start; margin-left: 0; } }
