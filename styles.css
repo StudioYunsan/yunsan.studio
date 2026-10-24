@@ -2924,7 +2924,7 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 .vol input:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
 .vol.is-zero input { background: color-mix(in srgb, var(--muted) 35%, transparent); }
 @media (max-width: 600px) { .mascots { top: 46px; } .mascots button { padding: 7px 13px 7px 9px; } }
-@media (max-width: 720px) { .mascots button { padding: 8px 10px; } .mascots button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+@media (max-width: 720px) { .mascots { top: 60px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 16px); gap: 2px; } .mascots button { gap: 5px; padding: 6px 9px 6px 7px; font-size: 9.5px; letter-spacing: .08em; } .mascots button svg { width: 16px; height: 16px; } }
 @media (max-width: 400px) { .vol { width: 66px; } }
 
 /* Coach Panda, next to the Bonus level game */
