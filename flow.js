@@ -34,9 +34,10 @@
   size();
   addEventListener('resize', size);
 
-  /* the cat from the logo (64×64 box): ears and the face with its play cut-out */
+  /* the cat from the logo (64×64 box): ears, the face with its play-button eyes, and whiskers */
   var EARS = new Path2D('M10.5 30 L8.5 5.5 L26 20.5 Z M53.5 30 L55.5 5.5 L38 20.5 Z');
-  var FACE = new Path2D('M8.5 38 C8.5 25.5 17 19.5 32 19.5 C47 19.5 55.5 25.5 55.5 38 C55.5 51 45.5 58.5 32 58.5 C18.5 58.5 8.5 51 8.5 38 Z M27.5 31 C27.5 29.6 29 28.8 30.2 29.5 L42.2 36.7 C43.4 37.4 43.4 39.1 42.2 39.8 L30.2 47 C29 47.7 27.5 46.9 27.5 45.5 Z');
+  var FACE = new Path2D('M8.5 38 C8.5 25.5 17 19.5 32 19.5 C47 19.5 55.5 25.5 55.5 38 C55.5 51 45.5 58.5 32 58.5 C18.5 58.5 8.5 51 8.5 38 Z M18.7 32.6 Q18.7 31 20.08 31.8 L25.92 35.2 Q27.3 36 25.92 36.8 L20.08 40.2 Q18.7 41 18.7 39.4 Z M45.3 32.6 Q45.3 31 43.92 31.8 L38.08 35.2 Q36.7 36 38.08 36.8 L43.92 40.2 Q45.3 41 45.3 39.4 Z M30.28 43.33 Q29.6 42.6 30.6 42.6 L33.4 42.6 Q34.4 42.6 33.72 43.33 L32.68 44.47 Q32 45.2 31.32 44.47 Z');
+  var WHISK = new Path2D('M8 41.5 L1 39.5 M8 45.5 L1.2 47.5 M56 41.5 L63 39.5 M56 45.5 L62.8 47.5');
   var STYLES = ['solid', 'outline', 'solid', 'ears'];
   var images = [];
   LOGO_FILES.forEach(function (src) {
@@ -87,6 +88,7 @@
       if (p.style === 'solid') { g.fill(EARS); g.fill(FACE, 'evenodd'); }
       else if (p.style === 'outline') { g.stroke(EARS); g.stroke(FACE); }
       else { g.fill(EARS); g.stroke(FACE); }
+      g.lineCap = 'round'; g.stroke(WHISK);
     }
     g.restore();
   }
