@@ -15,7 +15,7 @@
 * **Video:** the featured reel and Raw to Final read `projects` rows: `video_url` (self-hosted, plays everywhere), `youtube_id`, `preview_url` (silent loop), `raw_youtube_id` / `raw_runtime` (raw footage for Raw to Final)
 * **Smooth Scrolling:** Lenis Momentum Scroll (optional; the page works without it)
 * **Typography:** Borg (wordmark — add `Borg.ttf` at the repo root; falls back to JetBrains Mono), Archivo (display), Inter (body), JetBrains Mono (HUD)
-* **SEO / sharing:** canonical + Open Graph tags, `assets/og-image.jpg`, favicons, `robots.txt`, `sitemap.xml`, Organization/ProfessionalService, WebSite and showreel VideoObject JSON-LD. Base URL is `https://yunsan.studio`; `vercel.json` 301-redirects `yunsanstudio.vercel.app` there. Add a sitemap `<url>` for any new page
+* **SEO / sharing:** canonical + Open Graph tags, `assets/og-image.jpg`, favicons, `robots.txt`, `sitemap.xml`, Organization JSON-LD. Base URL is `https://yunsanstudio.vercel.app` — change it in the `<head>` of each page, `robots.txt` and `sitemap.xml` when a custom domain is added
 * **Form:** saved to Supabase `inquiries` and emailed via Web3Forms
 * **Deployment Target:** Vercel
 
