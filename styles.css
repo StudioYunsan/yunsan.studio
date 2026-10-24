@@ -31,8 +31,9 @@
   --tone-gold: #f2c35c;
   --tone-coral: #f08a5d;
   --tone-sand: #f5d48a;
-  --tone-teal: #36c2bd;
-  --tone-violet: #b49bff;
+  --tone-copper: #ff8a3d;
+  --tone-teal: var(--tone-copper);      /* retired cold tones now map to warm ones */
+  --tone-violet: var(--tone-coral);
   --tone-rose: #ff7a6b;
   --accent: var(--tone-amber);
 
@@ -74,8 +75,9 @@
   --tone-gold: #8a650c;
   --tone-coral: #b0472a;
   --tone-sand: #7a6513;
-  --tone-teal: #0f7470;
-  --tone-violet: #6a4bc4;
+  --tone-copper: #b3561a;
+  --tone-teal: var(--tone-copper);
+  --tone-violet: var(--tone-coral);
   --tone-rose: #b23a3a;
 
   --f-display: 'Inter', system-ui, sans-serif;
@@ -91,6 +93,7 @@
 :root[data-tone="coral"] { --accent: var(--tone-coral); }
 :root[data-tone="sand"]  { --accent: var(--tone-sand); }
 :root[data-tone="teal"]  { --accent: var(--tone-teal); }
+:root[data-tone="copper"] { --accent: var(--tone-copper); }
 :root[data-tone="violet"] { --accent: var(--tone-violet); }
 :root[data-tone="rose"]  { --accent: var(--tone-rose); }
 
@@ -201,7 +204,7 @@ em { font-style: normal; }   /* no italics anywhere: the second beat is set apar
 .ld-cat { display: block; width: clamp(48px, 7vw, 84px); height: auto; margin: 0 auto 22px; fill: #f0a53a; }
 .ld-cat .ears path { stroke: #f0a53a; animation: ear-pop 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) both 0.35s; }
 .ld-cat .face { animation: face-pop 0.6s var(--ease) both; transform-origin: 32px 40px; }
-:root[data-theme="corporate"] .ld-cat { fill: #0f7470; } :root[data-theme="corporate"] .ld-cat .ears path { stroke: #0f7470; }
+:root[data-theme="corporate"] .ld-cat { fill: #b3561a; } :root[data-theme="corporate"] .ld-cat .ears path { stroke: #b3561a; }
 .lost-mark { width: 64px; height: 64px; margin-bottom: 8px; }
 .header-right { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 36px); }
 .nav { display: flex; gap: clamp(6px, 1.2vw, 18px); }
@@ -952,21 +955,22 @@ legend { padding: 0; margin-bottom: 14px; font-size: 10px; color: var(--accent);
 
 /* =====================================================================
    COLOUR GRADE — each section has its own deep scheme.
-   The idea is the cinematic "teal & orange" grade: warm amber for people
-   and emotion (hero, studio, contact), cool teal for craft (work),
-   midnight blue with an amber accent for process, violet dusk for play.
+   A warm "golden hour" grade throughout: amber black (hero), ember brown (work),
+   olive umber (process), rust (raw to final), cocoa (studio), wine (contact).
    ===================================================================== */
 [data-scheme] { background: var(--bg); color: var(--ink); }
-[data-scheme="warm"]     { --bg: #0c0a09; --surface: #15110e; --surface-2: #1c1713; --line: #2a2320; --muted: #9a8f84; --accent: var(--tone-amber); --accent-2: var(--tone-teal); }
-[data-scheme="teal"]     { --bg: #061416; --surface: #0b1e21; --surface-2: #10282c; --line: #183539; --muted: #8aa6a5; --grid: rgba(54, 194, 189, 0.05); --accent: var(--tone-teal); --accent-2: var(--tone-amber); }
-[data-scheme="midnight"] { --bg: #080b16; --surface: #0e1222; --surface-2: #141a2e; --line: #1f2740; --muted: #8e95ad; --grid: rgba(127, 140, 255, 0.05); --accent: var(--tone-amber); --accent-2: var(--tone-teal); }
-[data-scheme="violet"]   { --bg: #100b1a; --surface: #181127; --surface-2: #201733; --line: #2d2243; --muted: #a197b8; --grid: rgba(180, 155, 255, 0.05); --accent: var(--tone-violet); --accent-2: var(--tone-amber); }
-[data-scheme="cocoa"]    { --bg: #120d0a; --surface: #1b1410; --surface-2: #231a14; --line: #33271f; --muted: #a59382; --accent: var(--tone-ember); --accent-2: var(--tone-teal); }
-[data-scheme="wine"]     { --bg: #170a0e; --surface: #211015; --surface-2: #2b151c; --line: #3b1e27; --muted: #b3949c; --grid: rgba(255, 122, 107, 0.05); --accent: var(--tone-rose); --accent-2: var(--tone-amber); }
+/* "Golden hour" grade: every section is a step through the cat's own warm palette
+   (black → ember brown → olive umber → rust → cocoa → wine), accents move amber → copper → gold → coral → ember → rose */
+[data-scheme="warm"]     { --bg: #0c0a09; --surface: #15110e; --surface-2: #1c1713; --line: #2a2320; --muted: #9a8f84; --accent: var(--tone-amber); --accent-2: var(--tone-ember); }
+[data-scheme="copper"]   { --bg: #130c08; --surface: #1d130d; --surface-2: #261911; --line: #36251a; --muted: #ad9784; --grid: rgba(255, 138, 61, 0.05); --accent: var(--tone-copper); --accent-2: var(--tone-amber); }
+[data-scheme="olive"]    { --bg: #0e0d08; --surface: #17160f; --surface-2: #1f1d14; --line: #2e2b1d; --muted: #a39d84; --grid: rgba(242, 195, 92, 0.05); --accent: var(--tone-gold); --accent-2: var(--tone-copper); }
+[data-scheme="rust"]     { --bg: #160b08; --surface: #21110c; --surface-2: #2a1610; --line: #3b2118; --muted: #b39a8d; --grid: rgba(240, 138, 93, 0.05); --accent: var(--tone-coral); --accent-2: var(--tone-gold); }
+[data-scheme="cocoa"]    { --bg: #120d0a; --surface: #1b1410; --surface-2: #231a14; --line: #33271f; --muted: #a59382; --accent: var(--tone-ember); --accent-2: var(--tone-gold); }
+[data-scheme="wine"]     { --bg: #170a0b; --surface: #211012; --surface-2: #2b1518; --line: #3b1e22; --muted: #b3969a; --grid: rgba(255, 122, 107, 0.05); --accent: var(--tone-rose); --accent-2: var(--tone-amber); }
 :root[data-theme="corporate"] [data-scheme="warm"]     { --bg: #f6f5f2; --surface: #ffffff; --surface-2: #efede8; --line: #e1ddd5; --muted: #5f574f; }
-:root[data-theme="corporate"] [data-scheme="teal"]     { --bg: #eef5f4; --surface: #ffffff; --surface-2: #e2eeec; --line: #d0e1df; --muted: #4a6261; --grid: rgba(15, 116, 112, 0.06); }
-:root[data-theme="corporate"] [data-scheme="midnight"] { --bg: #eff1f7; --surface: #ffffff; --surface-2: #e4e8f2; --line: #d7dcea; --muted: #50586f; --grid: rgba(30, 40, 90, 0.05); }
-:root[data-theme="corporate"] [data-scheme="violet"]   { --bg: #f3f0f8; --surface: #ffffff; --surface-2: #e9e4f2; --line: #ddd5ea; --muted: #5d546e; --grid: rgba(106, 75, 196, 0.06); }
+:root[data-theme="corporate"] [data-scheme="copper"]   { --bg: #f8f1ea; --surface: #ffffff; --surface-2: #f1e5d9; --line: #e6d6c6; --muted: #67543f; --grid: rgba(179, 86, 26, 0.05); }
+:root[data-theme="corporate"] [data-scheme="olive"]    { --bg: #f5f3ea; --surface: #ffffff; --surface-2: #ecead9; --line: #dfdcc7; --muted: #5d5a44; --grid: rgba(138, 101, 12, 0.05); }
+:root[data-theme="corporate"] [data-scheme="rust"]     { --bg: #f9efea; --surface: #ffffff; --surface-2: #f2e2da; --line: #e8d2c7; --muted: #6a4f43; --grid: rgba(176, 71, 42, 0.05); }
 :root[data-theme="corporate"] [data-scheme="cocoa"]    { --bg: #f7f2ec; --surface: #ffffff; --surface-2: #efe7dd; --line: #e5d9cc; --muted: #645546; }
 :root[data-theme="corporate"] [data-scheme="wine"]     { --bg: #f8eff0; --surface: #ffffff; --surface-2: #f1e3e5; --line: #ead5d8; --muted: #6b4e54; --grid: rgba(178, 58, 58, 0.05); }
 .accent-2 { color: var(--accent-2); }
@@ -1073,8 +1077,8 @@ main > section[data-scheme] > .sec-dim { position: absolute; inset: 0; pointer-e
 :root[data-theme="corporate"] .ld-word::after { color: #14110f; }
 :root[data-theme="corporate"] .ld-top, :root[data-theme="corporate"] .ld-foot { color: rgba(20, 17, 15, 0.55); }
 :root[data-theme="corporate"] .ld-bar { border-color: rgba(20, 17, 15, 0.16); background-image: repeating-linear-gradient(90deg, rgba(20, 17, 15, 0.18) 0 1px, transparent 1px 2.5%); }
-:root[data-theme="corporate"] .ld-bar i, :root[data-theme="corporate"] .ld-head { background: #0f7470; box-shadow: none; }
-:root[data-theme="corporate"] .ld-head::before { border-top-color: #0f7470; }
+:root[data-theme="corporate"] .ld-bar i, :root[data-theme="corporate"] .ld-head { background: #b3561a; box-shadow: none; }
+:root[data-theme="corporate"] .ld-head::before { border-top-color: #b3561a; }
 @media (prefers-reduced-motion: reduce) { .loader { display: none !important; } }
 
 /* services ticker */

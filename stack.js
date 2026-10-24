@@ -144,31 +144,8 @@
   var upRaf = 0;
   window.addEventListener('scroll', function () { cancelAnimationFrame(upRaf); upRaf = requestAnimationFrame(update); }, { passive: true });
 
-  /* ---------- guided snapping when scrolling stops ---------- */
-  var lastInput = 'wheel', snapTimer = 0, snapping = false;
-  window.addEventListener('wheel', function () { lastInput = 'wheel'; }, { passive: true });
-  window.addEventListener('touchstart', function () { lastInput = 'touch'; }, { passive: true });
-  window.addEventListener('keydown', function (e) { if (/^(Arrow|Page|Home|End| )/.test(e.key)) lastInput = 'key'; });
-  function snap() {
-    if (reduced || lastInput === 'touch' || snapping || performance.now() < navUntil) return;
-    if (root.classList.contains('modal-open') || root.classList.contains('menu-open')) return;
-    var ae = document.activeElement;
-    if (ae && ae.closest && ae.closest('form')) return;
-    var y = scrollY, best = null;
-    var maxY = document.documentElement.scrollHeight - vh;
-    var lastEnd = tops[secs.length - 1] + Math.max(0, heights[secs.length - 1] - vh);
-    if (y > lastEnd + 2) return;            // past the last section: leave the footer reachable
-    for (var i = 0; i < secs.length; i++) {
-      var pts = [tops[i]];
-      if (heights[i] > vh * 1.05) pts.push(tops[i] + heights[i] - vh);
-      pts.forEach(function (p) { if (best === null || Math.abs(p - y) < Math.abs(best - y)) best = p; });
-    }
-    if (best === null || Math.abs(best - y) < 3 || Math.abs(best - y) > vh * 0.32 || y >= maxY - 2) return;
-    snapping = true;
-    scrollToY(best, 0.9);
-    setTimeout(function () { snapping = false; }, 1000);
-  }
-  window.addEventListener('scroll', function () { clearTimeout(snapTimer); snapTimer = setTimeout(snap, 170); }, { passive: true });
+  /* No idle snapping: scrolling is entirely the visitor's. The stack still moves when they ask
+     (Next button, nav links, keyboard), but it never pulls the page up or down on its own. */
 
   /* ---------- hero: feelings rotate like cuts ---------- */
   var feel = document.getElementById('feel');
