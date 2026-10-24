@@ -111,3 +111,10 @@ The raw side plays best from a file: set `raw_url` to an mp4 (put it in `assets/
 sides play in sync right on the page. With only `raw_youtube_id`, "Watch raw" opens the raw footage in the same popup as the final
 (embedded YouTube player), and the slider tries to play YouTube silently beside the final; if the browser or YouTube blocks that, a "Play raw + final" button appears
 and starts both on a tap.
+
+## Process: the playable "Brief to final cut"
+
+The Process section is a 10–20 second game (`process-game.js`): six one-tap levels (say hi, pick a
+vibe, hold to sign, grab a slot, cut the dead air, mash to render) against a clock. The best time is
+kept in the visitor's browser, finishing completes the "Speedrun brief to final cut" tour quest, and
+the win card links to the brief form. Level wording lives in `LEVELS` at the top of the file.

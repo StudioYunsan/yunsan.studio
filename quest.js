@@ -16,6 +16,7 @@
     { id: 'breakdown', label: 'Open an edit breakdown', xp: 20 },
     { id: 'slider', label: 'Drag the Raw to final slider', xp: 20 },
     { id: 'spin', label: 'Spin up a video idea', xp: 20 },
+    { id: 'process', label: 'Speedrun brief to final cut', xp: 20 },
     { id: 'team', label: 'Meet the studio', xp: 20 },
     { id: 'hello', label: 'Say hi', xp: 100, boss: true }
   ];
