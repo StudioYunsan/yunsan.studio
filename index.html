@@ -61,10 +61,10 @@
     <div class="ld-mark"><svg class="logo-mark ld-cat" viewBox="0 0 64 64" aria-hidden="true"><g class="ears"><path class="ear-l" d="M10.5 30 L8.5 5.5 L26 20.5 Z"/><path class="ear-r" d="M53.5 30 L55.5 5.5 L38 20.5 Z"/></g><path class="face" fill-rule="evenodd" d="M8.5 38 C8.5 25.5 17 19.5 32 19.5 C47 19.5 55.5 25.5 55.5 38 C55.5 51 45.5 58.5 32 58.5 C18.5 58.5 8.5 51 8.5 38 Z M27.5 31 C27.5 29.6 29 28.8 30.2 29.5 L42.2 36.7 C43.4 37.4 43.4 39.1 42.2 39.8 L30.2 47 C29 47.7 27.5 46.9 27.5 45.5 Z"/></svg><span class="ld-word" data-text="YUNSAN.">YUNSAN.<i class="ld-head"></i></span></div>
     <div class="ld-bottom">
       <div class="ld-bar"><i></i></div>
-      <div class="ld-foot mono"><span id="ld-status">Importing footage</span><span id="ld-pct">000%</span></div>
+      <div class="ld-foot mono"><span id="ld-status">Loading the footage</span><span id="ld-pct">000%</span></div>
     </div>
     <div class="ld-gate" hidden>
-      <p class="ld-gate-k mono">How would you like to watch?</p>
+      <p class="ld-gate-k">How would you like to watch?</p>
       <div class="ld-opts">
         <div class="ld-opt" role="radiogroup" aria-label="Sound">
           <span class="ld-opt-k mono">Sound</span>
@@ -88,7 +88,7 @@
       var L = document.querySelector('.loader'), pct = document.getElementById('ld-pct'),
           st = document.getElementById('ld-status'), tc = document.getElementById('ld-tc');
       var minT = d.classList.contains('quick') ? 750 : 2000, t0 = performance.now(), target = 0.12, shown = 0, finished = false;
-      var stages = [[0, 'Importing footage'], [0.28, 'Syncing audio'], [0.52, 'Colour grading'], [0.78, 'Rendering'], [0.995, 'Ready']];
+      var stages = [[0, 'Loading the footage'], [0.28, 'Syncing the sound'], [0.52, 'Grading the colour'], [0.78, 'Rendering your cut'], [0.995, 'Ready when you are']];
       function bump(v) { if (v > target) target = v; }
       document.addEventListener('DOMContentLoaded', function () { bump(0.45); });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { bump(0.7); }); else bump(0.7);
@@ -394,9 +394,7 @@
         <p class="label mono" data-reveal>The studio</p>
         <h2 class="sec-title" data-wave data-reveal>Built on <em>one obsession<svg class="scribble" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 60 4, 120 18, 180 9 S 270 6, 297 12"/></svg></em></h2>
         <p class="lead about-lead" data-reveal>A small studio that cuts by hand. You talk to the editors, start to finish.</p>
-        <ul class="about-spec mono" data-reveal aria-label="The studio in numbers">
-          <li><b>0</b>handoffs</li><li><b>1</b>shared timeline</li>
-        </ul>
+        <ul class="toolkit mono" data-reveal aria-label="Our toolkit"><li style="--i:0" title="Premiere Pro"><b>Pr</b><small>Premiere Pro</small></li><li style="--i:1" title="After Effects"><b>Ae</b><small>After Effects</small></li><li style="--i:2" title="Photoshop"><b>Ps</b><small>Photoshop</small></li><li style="--i:3" title="Illustrator"><b>Ai</b><small>Illustrator</small></li><li style="--i:4" title="Blender"><b>Bl</b><small>Blender</small></li><li style="--i:5" title="Clip Studio Paint"><b>Cs</b><small>Clip Studio Paint</small></li></ul>
 
         <div class="faces" data-reveal>
           <button type="button" class="face-btn" data-profile="Yuna"><span class="fb-img"><img src="./assets/yuna-face.webp" alt=""></span><span class="fb-txt"><b>Yuna</b><small class="mono">Lead editor</small></span><span class="fb-cta mono">Say hi →</span></button>

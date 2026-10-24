@@ -46,18 +46,17 @@
 
     // everything below reads the shared store: real work only, and the featured reel is its first playable project
     var W = YS.work.load(projects), feat = W.feat, real = W.real;
-    var featBox = document.getElementById('reel');
-    if (featBox) featBox.hidden = !feat;
-    if (feat && featBox) renderFeatured(featBox, feat);
     flat = real.slice();
     if (feat && flat.indexOf(feat) < 0) flat.unshift(feat);
     renderChannels(host, real, feat);
   }
 
-  /* ---- Channels: one screen to browse video types. A list of channels beside a monitor.
-     A channel with real work plays it (a strip underneath when there are several). A channel with
-     nothing public yet shows a short live demo of how we cut that kind of video, labelled as such,
-     with a way to brief one. Add a real project in a category and its demo steps aside by itself. ---- */
+  /* ---- Work: every video type lives on the same screen, at the same size, with one line of text.
+     Three ways to look: Screen (one channel at a time), Wall (every channel side by side, same-size
+     tiles) and Surf (the screen flips through the channels by itself until you touch it).
+     A channel with real work plays it; a channel with nothing public yet runs a short live demo of
+     how we cut that kind of video, labelled as such. Every channel has "How we cut it": the measured
+     breakdown when a video has one, otherwise the short recipe below. ---- */
   var DEMO = {
     documentary: { line: 'Archive, maps and a voice that carries the story.' },
     animation: { line: 'Hand-built 2D: characters, kinetic type, explainers.' },
@@ -65,10 +64,18 @@
     shorts: { line: 'Hooked in the first second, captions on every word.' },
     gaming: { line: 'Punch-ins, pop-ups and meme timing.' }
   };
+  var RECIPE = {
+    gaming: ['Find the three funniest seconds first', 'Punch-ins and zooms on every reaction', 'Pop-up text and memes on the beat', 'Sound effects layered under each hit'],
+    documentary: ['Script and scratch voiceover', 'Archive pull, maps and stills', 'Pace the story to the voice', 'Colour and a quiet score to finish'],
+    animation: ['Storyboard and animatic', 'Characters and kinetic type', 'Motion timed to the voice', 'Sound design and a final polish'],
+    '3d': ['Model and light in Blender', 'Camera moves that sell the shape', 'Render passes and a grade', 'Cut to music for the final loop'],
+    shorts: ['A hook in the first second', 'Reframed for 9:16, face always in shot', 'Captions on every word', 'A loop point that begs a replay']
+  };
   function renderChannels(host, real, feat) {
     var reel = real.filter(function (p) { return p.preview_url || isVideo(p.video_url); })[0];   // footage the demos can borrow
     var box = document.querySelector('#work .work-grid') || host;
     var featBox = document.getElementById('reel');
+    if (featBox) { featBox.hidden = true; featBox.innerHTML = ''; }    // the featured cut now plays on the same screen as everything else
     box.classList.add('chan');
     var listHTML = YS.categories.map(function (cat, i) {
       var n = real.filter(function (p) { return p.category === cat.id; }).length;
@@ -77,29 +84,54 @@
         '<span class="ch-name">' + esc(cat.label) + '</span>' +
         '<span class="ch-count mono">' + (n ? n + (n === 1 ? ' video' : ' videos') : 'Demo') + '</span></button>';
     }).join('');
-    host.innerHTML = '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>';
+    host.innerHTML =
+      '<div class="ch-modes mono" role="group" aria-label="How to browse">' +
+        '<button type="button" data-mode="screen" aria-pressed="true">Screen</button><button type="button" data-mode="wall" aria-pressed="false">Wall</button><button type="button" data-mode="surf" aria-pressed="false">Surf</button>' +
+      '</div>' +
+      '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>';
     var tvHost = document.getElementById('ch-tv-host') || host;
     tvHost.innerHTML =
       '<div class="ch-tv" role="tabpanel">' +
         '<div class="ch-screen"><div class="ch-stage"></div><canvas class="ch-noise" aria-hidden="true"></canvas>' +
-          '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span></div>' +
-        '<div class="ch-info"><div><p class="ch-desc"></p><p class="ch-sub mono"></p></div><div class="ch-acts"></div></div>' +
+          '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span>' +
+          '<button type="button" class="ch-play" aria-label="Play with sound"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span></button>' +
+          '<div class="ch-recipe" hidden></div><i class="ch-surf" aria-hidden="true"></i></div>' +
+        '<div class="ch-info"><p class="ch-desc"></p><div class="ch-acts"></div></div>' +
         '<div class="ch-strip" hidden></div>' +
-      '</div>';
+      '</div>' +
+      '<div class="ch-wall" hidden></div>';
 
-    var stage = box.querySelector('.ch-stage'), tv = box.querySelector('.ch-tv');
+    var stage = box.querySelector('.ch-stage'), tv = box.querySelector('.ch-tv'), wall = box.querySelector('.ch-wall');
+    var recipeEl = box.querySelector('.ch-recipe'), playBtn = box.querySelector('.ch-play');
     var btns = Array.prototype.slice.call(box.querySelectorAll('.ch-btn'));
-    var stop = null, on = null, visible = false;
+    var stop = null, on = null, visible = false, mode = 'screen', shown = null;
+
+    function recipeHTML(cat, p) {
+      var steps = RECIPE[cat.id] || (p && p.services) || [];
+      return '<button type="button" class="ch-rx-x" aria-label="Close">✕</button>' +
+        '<p class="label mono">How we cut ' + (cat.id === '3d' ? '3D' : esc(cat.label.toLowerCase())) + '</p>' +
+        '<ol>' + steps.map(function (t, k) { return '<li style="--k:' + k + '">' + esc(t) + '</li>'; }).join('') + '</ol>';
+    }
+    function howWeCut() {
+      var cat = catById[on]; if (!cat) return;
+      if (shown && shown.analysis) { var i = flat.indexOf(shown); openLightbox(i > -1 ? i : shown, i > -1 ? { breakdown: true } : { single: true }); return; }
+      recipeEl.innerHTML = recipeHTML(cat, shown);
+      recipeEl.hidden = false;
+      quest('breakdown');
+    }
+    recipeEl.addEventListener('click', function (e) { if (e.target.closest('.ch-rx-x') || e.target === recipeEl) recipeEl.hidden = true; });
 
     function pick(id, opts) {
       opts = opts || {};
       var cat = catById[id]; if (!cat) return;
       var items = real.filter(function (p) { return p.category === id; });
-      on = id;
+      on = id; shown = null;
+      recipeEl.hidden = true;
       btns.forEach(function (b) { var me = b.getAttribute('data-cat') === id; b.setAttribute('aria-selected', String(me)); b.tabIndex = me ? 0 : -1; });
       tv.setAttribute('aria-labelledby', 'ch-' + id);
       box.style.setProperty('--tone', 'var(--tone-' + cat.tone + ')');
-      if (opts.user) { static_(); if (YS.sfx) YS.sfx('tick'); }
+      if (opts.user || opts.surf) static_();
+      if (opts.user && YS.sfx) YS.sfx('tick');
       var me = box.querySelector('#ch-' + id), list = box.querySelector('.ch-list');
       if (me && list && list.scrollWidth > list.clientWidth) list.scrollTo({ left: Math.max(0, me.offsetLeft - 24), behavior: reduced ? 'auto' : 'smooth' });
       if (stop) { stop(); stop = null; }
@@ -107,17 +139,12 @@
       box.querySelector('.ch-osd').textContent = 'CH ' + String(YS.categories.indexOf(cat) + 1).padStart(2, '0') + ' · ' + cat.label;
       var flag = box.querySelector('.ch-flag'), acts = box.querySelector('.ch-acts'), strip = box.querySelector('.ch-strip');
       var kind = cat.id === '3d' ? '3D' : cat.label.toLowerCase();
-      var brief = '<a class="ch-brief" href="#contact" data-goto-contact="' + esc(id) + '">Brief ' + (/^[aeiou]/i.test(kind) ? 'an ' : 'a ') + esc(kind) + ' video <span aria-hidden="true">→</span></a>';
-      var onFeat = !!(feat && featBox && items[0] === feat);
-      if (featBox) featBox.hidden = !onFeat;
-      tv.hidden = onFeat;
-      if (onFeat && opts.user) { featBox.classList.remove('flick'); void featBox.offsetWidth; featBox.classList.add('flick'); }
-      if (onFeat) { YS.work.select(feat, 'work'); return; }
+      var how = '<button type="button" class="ch-how">How we cut it</button>';
+      var brief = '<a class="ch-brief" href="#contact" data-goto-contact="' + esc(id) + '" aria-label="Brief us on a ' + esc(kind) + ' video">Brief one like it <span aria-hidden="true">→</span></a>';
       if (items.length) {
         showItem(opts.item && items.indexOf(opts.item) > -1 ? opts.item : items[0]);
         flag.textContent = '● Client work';
         flag.className = 'ch-flag mono live';
-        box.querySelector('.ch-desc').textContent = cat.desc;
         strip.hidden = items.length < 2;
         strip.innerHTML = items.length < 2 ? '' : items.map(function (p, k) {
           var t = thumbUrl(p);
@@ -131,11 +158,14 @@
         flag.textContent = 'Style demo';
         flag.className = 'ch-flag mono';
         box.querySelector('.ch-desc').textContent = (DEMO[id] || {}).line || cat.desc;
-        box.querySelector('.ch-sub').textContent = 'Made for this site. Client work lands here as it goes public.';
-        acts.innerHTML = brief;
+        acts.innerHTML = how + brief;
         strip.hidden = true; strip.innerHTML = '';
+        playBtn.hidden = true;
+        stage.onclick = null;
       }
+      acts.querySelector('.ch-how').addEventListener('click', howWeCut);
       function showItem(p) {
+        shown = p;
         var src = p.preview_url || (isVideo(p.video_url) ? p.video_url : ''), t = thumbUrl(p);
         stage.innerHTML = src
           ? '<video class="ch-vid" muted loop playsinline preload="none" ' + (t ? 'poster="' + esc(t) + '" ' : '') + 'data-src="' + esc(src) + '"></video>'
@@ -143,17 +173,19 @@
         var v = stage.querySelector('video');
         stop = v ? playWhileVisible(v) : null;
         YS.work.select(p, 'work');
-        box.querySelector('.ch-sub').textContent = [cleanTitle(p), metaLine(p).replace(/&amp;/g, '&')].filter(Boolean).join(' · ');
-        acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' + brief;
+        box.querySelector('.ch-desc').innerHTML = '<b>' + esc(cleanTitle(p)) + '</b>' + (p.runtime ? ' <span class="mono">' + esc(p.runtime) + '</span>' : '');
+        acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' + how + brief;
         var open = function () { var i = flat.indexOf(p); openLightbox(i < 0 ? p : i, i < 0 ? { single: true } : undefined); };
         acts.querySelector('.ch-watch').addEventListener('click', open);
+        playBtn.hidden = false;
+        playBtn.onclick = open;
         stage.onclick = open;
       }
-      if (!items.length) stage.onclick = null;
+      if (mode === 'wall' && !opts.keepWall) setMode('screen');
     }
     function playWhileVisible(v) {
       var alive = true;
-      function sync() { if (!alive) return; if (visible && !document.hidden) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause(); }
+      function sync() { if (!alive) return; if (visible && mode !== 'wall' && !document.hidden) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause(); }
       var t = setInterval(sync, 500); sync();
       return function () { alive = false; clearInterval(t); v.pause(); };
     }
@@ -172,13 +204,64 @@
       })();
     }
 
+    /* Wall: every channel as an equal tile, a still for real work and a moving pattern for demos */
+    function buildWall() {
+      wall.innerHTML = YS.categories.map(function (cat, i) {
+        var p = real.filter(function (x) { return x.category === cat.id; })[0], t = p ? thumbUrl(p) : '';
+        return '<button type="button" class="wall-tile w-' + esc(cat.id) + '" data-cat="' + esc(cat.id) + '" style="--tone:var(--tone-' + esc(cat.tone) + ');--i:' + i + '">' +
+          (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '<i class="wall-art" aria-hidden="true"></i>') +
+          '<span class="wall-cap"><span class="mono">CH ' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(cat.label) + '</b><small class="mono">' + (p ? 'Client work' : 'Demo') + '</small></span></button>';
+      }).join('') +
+        '<a class="wall-tile w-more" href="#contact" data-goto-contact="" style="--i:' + YS.categories.length + '"><span><b>Your video here</b><small>Send a brief →</small></span></a>';
+    }
+    wall.addEventListener('click', function (e) {
+      var t = e.target.closest('.wall-tile'); if (!t || t.classList.contains('w-more')) return;
+      setMode('screen'); pick(t.getAttribute('data-cat'), { user: true });
+    });
+
+    /* Surf: flip through the channels on a timer while Work is on screen */
+    var surfT = 0, SURF_MS = 6500;
+    function surfTick() {
+      clearTimeout(surfT);
+      if (mode !== 'surf') return;
+      var bar = box.querySelector('.ch-surf');
+      bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
+      surfT = setTimeout(function () {
+        if (mode !== 'surf') return;
+        if (visible && !document.hidden) {
+          var i = YS.categories.map(function (c) { return c.id; }).indexOf(on);
+          pick(YS.categories[(i + 1) % YS.categories.length].id, { surf: true });
+        }
+        surfTick();
+      }, SURF_MS);
+    }
+    function setMode(m) {
+      mode = m;
+      Array.prototype.forEach.call(host.querySelectorAll('[data-mode]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
+      box.setAttribute('data-mode', m);
+      tv.hidden = m === 'wall';
+      wall.hidden = m !== 'wall';
+      if (m === 'wall' && !wall.firstChild) buildWall();
+      if (m === 'surf') surfTick(); else { clearTimeout(surfT); box.querySelector('.ch-surf').classList.remove('run'); }
+    }
+    host.querySelector('.ch-modes').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mode]'); if (!b) return;
+      setMode(b.getAttribute('data-mode'));
+      if (YS.sfx) YS.sfx('tick');
+    });
+    // touching anything on the screen stops surfing
+    tv.addEventListener('pointerdown', function () { if (mode === 'surf') setMode('screen'); });
+
     // follow the Playground: when it moves to a project, tune to that project's channel
     YS.work.on(function (p, from) {
       if (from === 'work' || !p.category) return;
-      pick(p.category, { item: p });
+      pick(p.category, { item: p, keepWall: true });
     });
     btns.forEach(function (b, i) {
-      b.addEventListener('click', function () { if (on !== b.getAttribute('data-cat')) pick(b.getAttribute('data-cat'), { user: true }); });
+      b.addEventListener('click', function () {
+        if (mode !== 'screen') setMode('screen');
+        if (on !== b.getAttribute('data-cat')) pick(b.getAttribute('data-cat'), { user: true });
+      });
       b.addEventListener('keydown', function (e) {
         var d = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 0;
         if (!d) return;
@@ -190,7 +273,8 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; box.classList.toggle('in-view', visible); }, { threshold: 0.35 }).observe(box);
     } else visible = true;
-    pick(YS.categories[0].id);
+    pick(feat ? feat.category : YS.categories[0].id, feat ? { item: feat } : undefined);
+    setMode('screen');
     if (YS.reveal) { box.setAttribute('data-reveal', ''); YS.reveal(box); }
   }
 
@@ -264,88 +348,6 @@
     stage.innerHTML = '<div class="dm dm-game">' + borrow(reel, 'dm-bg') + '<b class="dm-pop pop"></b></div>';
     return loopWords(stage.querySelector('.dm-pop'), ['NO WAY', 'CLUTCH', 'GG'], 1200);
   };
-
-  /* Featured reel: just the video with the cat peeking over it. The silent loop plays while on screen;
-     click plays the full cut with sound. Title and tags sit underneath; the measured breakdown lives in the popup. */
-  function renderFeatured(box, p) {
-    var cat = catById[p.category] || {};
-    var poster = thumbUrl(p);
-    box.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
-    var A = p.analysis || null;
-    var teaser = A ? [A.beats != null ? A.beats + ' beats' : '', A.hard_cuts != null ? A.hard_cuts + ' cuts' : '', A.first_change_s != null ? 'hook in ' + A.first_change_s + ' s' : ''].filter(Boolean).join(' · ') : '';
-    box.innerHTML =
-      '<div class="reel-stage">' +
-        (poster ? '<div class="reel-glow" aria-hidden="true" style="background-image:url(\'' + esc(poster) + '\')"></div>' : '') +
-        '<canvas class="cat-peek" aria-hidden="true"></canvas>' +
-        '<button class="reel-media" type="button" aria-label="Play ' + esc(p.title) + ' with sound">' +
-          (p.preview_url
-            ? '<video muted loop playsinline preload="none"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' data-src="' + esc(p.preview_url) + '"></video>'
-            : (poster ? '<img src="' + esc(poster) + '" alt="">' : posterHTML(p))) +
-          '<span class="reel-play"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="rp-txt mono">Play with sound</span></span>' +
-          '<span class="reel-rec mono" aria-hidden="true">● Featured</span>' +
-          '<span class="reel-tc mono" aria-hidden="true">00:00</span>' +
-        '</button>' +
-      '</div>' +
-      '<div class="reel-caption">' +
-        '<div class="rc-text">' +
-          '<p class="label mono">' + [cat.label, p.year, p.runtime].filter(Boolean).map(esc).join(' · ') + '</p>' +
-          '<h3>' + esc(p.title) + '</h3>' +
-        '</div>' +
-        (A ? '<button class="breakdown-btn" type="button"><span class="bb-dot" aria-hidden="true"></span><span class="bb-txt">See how we cut it<small class="mono">' + esc(teaser) + '</small></span><span class="arrow" aria-hidden="true">→</span></button>' : '') +
-      '</div>';
-    box.setAttribute('data-reveal', '');
-    YS.reveal(box);
-    box.querySelector('.reel-media').addEventListener('click', function () {
-      var i = flat.indexOf(p);
-      if (i > -1) openLightbox(i);
-    });
-    var bb = box.querySelector('.breakdown-btn');
-    if (bb) bb.addEventListener('click', function () {
-      var i = flat.indexOf(p);
-      if (i > -1) openLightbox(i, { breakdown: true });
-    });
-    var v = box.querySelector('video');
-    var tcEl = box.querySelector('.reel-tc');
-    if (v) {
-      v.addEventListener('timeupdate', function () { tcEl.textContent = '00:' + String(Math.floor(v.currentTime)).padStart(2, '0'); });
-    }
-    // play the silent loop only while Work is the section on screen (sections stay pinned underneath later ones)
-    var host = box.closest('main > section');
-    var playing = false;
-    function check() {
-      var r = box.getBoundingClientRect();
-      var on = !!(v && !reduced && r.bottom > 0 && r.top < innerHeight && (!YS.sections || !YS.currentIndex || YS.sections[YS.currentIndex()] === host));
-      if (on === playing) return;
-      playing = on;
-      if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else if (v) v.pause();
-    }
-    if (v && reduced) v.src = v.dataset.src;
-    var cr = 0;
-    window.addEventListener('scroll', function () { if (!cr) cr = requestAnimationFrame(function () { cr = 0; check(); }); }, { passive: true });
-    setTimeout(check, 0);
-    if (v && p.preview_url) {
-      var ctl = document.createElement('div');
-      ctl.className = 'vctl mono';
-      ctl.innerHTML = '<button type="button" class="vctl-btn" aria-pressed="false" aria-label="Turn sound on">' + SPEAKER + '<span>Sound</span></button>' +
-        '<input class="vctl-vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">';
-      box.querySelector('.reel-stage').appendChild(ctl);
-      var sb = ctl.querySelector('.vctl-btn'), vr = ctl.querySelector('.vctl-vol');
-      v.volume = 0.8;
-      function setReelSound(on) {
-        v.muted = !on; sb.setAttribute('aria-pressed', String(on)); sb.setAttribute('aria-label', on ? 'Mute' : 'Turn sound on');
-        ctl.classList.toggle('on', on); announce('reel', on);
-        if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); }
-      }
-      sb.addEventListener('click', function (e) { e.stopPropagation(); setReelSound(v.muted); });
-      vr.addEventListener('input', function () { v.volume = Number(vr.value); if (v.muted && v.volume > 0) setReelSound(true); if (v.volume === 0) setReelSound(false); });
-      v.addEventListener('pause', function () { if (!v.muted) announce('reel', false); });
-      v.addEventListener('play', function () { if (!v.muted) announce('reel', true); });
-      // the full cut in the popup takes over: mute the inline loop when it opens
-      box.querySelector('.reel-media').addEventListener('click', function () { if (!v.muted) setReelSound(false); });
-    }
-    var peek = box.querySelector('.cat-peek');
-    if (peek && YS.catStage) YS.peekCat = YS.catStage(peek, { mode: 'peek', host: host, watch: box.querySelector('.reel-media') });
-  }
 
   /* the measured breakdown, in pieces: stats for the side rail, the pace graph as a timeline under the video
      (click a bar to jump there), then techniques and palette */
@@ -623,16 +625,16 @@
 
     var sync = null, boxVisible = false;
     var soundSide = 'off', soundVol = 0.8;
-    var sndWrap = document.createElement('div');
-    sndWrap.className = 'cmp-sound mono';
-    sndWrap.innerHTML = '<span class="cs-k">' + SPEAKER + 'Sound</span>' +
-      '<div class="cs-seg" role="group" aria-label="Which side plays sound">' +
-        '<button type="button" data-side="off" aria-pressed="true">Off</button><button type="button" data-side="raw" aria-pressed="false">Raw</button><button type="button" data-side="final" aria-pressed="false">Final</button></div>' +
-      '<input class="vctl-vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">';
-    var barEl = document.querySelector('.play-bar');
-    if (barEl) barEl.appendChild(sndWrap);
+    // one sound button on the video: Off, then Final, then Raw
+    var SIDES = ['off', 'final', 'raw'], LBL = { off: 'Sound off', final: 'Final sound', raw: 'Raw sound' };
+    var sndWrap = document.createElement('button');
+    sndWrap.type = 'button';
+    sndWrap.className = 'cmp-snd mono';
+    sndWrap.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    box.appendChild(sndWrap);
     function applySound() {
-      Array.prototype.forEach.call(sndWrap.querySelectorAll('[data-side]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-side') === soundSide)); });
+      sndWrap.innerHTML = SPEAKER + '<span>' + LBL[soundSide] + '</span>';
+      sndWrap.setAttribute('aria-label', LBL[soundSide] + '. Change sound');
       sndWrap.classList.toggle('on', soundSide !== 'off');
       if (!sync) { announce('compare', false); return; }
       var playing = sync.started && boxVisible && !document.hidden;
@@ -643,8 +645,8 @@
       }
       announce('compare', soundSide !== 'off' && playing);
     }
-    sndWrap.addEventListener('click', function (e) { var b = e.target.closest('[data-side]'); if (!b) return; soundSide = b.getAttribute('data-side'); applySound(); });
-    sndWrap.querySelector('.vctl-vol').addEventListener('input', function (e) { soundVol = Number(e.target.value); applySound(); });
+    sndWrap.addEventListener('click', function (e) { e.stopPropagation(); soundSide = SIDES[(SIDES.indexOf(soundSide) + 1) % SIDES.length]; applySound(); });
+    applySound();
     function teardown() {
       if (!sync) return;
       sync.dead = true;
@@ -652,6 +654,7 @@
       if (sync.player && sync.player.destroy) { try { sync.player.destroy(); } catch (e) {} }
       if (sync.fin) sync.fin.pause();
       if (sync.rawVid) sync.rawVid.pause();
+      if (sync.tap) sync.tap.remove();
       sync = null;
       box.classList.remove('raw-live');
       setState('');
@@ -719,7 +722,26 @@
         if (s.player && s.player.destroy) { try { s.player.destroy(); } catch (e) {} s.player = null; }
         pauseBoth();
         box.classList.remove('raw-live');
-        setState('stills', 'Raw footage plays on YouTube — use “Watch raw”');
+        if (!pr.beforeYt) { setState('stills', ''); return; }
+        setState('tap', '');
+        var tap = document.createElement('button');
+        tap.type = 'button'; tap.className = 'raw-tap';
+        tap.innerHTML = '<i aria-hidden="true">▶</i><span>Play raw + final</span>';
+        tap.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        tap.addEventListener('click', function (e) {
+          e.stopPropagation();
+          tap.remove();
+          var w = document.createElement('div'); w.className = 'yt-wrap';
+          w.innerHTML = '<iframe allow="autoplay; encrypted-media" title="Raw footage" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(pr.beforeYt) +
+            '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + encodeURIComponent(pr.beforeYt) + '&playsinline=1&rel=0&modestbranding=1"></iframe>';
+          before.appendChild(w);
+          box.classList.add('raw-live');
+          if (!s.fin.src) s.fin.src = s.fin.dataset.src;
+          s.fin.currentTime = 0; s.fin.play().catch(function () {});
+          setState('live', '');
+        });
+        box.appendChild(tap);
+        s.tap = tap;
       }
 
       // final side
@@ -749,7 +771,7 @@
             s.player = new YT.Player(holder.firstChild, {
               host: 'https://www.youtube-nocookie.com',
               videoId: pr.beforeYt,
-              playerVars: { autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: pr.beforeYt, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
+              playerVars: { autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: pr.beforeYt, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0, enablejsapi: 1, origin: location.origin },
               events: {
                 onReady: function (e) { if (s.dead) return; e.target.mute(); e.target.playVideo(); },
                 onStateChange: function (e) {
