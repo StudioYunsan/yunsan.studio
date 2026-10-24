@@ -22,6 +22,14 @@
   /* ---------- model prep ---------- */
   var V = DATA.v, F = DATA.f, C = DATA.c.map(hex);
   var EAR_FROM = DATA.earFrom || F.length;   // faces from here on are ears: draw them over the forehead
+  // the model's own eyes are thin layered sheets on a curved face; sorted face by face, the cheek faces
+  // around them cut through and the layers swapped places as the head moved. Each eye is drawn as one group.
+  var EYE_OF = {}, EYE_VS = [];
+  (DATA.eyeFaces || []).forEach(function (r, ei) {
+    var vs = {};
+    for (var f = r[0]; f <= r[1]; f++) { EYE_OF[f] = { eye: ei, order: f - r[0] }; F[f].forEach(function (i) { vs[i] = 1; }); }
+    EYE_VS.push(Object.keys(vs).map(Number));
+  });
   var THIN = {}; (DATA.thin || []).forEach(function (i) { THIN[i] = 1; });   // whisker strands: visible from both sides
   var min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
   V.forEach(function (p) { for (var i = 0; i < 3; i++) { min[i] = Math.min(min[i], p[i]); max[i] = Math.max(max[i], p[i]); } });
@@ -90,13 +98,25 @@
 
     var list = [];
     var camPos = [0, 0, CAM];
+    var eyeZ = EYE_VS.map(function (vs, ei) {
+      var c = [0, 0, 0];
+      vs.forEach(function (i) { c[0] += RV[i][0]; c[1] += RV[i][1]; c[2] += RV[i][2]; });
+      c = [c[0] / vs.length, c[1] / vs.length, c[2] / vs.length];
+      var r = DATA.eyeFaces[ei], fa = RV[F[r[0]][0]], fb = RV[F[r[0]][1]], fc = RV[F[r[0]][2]];
+      var en = norm(cross(sub(fb, fa), sub(fc, fa)));
+      var facing = dot(en, norm(sub(camPos, c)));
+      // lift the eye above its socket while it faces us; near edge-on it sinks back so the nose can cover it
+      return c[2] + 0.3 * Math.max(0, Math.min(1, (facing - 0.1) / 0.4));
+    });
     for (var f = 0; f < F.length; f++) {
       var a = RV[F[f][0]], b = RV[F[f][1]], c = RV[F[f][2]];
       var n = norm(cross(sub(b, a), sub(c, a)));
       var cen = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
       if (dot(n, sub(camPos, cen)) <= 0) { if (!THIN[f]) continue; n = [-n[0], -n[1], -n[2]]; }
       var k = 0.8 + 0.32 * Math.max(0, dot(n, LIGHT));
-      list.push({ t: 0, f: F[f], z: cen[2] + (f >= EAR_FROM ? 0.35 : 0), col: colorOf(C[f], k) });
+      var eo = EYE_OF[f];
+      var z = eo ? eyeZ[eo.eye] + eo.order * 1e-4 : cen[2] + (f >= EAR_FROM ? 0.35 : 0);
+      list.push({ t: 0, f: F[f], z: z, col: colorOf(C[f], k) });
     }
 
     if (view.details !== false) {
@@ -104,7 +124,11 @@
       EYES.forEach(function (e, ei) {
         var nr = sub(rot([e.c[0] + e.n[0], e.c[1] + e.n[1], e.c[2] + e.n[2]]), rot(e.c));
         var ce = rot(e.c);
-        if (dot(nr, sub(camPos, ce)) <= 0.05) return;
+        // fade the eye out as it turns away instead of popping, and draw it above the face around it
+        // (the eye is a flat sticker on a curved face, so sorting it in with the cheek faces made them cut through it)
+        var facing = dot(norm(nr), norm(sub(camPos, ce)));
+        var fade = Math.max(0, Math.min(1, (facing - 0.12) / 0.3));
+        if (fade <= 0) return;
         var layers = [
           [TEAR, e.w * 0.9, e.h * 1.1, PAL.outline, 0.004, true],
           [ALMOND, e.w * 1.12, e.h * 1.22, PAL.outline, 0.006],
@@ -124,7 +148,7 @@
                         e.c[1] + e.n[1] * L[4] + e.u[1] * rx + e.v[1] * ry,
                         e.c[2] + e.n[2] * L[4] + e.u[2] * rx + e.v[2] * ry]);
           });
-          list.push({ t: 1, pts: pts, z: ce[2] + 0.2 + li * 0.001, col: colorOf(L[3], 1) });
+          list.push({ t: 1, pts: pts, z: ce[2] + 0.2 + li * 0.001, col: colorOf(L[3], 1), alpha: fade });
         });
       });
       var nose = DATA.nose ? DATA.nose.map(rot) : null;
@@ -169,7 +193,7 @@
         if (e.t === 2) {
           ctx.globalAlpha = e.alpha || 1; ctx.strokeStyle = e.col; ctx.lineWidth = e.lw; ctx.stroke(); ctx.globalAlpha = 1;
         } else {
-          ctx.closePath(); ctx.fillStyle = e.col; ctx.fill();
+          ctx.closePath(); ctx.fillStyle = e.col; ctx.globalAlpha = e.alpha == null ? 1 : e.alpha; ctx.fill(); ctx.globalAlpha = 1;
           if (e.stroke) { ctx.strokeStyle = e.stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
         }
       }
