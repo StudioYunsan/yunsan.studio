@@ -406,4 +406,93 @@
     }
     requestAnimationFrame(hudFrame);
   }
+
+  /* ---------- background music ----------
+     Browsers only allow sound after the visitor interacts, so the theme starts on the first
+     click / tap / key press (unless they turned it off before), fades in quietly, pauses while a
+     video popup is open or the tab is hidden, and carries on from the same spot across pages. */
+  var sndBtn = document.querySelector('[data-sound]');
+  if (sndBtn) {
+    var audio = new Audio('./assets/audio/theme.mp3');
+    audio.loop = true; audio.preload = 'auto'; audio.volume = 0;
+    var TARGET = 0.32, fadeRaf = 0, wantOn = true, modalPaused = false;
+    try { wantOn = localStorage.getItem('ys-sound') !== 'off'; } catch (e) {}
+    try { var at = parseFloat(sessionStorage.getItem('ys-sound-t')); if (at > 0) audio.currentTime = at; } catch (e) {}
+    function fadeTo(v, dur, done) {
+      cancelAnimationFrame(fadeRaf);
+      var from = audio.volume, t0 = performance.now();
+      (function f(now) {
+        var k = Math.min(1, (now - t0) / dur);
+        audio.volume = Math.max(0, Math.min(1, from + (v - from) * k));
+        if (k < 1) fadeRaf = requestAnimationFrame(f); else if (done) done();
+      })(t0);
+    }
+    function setUI(on) { sndBtn.setAttribute('aria-pressed', String(on)); sndBtn.classList.toggle('pending', !on && wantOn); sndBtn.setAttribute('aria-label', on ? 'Mute background music' : 'Play background music'); }
+    function play() {
+      var p = audio.play();
+      if (p && p.then) p.then(function () { setUI(true); fadeTo(TARGET, 2200); }).catch(function () { setUI(false); });
+      else { setUI(true); fadeTo(TARGET, 2200); }
+    }
+    function stop() { setUI(false); fadeTo(0, 500, function () { audio.pause(); }); }
+    sndBtn.addEventListener('click', function () {
+      if (!audio.paused && audio.volume > 0.01) { wantOn = false; try { localStorage.setItem('ys-sound', 'off'); } catch (e) {} stop(); sndBtn.classList.remove('pending'); }
+      else { wantOn = true; try { localStorage.setItem('ys-sound', 'on'); } catch (e) {} play(); }
+    });
+    function firstGesture(e) {
+      if (e && e.target && e.target.closest && e.target.closest('[data-sound]')) return;   // the button handles itself
+      ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { window.removeEventListener(ev, firstGesture, true); });
+      if (wantOn && audio.paused && !root.classList.contains('modal-open')) play();
+    }
+    ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { window.addEventListener(ev, firstGesture, true); });
+    if (wantOn) { setUI(false); play(); } else setUI(false);   // try straight away; most browsers wait for a gesture
+    new MutationObserver(function () {
+      var modal = root.classList.contains('modal-open');
+      if (modal && !audio.paused) { modalPaused = true; fadeTo(0, 300, function () { audio.pause(); }); }
+      else if (!modal && modalPaused) { modalPaused = false; if (wantOn) play(); }
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && !audio.paused) { audio.pause(); audio.dataset.hiddenPause = '1'; }
+      else if (!document.hidden && audio.dataset.hiddenPause) { delete audio.dataset.hiddenPause; if (wantOn) play(); }
+    });
+    window.addEventListener('pagehide', function () { try { sessionStorage.setItem('ys-sound-t', String(audio.currentTime || 0)); } catch (e) {} });
+  }
+
+  /* ---------- next button: dodge anything clickable underneath (carousel arrows, buttons, links) ---------- */
+  var ntile = document.getElementById('next-tile');
+  if (ntile) {
+    var dodgeRaf = 0;
+    function dodge() {
+      dodgeRaf = 0;
+      var btn = ntile.querySelector('.nt-btn') || ntile;
+      // resting position = where it is now minus the translate currently applied (it may be mid-transition)
+      var m = getComputedStyle(ntile).transform, ty = 0;
+      if (m && m !== 'none') { var mv = m.match(/matrix\(([^)]+)\)/); if (mv) ty = parseFloat(mv[1].split(',')[5]) || 0; }
+      var cur = btn.getBoundingClientRect();
+      var footerLift = parseFloat(ntile.style.getPropertyValue('--lift')) || 0;
+      var r = { left: cur.left, right: cur.right, top: cur.top - ty - footerLift, bottom: cur.bottom - ty - footerLift };
+      var lift = 0;
+      // controls in the section that is on screen (pinned sections underneath don't count)
+      var sec = (YS.sections && YS.currentIndex) ? YS.sections[YS.currentIndex()] : document.body;
+      var ctrls = Array.prototype.filter.call((sec || document.body).querySelectorAll('a, button, input, select, textarea, label, [role="button"], .rp-bar, .compare'), function (c) { return !ntile.contains(c); })
+        .map(function (c) { return c.getBoundingClientRect(); })
+        .filter(function (q) { return q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < innerHeight; });
+      for (var pass = 0; pass < 6; pass++) {
+        var top = r.top - lift - 6, bottom = r.bottom - lift + 6, hitTop = null;
+        for (var q = 0; q < ctrls.length; q++) {
+          var c = ctrls[q];
+          if (c.right > r.left - 6 && c.left < r.right + 6 && c.bottom > top && c.top < bottom) hitTop = hitTop === null ? c.top : Math.min(hitTop, c.top);
+        }
+        if (hitTop === null) break;
+        lift += Math.max(16, (r.bottom - lift) - hitTop + 14);
+      }
+      ntile.classList.toggle('dodged', lift > innerHeight * 0.4);
+      ntile.style.setProperty('--dodge', (lift > innerHeight * 0.4 ? 0 : lift) + 'px');
+    }
+    var scheduleDodge = function () { if (!dodgeRaf) dodgeRaf = requestAnimationFrame(dodge); };
+    window.addEventListener('scroll', scheduleDodge, { passive: true });
+    window.addEventListener('resize', scheduleDodge);
+    document.addEventListener('scroll', scheduleDodge, { passive: true, capture: true });   // carousels scroll sideways too
+    setInterval(scheduleDodge, 1200);
+    scheduleDodge();
+  }
 })();

@@ -176,7 +176,12 @@
         w.appendChild(s);
       });
       w.style.setProperty('--n', n);
+      w.dataset.text = txt;
+      if (w.classList.contains('fx-type')) { var caret = document.createElement('span'); caret.className = 'caret'; w.appendChild(caret); }
+      if (w.classList.contains('fx-rise')) { var scan = document.createElement('i'); scan.className = 'fx-scan'; w.appendChild(scan); }
     });
+    var cutbar = feel.querySelector('.cutbar');
+    words = Array.prototype.filter.call(feel.children, function (el) { return el.tagName === 'SPAN'; });
     // fit wide faces on narrow screens
     function fitFeel() {
       var avail = feel.clientWidth;
@@ -210,7 +215,18 @@
       cur.classList.remove('on'); cur.classList.add('out');
       next.classList.remove('out'); next.classList.add('on');
       feel.classList.remove('cut'); void feel.offsetWidth; feel.classList.add('cut');
-      if (next.classList.contains('fx-scramble')) scramble(next);
+      if (next.classList.contains('fx-scramble')) {
+        scramble(next);
+        var title = feel.closest('.hero-title');
+        if (title && !reduced) { title.classList.remove('shake'); void title.offsetWidth; title.classList.add('shake'); setTimeout(function () { title.classList.remove('shake'); }, 500); }
+      }
+      if (next.classList.contains('fx-type')) {        // typewriter: the caret follows the letters
+        var tl = next.querySelectorAll('.fc');
+        tl.forEach(function (c) { c.classList.remove('typed'); });
+        tl.forEach(function (c, i) { setTimeout(function () { if (next.classList.contains('on')) c.classList.add('typed'); }, 120 + i * 85); });
+        setTimeout(function () { if (cutbar) feel.style.setProperty('--cw', next.offsetWidth + 'px'); }, 140 + tl.length * 85);
+      }
+      if (cutbar) feel.style.setProperty('--cw', next.offsetWidth + 'px');
       setTimeout(function () { cur.classList.remove('out'); }, 800);
       at = (at + 1) % words.length;
       setTimeout(cycle, at === 0 ? 3600 : 2300);
