@@ -145,7 +145,7 @@
           (p.preview_url
             ? '<video muted loop playsinline preload="none"' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' data-src="' + esc(p.preview_url) + '"></video>'
             : (poster ? '<img src="' + esc(poster) + '" alt="">' : posterHTML(p))) +
-          '<span class="reel-play mono"><i aria-hidden="true">▶</i> Play with sound</span>' +
+          '<span class="reel-play"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="rp-txt mono">Play with sound</span></span>' +
           '<span class="reel-rec mono" aria-hidden="true">● Featured</span>' +
           '<span class="reel-tc mono" aria-hidden="true">00:00</span>' +
         '</button>' +

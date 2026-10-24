@@ -2096,3 +2096,85 @@ html.tiled::-webkit-scrollbar { display: none; }
 /* the first Work tile fits the heading and the whole reel */
 html.tiled .reel-stage { width: min(100%, calc((100svh - 330px) * 16 / 9)); margin-top: 12px; }
 @media (max-width: 720px) { html.tiled .reel-stage { width: 100%; } }
+
+/* =====================================================================
+   ROUND 5 — one-screen Process, focused Raw to final, logo play button
+   ===================================================================== */
+/* Process fits one screen: titles on the left, the screen plays each step by itself */
+.process.one { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(84px, 10vh, 110px); padding-bottom: clamp(24px, 4vh, 48px); }
+.process.one .proc-head { grid-template-columns: 1fr; }
+.process.one .proc-head .lead { display: none; }
+.process.one .sec-title { font-size: clamp(2.6rem, 6vw, 5rem); }
+.process.one .journey { margin-top: clamp(16px, 3vh, 36px); grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); align-items: center; }
+.process.one .steps { gap: 2px; padding-left: 34px; }
+.process.one .steps::after { transition: height 0.6s var(--ease); }
+.process.one .journey .step, .process.one .journey .step:first-child { min-height: 0; padding: 7px 0; gap: 4px; opacity: 0.4; transform: none; cursor: pointer; align-content: start; }
+.process.one .journey .step::before, .process.one .journey .step:first-child::before { top: 13px; }
+.process.one .journey .step.lit { opacity: 0.7; }
+.process.one .journey .step.on { opacity: 1; }
+.process.one .step:hover { opacity: 0.85; }
+.process.one .step h3 { font-size: clamp(1.05rem, 1.7vw, 1.45rem); transition: color 0.3s; }
+.process.one .step.on h3 { color: var(--accent); }
+.process.one .step .num { font-size: 10px; }
+.process.one .step p, .process.one .step .step-note, .process.one .step .chips { display: none; }
+.process.one .step.on p { display: block; font-size: 0.92rem; line-height: 1.5; animation: fade-up 0.5s var(--ease) both; }
+.process.one .stage { position: relative; top: auto; height: min(58vh, 500px); }
+.process.one .stage-prog i { transition: width 0.6s var(--ease); }
+.process.one .proc-cta { margin-top: clamp(14px, 3vh, 28px); padding: 14px 20px; gap: 14px; }
+.process.one .proc-cta h3 { font-size: clamp(1.2rem, 2vw, 1.6rem); margin: 0; }
+.process.one .proc-cta p { display: none; }
+@media (max-width: 900px) {
+  .process.one .journey { grid-template-columns: 1fr; }
+  .process.one .stage { order: -1; position: relative; top: auto; height: 300px; }
+  .process.one .steps { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
+  .process.one .steps::before, .process.one .steps::after, .process.one .journey .step::before { display: none; }
+  .process.one .journey .step { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; }
+  .process.one .journey .step.on { border-color: var(--accent); }
+  .process.one .step .num { display: none; }
+  .process.one .step h3 { font-size: 0.85rem; }
+  .process.one .step.on p { display: none; }
+  .process.one .proc-cta .proc-actions .watch { display: none; }
+}
+
+/* Work: the Yunsan cat is the play button (its face already has the play cut-out) */
+.reel-media .reel-play { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 12px; padding: 0; background: none; color: #fff; }
+.reel-media:hover .reel-play { transform: translate(-50%, -50%); padding: 0; }
+.rp-logo { position: relative; display: grid; place-items: center; width: clamp(84px, 9vw, 118px); aspect-ratio: 1; border-radius: 50%; background: var(--tone, var(--accent)); color: #0c0a09; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); transition: transform 0.5s var(--spring); }
+.rp-logo svg { width: 64%; height: 64%; margin-top: -6%; transition: transform 0.5s var(--spring); }
+.rp-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--tone, var(--accent)); animation: rp-ring 2.4s ease-out infinite; }
+.rp-ring + .rp-ring { animation-delay: 1.2s; }
+@keyframes rp-ring { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.7); opacity: 0; } }
+.reel-media:hover .rp-logo { transform: scale(1.1); }
+.reel-media:hover .rp-logo svg { transform: rotate(-8deg) scale(1.06); }
+.rp-txt { padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@media (max-width: 720px) { .rp-logo { width: 72px; } .rp-txt { font-size: 0.62rem; } }
+@media (prefers-reduced-motion: reduce) { .rp-ring { animation: none; opacity: 0; } }
+
+/* Raw to final: one screen, the slider front and centre, and the raw side easier to see */
+html.tiled #playground { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(84px, 10vh, 110px); padding-bottom: clamp(20px, 3vh, 40px); }
+html.tiled #playground .sec-title { font-size: clamp(2.4rem, 5.5vw, 4.6rem); }
+html.tiled #playground .lead { margin-top: 6px; }
+html.tiled #playground .compare-wrap { margin-top: clamp(40px, 7vh, 90px); width: min(100%, calc((100svh - 400px) * 16 / 9)); align-self: center; }
+html.tiled #playground .compare { max-height: none; }
+html.tiled #playground .play-bar { margin-top: 14px; width: min(100%, calc((100svh - 400px) * 16 / 9)); align-self: center; }
+html.tiled #playground .play-strip:has(> :only-child) { display: none; }
+@media (max-width: 720px) { html.tiled #playground .compare-wrap, html.tiled #playground .play-bar { width: 100%; } }
+.compare .before > img, .compare .before > video, .compare .before > .yt-wrap, .compare .before > .still-fallback { filter: blur(1.2px) grayscale(0.35) contrast(0.95) brightness(0.95); }
+.compare .before.demo > * { filter: blur(1px) saturate(0.45) contrast(0.85) brightness(1); }
+
+/* section dots: a quiet rail on the right edge instead of a pill in the dock */
+.dock-dots.side-dots { position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 64; margin: 0; padding: 6px 4px; gap: 4px; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; opacity: 0.55; transition: opacity 0.3s; }
+.dock-dots.side-dots:hover, .dock-dots.side-dots:focus-within { opacity: 1; }
+.side-dots .dd { width: 12px; height: 14px; }
+.side-dots .dd i { width: 4px; height: 4px; opacity: 0.5; }
+.side-dots .dd.on i { width: 4px; height: 14px; border-radius: 2px; }
+.side-dots .dd-l { right: calc(100% + 8px); }
+.modal-open .side-dots, .menu-open .side-dots, .loading .side-dots { opacity: 0; visibility: hidden; }
+@media (max-width: 720px) { .dock-dots.side-dots { display: none; } }
+
+/* keep the dock off the Process call-to-action, and the Raw to final slider fully on screen */
+@media (min-width: 901px) { html.tiled .process.one .proc-cta { margin-right: 190px; } }
+html.tiled #playground .lead { font-size: 1rem; }
+html.tiled #playground .compare-wrap { margin-top: clamp(70px, 10vh, 100px); width: min(100%, calc((100svh - 520px) * 16 / 9)); }
+html.tiled #playground .play-bar { width: min(100%, calc((100svh - 520px) * 16 / 9)); }
+html.tiled #playground .play-bar h3 { font-size: clamp(1.2rem, 2vw, 1.6rem); }

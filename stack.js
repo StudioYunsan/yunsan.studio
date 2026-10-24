@@ -106,17 +106,18 @@
       if (end > tops[i] + 24) {
         // inside a tall section, stop at its natural blocks (a Work row, a Process step, the form)
         var pts = [];
-        Array.prototype.forEach.call(s.querySelectorAll('[data-stop], .cat, .step'), function (el) {
+        Array.prototype.forEach.call(s.querySelectorAll('[data-stop], .cat'), function (el) {
           var off = 0;    // layout offset (not affected by the cover scale)
           for (var n_ = el; n_ && n_ !== s; n_ = n_.offsetParent) off += n_.offsetTop;
-          var y = tops[i] + off - (el.classList.contains('step') ? vh * 0.3 : 84);
+          var y = tops[i] + off - 84;
           if (y > tops[i] + vh * 0.25 && y < end - vh * 0.15) pts.push(Math.round(y));
         });
-        pts.push(end);
         pts.sort(function (a, b) { return a - b; });
+        pts = pts.filter(function (y) { return end - y > vh * 0.3; });
+        pts.push(end);                                    // the section's last screen is always a stop
         var prev = tops[i];
-        pts.forEach(function (y) {
-          if (y - prev < vh * 0.55) return;
+        pts.forEach(function (y, k) {
+          if (y - prev < vh * 0.55 && k < pts.length - 1) return;
           var n = Math.ceil((y - prev) / (vh * 0.9));      // never jump more than about a screen
           for (var k = 1; k <= n; k++) { stops.push(Math.round(prev + (y - prev) * k / n)); stopSec.push(i); }
           prev = y;
@@ -182,7 +183,7 @@
     for (var el = t; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
       if (el.scrollHeight > el.clientHeight + 2) {
         var oy = getComputedStyle(el).overflowY;
-        if ((oy === 'auto' || oy === 'scroll') || el.tagName === 'TEXTAREA') {
+        if (((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 24) || el.tagName === 'TEXTAREA') {
           if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
         }
       }
@@ -191,23 +192,27 @@
   }
   var settleAt = 0;
   if (tiled) {
-    var lastWheel = 0, lastMag = 0, wheelAcc = 0, used = false;
+    // One gesture = one move. A trackpad keeps firing smaller and smaller "momentum" events for a
+    // second or more after the fingers lift, so after a move the page stays locked until the wheel
+    // goes quiet, or until a clearly new push (events getting stronger again) after the glide.
+    var lastWheel = 0, hist = [], wheelAcc = 0, locked = false;
     window.addEventListener('wheel', function (e) {
       if (e.ctrlKey || blocked(e.target)) return;
-      var dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      var dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * vh : e.deltaY;
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;          // sideways: carousels
       if (scrollableInside(e.target, dy)) return;
       e.preventDefault();
       var now = performance.now(), mag = Math.abs(dy);
-      // one gesture = one move: trackpad momentum keeps firing smaller events, so a new move
-      // needs a pause or a fresh, harder push
-      var fresh = now - lastWheel > 180 || mag > lastMag * 1.8 + 6;
-      lastWheel = now; lastMag = mag;
-      if (fresh) { used = false; wheelAcc = 0; }
-      if (gliding || used) return;
+      var quiet = now - lastWheel > 220;
+      lastWheel = now;
+      var prevAvg = hist.length ? hist.reduce(function (a, b) { return a + b; }, 0) / hist.length : 0;
+      hist.push(mag); if (hist.length > 5) hist.shift();
+      if (quiet) { locked = false; wheelAcc = 0; }
+      else if (locked && !gliding && now - settleAt > 350 && hist.length >= 3 && mag > prevAvg * 1.6 + 8) { locked = false; wheelAcc = 0; }
+      if (gliding || locked) return;
       wheelAcc += dy;
       if (Math.abs(wheelAcc) < 14) return;
-      used = true;
+      locked = true;
       tileTo(tileAt + (wheelAcc > 0 ? 1 : -1));
       wheelAcc = 0;
     }, { passive: false });
@@ -272,6 +277,7 @@
   /* ---------- per-frame: cover, tone, scroll-driven bits ---------- */
   var lastCover = [];
   var steps = document.getElementById('steps');
+  var oneProc = steps ? steps.closest('.process.one') : null;   // the one-screen Process plays itself
   var stepItems = steps ? steps.querySelectorAll('.step') : [];
   var scrub = document.querySelector('[data-scrub]');
   var scrubWords = [];
@@ -316,7 +322,7 @@
       if (r.top <= vh * 0.5 && r.bottom >= vh * 0.5) { tone = cats[c].getAttribute('data-tone'); break; }
     }
     if (tone && root.getAttribute('data-tone') !== tone) root.setAttribute('data-tone', tone);
-    if (steps) {      // the rail fills to the line at 65% of the screen; each step lights as it reaches it
+    if (steps && !oneProc) {      // the rail fills to the line at 65% of the screen; each step lights as it reaches it
       var sHost = steps.closest('main > section'), si = secs.indexOf(sHost);
       var sTop = (si > -1 ? tops[si] : 0) + steps.offsetTop, sH = steps.offsetHeight || 1;
       var line = scrollY + vh * 0.65 - sTop;
@@ -350,6 +356,32 @@
     for (var j = 0; j < scenes.length; j++) scenes[j].classList.toggle('on', j === i);
     var st = stepItems[i];
     if (st) { sbStep.textContent = st.querySelector('h3').textContent; sbDay.textContent = st.getAttribute('data-day') || ''; }
+  }
+
+
+  /* the one-screen Process: the screen plays each step in turn while Process is on screen;
+     clicking a step jumps to it */
+  if (oneProc && stepItems.length) {
+    var pAt = 0, pTimer = 0, HOLD = [5200, 4400, 4000, 3400, 4400, 4200];
+    var showStep = function (i) {
+      pAt = i;
+      for (var k = 0; k < stepItems.length; k++) { stepItems[k].classList.toggle('lit', k <= i); stepItems[k].classList.toggle('on', k === i); }
+      steps.style.setProperty('--p', ((i + 1) / stepItems.length).toFixed(3));
+      setScene(i, (i + 1) / stepItems.length);
+    };
+    var here = function () { return secs[currentIndex()] === oneProc && !document.hidden; };
+    var loop = function () {
+      clearTimeout(pTimer);
+      pTimer = setTimeout(function () { if (here()) showStep((pAt + 1) % stepItems.length); loop(); }, reduced ? 6000 : HOLD[pAt] || 4200);
+    };
+    Array.prototype.forEach.call(stepItems, function (it, k) {
+      it.tabIndex = 0;
+      it.setAttribute('role', 'button');
+      it.addEventListener('click', function () { showStep(k); loop(); });
+      it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showStep(k); loop(); } });
+    });
+    document.addEventListener('ys:tile', function (e) { if (e.detail && e.detail.changed && e.detail.id === oneProc.id) { showStep(0); loop(); } });
+    showStep(0); loop();
   }
 
   YS.watchTone = function () {};

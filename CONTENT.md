@@ -53,3 +53,7 @@ Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front vie
 * **Tempo and tone per section:** edit `SCORE` at the top of `sound.js`. `rate` is speed (it also bends the pitch), `cutoff` is brightness in Hz, and `level` is loudness. Contact is slowed and softened on purpose.
 * **Effects:** the logo sting, landing hit, tile whoosh, tick and chime are synthesised in the browser. To use real files, put them in `assets/audio/` and fill in `FILES` in `sound.js` (for example `sting: './assets/audio/sting.mp3'`).
 * Other scripts can fire an effect with `document.dispatchEvent(new CustomEvent('ys:sfx', { detail: 'chime' }))`. Every tile move also fires `ys:tile` with `{ id, index, dir, changed }`.
+
+## Floating logos
+
+`flow.js` floats small Yunsan cats across the home page. To use your own versions, save them as transparent SVG or PNG files in `assets/logos/` and list them in `LOGO_FILES` at the top of `flow.js`, for example `'./assets/logos/cat-01.svg'`. Each cat on screen picks one of them in turn. If the list is empty, the built-in cat is drawn in the section's colours.
