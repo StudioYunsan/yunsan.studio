@@ -44,14 +44,11 @@
     var host = document.getElementById('work-cats');
     host.innerHTML = '';
 
-    // Featured reel: the first real (non-sample) project with a playable video
-    var feat = projects.filter(function (p) { return !p.is_sample && (p.video_url || p.youtube_id); })[0];
+    // everything below reads the shared store: real work only, and the featured reel is its first playable project
+    var W = YS.work.load(projects), feat = W.feat, real = W.real;
     var featBox = document.getElementById('reel');
     if (featBox) featBox.hidden = !feat;
     if (feat && featBox) renderFeatured(featBox, feat);
-
-    // only real client work is shown; sample rows stay in the database but never reach the page
-    var real = projects.filter(function (p) { return !p.is_sample; });
     flat = real.slice();
     if (feat && flat.indexOf(feat) < 0) flat.unshift(feat);
     renderChannels(host, real, feat);
@@ -115,9 +112,9 @@
       if (featBox) featBox.hidden = !onFeat;
       tv.hidden = onFeat;
       if (onFeat && opts.user) { featBox.classList.remove('flick'); void featBox.offsetWidth; featBox.classList.add('flick'); }
-      if (onFeat) return;
+      if (onFeat) { YS.work.select(feat, 'work'); return; }
       if (items.length) {
-        showItem(items[0]);
+        showItem(opts.item && items.indexOf(opts.item) > -1 ? opts.item : items[0]);
         flag.textContent = '● Client work';
         flag.className = 'ch-flag mono live';
         box.querySelector('.ch-desc').textContent = cat.desc;
@@ -145,6 +142,7 @@
           : (t ? '<img class="ch-vid" src="' + esc(t) + '" alt="">' : posterHTML(p));
         var v = stage.querySelector('video');
         stop = v ? playWhileVisible(v) : null;
+        YS.work.select(p, 'work');
         box.querySelector('.ch-sub').textContent = [cleanTitle(p), metaLine(p).replace(/&amp;/g, '&')].filter(Boolean).join(' · ');
         acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' + brief;
         var open = function () { var i = flat.indexOf(p); openLightbox(i < 0 ? p : i, i < 0 ? { single: true } : undefined); };
@@ -174,6 +172,11 @@
       })();
     }
 
+    // follow the Playground: when it moves to a project, tune to that project's channel
+    YS.work.on(function (p, from) {
+      if (from === 'work' || !p.category) return;
+      pick(p.category, { item: p });
+    });
     btns.forEach(function (b, i) {
       b.addEventListener('click', function () { if (on !== b.getAttribute('data-cat')) pick(b.getAttribute('data-cat'), { user: true }); });
       b.addEventListener('keydown', function (e) {
@@ -536,7 +539,7 @@
 
     // A pair is either two self-hosted clips (before_url/after_url, played in sync)
     // or a YouTube pair (raw_youtube_id + the project's youtube_id): stills to compare, both cuts one click away.
-    var pairs = projects.filter(function (p) { return (p.before_url && p.after_url) || ((p.raw_url || p.raw_youtube_id) && (p.youtube_id || p.video_url)); }).map(function (p) {
+    var pairs = YS.work.real.filter(function (p) { return (p.before_url && p.after_url) || ((p.raw_url || p.raw_youtube_id) && (p.youtube_id || p.video_url)); }).map(function (p) {
       var cat = catById[p.category] || {};
       return {
         p: p, label: p.title, cat: cat.label || '',
@@ -824,6 +827,7 @@
       }
       if (p && (p.youtube_id || p.video_url)) actions.appendChild(watchBtn('Watch final', p.runtime, p));
       count.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(pairs.length).padStart(2, '0');
+      if (p) YS.work.select(p, 'playground');
       Array.prototype.forEach.call(tabs.children, function (t, j) {
         t.setAttribute('aria-current', String(cur === j));
         if (cur === j && scrollStrip) tabs.scrollTo({ left: t.offsetLeft - tabs.clientWidth / 2 + t.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
@@ -846,7 +850,14 @@
     tabs.hidden = !real;
     nav.hidden = !real;
     nav.addEventListener('click', function (e) { var s = e.target.closest('[data-pstep]'); if (s) show(cur + Number(s.getAttribute('data-pstep')), true); });
-    show(0);
+    // follow Work: a project picked there comes up here too, when it has a raw-to-final pair
+    YS.work.on(function (p, from) {
+      if (from === 'playground') return;
+      for (var k = 0; k < pairs.length; k++) if (pairs[k].p === p) { if (k !== cur) show(k, true); return; }
+    });
+    var start = 0;
+    pairs.forEach(function (pr, k) { if (pr.p && pr.p === YS.work.current) start = k; });
+    show(start);
 
     // slider: drag anywhere on the frame; the hidden range keeps keyboard access
     var wrap = box.parentNode;
