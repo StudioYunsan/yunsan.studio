@@ -1,7 +1,7 @@
 /* Yunsan Studio — people: profile previews for Yuna and Insaan.
    Clicking a face ([data-profile="Name"]) opens a preview like the video popup: portrait, one line,
-   and the ways to reach them up front (their own socials, then the studio's), with the longer story
-   folded away underneath. Data comes from Supabase team_members (links JSON). */
+   three work slots, a "worked with" row and the socials. Data comes from Supabase team_members
+   (links JSON); line/work/ties fall back to data.js until those columns exist. */
 (function () {
   'use strict';
   var YS = window.YS;
@@ -28,38 +28,104 @@
       return { k: k, label: LABELS[k] || k, sub: k === 'email' ? handle : (at ? '@' + at.replace(/^@/, '') : handle), act: k === 'email' ? 'Write' : 'Follow', href: href };
     }).filter(Boolean);
   }
+  /* brand marks for the colourful social cards; any .soc or footer .socials link gets one */
+  var ICONS = {
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2"/>',
+    youtube: '<rect x="2" y="5" width="20" height="14" rx="4.5"/><path d="M10 9.2v5.6l5-2.8z" fill="#ff2a1f"/>',
+    x: '<path d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9z"/>',
+    linkedin: '<path d="M5 3.3a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM3.1 9.2h3.8V21H3.1zM9.3 9.2h3.6v1.6h.1c.5-.9 1.7-1.9 3.6-1.9 3.8 0 4.5 2.5 4.5 5.8V21h-3.8v-5.6c0-1.3 0-3-1.9-3s-2.2 1.5-2.2 3V21H9.3z"/>',
+    email: '<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/>'
+  };
+  var ALIAS = { ig: 'instagram', yt: 'youtube', twitter: 'x', li: 'linkedin', mail: 'email' };
+  function icon(k) {
+    k = ALIAS[k] || k;
+    return ICONS[k] ? '<svg class="soc-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + ICONS[k] + '</svg>' : '';
+  }
+  YS.socIcon = icon;
+  function kindOf(a) {
+    var c = (a.className || '') + ' ' + (a.getAttribute('href') || '');
+    if (/\big\b|instagram|ig\.me/.test(c)) return 'instagram';
+    if (/\byt\b|youtube/.test(c)) return 'youtube';
+    if (/\bli\b|linkedin/.test(c)) return 'linkedin';
+    if (/\bx\b|x\.com|twitter/.test(c)) return 'x';
+    if (/email|mailto:/.test(c)) return 'email';
+    return '';
+  }
+  function decorate(root) {
+    (root || document).querySelectorAll('.soc:not([data-i]), .socials a:not([data-i])').forEach(function (a) {
+      var k = kindOf(a);
+      a.setAttribute('data-i', k);
+      if (!k) return;
+      a.classList.add('k-' + k);
+      a.insertAdjacentHTML('afterbegin', icon(k));
+    });
+  }
+  YS.decorateSocials = decorate;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { decorate(); });
+  else decorate();
+
   function linkHTML(l) {
     var ext = /^https?:/.test(l.href);
-    return '<a class="soc ' + esc(l.k) + '" href="' + esc(l.href) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + (l.hello ? ' data-hello' : '') + '>' +
-      '<b>' + esc(l.label) + '</b><small class="mono">' + esc(l.sub) + ' · ' + esc(l.act) + '</small><span aria-hidden="true">↗</span></a>';
+    return '<a class="soc k-' + esc(ALIAS[l.k] || l.k) + '" data-i="' + esc(l.k) + '" href="' + esc(l.href) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + (l.hello ? ' data-hello' : '') + ' title="' + esc(l.label + ' · ' + l.sub) + '">' +
+      icon(l.k) + '<b>' + esc(l.label) + '</b><small class="mono">' + esc(l.sub) + '</small><span aria-hidden="true">↗</span></a>';
   }
-  function firstSentence(t) { var m = String(t || '').match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : String(t || ''); }
+  /* one short line: the row's own `line`, or the bio cut down to its first clause */
+  function shortLine(m) {
+    if (m.line) return m.line;
+    var t = String(m.bio || '').split(/[.!?;]/)[0];
+    return t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, '') + '…' : t;
+  }
+  /* work and "worked with" are slots: real entries when the row has them, open slots until then */
+  function workHTML(m) {
+    var w = (m.work || []).slice(0, 3);
+    while (w.length < 3) w.push(null);
+    return w.map(function (x, i) {
+      if (!x) return '<span class="pf-slot" style="--i:' + i + '"><i aria-hidden="true"></i><small class="mono">Cut ' + (i + 1) + ' · soon</small></span>';
+      var img = x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '<i aria-hidden="true"></i>';
+      return x.url && /^https?:/.test(x.url)
+        ? '<a class="pf-slot on" style="--i:' + i + '" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + img + '<small class="mono">' + esc(x.title || 'Watch') + '</small></a>'
+        : '<span class="pf-slot on" style="--i:' + i + '">' + img + '<small class="mono">' + esc(x.title || '') + '</small></span>';
+    }).join('');
+  }
+  function tiesHTML(m) {
+    var t = (m.ties || []).slice(0, 4);
+    if (!t.length) t = [null, null, null];
+    return t.map(function (x, i) {
+      return x ? '<span class="pf-tie on" style="--i:' + i + '">' + esc(x) + '</span>' : '<span class="pf-tie" style="--i:' + i + '" aria-hidden="true"></span>';
+    }).join('');
+  }
 
-  /* the popup card */
+  /* the popup card: portrait, name, one line, work, ties, tools, socials. No essays. */
   YS.profileHTML = function (m) {
     var mine = personal(m);
+    var tools = (m.skills || []).slice(0, 6);
     return '<div class="pf">' +
       '<button type="button" class="pf-photo" tabindex="-1">' +
         (m.photo_url ? '<img src="' + esc(m.photo_url) + '" alt="Portrait of ' + esc(m.name) + '">' : '<span class="monogram" aria-hidden="true">' + esc((m.name || '?').charAt(0)) + '</span>') +
-        '<i class="pf-ring" aria-hidden="true"></i><span class="pf-live mono"><i></i>Active on socials</span>' +
+        '<i class="pf-ring" aria-hidden="true"></i><span class="pf-live mono"><i></i>Online</span>' +
       '</button>' +
       '<div class="pf-body">' +
         '<p class="label mono">' + esc(m.role || 'Co-founder') + '</p>' +
         '<h3 id="pf-title">' + esc(m.name) + '</h3>' +
-        (m.bio ? '<p class="pf-line">' + esc(firstSentence(m.bio)) + '</p>' : '') +
-        (mine.length ? '<p class="mono pf-k">Find ' + esc(m.name) + '</p><div class="sb-grid mine">' + mine.map(linkHTML).join('') + '</div>' : '') +
-        '<p class="mono pf-k">Message the studio</p><div class="sb-grid">' + STUDIO.map(linkHTML).join('') + '</div>' +
-        ('<details class="pf-story"><summary class="mono">The longer story</summary>' +
-            (m.bio ? '<p>' + esc(m.bio) + '</p>' : '') +
-            (m.highlights && m.highlights.length ? '<ul class="highlights">' + m.highlights.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '') +
-            (m.skills && m.skills.length ? '<div class="tags mono">' + m.skills.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
-          '</details>') +
+        '<p class="pf-line">' + esc(shortLine(m)) + '</p>' +
+        '<p class="mono pf-k">Work</p><div class="pf-work">' + workHTML(m) + '</div>' +
+        '<p class="mono pf-k">Worked with</p><div class="pf-ties">' + tiesHTML(m) + '</div>' +
+        (tools.length ? '<div class="pf-tools mono">' + tools.map(function (s, i) { return '<span style="--i:' + i + '">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
+        '<div class="pf-soc">' + mine.concat(STUDIO).map(linkHTML).join('') + '</div>' +
       '</div>' +
     '</div>';
   };
 
   var team = null;
-  var teamP = YS.getTeam().then(function (res) { team = res.rows || []; return team; });
+  var teamP = YS.getTeam().then(function (res) {
+    /* live rows may not carry the short fields yet, so borrow them from the built-in copy by name */
+    var base = YS.fallbackTeam || [];
+    team = (res.rows || []).map(function (r) {
+      var f = base.filter(function (b) { return String(b.name).toLowerCase() === String(r.name).toLowerCase(); })[0] || {};
+      return Object.assign({}, r, { line: r.line || f.line, work: r.work || f.work, ties: r.ties || f.ties });
+    });
+    return team;
+  });
   YS.teamReady = teamP;
 
   var dlg = null;

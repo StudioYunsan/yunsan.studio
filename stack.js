@@ -362,9 +362,24 @@
   /* the one-screen Process: the screen plays each step in turn while Process is on screen;
      clicking a step jumps to it */
   if (oneProc && stepItems.length) {
-    var pAt = 0, pTimer = 0, HOLD = [5200, 4400, 4000, 3400, 4400, 4200];
+    var pAt = 0, pTimer = 0, HOLD = [3300, 2900, 2600, 2200, 3000, 2800];
+    var burst = function () {      // a little shower of sparks and cats when the screen changes scene
+      if (reduced || !stage || root.classList.contains('lite')) return;
+      var b = document.createElement('div');
+      b.className = 'spark-burst';
+      for (var q = 0; q < 14; q++) {
+        var sp = document.createElement('i'), a = Math.random() * 6.283, d = 60 + Math.random() * 140;
+        sp.style.cssText = '--x:' + (Math.cos(a) * d).toFixed(0) + 'px;--y:' + (Math.sin(a) * d).toFixed(0) + 'px;--r:' + (Math.random() * 360).toFixed(0) + 'deg;--d:' + (Math.random() * 0.15).toFixed(2) + 's';
+        if (q % 4 === 0) { sp.className = 'cat'; sp.innerHTML = '<svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg>'; }
+        b.appendChild(sp);
+      }
+      stage.appendChild(b);
+      setTimeout(function () { b.remove(); }, 1100);
+    };
     var showStep = function (i) {
+      if (i !== pAt) burst();
       pAt = i;
+      steps.style.setProperty('--hold', ((reduced ? 6000 : HOLD[i] || 3000) / 1000) + 's');
       for (var k = 0; k < stepItems.length; k++) { stepItems[k].classList.toggle('lit', k <= i); stepItems[k].classList.toggle('on', k === i); }
       steps.style.setProperty('--p', ((i + 1) / stepItems.length).toFixed(3));
       setScene(i, (i + 1) / stepItems.length);
@@ -372,7 +387,7 @@
     var here = function () { return secs[currentIndex()] === oneProc && !document.hidden; };
     var loop = function () {
       clearTimeout(pTimer);
-      pTimer = setTimeout(function () { if (here()) showStep((pAt + 1) % stepItems.length); loop(); }, reduced ? 6000 : HOLD[pAt] || 4200);
+      pTimer = setTimeout(function () { if (here()) showStep((pAt + 1) % stepItems.length); loop(); }, reduced ? 6000 : HOLD[pAt] || 3000);
     };
     Array.prototype.forEach.call(stepItems, function (it, k) {
       it.tabIndex = 0;

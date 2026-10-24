@@ -32,11 +32,25 @@ On the same row, fill `before_url` and `after_url` with two images or two `.mp4`
 Optional `before_label` / `after_label` change the corner labels (default *Raw* / *Final*).
 Upload files to **Storage → `media`** (public bucket) and paste their public URLs.
 
-## Founders page
+## Bios (the Yuna and Insaan pop-ups in Studio)
 
-Table **`team_members`**: `name`, `role`, `bio`, `photo_url`, `skills` (list) and `links` (JSON, e.g.
-`{"instagram": "https://instagram.com/…", "youtube": "https://youtube.com/@…", "email": "you@…"}`).
-Set `is_sample` to false once the bio is real (removes the "Profile coming soon" note).
+The pop-ups are deliberately short: role, name, one line, three **Work** slots, a **Worked with** row,
+tools and social icons. Empty slots shimmer and read "soon" until you fill them.
+
+Fill them in `data.js` (`FALLBACK_TEAM`), or in Supabase table **`team_members`** if you add the columns:
+
+- `line`: one short sentence (under ~70 characters).
+- `work`: up to three `{ "title": "…", "url": "https://youtu.be/…", "thumb": "./assets/…" }`.
+- `ties`: up to four client or collaborator names, e.g. `["Channel A", "Brand B"]`.
+- Also `name`, `role`, `photo_url`, `skills` (list) and `links` (JSON, e.g.
+  `{"instagram": "https://instagram.com/…", "youtube": "https://youtube.com/@…", "email": "you@…"}`).
+
+A live row without `line`, `work` or `ties` borrows them from `data.js` by name. The long `bio` is no longer shown.
+
+## Socials
+
+Instagram, YouTube, X and LinkedIn cards get their brand colour and icon automatically from the link
+(`people.js`, `decorate`). Any new `<a class="soc">` or link inside `.socials` is picked up the same way.
 
 ## Project briefs from the contact form
 
@@ -58,9 +72,9 @@ Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front vie
 * **Licences:** only ship music and effects your plan allows on a business website (for Epidemic Sound that means Pro, Business or Enterprise, not Creator).
 * Other scripts can fire an effect with `document.dispatchEvent(new CustomEvent('ys:sfx', { detail: 'chime' }))`. Every tile move also fires `ys:tile` with `{ id, index, dir, changed }`.
 
-## Nudges (sound and Corporate view)
+## Entry screen (sound and look)
 
-`nudge.js` shows two small cards above the dock, each at most once per visit. The sound card appears when someone reaches Process with the sound off (or after 16 seconds on the hero). The Corporate card appears on the Studio tile, or early for visitors from LinkedIn or a link ending in `?for=brand` (also `?for=business`, `?for=corporate` or `utm_medium=b2b`). Use that link when you send the site to companies. Closing a card with × hides it for good, and anyone who already turned the sound on or picked a theme never sees the matching card. Edit the wording in `NUDGES` at the top of the file.
+First-time visitors pick **Sound on/off** and **Look: Studio or Corporate** on the loading screen, then press Enter. Both choices are remembered. Links ending in `?for=brand` (also `?for=business`, `?for=corporate`, `utm_medium=b2b`) and visitors from LinkedIn start with Corporate selected, so use that link when you send the site to companies. Anyone who enters quietly sees the sound button glow a few times.
 
 ## Floating logos
 

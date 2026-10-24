@@ -1,6 +1,7 @@
-/* Yunsan Studio — flow: little Yunsan cats floating across the whole site.
-   One fixed canvas over the page (it never catches clicks). The cats drift up, sway and spin
-   slowly, get swept along when the page moves to a new tile, and bob a little with the music.
+/* Yunsan Studio — flow: ribbons and little Yunsan cats floating across the whole site.
+   One fixed canvas over the page (it never catches clicks). Ribbons ripple like a waveform and
+   swell with the beat of the music. The cats drift up, sway and spin slowly, get swept along when
+   the page moves to a new tile, and bob a little with the music.
    They never draw over videos, the Raw to final slider or the Process screen.
    Colours follow the section on screen. Skipped for reduced motion and on slow computers.
 
@@ -45,16 +46,16 @@
   });
 
   /* colours: the section's accent plus its two extra hues */
-  var col = ['#f5a623', '#ff4d8d', '#7c5cff'];
+  var col = ['#f0a53a', '#e8553d', '#f2c35c'];
   function readColours() {
     var sec = (YS.sections && YS.currentIndex) ? YS.sections[YS.currentIndex()] : document.body;
     var cs = getComputedStyle(sec || root), rs = getComputedStyle(root);
     col = [rs.getPropertyValue('--accent').trim() || col[0], cs.getPropertyValue('--hue-1').trim() || col[1], cs.getPropertyValue('--hue-2').trim() || col[2]];
   }
-  var kick = 0;
+  var kick = 0, swell = 0;
   document.addEventListener('ys:tile', function (e) {
     readColours();
-    if (e.detail && e.detail.changed) kick = e.detail.dir || 1;
+    if (e.detail && e.detail.changed) { kick = e.detail.dir || 1; swell = 1; }
   });
   document.addEventListener('ys:theme', readColours);
   setTimeout(readColours, 300);
@@ -63,7 +64,7 @@
   var count = innerWidth < 720 ? 6 : 11;
   for (var i = 0; i < count; i++) {
     cats.push({
-      x: Math.random(), y: Math.random(), s: 16 + Math.random() * 30,
+      x: Math.random(), y: Math.random(), s: 8 + Math.random() * 13,
       r: (Math.random() - 0.5) * 0.8, vr: (Math.random() - 0.5) * 0.35,
       vy: 0.01 + Math.random() * 0.018, sway: Math.random() * 6.28,
       c: i % 3, style: STYLES[i % STYLES.length], img: i, a: 0.22 + Math.random() * 0.2
@@ -109,9 +110,29 @@
     var step = acc / 1000; acc = 0;
     if (document.hidden || root.classList.contains('modal-open') || root.classList.contains('lite')) { g.clearRect(0, 0, W, H); return; }
     t += step;
-    kick *= Math.pow(0.12, step);
+    kick *= Math.pow(0.12, step); swell *= Math.pow(0.25, step);
     var lvl = YS.audioLevel ? YS.audioLevel() : 0;
     g.clearRect(0, 0, W, H);
+
+    /* ribbons: bundles of thin waves, like a waveform drawn in light; they swell on the beat */
+    var amp = H * (0.035 + lvl * 0.07 + swell * 0.05);
+    for (var b = 0; b < 3; b++) {
+      var baseY = H * (0.22 + b * 0.3) + Math.sin(t * 0.13 + b * 2) * H * 0.06 - kick * H * 0.08;
+      g.strokeStyle = col[b];
+      for (var l = 0; l < 6; l++) {
+        g.globalAlpha = 0.06 + (l === 2 ? 0.06 : 0) + lvl * 0.1;
+        g.lineWidth = l === 2 ? 1.6 : 1;
+        g.beginPath();
+        for (var x = -20; x <= W + 20; x += 18) {
+          var u = x / W;
+          var y = baseY + Math.sin(u * 5.2 + t * (0.5 + b * 0.12) + l * 0.32) * amp * (0.6 + l * 0.12) +
+            Math.sin(u * 13 - t * 0.8 + b) * amp * 0.18;
+          if (x === -20) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+    }
+    g.globalAlpha = 1;
     for (var i = 0; i < cats.length; i++) {
       var p = cats[i];
       p.y -= (p.vy + kick * 0.45) * step;

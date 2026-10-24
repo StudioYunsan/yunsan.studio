@@ -271,5 +271,39 @@
     return { start: start, stop: stop, state: S, render: draw };
   }
 
-  window.YunsanCat = { mount: mount, render: render, height: HEIGHT };
+  /* ---------- small live avatars: Yunsan Studio's face in toasts, the tour panel and the form ----------
+     Any <canvas class="cat-av"> gets the 3D cat, gently looking around and toward the cursor. */
+  var avs = [], avRaf = 0, avPtr = null;
+  window.addEventListener('pointermove', function (e) { avPtr = [e.clientX, e.clientY]; }, { passive: true });
+  function avFrame(now) {
+    avRaf = 0;
+    avs = avs.filter(function (a) { return a.c.isConnected; });
+    if (!avs.length || document.hidden) return;
+    avs.forEach(function (a) {
+      var r = a.c.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (a.c.width !== Math.round(r.width * dpr)) { a.c.width = Math.round(r.width * dpr); a.c.height = Math.round(r.height * dpr); }
+      var t = now / 1000 + a.seed, ty = Math.sin(t * 0.7) * 0.35, tp = Math.sin(t * 0.5) * 0.08;
+      if (avPtr) { ty = Math.max(-0.7, Math.min(0.7, (avPtr[0] - (r.left + r.width / 2)) / 500)); tp = Math.max(-0.3, Math.min(0.3, (avPtr[1] - (r.top + r.height / 2)) / 900)); }
+      a.yaw += (ty - a.yaw) * 0.08; a.pitch += (tp - a.pitch) * 0.08;
+      var blink = (t % 4.2) < 0.12 ? 1 : 0;
+      var g = a.g; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+      render(g, { w: r.width, h: r.height, cx: r.width / 2, cy: r.height * 0.56, size: r.height * 0.86, yaw: a.yaw, pitch: a.pitch, roll: 0, blink: blink, dilate: 0 });
+    });
+    avRaf = requestAnimationFrame(avFrame);
+  }
+  function avatars(scope) {
+    Array.prototype.forEach.call((scope || document).querySelectorAll('canvas.cat-av:not([data-live])'), function (c) {
+      var g = c.getContext('2d'); if (!g) return;
+      c.setAttribute('data-live', '');
+      avs.push({ c: c, g: g, yaw: 0, pitch: 0, seed: Math.random() * 10 });
+    });
+    if (avs.length && !avRaf) avRaf = requestAnimationFrame(avFrame);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && avs.length && !avRaf) avRaf = requestAnimationFrame(avFrame); });
+  if ('MutationObserver' in window) new MutationObserver(function () { if (document.querySelector('canvas.cat-av:not([data-live])')) avatars(); }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', function () { avatars(); });
+
+  window.YunsanCat = { mount: mount, render: render, height: HEIGHT, avatars: avatars };
 })();
