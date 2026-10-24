@@ -330,6 +330,24 @@
     });
   }
 
+  /* ---------- the panda: the second mascot, swapped in from the viewport's Cat / Panda switch ---------- */
+  var pandaCv = document.getElementById('panda'), mascots = document.querySelector('.mascots');
+  if (pandaCv && mascots) {   // panda3d.js loads after this file, so it is looked up on the first click
+    var panda = null, hudFile = document.getElementById('hud-file'), cap = canvas && canvas.closest('figure').querySelector('figcaption');
+    mascots.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mascot]'); if (!b || !window.YunsanPanda) return;
+      var isPanda = b.getAttribute('data-mascot') === 'panda';
+      Array.prototype.forEach.call(mascots.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      pandaCv.hidden = !isPanda;
+      if (canvas) canvas.style.visibility = isPanda ? 'hidden' : '';
+      if (isPanda) { if (!panda) panda = window.YunsanPanda.mount(pandaCv); if (panda) panda.start(); if (YS.cat && YS.cat.stop) YS.cat.stop(); }
+      else { if (panda) panda.stop(); if (YS.cat && YS.cat.start) YS.cat.start(); }
+      if (hudFile) hudFile.textContent = isPanda ? 'yunsan_panda.mesh' : 'yunsan_cat.blend';
+      if (cap) cap.textContent = isPanda ? 'Move your cursor. Tap for a bounce.' : 'Move your cursor. He’s watching.';
+      if (YS.sfx) YS.sfx('tick');
+    });
+  }
+
   /* ---------- copy email ---------- */
   var copyMail = document.getElementById('copy-mail');
   if (copyMail) {
