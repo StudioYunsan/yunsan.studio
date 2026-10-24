@@ -93,7 +93,7 @@
     }).join('');
     host.innerHTML =
       '<div class="ch-modes mono" role="group" aria-label="How to browse">' +
-        '<button type="button" data-mode="screen" aria-pressed="true">Screen</button><button type="button" data-mode="wall" aria-pressed="false">Wall</button><button type="button" data-mode="surf" aria-pressed="false">Surf</button>' +
+        '<button type="button" data-mode="screen" aria-pressed="true">Screen</button><button type="button" data-mode="wall" aria-pressed="false">Wall</button><button type="button" data-mode="surf" aria-pressed="false">Surf</button><button type="button" data-mode="raw" aria-pressed="false">Raw → Final</button>' +
       '</div>' +
       '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>';
     var tvHost = document.getElementById('ch-tv-host') || host;
@@ -109,6 +109,13 @@
       '<div class="ch-wall" hidden></div>';
 
     var stage = box.querySelector('.ch-stage'), tv = box.querySelector('.ch-tv'), wall = box.querySelector('.ch-wall');
+    var rawEl = document.getElementById('ch-raw');   // Raw to Final lives inside Work as its own view
+    if (rawEl) {
+      rawEl.querySelector('.ch-raw-back').addEventListener('click', function () { setMode('screen'); if (YS.sfx) YS.sfx('tick'); });
+      document.addEventListener('keydown', function (e) {   // Escape also leaves the comparison
+        if (e.key === 'Escape' && mode === 'raw' && !document.documentElement.classList.contains('modal-open')) setMode('screen');
+      });
+    }
     var recipeEl = box.querySelector('.ch-recipe'), playBtn = box.querySelector('.ch-play');
     var btns = Array.prototype.slice.call(box.querySelectorAll('.ch-btn'));
     var stop = null, on = null, visible = false, mode = 'screen', shown = null;
@@ -170,7 +177,7 @@
         playBtn.hidden = true;
         stage.onclick = null;
       }
-      acts.querySelector('.ch-how').addEventListener('click', howWeCut);
+      acts.querySelector('.ch-how:not(.ch-rawbtn)').addEventListener('click', howWeCut);
       function showItem(p) {
         shown = p;
         var src = p.preview_url || (isVideo(p.video_url) ? p.video_url : ''), t = thumbUrl(p);
@@ -181,7 +188,10 @@
         stop = v ? playWhileVisible(v) : null;
         YS.work.select(p, 'work');
         box.querySelector('.ch-desc').innerHTML = '<b>' + esc(cleanTitle(p)) + '</b>' + (p.runtime ? ' <span class="mono">' + esc(p.runtime) + '</span>' : '');
-        acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' + how + brief;
+        var hasRaw = rawEl && ((p.before_url && p.after_url) || p.raw_url || p.raw_youtube_id);
+        acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' +
+          (hasRaw ? '<button class="ch-how ch-rawbtn" type="button">Raw vs final</button>' : '') + how + brief;
+        if (hasRaw) acts.querySelector('.ch-rawbtn').addEventListener('click', function () { setMode('raw'); if (YS.sfx) YS.sfx('tick'); });
         var open = function () { var i = flat.indexOf(p); openLightbox(i < 0 ? p : i, i < 0 ? { single: true } : undefined); };
         acts.querySelector('.ch-watch').addEventListener('click', open);
         playBtn.hidden = false;
@@ -192,7 +202,7 @@
     }
     function playWhileVisible(v) {
       var alive = true;
-      function sync() { if (!alive) return; if (visible && mode !== 'wall' && !document.hidden) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause(); }
+      function sync() { if (!alive) return; if (visible && (mode === 'screen' || mode === 'surf') && !document.hidden) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause(); }
       var t = setInterval(sync, 500); sync();
       return function () { alive = false; clearInterval(t); v.pause(); };
     }
@@ -246,8 +256,9 @@
       mode = m;
       Array.prototype.forEach.call(host.querySelectorAll('[data-mode]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
       box.setAttribute('data-mode', m);
-      tv.hidden = m === 'wall';
+      tv.hidden = m === 'wall' || m === 'raw';
       wall.hidden = m !== 'wall';
+      if (rawEl) { rawEl.hidden = m !== 'raw'; document.dispatchEvent(new CustomEvent('ys:rawview', { detail: m === 'raw' })); }
       if (m === 'wall' && !wall.firstChild) buildWall();
       if (m === 'surf') surfTick(); else { clearTimeout(surfT); box.querySelector('.ch-surf').classList.remove('run'); }
     }
@@ -281,7 +292,10 @@
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; box.classList.toggle('in-view', visible); }, { threshold: 0.35 }).observe(box);
     } else visible = true;
     pick(feat ? feat.category : YS.categories[0].id, feat ? { item: feat } : undefined);
-    setMode('screen');
+    var rawHash = /^#(playground|raw)$/.test(location.hash);   // old Playground links open Work on Raw to Final
+    setMode(rawHash ? 'raw' : 'screen');
+    if (rawHash) { try { history.replaceState(null, '', '#work'); } catch (e) {} setTimeout(function () { if (YS.goto) YS.goto(document.getElementById('work')); }, 400); }
+    YS.workView = setMode;
     if (YS.reveal) { box.setAttribute('data-reveal', ''); YS.reveal(box); }
   }
 
@@ -460,7 +474,7 @@
             '<a class="send" href="#contact" data-goto-contact="' + esc(p.category || '') + '" data-project="' + esc(cleanTitle(p)) + '">Want one like this? <span class="arrow" aria-hidden="true">→</span></a>' +
             '<div class="lb-alt mono">' +
               '<a href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a>' +
-              (p.youtube_id ? '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(p.youtube_id) + '" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>' : '') +
+              (p.youtube_id && !p.raw ? '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(p.youtube_id) + '" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>' : '') +
             '</div>' +
           '</div>' +
         '</aside>' +
@@ -826,6 +840,7 @@
     var visRaf = 0;
     window.addEventListener('scroll', function () { if (!visRaf) visRaf = requestAnimationFrame(function () { visRaf = 0; checkVis(); }); }, { passive: true });
     window.addEventListener('resize', checkVis);
+    document.addEventListener('ys:rawview', function () { setTimeout(checkVis, 0); });
     setTimeout(checkVis, 0);
     document.addEventListener('visibilitychange', function () {
       if (!sync || !sync.started) return;
@@ -847,13 +862,7 @@
       stat.textContent = p && p.raw_runtime && p.runtime ? p.raw_runtime + ' of footage → ' + p.runtime + ' final cut' : '';
       actions.innerHTML = '';
       if (p && p.raw_url) actions.appendChild(watchBtn('Watch raw', p.raw_runtime, { title: p.title, kicker: 'Raw footage', category: p.category, video_url: p.raw_url, runtime: p.raw_runtime, summary: 'The unedited footage, exactly as we received it. Compare it with the final cut.' }));
-      else if (p && p.raw_youtube_id) {
-        var ra = document.createElement('a');
-        ra.className = 'watch'; ra.target = '_blank'; ra.rel = 'noopener noreferrer';
-        ra.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(p.raw_youtube_id);
-        ra.innerHTML = '<i aria-hidden="true">▶</i><span>Watch raw' + '<small class="mono">' + esc(p.raw_runtime ? p.raw_runtime + ' · ' : '') + 'on YouTube ↗</small></span>';
-        actions.appendChild(ra);
-      }
+      else if (p && p.raw_youtube_id) actions.appendChild(watchBtn('Watch raw', p.raw_runtime, { title: p.title, kicker: 'Raw footage', category: p.category, youtube_id: p.raw_youtube_id, runtime: p.raw_runtime, raw: true, summary: 'The unedited footage, exactly as we received it. Compare it with the final cut.' }));
       if (p && (p.youtube_id || p.video_url)) actions.appendChild(watchBtn('Watch final', p.runtime, p));
       count.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(pairs.length).padStart(2, '0');
       if (p) YS.work.select(p, 'playground');
