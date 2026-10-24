@@ -88,3 +88,19 @@ same tab skips it. To see it again at any time, open the site with `?intro` (the
 video popup all read from it, and each tells the others which project it is showing, so picking a
 project in one moves the other to the same project (the Playground only when that project has raw
 footage).
+
+## Work: Screen, Wall and Surf
+
+Every channel shows on the same 16:9 screen with one line under it. **Screen** shows one channel,
+**Wall** shows all of them as equal tiles (plus a "Your video here" tile), and **Surf** flips through
+them every 6.5 seconds until someone touches the screen.
+
+"How we cut it" is on every channel. A project with an `analysis` opens the measured breakdown;
+anything else shows the short recipe in `RECIPE` (portfolio.js), one per channel.
+
+## Raw to final
+
+The raw side plays best from a file: set `raw_url` to an mp4 (put it in `assets/reel/`) and both
+sides play in sync right on the page. With only `raw_youtube_id`, the page tries to play YouTube
+silently beside the final; if the browser or YouTube blocks that, a "Play raw + final" button appears
+and starts both on a tap.
