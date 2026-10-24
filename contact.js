@@ -52,7 +52,7 @@
       footage_links: String(fd.get('footage_links') || '').trim() || null,
       message: message,
       consent: true,
-      source: location.pathname.indexOf('founders') > -1 ? 'team page' : 'website'
+      source: 'website'
     };
 
     btn.disabled = true;

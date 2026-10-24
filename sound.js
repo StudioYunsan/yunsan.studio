@@ -1,0 +1,231 @@
+/* Yunsan Studio — the score.
+   One audio engine for the whole site: the theme music plus short sound effects, all running
+   through Web Audio so they can be shaped together.
+
+     • Entry: choosing "Enter with sound" plays the logo sting, then a soft landing hit, and the
+       theme fades in under it.
+     • Every page tile has its own tempo and tone (SCORE below). Moving between tiles plays a
+       whoosh, briefly pushes the tempo, and sweeps the filter. At the brief form the theme slows
+       right down and goes soft, so the visitor can think.
+     • Popups and videos with their sound on duck the theme; hidden tabs pause it.
+
+   Browsers only allow sound after a click, tap or key press, so nothing plays until then, and
+   the choice (on/off) is remembered. Swap any effect for a real file by filling in FILES. */
+(function () {
+  'use strict';
+  var YS = window.YS = window.YS || {};
+  var root = document.documentElement;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- the score: tweak freely. rate = playback speed (1 = normal, lower also lowers the pitch),
+     cutoff = how bright it sounds in Hz (20000 = fully open), level = loudness of the theme. ---- */
+  var SCORE = {
+    top:        { rate: 1.00, cutoff: 20000, level: 1.00 },
+    work:       { rate: 1.05, cutoff: 20000, level: 0.95 },
+    process:    { rate: 1.00, cutoff: 9000,  level: 0.90 },
+    playground: { rate: 1.08, cutoff: 20000, level: 1.00 },
+    about:      { rate: 0.97, cutoff: 6000,  level: 0.85 },
+    contact:    { rate: 0.86, cutoff: 1500,  level: 0.80 },
+    _default:   { rate: 1.00, cutoff: 20000, level: 1.00 }
+  };
+  /* drop in your own effects (e.g. './assets/audio/sting.mp3'); empty = the built-in synth version */
+  var FILES = { sting: '', land: '', whoosh: '', tick: '', chime: '' };
+  var MUSIC = './assets/audio/theme.mp3';
+  var MUSIC_LEVEL = 0.32, SFX_LEVEL = 0.55;
+
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
+  var want = null;   // null = never asked, true/false = the visitor's choice
+  try { var stored = localStorage.getItem('ys-sound'); if (stored === 'on') want = true; else if (stored === 'off') want = false; } catch (e) {}
+
+  var audio = new Audio(MUSIC);
+  audio.loop = true; audio.preload = 'auto'; audio.crossOrigin = 'anonymous';
+  try { audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false; } catch (e) {}
+  try { var at = parseFloat(sessionStorage.getItem('ys-sound-t')); if (at > 0) audio.currentTime = at; } catch (e) {}
+
+  var ctx = null, master, musicGain, filter, sfxGain, analyser, levels = null, buffers = {};
+  function build() {
+    if (ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.9;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 3;
+      analyser = ctx.createAnalyser(); analyser.fftSize = 256; levels = new Uint8Array(analyser.frequencyBinCount);
+      master.connect(comp); comp.connect(analyser); analyser.connect(ctx.destination);
+      filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 20000; filter.Q.value = 0.7;
+      musicGain = ctx.createGain(); musicGain.gain.value = 0;
+      ctx.createMediaElementSource(audio).connect(filter); filter.connect(musicGain); musicGain.connect(master);
+      sfxGain = ctx.createGain(); sfxGain.gain.value = SFX_LEVEL; sfxGain.connect(master);
+      Object.keys(FILES).forEach(function (k) {
+        if (!FILES[k]) return;
+        fetch(FILES[k]).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return ctx.decodeAudioData(b); })
+          .then(function (buf) { buffers[k] = buf; }).catch(function () {});
+      });
+    } catch (e) { ctx = null; return false; }
+    return true;
+  }
+
+  /* ---------- state ---------- */
+  var playing = false, ducks = {}, scene = SCORE._default, rate = 1, push = 0;
+  function ducked() { return Object.keys(ducks).some(function (k) { return ducks[k]; }); }
+  function setUI() {
+    btns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(playing));
+      b.setAttribute('aria-label', playing ? 'Turn the sound off' : 'Turn the sound on');
+      b.classList.toggle('pending', !playing && want === true);
+      b.classList.toggle('ducked', playing && ducked());
+      var l = b.querySelector('.snd-label'); if (l) l.textContent = playing ? 'Sound on' : 'Sound off';
+    });
+    root.classList.toggle('sound-on', playing);
+  }
+  function ramp(param, v, secs) {
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    param.cancelScheduledValues(t);
+    param.setValueAtTime(param.value, t);
+    param.linearRampToValueAtTime(v, t + secs);
+  }
+  function musicTarget() { return playing && !ducked() ? MUSIC_LEVEL * scene.level : 0; }
+  function applyMix(secs) {
+    if (!ctx) return;
+    ramp(musicGain.gain, musicTarget(), secs == null ? 0.8 : secs);
+    filter.frequency.cancelScheduledValues(ctx.currentTime);
+    filter.frequency.setTargetAtTime(scene.cutoff, ctx.currentTime, 0.35);
+  }
+  function start(withSting) {
+    if (!build()) audio.volume = MUSIC_LEVEL;     // no Web Audio: plain music, no effects
+    else if (ctx.state === 'suspended') ctx.resume();
+    var p = audio.play();
+    var ok = function () {
+      playing = true; setUI();
+      if (withSting) { sfx('sting'); setTimeout(function () { sfx('land'); applyMix(2.4); }, 650); }
+      else applyMix(2);
+    };
+    if (p && p.then) p.then(ok).catch(function () { playing = false; setUI(); });
+    else ok();
+  }
+  function stop() {
+    playing = false; setUI();
+    if (ctx) { ramp(musicGain.gain, 0, 0.4); setTimeout(function () { if (!playing) audio.pause(); }, 450); }
+    else audio.pause();
+  }
+  function remember(on) { want = on; try { localStorage.setItem('ys-sound', on ? 'on' : 'off'); } catch (e) {} }
+
+  /* the entry gate (in the loader) calls this with the visitor's choice */
+  YS.soundChoice = function () { return want; };
+  YS.enter = function (withSound) {
+    remember(!!withSound);
+    if (withSound) start(true); else setUI();
+  };
+  if (window.__ysEnter != null) { YS.enter(window.__ysEnter); window.__ysEnter = null; }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (playing) { remember(false); stop(); } else { remember(true); start(false); sfx('tick'); }
+    });
+  });
+  // a returning visitor who left the sound on: start on their first click / tap / key
+  function firstGesture(e) {
+    if (e && e.target && e.target.closest && e.target.closest('[data-sound], .ld-gate')) return;
+    ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { window.removeEventListener(ev, firstGesture, true); });
+    if (want === true && !playing) start(false);
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { window.addEventListener(ev, firstGesture, true); });
+  setUI();
+
+  /* ---------- sound effects (synthesised unless FILES has one) ---------- */
+  var noise = null;
+  function noiseBuf() {
+    if (noise) return noise;
+    noise = ctx.createBuffer(1, ctx.sampleRate * 1.2, ctx.sampleRate);
+    var d = noise.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return noise;
+  }
+  function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+  function tone(type, f, t, a, peak, d, out, f2) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+    env(g, t, a, peak, d); o.connect(g); g.connect(out || sfxGain);
+    o.start(t); o.stop(t + a + d + 0.05);
+  }
+  var SYNTH = {
+    sting: function (t) {                // the logo: a bright two-note bell over a sub drop
+      [[659.25, 0], [987.77, 0.09], [1318.5, 0.18]].forEach(function (n) {
+        tone('sine', n[0], t + n[1], 0.008, 0.28, 1.4);
+        tone('triangle', n[0] * 2, t + n[1], 0.004, 0.05, 0.5);
+      });
+      tone('sine', 110, t, 0.01, 0.5, 0.9, null, 46);
+    },
+    land: function (t) {                 // the landing hit
+      tone('sine', 72, t, 0.006, 0.7, 0.7, null, 38);
+      var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf(); f.type = 'lowpass'; f.frequency.value = 900;
+      env(g, t, 0.004, 0.25, 0.35); s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t); s.stop(t + 0.5);
+    },
+    whoosh: function (t, o) {            // moving between tiles; o.dir: 1 down, -1 up
+      var dir = (o && o.dir) || 1, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf(); f.type = 'bandpass'; f.Q.value = 1.4;
+      f.frequency.setValueAtTime(dir > 0 ? 500 : 2800, t);
+      f.frequency.exponentialRampToValueAtTime(dir > 0 ? 2800 : 500, t + 0.5);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.22); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      var out = g;
+      if (ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.setValueAtTime(-0.5 * dir, t); p.pan.linearRampToValueAtTime(0.5 * dir, t + 0.6); g.connect(p); out = p; }
+      s.connect(f); f.connect(g); out.connect(sfxGain); s.start(t); s.stop(t + 0.65);
+    },
+    tick: function (t) { tone('square', 1800, t, 0.002, 0.06, 0.03); },
+    chime: function (t) { [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { tone('triangle', f, t + i * 0.07, 0.004, 0.16, 0.45); }); }
+  };
+  function sfx(name, o) {
+    if (!playing || !ctx) return;
+    var t = ctx.currentTime + 0.01;
+    if (buffers[name]) { var s = ctx.createBufferSource(); s.buffer = buffers[name]; s.connect(sfxGain); s.start(t); return; }
+    if (SYNTH[name]) SYNTH[name](t, o || {});
+  }
+  YS.sfx = sfx;
+  document.addEventListener('ys:sfx', function (e) { var d = e.detail || {}; sfx(typeof d === 'string' ? d : d.name, d); });
+
+  /* ---------- tempo follows the page ---------- */
+  document.addEventListener('ys:tile', function (e) {
+    var d = e.detail || {};
+    var next = SCORE[d.id] || SCORE._default;
+    if (d.changed) { sfx('whoosh', { dir: d.dir }); push = reduced ? 0 : 0.07; }
+    if (next !== scene) { scene = next; applyMix(1.2); }
+    if (d.changed && ctx && playing && !reduced) {     // the filter dips and opens with the move
+      var t = ctx.currentTime;
+      filter.frequency.cancelScheduledValues(t);
+      filter.frequency.setValueAtTime(filter.frequency.value, t);
+      filter.frequency.exponentialRampToValueAtTime(Math.min(scene.cutoff, 900), t + 0.25);
+      filter.frequency.exponentialRampToValueAtTime(scene.cutoff, t + 1.1);
+    }
+  });
+  setInterval(function () {
+    if (!playing || audio.paused) return;
+    push *= 0.82;
+    var target = (scene.rate + push);
+    rate += (target - rate) * 0.18;
+    if (Math.abs(audio.playbackRate - rate) > 0.004) { try { audio.playbackRate = Math.round(rate * 1000) / 1000; } catch (e) {} }
+  }, 90);
+
+  /* the hero meters (and anything else) can read the real level: 0..1 */
+  YS.audioLevel = function () {
+    if (!playing || !analyser) return 0;
+    analyser.getByteFrequencyData(levels);
+    var s = 0; for (var i = 2; i < 40; i++) s += levels[i];
+    return Math.min(1, s / (38 * 190));
+  };
+
+  /* ---------- ducking ---------- */
+  function duck(id, on) { ducks[id] = !!on; setUI(); applyMix(0.35); }
+  new MutationObserver(function () { duck('modal', root.classList.contains('modal-open')); })
+    .observe(root, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('ys:media-sound', function (e) { duck('media:' + e.detail.id, e.detail.on); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && playing) { audio.pause(); audio.dataset.hid = '1'; }
+    else if (!document.hidden && audio.dataset.hid) { delete audio.dataset.hid; if (playing) audio.play().catch(function () {}); }
+  });
+  window.addEventListener('pagehide', function () { try { sessionStorage.setItem('ys-sound-t', String(audio.currentTime || 0)); } catch (e) {} });
+})();

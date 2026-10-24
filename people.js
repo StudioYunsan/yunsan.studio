@@ -1,7 +1,7 @@
 /* Yunsan Studio — people: profile previews for Yuna and Insaan.
    Clicking a face ([data-profile="Name"]) opens a preview like the video popup: portrait, one line,
-   and the ways to reach them up front (their own socials, then the studio's). The Team page renders the
-   same card inline with YS.profileHTML. Data comes from Supabase team_members (links JSON). */
+   and the ways to reach them up front (their own socials, then the studio's), with the longer story
+   folded away underneath. Data comes from Supabase team_members (links JSON). */
 (function () {
   'use strict';
   var YS = window.YS;
@@ -34,28 +34,26 @@
       '<b>' + esc(l.label) + '</b><small class="mono">' + esc(l.sub) + ' · ' + esc(l.act) + '</small><span aria-hidden="true">↗</span></a>';
   }
   function firstSentence(t) { var m = String(t || '').match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : String(t || ''); }
-  function slug(name) { return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
 
-  /* one card, used in the popup and inline on the Team page (inline adds the longer story) */
-  YS.profileHTML = function (m, inline) {
+  /* the popup card */
+  YS.profileHTML = function (m) {
     var mine = personal(m);
-    return '<div class="pf' + (inline ? ' inline' : '') + '">' +
-      '<button type="button" class="pf-photo"' + (inline ? ' data-profile="' + esc(m.name) + '" aria-label="Open ' + esc(m.name) + '’s preview"' : ' tabindex="-1"') + '>' +
+    return '<div class="pf">' +
+      '<button type="button" class="pf-photo" tabindex="-1">' +
         (m.photo_url ? '<img src="' + esc(m.photo_url) + '" alt="Portrait of ' + esc(m.name) + '">' : '<span class="monogram" aria-hidden="true">' + esc((m.name || '?').charAt(0)) + '</span>') +
         '<i class="pf-ring" aria-hidden="true"></i><span class="pf-live mono"><i></i>Active on socials</span>' +
       '</button>' +
       '<div class="pf-body">' +
         '<p class="label mono">' + esc(m.role || 'Co-founder') + '</p>' +
-        (inline ? '<h2 data-wave>' + esc(m.name) + '</h2>' : '<h3 id="pf-title">' + esc(m.name) + '</h3>') +
+        '<h3 id="pf-title">' + esc(m.name) + '</h3>' +
         (m.bio ? '<p class="pf-line">' + esc(firstSentence(m.bio)) + '</p>' : '') +
         (mine.length ? '<p class="mono pf-k">Find ' + esc(m.name) + '</p><div class="sb-grid mine">' + mine.map(linkHTML).join('') + '</div>' : '') +
         '<p class="mono pf-k">Message the studio</p><div class="sb-grid">' + STUDIO.map(linkHTML).join('') + '</div>' +
-        (inline ? '<details class="pf-story"><summary class="mono">The longer story</summary>' +
+        ('<details class="pf-story"><summary class="mono">The longer story</summary>' +
             (m.bio ? '<p>' + esc(m.bio) + '</p>' : '') +
             (m.highlights && m.highlights.length ? '<ul class="highlights">' + m.highlights.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '') +
             (m.skills && m.skills.length ? '<div class="tags mono">' + m.skills.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
-          '</details>'
-          : '<a class="more-link mono" href="founders.html#' + slug(m.name) + '">The longer story <span class="arrow" aria-hidden="true">→</span></a>') +
+          '</details>') +
       '</div>' +
     '</div>';
   };
@@ -84,10 +82,10 @@
   function open(name) {
     teamP.then(function (rows) {
       var m = rows.filter(function (r) { return String(r.name).toLowerCase() === String(name).toLowerCase(); })[0];
-      if (!m) { location.href = 'founders.html#' + slug(name); return; }
+      if (!m) return;
       var d = ensure();
-      if (typeof d.showModal !== 'function') { location.href = 'founders.html#' + slug(name); return; }
-      d.innerHTML = YS.profileHTML(m, false) + '<div class="lb-bar mono"><span class="muted">Yunsan Studio</span><button class="lb-close" type="button" data-close>Close ✕</button></div>';
+      if (typeof d.showModal !== 'function') return;
+      d.innerHTML = YS.profileHTML(m) + '<div class="lb-bar mono"><span class="muted">Yunsan Studio</span><button class="lb-close" type="button" data-close>Close ✕</button></div>';
       if (!d.open) { d.showModal(); document.documentElement.classList.add('modal-open'); }
       var c = d.querySelector('.lb-close'); if (c) c.focus({ preventScroll: true });
       if (YS.lenis) YS.lenis.stop();

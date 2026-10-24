@@ -1,7 +1,7 @@
 /* Yunsan Studio — data layer (Supabase REST, no SDK)
    Content lives in the Supabase project "yunsan-studio":
      projects      → Work carousels, lightbox, Playground (rows with before_url + after_url)
-     team_members  → founders page
+     team_members  → face popups (people.js)
      inquiries     → contact form submissions (insert-only from the site)
    The publishable key below is safe in the browser; row-level security decides what it can do. */
 (function () {

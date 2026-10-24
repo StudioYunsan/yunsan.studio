@@ -7,10 +7,10 @@
 * **Styling:** Plain CSS (`styles.css`), palette sampled from the Yunsan cat (warm void `#0c0a09`, amber `#f0a53a`)
 * **Background cat:** `bg3d.js` — the Yunsan cat, large and faint, fixed behind the site. Each `<section data-figure="cat x y scale yaw">` sets its pose. It watches the cursor, nods while you scroll, blinks, bristles on hover, ripples on clicks and typing
 * **3D cat:** your Blender model `assets/src/yunsan_cat_head.blend`. Run `tools/blend_to_web.py` after editing it (`blender -b assets/src/yunsan_cat_head.blend --python tools/blend_to_web.py`): it writes `assets/cat.glb` (3D viewer in the Studio section, three.js via `cat-glb.js`) and `cat-mesh.js` (the same mesh for the lightweight canvas renderer `cat3d.js`, used by the background cat and as the fallback viewer). Facet colours are each material's Viewport Display colour; the cat faces Front view (-Y), Z up
-* **Interactions:** `main.js` (shared), `portfolio.js` (carousels, lightbox, playground), `contact.js` (brief form), `founders.js`; `cat-glb.js` swaps in `assets/cat.glb` when present
+* **Interactions:** `main.js` (shared), `portfolio.js` (carousels, lightbox, playground), `contact.js` (brief form), `people.js` (the face popups); `cat-glb.js` swaps in `assets/cat.glb` when present
 * **Themes:** Dark and Corporate (toggle in the header, remembered per visitor); the accent shifts between the cat's tones as you scroll
 * **Content:** Supabase (`data.js`) — portfolio, playground pairs, founders and contact briefs. See [`CONTENT.md`](CONTENT.md); schema in `supabase/schema.sql`
-* **Pages:** `index.html` (home), `founders.html` (team), `legal.html` (terms, privacy, cookies), `404.html`
+* **Pages:** `index.html` (home), `legal.html` (terms, privacy, cookies), `404.html`
 * **Scrolling:** `stack.js` — full-screen sections stack like slides; a small scroll settles on the next one. The film-reel badge bottom-right jumps to the next section
 * **Video:** the featured reel and Raw to Final read `projects` rows: `video_url` (self-hosted, plays everywhere), `youtube_id`, `preview_url` (silent loop), `raw_youtube_id` / `raw_runtime` (raw footage for Raw to Final)
 * **Smooth Scrolling:** Lenis Momentum Scroll (optional; the page works without it)

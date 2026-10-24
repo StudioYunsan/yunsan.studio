@@ -1,5 +1,5 @@
 /* Yunsan Studio — the studio tour: a light game that walks visitors toward saying hi.
-   Watching a project, opening a breakdown, dragging Raw to final and meeting the team each tick
+   Watching a project, opening a breakdown, dragging Raw to final, spinning the idea machine and meeting the team each tick
    a box; the last level is reaching out (brief, email or Instagram DM). Progress is remembered per
    visitor. Other scripts report progress with: document.dispatchEvent(new CustomEvent('ys:quest', { detail: id }))
    Also here: "Want one like this?" prefills the brief, and the brief shows how close it is to ready. */
@@ -15,6 +15,7 @@
     { id: 'watch', label: 'Watch one of our edits', xp: 20 },
     { id: 'breakdown', label: 'Open an edit breakdown', xp: 20 },
     { id: 'slider', label: 'Drag the Raw to final slider', xp: 20 },
+    { id: 'spin', label: 'Spin up a video idea', xp: 20 },
     { id: 'team', label: 'Meet Yuna and Insaan', xp: 20 },
     { id: 'hello', label: 'Say hi', xp: 100, boss: true }
   ];
@@ -126,6 +127,7 @@
     render();
     hud.classList.remove('bump'); void hud.offsetWidth; hud.classList.add('bump');
     peek(4000);
+    if (YS.sfx) YS.sfx('chime');
     if (id === 'hello') {
       toast('<b class="qt-xp mono">+' + q.xp + ' XP</b><span>Tour complete. Talk soon!</span>');
       confetti();
@@ -162,7 +164,6 @@
     var t = e.target.closest && e.target;
     if (!t) return;
     if (t.closest('[data-hello]')) complete('hello');
-    if (t.closest('a[href^="founders.html"]')) complete('team');
     var go = t.closest('[data-goto-contact]');
     if (go) prefill(go.getAttribute('data-goto-contact'), go.getAttribute('data-project'));
     if (go || t.closest('[data-path="brief"]')) focusBrief();
@@ -190,7 +191,7 @@
     var sel = form.querySelector('#f-type');
     if (sel && type && sel.querySelector('option[value="' + type + '"]')) sel.value = type;
     var msg = form.querySelector('#f-message');
-    if (msg && project && !msg.value.trim()) msg.value = 'Hi Yuna and Insaan! I’d love an edit like “' + project + '”. ';
+    if (msg && project && !msg.value.trim()) msg.value = 'Hi Yunsan Studio! I’d love an edit like “' + project + '”. ';
     form.dispatchEvent(new Event('input'));
   }
   function focusBrief() {
@@ -229,6 +230,65 @@
     form.addEventListener('input', updateMeter);
     form.addEventListener('change', updateMeter);
     updateMeter();
+  }
+
+  /* ---------- the idea machine: a three-reel slot that turns into a started brief ---------- */
+  var spin = document.getElementById('spin');
+  if (spin) {
+    var REELS = {
+      vibe: ['Hype', 'Cinematic', 'Cozy & funny', 'Dark & moody', 'Retro arcade', 'Clean & premium', 'Chaotic', 'Dreamy'],
+      format: [['gaming', 'Gaming highlight'], ['documentary', 'Mini documentary'], ['shorts', 'Shorts series'], ['animation', '2D explainer'], ['3d', '3D product spin'], ['gaming', 'Let’s Play episode'], ['other', 'Music video'], ['shorts', 'Reels pack']],
+      length: ['30 seconds', '60 seconds', '3 minutes', '8 minutes', '12 minutes', '20 minutes', 'a 5-part series']
+    };
+    var cols = Array.prototype.slice.call(spin.querySelectorAll('.spin-col'));
+    var go = spin.querySelector('.spin-go'), use = spin.querySelector('.spin-use');
+    var pick = { vibe: 'Hype', format: REELS.format[0], length: '60 seconds' }, busy = false;
+    function label(k, v) { return k === 'format' ? v[1] : v; }
+    function rand(list, not) { var v; do { v = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && v === not); return v; }
+    go.addEventListener('click', function () {
+      if (busy) return;
+      busy = true;
+      spin.classList.add('spinning');
+      go.classList.remove('pulled'); void go.offsetWidth; go.classList.add('pulled');
+      var left = cols.length;
+      cols.forEach(function (col, i) {
+        var k = col.getAttribute('data-col'), val = col.querySelector('.spin-val');
+        var final = rand(REELS[k], pick[k]);
+        var stopAt = performance.now() + (reduced ? 0 : 650 + i * 380), gap = 50;
+        col.classList.add('rolling');
+        (function roll() {
+          if (performance.now() < stopAt) {
+            val.textContent = label(k, rand(REELS[k]));
+            if (YS.sfx) YS.sfx('tick');
+            gap *= 1.07;
+            setTimeout(roll, gap);
+            return;
+          }
+          pick[k] = final;
+          val.textContent = label(k, final);
+          col.classList.remove('rolling');
+          col.classList.remove('landed'); void col.offsetWidth; col.classList.add('landed');
+          if (YS.sfx) YS.sfx('land');
+          if (--left === 0) {
+            busy = false;
+            spin.classList.remove('spinning');
+            go.lastChild.textContent = 'Spin again';
+            use.hidden = false;
+            complete('spin');
+          }
+        })();
+      });
+    });
+    use.addEventListener('click', function () {
+      if (!form) return;
+      var sel = form.querySelector('#f-type');
+      if (sel && sel.querySelector('option[value="' + pick.format[0] + '"]')) sel.value = pick.format[0];
+      var msg = form.querySelector('#f-message');
+      var line = 'Idea from the machine: a ' + pick.vibe.toLowerCase() + ' ' + pick.format[1].charAt(0).toLowerCase() + pick.format[1].slice(1) + ', ' + pick.length + '. ';
+      if (msg) msg.value = msg.value.trim() && msg.value.indexOf('Idea from the machine:') !== 0 ? msg.value : line;
+      form.dispatchEvent(new Event('input'));
+      focusBrief();
+    });
   }
 
   if (document.getElementById('work')) buildHud();
