@@ -3029,3 +3029,148 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
   .about .sb-grid .soc b { font-size: clamp(.5rem, 2.35vw, .68rem); letter-spacing: -0.02em; max-width: 100%; }
   .about .sb-grid .soc small, .about .sb-grid .soc > span { display: none; }
 }
+
+/* =====================================================================
+   ROUND 21 — "Rather just email?" up front (copy by default), game labels, blog teaser
+   ===================================================================== */
+.mailbox { --t: var(--hue-1, var(--accent)); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(14px, 2.4vw, 28px); margin-top: clamp(22px, 3vw, 36px); padding: clamp(18px, 2.4vw, 26px) clamp(18px, 2.6vw, 30px); border-radius: 22px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 160% at 0% 0%, color-mix(in oklab, var(--accent) 26%, var(--surface)), color-mix(in oklab, var(--t) 10%, var(--surface)) 55%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, var(--line)), 0 24px 60px -34px var(--accent); }
+.mailbox::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--mbx-a, 0deg), transparent 0 70%, var(--accent) 82%, transparent 94%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: mbx-spin 5s linear infinite; }
+@property --mbx-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes mbx-spin { to { --mbx-a: 360deg; } }
+.mbx-env { width: clamp(54px, 6vw, 72px); flex: none; animation: mbx-bob 3.2s ease-in-out infinite; }
+.mbx-env svg { display: block; width: 100%; overflow: visible; }
+.mbx-env .e-body { fill: color-mix(in oklab, var(--accent) 22%, var(--surface)); stroke: var(--accent); stroke-width: 2.4; }
+.mbx-env .e-flap { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; }
+.mbx-env .e-heart path { fill: var(--accent); transform-origin: 32px 12px; animation: mbx-heart 3.2s var(--spring) infinite; }
+@keyframes mbx-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes mbx-heart { 0%, 40% { transform: translateY(8px) scale(.4); opacity: 0; } 60% { transform: translateY(-8px) scale(1.05); opacity: 1; } 85%, 100% { transform: translateY(-14px) scale(.9); opacity: 0; } }
+.mbx-txt { display: grid; gap: 6px; min-width: 0; }
+.mbx-k { margin: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.mbx-addr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 0; text-align: left; color: var(--ink); cursor: copy; min-width: 0; }
+.mbx-mail { font: 700 clamp(1.15rem, 2.6vw, 2rem)/1.1 var(--f-sans); letter-spacing: -0.02em; overflow-wrap: anywhere; user-select: all; background: linear-gradient(transparent 62%, color-mix(in oklab, var(--accent) 30%, transparent) 0) no-repeat 0 0 / 0% 100%; transition: background-size .5s var(--ease); }
+.mbx-addr:hover .mbx-mail, .mailbox.copied .mbx-mail { background-size: 100% 100%; }
+.mbx-tag { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 3px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+.mailbox.copied .mbx-tag { color: var(--on-accent); background: var(--accent); box-shadow: none; }
+.mbx-acts { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.mbx-copy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 600 .95rem var(--f-sans); white-space: nowrap; box-shadow: 0 12px 26px -14px var(--accent); transition: transform .4s var(--spring), filter .2s; }
+.mbx-copy svg { width: 18px; height: 18px; }
+.mbx-copy:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.06); }
+.mbx-open, .mbx-ig { display: inline-flex; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 999px; font: 500 .85rem var(--f-sans); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, var(--line)); background: color-mix(in srgb, var(--surface) 70%, transparent); white-space: nowrap; transition: box-shadow .25s, color .25s; }
+.mbx-open:hover, .mbx-ig:hover { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.mailbox.copied { animation: mbx-pop .5s var(--spring); }
+@keyframes mbx-pop { 40% { transform: scale(1.015); } }
+.brief-k { margin: 18px 0 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 760px) {
+  .mailbox { grid-template-columns: auto minmax(0, 1fr); }
+  .mbx-acts { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+  .mbx-copy { flex: 1 1 100%; }
+  .mbx-open, .mbx-ig { flex: 1 1 0; }
+  .mbx-env { width: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .mailbox::before, .mbx-env, .mbx-env .e-heart path { animation: none; } }
+/* "We take it all": the piggy bank is the logo cat itself, with a coin slot between the ears */
+.pb-logo { fill: var(--accent); }
+.pb-logo .ears path { stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; }
+.pb-logo .whiskers { transform-origin: 32px 43px; animation: pb-whisk 2.4s var(--ease) infinite; }
+.pb-logo .pb-slot { fill: color-mix(in srgb, var(--ink) 80%, var(--accent)); }
+.pb-logo .face { transform-box: view-box; transform-origin: 32px 40px; animation: pb-gulp 2.4s ease-in-out infinite; }
+.pb-logo .pb-coins circle { animation-name: pb-drop2; }
+@keyframes pb-drop2 { 0% { transform: translateY(-8px); opacity: 0; } 15% { opacity: 1; } 48% { transform: translateY(30px) scale(.9); opacity: 1; } 56%, 100% { transform: translateY(33px) scale(.2); opacity: 0; } }
+@keyframes pb-gulp { 0%, 50%, 72%, 100% { transform: scale(1); } 58% { transform: scale(1.05, .96); } }
+@keyframes pb-whisk { 0%, 52%, 100% { transform: rotate(0); } 60% { transform: rotate(-3deg); } 68% { transform: rotate(2deg); } }
+
+/* blog teaser: a render that's always nearly done */
+.blog-soon { position: relative; display: grid; gap: 10px; margin-top: 22px; padding: 16px 18px; border-radius: 16px; border: 1px dashed color-mix(in oklab, var(--accent) 45%, var(--line)); background: linear-gradient(150deg, color-mix(in oklab, var(--accent) 9%, var(--surface)), var(--surface) 70%); overflow: hidden; }
+.bs-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.bs-k { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.bs-chip { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); animation: bs-blink 1.6s steps(2) infinite; }
+.bs-t { margin: 0; font-weight: 600; font-size: 1rem; color: var(--ink); }
+.bs-dots i { font-style: normal; animation: bs-dot 1.4s infinite; } .bs-dots i:nth-child(2) { animation-delay: .2s; } .bs-dots i:nth-child(3) { animation-delay: .4s; }
+.bs-bar { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.bs-bar i { display: block; height: 100%; width: calc(var(--bs, 0) * 1%); border-radius: inherit; background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 60%, #fff)); animation: bs-load 9s var(--ease) infinite; }
+.bs-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 9.5px; letter-spacing: .06em; color: var(--muted); min-width: 0; }
+.bs-foot span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-pct { counter-reset: bs var(--bs); animation: bs-load 9s var(--ease) infinite; }
+.bs-pct::after { content: counter(bs) '%'; }
+.bs-ghost { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 7px; }
+.bs-ghost li { height: 8px; width: var(--w); border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 7%, transparent) 30%, color-mix(in srgb, var(--ink) 15%, transparent) 50%, color-mix(in srgb, var(--ink) 7%, transparent) 70%) 0 0 / 300% 100%; animation: bs-shim 1.8s linear infinite; }
+@property --bs { syntax: '<integer>'; inherits: true; initial-value: 0; }
+@keyframes bs-load { 0% { --bs: 0; } 55% { --bs: 87; } 75% { --bs: 99; } 96% { --bs: 99; } 100% { --bs: 0; } }
+@keyframes bs-shim { to { background-position: -300% 0; } }
+@keyframes bs-dot { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
+@keyframes bs-blink { 50% { opacity: .55; } }
+.foot-soon { opacity: .6; } .foot-soon em { font-style: normal; font-size: .8em; padding: 1px 6px; margin-left: 4px; border-radius: 99px; border: 1px solid currentColor; }
+@media (prefers-reduced-motion: reduce) { .bs-bar i, .bs-pct, .bs-ghost li, .bs-dots i, .bs-chip { animation: none; } .bs-bar i { width: 87%; } .bs-pct::after { content: '87%'; } }
+@media (max-width: 520px) { .blog-soon .bs-ghost { display: none; } .blog-soon { padding: 13px 14px; gap: 8px; } }
+
+/* mini games read as games: a chip, a host, a score */
+.game-chip { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; padding: 3px 9px 3px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; vertical-align: middle; box-shadow: 0 6px 14px -8px var(--accent); }
+.game-chip::before { content: ''; width: 12px; height: 8px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M6 0h12a6 6 0 0 1 0 12c-2 0-3-1-4-2h-4c-1 1-2 2-4 2A6 6 0 0 1 6 0Zm0 3v2H4v2h2v2h2V7h2V5H8V3Zm11 1a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 17 4Zm2.4 2.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M6 0h12a6 6 0 0 1 0 12c-2 0-3-1-4-2h-4c-1 1-2 2-4 2A6 6 0 0 1 6 0Zm0 3v2H4v2h2v2h2V7h2V5H8V3Zm11 1a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 17 4Zm2.4 2.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Idea machine: Fox hosts a little slot machine */
+.side .spin.is-game { gap: 12px; border: 0; padding: 16px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--accent) 50%, var(--line)), 0 22px 50px -32px var(--accent); background: radial-gradient(120% 100% at 0% 0%, color-mix(in oklab, var(--accent) 16%, var(--surface)), var(--surface) 65%); }
+.spin-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.spin-buddy { width: 84px; aspect-ratio: 1; cursor: pointer; }
+.spin.is-game .spin-k { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0; }
+.spin-say { position: relative; margin: 6px 0 0; padding: 7px 10px; border-radius: 4px 12px 12px 12px; background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: inset 0 0 0 1px var(--line); font-size: .82rem; color: var(--ink); }
+.spin-say b { color: var(--accent); font-weight: 700; }
+.spin-say.pop { animation: pg-say .45s var(--spring, ease); }
+.spin.is-game .spin-win { position: relative; padding: 9px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, var(--surface)); box-shadow: inset 0 0 0 1px var(--line); }
+.spin.is-game .spin-win::before { content: ''; position: absolute; inset: 3px; border-radius: 11px; border: 2px dotted color-mix(in oklab, var(--accent) 55%, transparent); pointer-events: none; }
+.spin.is-game.spinning .spin-win::before { animation: spin-bulbs .24s steps(2) infinite; }
+.spin.is-game.jackpot .spin-win::before { border-color: var(--accent); animation: spin-bulbs .18s steps(2) 8; }
+.spin.jackpot .spin-col.landed { box-shadow: 0 0 0 2px var(--accent), 0 0 24px -6px var(--accent); }
+@keyframes spin-bulbs { 50% { border-color: color-mix(in oklab, var(--accent) 15%, transparent); } }
+.spin-score { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.spin-score b { color: var(--ink); font-weight: 600; }
+.ss-stars { margin-left: auto; font-size: 15px; letter-spacing: .1em; color: var(--accent); }
+.spin.jackpot .ss-stars { animation: mbx-pop .5s var(--spring) 2; }
+
+/* Brief to final cut: arcade framing */
+.pg-intro .game-chip { margin-right: 10px; }
+.pg-intro .pg-start { text-transform: none; }
+.pg-blink { margin: 14px 0 0; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); animation: bs-blink 1.1s steps(2) infinite; }
+.pgame .pg-screen { box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 16%, var(--surface)), 0 0 0 7px color-mix(in oklab, var(--accent) 40%, var(--line)), 0 30px 70px -40px var(--accent); }
+@media (prefers-reduced-motion: reduce) { .pg-blink, .spin.is-game .spin-win::before { animation: none; } }
+
+/* Let's talk opens on the form; email lives in the side column, copy first */
+.side .mailbox { grid-template-columns: auto minmax(0, 1fr); margin: 0; gap: 12px 14px; padding: 18px; }
+.side .mbx-env { width: 46px; }
+.side .mbx-mail { font-size: clamp(1rem, 1.5vw, 1.2rem); }
+.side .mbx-acts { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+.side .mbx-copy { flex: 1 1 100%; }
+.side .mbx-open, .side .mbx-ig { flex: 1 1 0; padding: 9px 10px; font-size: .8rem; }
+
+/* What happens next: three steps that light up in turn, on a loop */
+.next-steps .ns-track { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 0; position: relative; }
+.next-steps .ns-track::before { content: ''; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 100% 0% no-repeat, var(--line); animation: ns-line 6s var(--ease) infinite; }
+.next-steps li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; }
+.next-steps li i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-style: normal; font-size: 15px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--muted); animation: ns-dot 6s var(--ease) infinite; animation-delay: calc(var(--k) * 1.4s); z-index: 1; }
+.next-steps li span { display: grid; gap: 2px; animation: ns-txt 6s var(--ease) infinite; animation-delay: calc(var(--k) * 1.4s); }
+.next-steps li b { font-weight: 600; } .next-steps li small { color: var(--muted); font-size: .82rem; }
+@keyframes ns-line { 0% { background-size: 100% 0%; } 55%, 85% { background-size: 100% 100%; } 100% { background-size: 100% 100%; opacity: 0; } }
+@keyframes ns-dot { 0%, 100% { background: var(--surface); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); transform: scale(1); } 8% { transform: scale(1.18); } 12%, 75% { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 20%, transparent); transform: scale(1); } }
+@keyframes ns-txt { 0%, 100% { opacity: .55; transform: none; } 12%, 75% { opacity: 1; transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .next-steps .ns-track::before, .next-steps li i, .next-steps li span { animation: none; } }
+
+/* the form in one screen on desktop: tighter rows, a shorter message box */
+.cform { gap: 12px; padding: clamp(18px, 2.2vw, 28px) clamp(20px, 2.6vw, 32px); }
+.cform .grid2 { gap: 12px 14px; }
+.cform .f { gap: 5px; }
+.cform .f label { font-size: .88rem; }
+.cform .f input, .cform .f select { padding-top: 9px; padding-bottom: 9px; font-size: .95rem; }
+.cform .f textarea { min-height: 78px; font-size: .95rem; }
+.cform .budget-note { margin: 0; font-size: .78rem; line-height: 1.4; padding: 8px 12px; }
+.cform .check { font-size: .82rem; }
+.cform .send { padding: 12px 22px; }
+.contact2 { margin-top: clamp(70px, 7vw, 100px); }
+
+/* Idea machine, now at the bottom of the page */
+.spin-dock { max-width: 760px; margin: clamp(28px, 4vw, 48px) auto 0; }
+.spin-dock .spin.is-game { grid-template-columns: 1fr; }
+@media (min-width: 761px) {
+  .spin-dock .spin-win { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spin-dock .spin-col { grid-template-columns: 1fr; }
+}

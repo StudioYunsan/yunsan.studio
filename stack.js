@@ -272,6 +272,25 @@
     }
     return false;
   }
+  // free-scroll zones ([data-free], e.g. the brief form): inside one the page scrolls normally until
+  // its edge, so a long form can be read and filled top to bottom instead of in fixed steps
+  var frees = Array.prototype.slice.call(document.querySelectorAll('[data-free]'));
+  function freeZone(t, dy) {
+    var z = t && t.closest ? t.closest('[data-free]') : null;
+    if (!z) return false;
+    var r = z.getBoundingClientRect();
+    return dy > 0 ? r.bottom > innerHeight - 12 : r.top < 84;
+  }
+  function inFreeView() {
+    for (var i = 0; i < frees.length; i++) { var r = frees[i].getBoundingClientRect(); if (r.top < vh * 0.6 && r.bottom > vh * 0.4) return true; }
+    return false;
+  }
+  function nextStop(d) {      // one step on from where the page really is (it may sit between stops after free scrolling)
+    if (Math.abs(stops[tileAt] - scrollY) <= 3) return tileAt + d;
+    if (d > 0) { for (var i = 0; i < stops.length; i++) if (stops[i] > scrollY + 3) return i; return stops.length - 1; }
+    for (var j = stops.length - 1; j >= 0; j--) if (stops[j] < scrollY - 3) return j;
+    return 0;
+  }
   var settleAt = 0;
   if (tiled) {
     // One gesture = one move. A trackpad keeps firing smaller and smaller "momentum" events for a
@@ -283,6 +302,7 @@
       var dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * vh : e.deltaY;
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;          // sideways: carousels
       if (scrollableInside(e.target, dy)) return;
+      if (!gliding && freeZone(e.target, dy)) { locked = false; wheelAcc = 0; return; }
       e.preventDefault();
       var now = performance.now(), mag = Math.abs(dy);
       var quiet = now - lastWheel > 220;
@@ -295,7 +315,7 @@
       wheelAcc += dy;
       if (Math.abs(wheelAcc) < 14) return;
       locked = true;
-      tileTo(tileAt + (wheelAcc > 0 ? 1 : -1));
+      tileTo(nextStop(wheelAcc > 0 ? 1 : -1));
       wheelAcc = 0;
     }, { passive: false });
 
@@ -308,7 +328,7 @@
       if (tY === null) return;
       var dy = tY - e.touches[0].clientY, dx = tX - e.touches[0].clientX;
       if (Math.abs(dx) > Math.abs(dy)) return;                // sideways swipes stay native
-      if (tScroll || scrollableInside(e.target, dy)) { tScroll = true; return; }
+      if (tScroll || scrollableInside(e.target, dy) || (!gliding && freeZone(e.target, dy))) { tScroll = true; return; }
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
     window.addEventListener('touchend', function (e) {
@@ -317,7 +337,7 @@
       tY = null;
       if (Math.abs(dy) < Math.abs(dx) || (Math.abs(dy) < 40 && !(Math.abs(dy) > 16 && dt < 180))) return;
       if (gliding) return;
-      tileTo(tileAt + (dy > 0 ? 1 : -1));
+      tileTo(nextStop(dy > 0 ? 1 : -1));
     }, { passive: true });
 
     window.addEventListener('keydown', function (e) {
@@ -331,7 +351,7 @@
       else if (e.key === 'End') { e.preventDefault(); tileTo(stops.length - 1); return; }
       if (!d) return;
       e.preventDefault();
-      if (!gliding) tileTo(tileAt + d);
+      if (!gliding) tileTo(nextStop(d));
     });
 
     // anything else that moved the page (scrollbar, find in page, tabbing to a field): settle on the nearest stop
@@ -343,6 +363,7 @@
         if (gliding || blocked(document.activeElement)) return;
         var a = document.activeElement;
         if (a && a.closest && a.closest('input, textarea, select')) { tileAt = nearestStop(scrollY); return; }   // typing: never yank the page
+        if (inFreeView()) { tileAt = nearestStop(scrollY); lastTileSec = stopSec[tileAt]; return; }   // free-scroll zone: stay put
         var n = nearestStop(scrollY);
         if (a && a !== document.body && main.contains(a)) {      // tabbing: settle where the focused thing is in view
           var r = a.getBoundingClientRect(), ay = r.top + scrollY, best = -1;

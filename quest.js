@@ -244,12 +244,30 @@
     var cols = Array.prototype.slice.call(spin.querySelectorAll('.spin-col'));
     var go = spin.querySelector('.spin-go'), use = spin.querySelector('.spin-use');
     var pick = { vibe: 'Hype', format: REELS.format[0], length: '60 seconds' }, busy = false;
+    // it's a game: Fox hosts, every pull is rated out of three stars, three stars is a jackpot
+    var buddyCv = spin.querySelector('.spin-buddy'), sayEl = spin.querySelector('.spin-say span');
+    var buddy = buddyCv && window.YunsanCat ? window.YunsanCat.mount(buddyCv, { mascot: buddyCv.getAttribute('data-mascot') || 'fox' }) : null;
+    var nEl = spin.querySelector('.ss-n'), jEl = spin.querySelector('.ss-j'), starEl = spin.querySelector('.ss-stars');
+    var spins = 0, jackpots = 0;
+    var LINES = {
+      pull: ['Here we go…', 'Reels are rolling!', 'Come on, big idea…', 'Spinning!'],
+      1: ['Hmm. Bold. Spin again?', 'A cult classic, maybe.', 'Weird. We could make it work.'],
+      2: ['Ooh, that could pop.', 'Nice combo! Brief it?', 'I would watch that.'],
+      3: ['JACKPOT! That’s a banger.', 'Three stars! Send it to us now.', 'JACKPOT! The algorithm will love this.']
+    };
+    function say(t) { if (!sayEl) return; sayEl.textContent = t; sayEl.parentNode.classList.remove('pop'); void sayEl.parentNode.offsetWidth; sayEl.parentNode.classList.add('pop'); }
+    function any(a) { return a[Math.floor(Math.random() * a.length)]; }
     function label(k, v) { return k === 'format' ? v[1] : v; }
     function rand(list, not) { var v; do { v = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && v === not); return v; }
     go.addEventListener('click', function () {
       if (busy) return;
       busy = true;
+      spin.classList.remove('jackpot');
       spin.classList.add('spinning');
+      spins++; if (nEl) nEl.textContent = spins;
+      if (starEl) starEl.textContent = '☆☆☆';
+      if (buddy) buddy.poke();
+      say(any(LINES.pull));
       go.classList.remove('pulled'); void go.offsetWidth; go.classList.add('pulled');
       var left = cols.length;
       cols.forEach(function (col, i) {
@@ -275,6 +293,11 @@
             spin.classList.remove('spinning');
             go.lastChild.textContent = 'Spin again';
             use.hidden = false;
+            var stars = Math.random() < 0.22 ? 3 : Math.random() < 0.6 ? 2 : 1;
+            if (starEl) starEl.textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(stars);
+            if (stars === 3) { jackpots++; if (jEl) jEl.textContent = jackpots; spin.classList.add('jackpot'); if (YS.sfx) YS.sfx('chime'); }
+            if (buddy) buddy.poke();
+            say(any(LINES[stars]));
             complete('spin');
           }
         })();

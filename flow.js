@@ -55,6 +55,8 @@
     col = [rs.getPropertyValue('--accent').trim() || col[0], cs.getPropertyValue('--hue-1').trim() || col[1], cs.getPropertyValue('--hue-2').trim() || col[2]];
   }
   var kick = 0, swell = 0, mBass = 0, mMid = 0, mHigh = 0;
+  // beat tracking, measured against the music's own recent loudness so it reads the same at any volume
+  var bPeak = 0.02, mPeak = 0.02, hPeak = 0.02, bSlow = 0, onset = 0, lastOn = 0;
   document.addEventListener('ys:tile', function (e) {
     readColours();
     if (e.detail && e.detail.changed) { kick = e.detail.dir || 1; swell = 1; }
@@ -142,24 +144,34 @@
     var lvl = YS.audioLevel ? YS.audioLevel() : 0;
     // in time with the music: bass lifts the waves, mids push them along, highs add ripple, and each beat pulses
     var bands = YS.audioBands ? YS.audioBands() : null, k = 1 - Math.pow(0.02, step);
-    mBass += ((bands ? bands.bass : 0) - mBass) * k; mMid += ((bands ? bands.mid : 0) - mMid) * k; mHigh += ((bands ? bands.high : 0) - mHigh) * k;
-    var pulse = bands && bands.beat != null ? Math.exp(-(bands.beat % 1) * 5) * Math.min(1, mBass * 3) : 0;
-    t += step * mMid * 1.6;
+    var nb = 0, nm = 0, nh = 0;
+    if (bands) {
+      var fall = Math.pow(0.55, step);
+      bPeak = Math.max(bands.bass, bPeak * fall, 0.02); mPeak = Math.max(bands.mid, mPeak * fall, 0.02); hPeak = Math.max(bands.high, hPeak * fall, 0.02);
+      nb = bands.bass / bPeak; nm = bands.mid / mPeak; nh = bands.high / hPeak;
+      if (nb - bSlow > 0.16 && now - lastOn > 240) { onset = 1; lastOn = now; }     // a kick: bass jumps above its recent level
+      bSlow += (nb - bSlow) * (1 - Math.pow(0.03, step));
+    }
+    onset *= Math.pow(0.002, step);
+    mBass += (nb - mBass) * k; mMid += (nm - mMid) * k; mHigh += (nh - mHigh) * k;
+    var grid = bands && bands.beat != null ? Math.exp(-(bands.beat % 1) * 6) : 0;   // the track's known tempo, as a backup
+    var pulse = bands ? Math.min(1, Math.max(onset, grid * 0.7)) : 0;
+    t += step * (mMid * 0.9 + pulse * 2.2);
     g.clearRect(0, 0, W, H);
 
     /* ribbons: bundles of thin waves, like a waveform drawn in light; they swell on the beat */
-    var amp = H * (0.035 + mBass * 0.08 + pulse * 0.035 + swell * 0.05);
+    var amp = H * (0.03 + mBass * 0.035 + pulse * 0.1 + swell * 0.05);
     for (var b = 0; b < 3; b++) {
-      var baseY = H * (0.22 + b * 0.3) + Math.sin(t * 0.13 + b * 2) * H * 0.06 - kick * H * 0.08;
+      var baseY = H * (0.22 + b * 0.3) + Math.sin(t * 0.13 + b * 2) * H * 0.06 - kick * H * 0.08 - pulse * H * 0.02 * (b - 1);
       g.strokeStyle = col[b];
       for (var l = 0; l < 6; l++) {
-        g.globalAlpha = 0.06 + (l === 2 ? 0.06 : 0) + lvl * 0.08 + pulse * 0.08;
-        g.lineWidth = l === 2 ? 1.6 + pulse * 1.2 : 1;
+        g.globalAlpha = Math.min(0.6, 0.06 + (l === 2 ? 0.06 : 0) + lvl * 0.06 + pulse * (l === 2 ? 0.3 : 0.14));
+        g.lineWidth = l === 2 ? 1.6 + pulse * 2.6 : 1 + pulse * 0.6;
         g.beginPath();
         for (var x = -20; x <= W + 20; x += 18) {
           var u = x / W;
           var y = baseY + Math.sin(u * 5.2 + t * (0.5 + b * 0.12) + l * 0.32) * amp * (0.6 + l * 0.12) +
-            Math.sin(u * 13 - t * 0.8 + b) * amp * (0.18 + mHigh * 0.5);
+            Math.sin(u * 13 - t * 0.8 + b) * amp * (0.14 + mHigh * 0.22);
           if (x === -20) g.moveTo(x, y); else g.lineTo(x, y);
         }
         g.stroke();

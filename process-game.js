@@ -239,14 +239,15 @@
     running = false; cancelAnimationFrame(raf);
     game.classList.remove('playing', 'won');
     setMap(-1);
-    lvlEl.textContent = 'Speedrun';
+    lvlEl.textContent = 'P1 · Speedrun';
     timeEl.textContent = '0:00.0';
     showBest();
     play.innerHTML = '';
     var card = el('div', 'pg-intro',
-      '<p class="mono">6 levels · 1 tap each</p>' +
+      '<p class="mono"><span class="game-chip">Mini game</span>1 player · 6 levels · 1 tap each</p>' +
       '<h3>Ship a video in <em>20 seconds.</em></h3>' +
-      '<button type="button" class="pg-start"><span class="pg-go" aria-hidden="true">▶</span>Start</button>');
+      '<button type="button" class="pg-start"><span class="pg-go" aria-hidden="true">▶</span>Press start</button>' +
+      '<p class="pg-blink mono" aria-hidden="true">Insert coin · free play</p>');
     play.appendChild(card);
     card.querySelector('.pg-start').addEventListener('click', function () { sfx('tick'); start(); });
   }
