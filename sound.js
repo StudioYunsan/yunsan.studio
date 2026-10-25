@@ -40,8 +40,11 @@
   };
   var LEVEL = { sting: 0.9, land: 0.7, whoosh: 0.45, tick: 0.35, chime: 0.6 };
   /* the theme: the first file that loads wins, so a new track can sit beside the old one */
-  var MUSIC = ['./assets/audio/music.mp3', './assets/audio/theme.mp3'];
-  var MUSIC_BPM = [96, null];   // tempo of each file above, so the background waves can pulse on the beat (null = unknown)
+  /* the theme: one track, the same in every browser. (There used to be a backup track that played if this one
+     failed to load, so a browser that hit a load error, or held a stale cached copy, quietly played a different song.)
+     Bump ?v= whenever the file changes so no browser keeps an old copy. */
+  var MUSIC = './assets/audio/music.mp3?v=2';
+  var MUSIC_BPM = 96;   // its tempo, so the background waves can pulse on the beat
   var MUSIC_LEVEL = 0.32, SFX_LEVEL = 0.55;
 
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
@@ -51,14 +54,18 @@
   try { var sv = parseFloat(localStorage.getItem('ys-vol')); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) {}
   try { var stored = localStorage.getItem('ys-sound'); if (stored === 'on') want = true; else if (stored === 'off') want = false; } catch (e) {}
 
-  var audio = new Audio(MUSIC[0]), musicAt = 0;
-  audio.addEventListener('error', function () {
-    if (++musicAt >= MUSIC.length) return;
+  // settings first, then the source: new Audio(url) would start fetching before preload/crossOrigin apply
+  var audio = new Audio(), retried = false;
+  audio.loop = true; audio.preload = 'none'; audio.crossOrigin = 'anonymous';
+  audio.src = MUSIC;
+  audio.addEventListener('error', function () {     // a failed load gets one fresh retry of the same track, never another song
+    console.warn('music.mp3 failed to load', audio.error && audio.error.code);
+    if (retried) return;
+    retried = true;
     var wasPlaying = playing;
-    audio.src = MUSIC[musicAt];
+    audio.src = MUSIC + '&r=' + Date.now(); audio.load();
     if (wasPlaying) audio.play().catch(function () {});
   });
-  audio.loop = true; audio.preload = 'none'; audio.crossOrigin = 'anonymous';
   // the music is the biggest file on the page: start fetching it only after everything else has loaded
   // (play() fetches it right away if the visitor turns the sound on sooner)
   // (not on Save-Data or in lite mode: there it waits for the visitor to ask for sound)
@@ -268,7 +275,7 @@
     if (!playing || !analyser || audio.paused) return null;
     analyser.getByteFrequencyData(levels);
     function avg(a, b) { var t = 0; for (var i = a; i <= b; i++) t += levels[i]; return t / ((b - a + 1) * 255); }
-    var bpm = MUSIC_BPM[musicAt];
+    var bpm = MUSIC_BPM;
     return { bass: avg(1, 3), mid: avg(4, 20), high: avg(21, 64), beat: bpm ? audio.currentTime * bpm / 60 : null };
   };
 
