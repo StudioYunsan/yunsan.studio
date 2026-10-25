@@ -217,10 +217,8 @@
     <!-- HERO -->
     <section class="hero" id="top" data-scheme="warm" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.5 1.0 -0.35">
       <div class="hero-media" aria-hidden="true">
-        <video class="city" autoplay muted loop playsinline preload="auto" src="./assets/hero-city.mp4"></video>
-        <video class="ink" autoplay muted loop playsinline preload="metadata">
-          <source src="./assets/hero-ink.mp4" type="video/mp4">
-        </video>
+        <!-- city + ink + the amber grade, baked into one file (tools/bake_hero.py) -->
+        <video class="blend" autoplay muted loop playsinline preload="auto" src="./assets/hero-blend.mp4"></video>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
       <canvas class="cat-hero" aria-hidden="true"></canvas>

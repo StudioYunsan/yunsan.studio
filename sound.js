@@ -17,16 +17,17 @@
   var root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---- the score: tweak freely. rate = playback speed (1 = normal, lower also lowers the pitch),
-     cutoff = how bright it sounds in Hz (20000 = fully open), level = loudness of the theme. ---- */
+  /* ---- the score: tweak freely. cutoff = how bright it sounds in Hz (20000 = fully open),
+     level = loudness of the theme. The track always plays at its own speed: nudging playbackRate
+     made Chrome stutter and drift off the beat, so each section only changes tone and level. ---- */
   var SCORE = {
-    top:        { rate: 1.00, cutoff: 20000, level: 1.00 },
-    work:       { rate: 1.05, cutoff: 20000, level: 0.95 },
-    process:    { rate: 1.00, cutoff: 9000,  level: 0.90 },
-    playground: { rate: 1.08, cutoff: 20000, level: 1.00 },
-    about:      { rate: 1.00, cutoff: 9000,  level: 0.85 },
-    contact:    { rate: 0.96, cutoff: 4000,  level: 0.75 },
-    _default:   { rate: 1.00, cutoff: 20000, level: 1.00 }
+    top:        { cutoff: 20000, level: 1.00 },
+    work:       { cutoff: 20000, level: 0.95 },
+    process:    { cutoff: 9000,  level: 0.90 },
+    playground: { cutoff: 20000, level: 1.00 },
+    about:      { cutoff: 9000,  level: 0.85 },
+    contact:    { cutoff: 4000,  level: 0.75 },
+    _default:   { cutoff: 20000, level: 1.00 }
   };
   /* real sound files (e.g. from Epidemic Sound). Save them under these names in assets/audio/;
      any file that isn't there falls back to the built-in synth version. LEVEL sets each one's loudness. */
@@ -63,7 +64,6 @@
   // (not on Save-Data or in lite mode: there it waits for the visitor to ask for sound)
   function warm() { setTimeout(function () { var c = navigator.connection; if (want !== false && audio.preload === 'none' && !(c && c.saveData) && !document.documentElement.classList.contains('lite')) audio.preload = 'auto'; }, 1200); }
   if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm, { once: true });
-  try { audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false; } catch (e) {}
   try { var at = parseFloat(sessionStorage.getItem('ys-sound-t')); if (at > 0) audio.currentTime = at; } catch (e) {}
 
   var ctx = null, master, musicGain, filter, sfxGain, analyser, levels = null, buffers = {};
@@ -92,7 +92,7 @@
   }
 
   /* ---------- state ---------- */
-  var playing = false, ducks = {}, scene = SCORE._default, rate = 1, push = 0;
+  var playing = false, ducks = {}, scene = SCORE._default;
   function ducked() { return Object.keys(ducks).some(function (k) { return ducks[k]; }); }
   function setUI() {
     btns.forEach(function (b) {
@@ -243,7 +243,7 @@
   document.addEventListener('ys:tile', function (e) {
     var d = e.detail || {};
     var next = SCORE[d.id] || SCORE._default;
-    if (d.changed) { sfx('whoosh', { dir: d.dir }); push = reduced ? 0 : 0.07; }
+    if (d.changed) sfx('whoosh', { dir: d.dir });
     if (next !== scene) { scene = next; applyMix(1.2); }
     if (d.changed && ctx && playing && !reduced) {     // the filter dips and opens with the move
       var t = ctx.currentTime;
@@ -253,13 +253,6 @@
       filter.frequency.exponentialRampToValueAtTime(scene.cutoff, t + 1.1);
     }
   });
-  setInterval(function () {
-    if (!playing || audio.paused) return;
-    push *= 0.82;
-    var target = (scene.rate + push);
-    rate += (target - rate) * 0.18;
-    if (Math.abs(audio.playbackRate - rate) > 0.004) { try { audio.playbackRate = Math.round(rate * 1000) / 1000; } catch (e) {} }
-  }, 90);
 
   /* the hero meters (and anything else) can read the real level: 0..1 */
   YS.audioLevel = function () {
