@@ -3180,3 +3180,35 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
   .spin-dock .spin-win { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .spin-dock .spin-col { grid-template-columns: 1fr; }
 }
+
+/* =====================================================================
+   ROUND 22 — the Work screen asks to be played; Autoplay shows it's running
+   ===================================================================== */
+.ch-play { width: auto; height: auto; margin: 0; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 12px; border-radius: 0; }
+.ch-play .rp-logo { width: clamp(78px, 8vw, 104px); height: auto; aspect-ratio: 1; box-shadow: 0 0 0 6px color-mix(in srgb, var(--tone) 28%, transparent), 0 18px 50px rgba(0, 0, 0, .5); animation: ch-bob 2.6s ease-in-out infinite; }
+.ch-play .rp-ring + .rp-ring { animation-delay: 1.1s; }
+.ch-play-lbl { display: grid; justify-items: center; gap: 2px; padding: 8px 16px; border-radius: 999px; background: rgba(12, 10, 9, .72); color: #f5efe6; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent); white-space: nowrap; }
+.ch-play-lbl b { font-size: .95rem; font-weight: 600; }
+.ch-play-lbl small { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.ch-play:hover { transform: translate(-50%, -50%) scale(1.06); }
+.ch-screen:hover .ch-play .rp-logo { animation-play-state: paused; }
+/* the whole screen is the button: dim it a touch on hover so it reads as one */
+.ch-screen::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(60% 60% at 50% 50%, transparent, rgba(0, 0, 0, .38)); opacity: .55; transition: opacity .3s; }
+.ch-screen:hover::after { opacity: 1; }
+.ch-stage { cursor: pointer; }
+/* first visit: a little hand taps the button until something has been watched */
+.ch-tap { position: absolute; left: calc(50% + clamp(30px, 3.4vw, 46px)); top: clamp(44px, 4.6vw, 62px); font-size: 30px; line-height: 1; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); animation: ch-tap 1.6s var(--ease) infinite; }
+.watched .ch-tap { display: none; }
+@keyframes ch-tap { 0%, 100% { transform: translate(8px, 10px) rotate(-12deg); } 45% { transform: translate(0, 0) rotate(-12deg) scale(.92); } 55% { transform: translate(0, 0) rotate(-12deg) scale(.86); } }
+@keyframes ch-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+[data-mode="surf"] .ch-tap { display: none; }
+@media (max-width: 900px) { .ch-play { width: auto; height: auto; margin: 0; } .ch-play .rp-logo { width: 64px; } .ch-play-lbl { padding: 6px 12px; } .ch-play-lbl b { font-size: .82rem; } .ch-tap { font-size: 24px; left: calc(50% + 22px); top: 36px; } }
+
+/* Autoplay: a tag that says it's on and what's next, and a thicker countdown */
+.ch-auto { position: absolute; z-index: 7; right: 12px; bottom: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(12, 10, 9, .75); color: #f5efe6; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; }
+.ch-auto[hidden] { display: none; }
+.ch-auto i { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); animation: bs-blink 1s steps(2) infinite; }
+.ch-auto b { color: var(--tone); font-weight: 600; }
+.ch-surf { height: 5px; }
+@media (max-width: 520px) { .ch-auto { font-size: 8px; padding: 4px 9px; right: 8px; bottom: 10px; } }
+@media (prefers-reduced-motion: reduce) { .ch-play .rp-logo, .ch-tap, .ch-auto i { animation: none; } }

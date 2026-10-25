@@ -106,8 +106,10 @@
       '<div class="ch-tv" role="tabpanel">' +
         '<div class="ch-screen"><div class="ch-stage"></div><canvas class="ch-noise" aria-hidden="true"></canvas>' +
           '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span>' +
-          '<button type="button" class="ch-play" aria-label="Play with sound"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span></button>' +
-          '<div class="ch-recipe" hidden></div><i class="ch-surf" aria-hidden="true"></i></div>' +
+          '<button type="button" class="ch-play" aria-label="Watch with sound"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span>' +
+            '<span class="ch-play-lbl"><b>Watch with sound</b><small class="mono"></small></span><span class="ch-tap" aria-hidden="true">👆</span></button>' +
+          '<div class="ch-recipe" hidden></div><i class="ch-surf" aria-hidden="true"></i>' +
+          '<span class="ch-auto mono" hidden><i aria-hidden="true"></i>Autoplay · next: <b></b></span></div>' +
         '<div class="ch-info"><p class="ch-desc"></p><div class="ch-acts"></div></div>' +
         '<div class="ch-strip" hidden></div>' +
       '</div>' +
@@ -124,6 +126,7 @@
     var recipeEl = box.querySelector('.ch-recipe'), playBtn = box.querySelector('.ch-play');
     var btns = Array.prototype.slice.call(box.querySelectorAll('.ch-btn'));
     var stop = null, on = null, visible = false, mode = 'screen', shown = null;
+    try { if (localStorage.getItem('ys-watched')) box.classList.add('watched'); } catch (e) {}
 
     function recipeHTML(cat, p) {
       var steps = RECIPE[cat.id] || (p && p.services) || [];
@@ -200,7 +203,8 @@
         var open = function () { watchProject(p); };
         acts.querySelector('.ch-watch').addEventListener('click', open);
         playBtn.hidden = false;
-        playBtn.onclick = open;
+        playBtn.querySelector('small').textContent = p.runtime ? 'Full video · ' + p.runtime : 'Full video';
+        playBtn.onclick = function () { try { localStorage.setItem('ys-watched', '1'); } catch (e) {} box.classList.add('watched'); open(); };
         stage.onclick = open;
       }
       if (mode === 'wall' && !opts.keepWall) setMode('screen');
@@ -242,18 +246,27 @@
     });
 
     /* Surf: flip through the channels on a timer while Work is on screen */
-    var surfT = 0, SURF_MS = 6500;
+    var surfT = 0, SURF_MS = 5000, workSec = box.closest('main > section');
+    function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
+      if (YS.sections && YS.currentIndex && workSec) return YS.sections[YS.currentIndex()] === workSec;
+      return visible;
+    }
+    function nextCat() { var ids = YS.categories.map(function (c) { return c.id; }); return YS.categories[(ids.indexOf(on) + 1) % ids.length]; }
+    function surfLabel() {
+      var tag = box.querySelector('.ch-auto'); if (!tag) return;
+      tag.hidden = mode !== 'surf';
+      if (mode === 'surf') tag.querySelector('b').textContent = nextCat().label;
+    }
     function surfTick() {
       clearTimeout(surfT);
+      surfLabel();
       if (mode !== 'surf') return;
       var bar = box.querySelector('.ch-surf');
+      bar.style.animationDuration = SURF_MS + 'ms';
       bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
       surfT = setTimeout(function () {
         if (mode !== 'surf') return;
-        if (visible && !document.hidden) {
-          var i = YS.categories.map(function (c) { return c.id; }).indexOf(on);
-          pick(YS.categories[(i + 1) % YS.categories.length].id, { surf: true });
-        }
+        if (onScreen() && !document.hidden) pick(nextCat().id, { surf: true });
         surfTick();
       }, SURF_MS);
     }
@@ -265,7 +278,8 @@
       wall.hidden = m !== 'wall';
       if (rawEl) { rawEl.hidden = m !== 'raw'; document.dispatchEvent(new CustomEvent('ys:rawview', { detail: m === 'raw' })); }
       if (m === 'wall' && !wall.firstChild) buildWall();
-      if (m === 'surf') surfTick(); else { clearTimeout(surfT); box.querySelector('.ch-surf').classList.remove('run'); }
+      if (m === 'surf') { pick(nextCat().id, { surf: true }); surfTick(); }   // move straight away, so it's clear it started
+      else { clearTimeout(surfT); box.querySelector('.ch-surf').classList.remove('run'); surfLabel(); }
     }
     host.querySelector('.ch-modes').addEventListener('click', function (e) {
       var b = e.target.closest('[data-mode]'); if (!b) return;
@@ -273,7 +287,8 @@
       if (YS.sfx) YS.sfx('tick');
     });
     // touching anything on the screen stops surfing
-    tv.addEventListener('pointerdown', function () { if (mode === 'surf') setMode('screen'); });
+    // (a tap, not a scroll that happens to start on it)
+    tv.addEventListener('click', function () { if (mode === 'surf') setMode('screen'); }, true);
 
     // follow the Playground: when it moves to a project, tune to that project's channel
     YS.work.on(function (p, from) {
@@ -745,7 +760,7 @@
         applySound();
       }
       function fail() {
-        if (s.dead || s.started) return;
+        if (s.dead || s.started || s.tapped) return;
         clearTimeout(s.timer);
         if (s.player && s.player.destroy) { try { s.player.destroy(); } catch (e) {} s.player = null; }
         pauseBoth();
@@ -764,8 +779,12 @@
             '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + encodeURIComponent(pr.beforeYt) + '&playsinline=1&rel=0&modestbranding=1"></iframe>';
           before.appendChild(w);
           box.classList.add('raw-live');
-          if (!s.fin.src) s.fin.src = s.fin.dataset.src;
-          s.fin.currentTime = 0; s.fin.play().catch(function () {});
+          s.tapped = true; s.started = true;    // the tap is the user's go: keep both sides running from here
+          if (!s.fin.src) { s.fin.src = s.fin.dataset.src; s.fin.load(); }
+          s.fin.preload = 'auto';
+          try { s.fin.currentTime = 0; } catch (err) {}
+          var again = function () { if (!s.dead && boxVisible && s.fin.paused) s.fin.play().catch(function () {}); };
+          s.fin.play().catch(function () { s.fin.addEventListener('canplay', again, { once: true }); });
           setState('live', '');
         });
         box.appendChild(tap);
@@ -773,7 +792,9 @@
       }
 
       // final side
-      s.fin.addEventListener('canplay', function () { if (!s.finOK) { s.finOK = true; go(); } });
+      function finReady() { if (!s.finOK) { s.finOK = true; go(); } }
+      s.fin.addEventListener('canplay', finReady);
+      s.fin.addEventListener('loadeddata', finReady);
       s.fin.addEventListener('waiting', function () { if (!s.started) return; if (s.player) s.player.pauseVideo(); if (s.rawVid) s.rawVid.pause(); setState('buffering', 'Buffering…'); });
       s.fin.addEventListener('playing', function () { if (!s.started) return; if (s.player && boxVisible) s.player.playVideo(); if (s.rawVid && boxVisible) s.rawVid.play().catch(function () {}); setState('live', ''); });
       s.fin.addEventListener('error', fail);
@@ -792,6 +813,10 @@
         setState('loading', 'Loading raw + final…');
         s.timer = setTimeout(fail, 15000);
         s.fin.src = s.fin.dataset.src; s.fin.preload = 'auto'; s.fin.load();
+        // phones (iOS above all) often won't fetch a video until it is asked to play: start the muted
+        // final, then hold it on its first frame until the raw side is ready too
+        var kick = s.fin.play();
+        if (kick && kick.then) kick.then(function () { if (!s.started) s.fin.pause(); if (!s.finOK) { s.finOK = true; go(); } }, function () {});
         if (s.rawVid) { s.rawVid.src = s.rawVid.dataset.src; s.rawVid.preload = 'auto'; s.rawVid.load(); }
         if (holder) {
           loadYT().then(function (YT) {
