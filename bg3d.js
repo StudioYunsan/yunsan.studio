@@ -168,7 +168,8 @@
     function frame(now) {
       raf = 0;
       if (!running) return;
-      if ((coarse || root.classList.contains('lite')) && now - last < 30) { raf = requestAnimationFrame(frame); return; }   // ~30fps on phones and in light mode
+      var gap = root.classList.contains('lite') ? 48 : coarse ? 30 : 0;      // ~20fps in light mode, ~30fps on phones
+      if (gap && now - last < gap) { raf = requestAnimationFrame(frame); return; }
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       step(dt); draw();
       if (!onScreen()) { running = false; return; }

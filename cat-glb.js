@@ -117,7 +117,7 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
 
     renderer.setAnimationLoop(() => {
       if (!visible || paused || gl.closest('.buried')) return;
-      if (coarse && performance.now() - lastDraw < 30) return;   // ~30fps on phones
+      if (performance.now() - lastDraw < (lite() ? 48 : coarse ? 30 : 0)) return;   // ~20fps in light mode, ~30fps on phones
       lastDraw = performance.now();
       const dt = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
