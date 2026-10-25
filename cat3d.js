@@ -225,13 +225,14 @@
     var ctx = canvas.getContext('2d');
     if (!ctx) return null;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     var S = { yaw: 0, pitch: 0, roll: 0, tYaw: 0, tPitch: 0, pointer: null, lastMove: -1e9, blink: 0, blinkT: null, nextBlink: 1.5, dilate: 0, tDilate: 0, visible: true, w: 0, h: 0, dpr: 1, sq: 0, sv: 0 };
     var M = model(opts.mascot || 'cat');
     var raf = 0, running = false;
 
     function resize() {
       var r = canvas.getBoundingClientRect();
-      S.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      S.dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2);
       S.w = r.width; S.h = r.height;
       canvas.width = Math.round(r.width * S.dpr); canvas.height = Math.round(r.height * S.dpr);
     }
@@ -244,6 +245,8 @@
     function tick(now) {
       raf = 0;
       if (!running) return;
+      if (canvas.closest('.buried')) { last = now; raf = requestAnimationFrame(tick); return; }   // covered by a later section
+      if (coarse && now - last < 30) { raf = requestAnimationFrame(tick); return; }              // ~30fps on phones: half the drawing
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       var t = (now - t0) / 1000;
       if (!S.pointer || now - S.lastMove > 3500) {

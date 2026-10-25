@@ -21,6 +21,7 @@
   if (!window.YunsanCat) return;
   var root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var coarse = window.matchMedia('(pointer: coarse)').matches;
   // per mascot: its renderer plus per-vertex jitter and directions for the ripples and bristling
   var GEO = {};
   function geo(name) {
@@ -48,7 +49,7 @@
     var mode = opts.mode || 'hero';
     var S = { w: 0, h: 0, dpr: 1, t: 0, yaw: mode === 'hero' ? 1.1 : 0, pitch: 0, roll: 0, excite: 0, blink: 0, blinkT: null, nextBlink: 2.5,
               ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, pv: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
-    var raf = 0, running = false, last = 0, buf = null, bctx = null;
+    var raf = 0, running = false, last = 0, fade = '';
     // the hero is always the cat; each peek starts with a different member of the crew
     var who = mode === 'hero' ? 'cat' : CREW[peeks++ % CREW.length], G = geo(who), swapTo = null;
     function nextUp() { return CREW[(CREW.indexOf(who) + 1) % CREW.length]; }
@@ -61,6 +62,7 @@
       var area = Math.max(1, r.width * r.height);
       S.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / area));       // never render more than ~2.2M pixels
       if (root.classList.contains('lite')) S.dpr = Math.min(S.dpr, 1);
+      else if (coarse) S.dpr = Math.min(S.dpr, 1.5);      // phones: sharp enough, and far fewer pixels to fill
       S.w = r.width; S.h = r.height;
       canvas.width = Math.max(1, Math.round(r.width * S.dpr)); canvas.height = Math.max(1, Math.round(r.height * S.dpr));
     }
@@ -149,27 +151,24 @@
       ctx.clearRect(0, 0, S.w, S.h);
       if (L.alpha <= 0.01 || L.size < 2) return;
       var view = { w: S.w, h: S.h, cx: L.cx, cy: L.cy, size: L.size, yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite, disp: disp };
-      if (L.alpha >= 0.99) { G.render(ctx, view); return; }
-      // A see-through cat is drawn whole first and faded as one picture. Fading each triangle on its own
+      // A see-through cat is drawn whole and faded as one picture. Fading each triangle on its own
       // let the seams between them stack up into a bright wireframe (and the eyes/whiskers ignored the fade),
-      // which is what made the phone version look so bright.
-      if (!buf) { buf = document.createElement('canvas'); bctx = buf.getContext('2d'); }
-      if (buf.width !== canvas.width || buf.height !== canvas.height) { buf.width = canvas.width; buf.height = canvas.height; }
-      bctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); bctx.clearRect(0, 0, S.w, S.h);
-      G.render(bctx, view);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalAlpha = L.alpha; ctx.drawImage(buf, 0, 0); ctx.globalAlpha = 1;
+      // which is what made the phone version look so bright. The canvas's own opacity does the fade on the
+      // GPU, so there is no second full-screen copy to draw every frame.
+      var op = L.alpha >= 0.99 ? '' : L.alpha.toFixed(3);
+      if (op !== fade) { fade = op; canvas.style.opacity = op; }
+      G.render(ctx, view);
     }
     function onScreen() {
       var r = canvas.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || document.hidden) return false;
-      if (mode === 'hero') return scrollY < innerHeight * 1.2;
+      if (mode === 'hero') return scrollY < innerHeight * 1.2 && !(host && host.classList.contains('buried'));
       return sectionIsCurrent(host) || S.peek > 0.01;
     }
     function frame(now) {
       raf = 0;
       if (!running) return;
-      if (root.classList.contains('lite') && now - last < 30) { raf = requestAnimationFrame(frame); return; }   // ~30fps in light mode
+      if ((coarse || root.classList.contains('lite')) && now - last < 30) { raf = requestAnimationFrame(frame); return; }   // ~30fps on phones and in light mode
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       step(dt); draw();
       if (!onScreen()) { running = false; return; }

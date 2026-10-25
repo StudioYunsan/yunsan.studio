@@ -57,7 +57,11 @@
     audio.src = MUSIC[musicAt];
     if (wasPlaying) audio.play().catch(function () {});
   });
-  audio.loop = true; audio.preload = 'auto'; audio.crossOrigin = 'anonymous';
+  audio.loop = true; audio.preload = 'none'; audio.crossOrigin = 'anonymous';
+  // the music is the biggest file on the page: start fetching it only after everything else has loaded
+  // (play() fetches it right away if the visitor turns the sound on sooner)
+  function warm() { setTimeout(function () { if (want !== false && audio.preload === 'none') audio.preload = 'auto'; }, 1200); }
+  if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm, { once: true });
   try { audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false; } catch (e) {}
   try { var at = parseFloat(sessionStorage.getItem('ys-sound-t')); if (at > 0) audio.currentTime = at; } catch (e) {}
 

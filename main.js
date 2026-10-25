@@ -106,6 +106,14 @@
 
   /* ---------- hero: glow, video and running timecode ---------- */
   var hero = document.querySelector('.hero');
+  // scroll position as of the last scroll event: reading scrollY inside a frame, after other code has
+  // changed styles, makes the browser redo the page layout first
+  // (innerHeight too: Chrome brings layout up to date before answering)
+  var sy = scrollY, vh = innerHeight;
+  window.addEventListener('scroll', function () { sy = scrollY; }, { passive: true });
+  window.addEventListener('resize', function () { vh = innerHeight; sy = scrollY; });
+  function heroShown() { return !!hero && sy < vh * 1.05 && !hero.classList.contains('buried') && !document.hidden; }
+  YS.heroShown = heroShown;
   var glow = document.querySelector('.hero-glow');
   var heroVideos = Array.prototype.slice.call(document.querySelectorAll('.hero-media video'));
   var video = heroVideos[0];
@@ -114,7 +122,7 @@
   // the hero is a pinned section, so "visible" means: we have not scrolled past it
   function heroVideoCheck() {
     if (reduced) return;
-    var on = scrollY < innerHeight * 1.05 && !document.hidden;
+    var on = scrollY < innerHeight * 1.05 && !document.hidden && !(hero && hero.classList.contains('buried'));
     heroVideos.forEach(function (v) { if (on && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!on && !v.paused) v.pause(); });
   }
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
@@ -122,27 +130,29 @@
   var t0 = performance.now();
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   if (hero) {
-    var gx = window.innerWidth * 0.62, gy = window.innerHeight * 0.4, lastTc = 0;
+    var gx = window.innerWidth * 0.62, gy = window.innerHeight * 0.4, lastTc = 0, tcY = -1, lastMx = '', lastMy = '';
     (function loop(now) {
-      var r = hero.getBoundingClientRect();
-      if (r.bottom > 0) {
+      if (heroShown()) {
         if (glow) {
           var tx = finePointer && !reduced ? pointer.x : window.innerWidth * 0.62;
-          var ty = finePointer && !reduced ? pointer.y - r.top : window.innerHeight * 0.4;
-          gx += (tx - gx) * 0.04; gy += (ty - gy) * 0.04;
-          glow.style.setProperty('--gx', gx + 'px');
-          glow.style.setProperty('--gy', gy + 'px');
+          // the hero is pinned (sticky at --stick), so its top is known without reading layout
+          var ty = finePointer && !reduced ? pointer.y - Math.max(-sy, parseFloat(hero.style.getPropertyValue('--stick')) || 0) : window.innerHeight * 0.4;
+          if (Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5) {
+            gx += (tx - gx) * 0.04; gy += (ty - gy) * 0.04;
+            glow.style.setProperty('--gx', gx.toFixed(1) + 'px');
+            glow.style.setProperty('--gy', gy.toFixed(1) + 'px');
+          }
         }
         if (finePointer && !reduced) {      // the two title lines drift apart slightly with the cursor
-          var mx = (pointer.x / innerWidth - 0.5), my = (pointer.y / innerHeight - 0.5);
-          hero.style.setProperty('--mx', mx.toFixed(3));
-          hero.style.setProperty('--my', my.toFixed(3));
+          var mx = (pointer.x / innerWidth - 0.5).toFixed(3), my = (pointer.y / innerHeight - 0.5).toFixed(3);
+          if (mx !== lastMx) { lastMx = mx; hero.style.setProperty('--mx', mx); }
+          if (my !== lastMy) { lastMy = my; hero.style.setProperty('--my', my); }
         }
-        if (tc && now - lastTc > 40) {
-          lastTc = now;
+        if (tc && now - lastTc > 40 && sy !== tcY) {      // only when the page has moved
+          lastTc = now; tcY = sy;
           // the page is a 60-second reel: scrolling moves the playhead
           var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-          var f = Math.round(Math.min(1, Math.max(0, scrollY / max)) * 60 * 24);
+          var f = Math.round(Math.min(1, Math.max(0, sy / max)) * 60 * 24);
           tc.textContent = pad(Math.floor(f / 86400)) + ':' + pad(Math.floor(f / 1440) % 60) + ':' + pad(Math.floor(f / 24) % 60) + ':' + pad(f % 24);
         }
       }
@@ -156,12 +166,14 @@
   if (finePointer && ring && dot) {
     root.classList.add('has-cursor');
     var cx = pointer.x, cy = pointer.y;
+    var dx_ = null, dy_ = null;
     (function loop() {
+      requestAnimationFrame(loop);
+      if (Math.abs(pointer.x - cx) + Math.abs(pointer.y - cy) < 0.1 && dx_ === pointer.x && dy_ === pointer.y) return;   // settled: nothing to move
       cx += (pointer.x - cx) * (reduced ? 1 : 0.18);
       cy += (pointer.y - cy) * (reduced ? 1 : 0.18);
-      ring.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)';
-      dot.style.transform = 'translate3d(' + pointer.x + 'px,' + pointer.y + 'px,0)';
-      requestAnimationFrame(loop);
+      ring.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+      if (dx_ !== pointer.x || dy_ !== pointer.y) { dx_ = pointer.x; dy_ = pointer.y; dot.style.transform = 'translate3d(' + dx_ + 'px,' + dy_ + 'px,0)'; }
     })();
     document.addEventListener('pointerover', function (e) {
       var t = e.target;
@@ -396,21 +408,21 @@
     var heroEl = hud.closest('.hero');
     if (histo) for (var hb = 0; hb < 16; hb++) histo.appendChild(document.createElement('b'));
     var hbars = histo ? histo.children : [];
-    var recStart = performance.now(), lvL = 0.2, lvR = 0.2, energy = 0, lastPX = null, lastPY = null, lastSY = scrollY, hT = 0;
-    var afX = 0, afY = 0, afW = 120, afH = 80, afReady = false;
+    var recStart = performance.now(), lvL = 0.2, lvR = 0.2, energy = 0, lastPX = null, lastPY = null, lastSY = scrollY, hT = 0, recS = -1;
+    var afX = 0, afY = 0, afW = 120, afH = 80, afReady = false, afAt = 0, afHit = null, afRect = null, afHitRect = null;
     document.addEventListener('ys:ready', function () { recStart = performance.now(); }, { once: true });
     function p2(n) { return (n < 10 ? '0' : '') + n; }
     function hudFrame(now) {
       requestAnimationFrame(hudFrame);
-      if (document.hidden || scrollY > innerHeight * 1.1) return;
+      if (!heroShown()) return;
       var s = Math.floor((now - recStart) / 1000);
-      if (recEl) recEl.textContent = p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60);
+      if (recEl && s !== recS) { recS = s; recEl.textContent = p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60); }
       // "audio": movement and scrolling make the meters jump
       if (finePointer && pointer.x != null) {
         if (lastPX !== null) energy += Math.min(1, Math.hypot(pointer.x - lastPX, pointer.y - lastPY) / 60) * 0.5;
         lastPX = pointer.x; lastPY = pointer.y;
       }
-      energy += Math.min(1, Math.abs(scrollY - lastSY) / 40) * 0.6; lastSY = scrollY;
+      energy += Math.min(1, Math.abs(sy - lastSY) / 40) * 0.6; lastSY = sy;
       if (YS.audioLevel) energy += YS.audioLevel() * 0.35;     // with the sound on, the meters follow the real music
       energy *= 0.9;
       if (!reduced) {
@@ -430,11 +442,16 @@
       }
       // autofocus: follows the cursor, locks onto whatever you hover in the hero
       if (af && finePointer && !reduced) {
-        var hr = hud.getBoundingClientRect(), tx, ty, tw = 120, th = 80, lock = false;
-        var under = pointer.x != null ? document.elementFromPoint(pointer.x, pointer.y) : null;
-        var hit = under && under.closest && heroEl && heroEl.contains(under) ? under.closest('.hero-title .line, .hero-line, .hero-foot p, a, button') : null;
+        var tx, ty, tw = 120, th = 80, lock = false;
+        if (now - afAt > 80) {
+          afAt = now;
+          var under = pointer.x != null ? document.elementFromPoint(pointer.x, pointer.y) : null;
+          afHit = under && under.closest && heroEl && heroEl.contains(under) ? under.closest('.hero-title .line, .hero-line, .hero-foot p, a, button') : null;
+          afRect = hud.getBoundingClientRect(); afHitRect = afHit ? afHit.getBoundingClientRect() : null;
+        }
+        var hr = afRect, hit = afHit;
         if (hit) {
-          var r = hit.getBoundingClientRect();
+          var r = afHitRect;
           tx = r.left - hr.left - 10; ty = r.top - hr.top - 10; tw = r.width + 20; th = r.height + 20; lock = true;
         } else if (pointer.x != null && pointer.y > hr.top && pointer.y < hr.bottom) {
           tx = pointer.x - hr.left - tw / 2; ty = pointer.y - hr.top - th / 2;
