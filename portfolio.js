@@ -98,7 +98,7 @@
     }).join('');
     host.innerHTML =
       '<div class="ch-modes mono" role="group" aria-label="How to browse">' +
-        '<button type="button" data-mode="wall" aria-pressed="true">Wall</button><button type="button" data-mode="screen" aria-pressed="false">Screen</button><button type="button" data-mode="surf" aria-pressed="false" title="Flips through every channel for you, one after another">Autoplay</button><button type="button" data-mode="raw" aria-pressed="false">Raw → Final</button>' +
+        '<button type="button" data-mode="wall" aria-pressed="true">Wall</button><button type="button" data-mode="screen" aria-pressed="false">Screen</button><button type="button" data-mode="raw" aria-pressed="false">Raw → Final</button>' +
       '</div>' +
       '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>';
     var tvHost = document.getElementById('ch-tv-host') || host;
@@ -108,8 +108,7 @@
           '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span>' +
           '<button type="button" class="ch-play" aria-label="Watch with sound"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span>' +
             '<span class="ch-play-lbl"><b>Watch with sound</b><small class="mono"></small></span><span class="ch-tap" aria-hidden="true">👆</span></button>' +
-          '<div class="ch-recipe" hidden></div><i class="ch-surf" aria-hidden="true"></i>' +
-          '<span class="ch-auto mono" hidden><i aria-hidden="true"></i>Autoplay · next: <b></b></span></div>' +
+          '<div class="ch-recipe" hidden></div></div>' +
         '<div class="ch-info"><p class="ch-desc"></p><div class="ch-acts"></div></div>' +
         '<div class="ch-strip" hidden></div>' +
       '</div>' +
@@ -152,7 +151,7 @@
       btns.forEach(function (b) { var me = b.getAttribute('data-cat') === id; b.setAttribute('aria-selected', String(me)); b.tabIndex = me ? 0 : -1; });
       tv.setAttribute('aria-labelledby', 'ch-' + id);
       box.style.setProperty('--tone', 'var(--tone-' + cat.tone + ')');
-      if (opts.user || opts.surf) static_();
+      if (opts.user) static_();
       if (opts.user && YS.sfx) YS.sfx('tick');
       var me = box.querySelector('#ch-' + id), list = box.querySelector('.ch-list');
       if (me && list && list.scrollWidth > list.clientWidth) list.scrollTo({ left: Math.max(0, me.offsetLeft - 24), behavior: reduced ? 'auto' : 'smooth' });
@@ -211,7 +210,7 @@
     }
     function playWhileVisible(v) {
       var alive = true;
-      function sync() { if (!alive) return; if (visible && (mode === 'screen' || mode === 'surf') && !document.hidden) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause(); }
+      function sync() { if (!alive) return; if (visible && mode === 'screen' && !document.hidden) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause(); }
       var t = setInterval(sync, 500); sync();
       return function () { alive = false; clearInterval(t); v.pause(); };
     }
@@ -230,30 +229,62 @@
       })();
     }
 
-    /* Wall: the first thing you see. Every channel as a tile; real work gets the big tile, previews on
-       hover and opens straight in the player. Demo channels open on the Screen, where their demo runs. */
+    /* Wall: the first thing you see, and every tile plays by itself while Work is on screen. Real work
+       loops its preview; a channel without real work runs its live demo in the tile (the same one the
+       Screen shows), so the whole wall moves the same way. Slow phones and data-saver get stills.
+       Artwork slots: a category's `art` (data.js) replaces that channel's demo, and a project's
+       `preview_url` can be a video loop or a GIF. */
+    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData);
+    function loopHTML(src) {
+      if (!src) return '';
+      return isVideo(src) ? '<video class="wall-loop" muted loop playsinline preload="none" data-src="' + esc(src) + '" aria-hidden="true"></video>'
+        : '<img class="wall-loop" src="' + esc(src) + '" alt="" loading="lazy">';
+    }
     function buildWall() {
       wall.innerHTML = YS.categories.map(function (cat, i) {
         var p = real.filter(function (x) { return x.category === cat.id; })[0], t = p ? thumbUrl(p) : '';
-        var prev = p && !lowEnd ? p.preview_url || '' : '';
+        var still = t || (!p && cat.art && !isVideo(cat.art) ? cat.art : '');
+        var loop = p ? p.preview_url || '' : (cat.art && isVideo(cat.art) ? cat.art : '');
         return '<button type="button" class="wall-tile w-' + esc(cat.id) + (p ? ' is-real' : '') + '" data-cat="' + esc(cat.id) + '" style="--tone:var(--tone-' + esc(cat.tone) + ');--i:' + i + '"' +
-          (p ? ' aria-label="Play ' + esc(cleanTitle(p)) + '"' : '') + '>' +
-          (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '<i class="wall-art" aria-hidden="true"></i>') +
-          (prev ? '<video muted loop playsinline preload="none" data-src="' + esc(prev) + '" aria-hidden="true"></video>' : '') +
-          (p ? '<span class="wall-play" aria-hidden="true"><span class="rp-logo"><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="mono">Play' + (p.runtime ? ' · ' + esc(p.runtime) : '') + '</span></span>' : '') +
+          ' aria-label="' + (p ? 'Play ' + esc(cleanTitle(p)) : esc(cat.label) + ' demo') + '">' +
+          (still ? '<img src="' + esc(still) + '" alt="" loading="lazy">' : '<i class="wall-art" aria-hidden="true"></i>') +
+          (lowEnd && isVideo(loop) ? '' : loopHTML(loop)) +
+          (!p && !cat.art ? '<div class="wall-stage" aria-hidden="true"></div>' : '') +
+          '<span class="wall-play" aria-hidden="true"><span class="rp-logo"><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="mono">' + (p ? 'Play' + (p.runtime ? ' · ' + esc(p.runtime) : '') : 'Demo') + '</span></span>' +
           '<span class="wall-cap"><span class="mono">CH ' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(cat.label) + '</b><small class="mono">' + (p ? esc(cleanTitle(p)) : 'Demo') + '</small></span></button>';
       }).join('') +
         '<a class="wall-tile w-more" href="#contact" data-goto-contact="" style="--i:' + YS.categories.length + '"><span><b>Your video here</b><small>Send a brief →</small></span></a>';
-      Array.prototype.forEach.call(wall.querySelectorAll('.wall-tile video'), function (v) {
-        var tile = v.parentNode;
-        function on_() { if (!v.src) v.src = v.dataset.src; v.play().then(function () { tile.classList.add('live'); }).catch(function () {}); }
-        function off() { v.pause(); tile.classList.remove('live'); }
-        tile.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') on_(); });
-        tile.addEventListener('pointerleave', off);
-        tile.addEventListener('focus', on_); tile.addEventListener('blur', off);
+      Array.prototype.forEach.call(wall.querySelectorAll('img'), function (im) {   // a missing artwork file falls back to the pattern
+        im.addEventListener('error', function () { var a = document.createElement('i'); a.className = 'wall-art'; a.setAttribute('aria-hidden', 'true'); im.replaceWith(a); });
       });
     }
-    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData);
+    // everything on the wall runs only while the Wall is what's on screen, and stops (freeing its videos) otherwise
+    var workSec = box.closest('main > section'), wallStops = [];
+    function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
+      if (YS.sections && YS.currentIndex && workSec) return YS.sections[YS.currentIndex()] === workSec;
+      return visible;
+    }
+    function wallLive() { return mode === 'wall' && onScreen() && !document.hidden && !document.documentElement.classList.contains('modal-open'); }
+    setInterval(function () {
+      if (!wall.firstChild) return;
+      var live = wallLive();
+      Array.prototype.forEach.call(wall.querySelectorAll('video.wall-loop'), function (v) {
+        var tile = v.parentNode;
+        if (live) { if (!v.src) v.src = v.dataset.src; if (v.paused) v.play().then(function () { tile.classList.add('live'); }).catch(function () {}); }
+        else if (!v.paused) v.pause();
+      });
+      var demos = live && !lowEnd && !document.documentElement.classList.contains('lite');
+      if (demos && !wallStops.length) {
+        Array.prototype.forEach.call(wall.querySelectorAll('.wall-stage'), function (st) {
+          var id = st.parentNode.getAttribute('data-cat');
+          wallStops.push((DEMOS[id] || DEMOS.generic)(st, reel, catById[id]) || function () {});
+          st.parentNode.classList.add('live');
+        });
+      } else if (!demos && wallStops.length) {
+        wallStops.forEach(function (f) { f(); }); wallStops = [];
+        Array.prototype.forEach.call(wall.querySelectorAll('.wall-stage'), function (st) { st.innerHTML = ''; st.parentNode.classList.remove('live'); });
+      }
+    }, 500);
     wall.addEventListener('click', function (e) {
       var t = e.target.closest('.wall-tile'); if (!t || t.classList.contains('w-more')) return;
       var id = t.getAttribute('data-cat'), p = real.filter(function (x) { return x.category === id; })[0];
@@ -261,32 +292,8 @@
       setMode('screen'); pick(id, { user: true });
     });
 
-    /* Surf: flip through the channels on a timer while Work is on screen */
-    var surfT = 0, SURF_MS = 5000, workSec = box.closest('main > section');
-    function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
-      if (YS.sections && YS.currentIndex && workSec) return YS.sections[YS.currentIndex()] === workSec;
-      return visible;
-    }
-    function nextCat() { var ids = YS.categories.map(function (c) { return c.id; }); return YS.categories[(ids.indexOf(on) + 1) % ids.length]; }
-    function surfLabel() {
-      var tag = box.querySelector('.ch-auto'); if (!tag) return;
-      tag.hidden = mode !== 'surf';
-      if (mode === 'surf') tag.querySelector('b').textContent = nextCat().label;
-    }
-    function surfTick() {
-      clearTimeout(surfT);
-      surfLabel();
-      if (mode !== 'surf') return;
-      var bar = box.querySelector('.ch-surf');
-      bar.style.animationDuration = SURF_MS + 'ms';
-      bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
-      surfT = setTimeout(function () {
-        if (mode !== 'surf') return;
-        if (onScreen() && !document.hidden) pick(nextCat().id, { surf: true });
-        surfTick();
-      }, SURF_MS);
-    }
     function setMode(m) {
+      if (m === 'surf') m = 'wall';   // Autoplay is now just how the Wall behaves
       mode = m;
       Array.prototype.forEach.call(host.querySelectorAll('[data-mode]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
       box.setAttribute('data-mode', m);
@@ -294,17 +301,12 @@
       wall.hidden = m !== 'wall';
       if (rawEl) { rawEl.hidden = m !== 'raw'; document.dispatchEvent(new CustomEvent('ys:rawview', { detail: m === 'raw' })); }
       if (m === 'wall' && !wall.firstChild) buildWall();
-      if (m === 'surf') { pick(nextCat().id, { surf: true }); surfTick(); }   // move straight away, so it's clear it started
-      else { clearTimeout(surfT); box.querySelector('.ch-surf').classList.remove('run'); surfLabel(); }
     }
     host.querySelector('.ch-modes').addEventListener('click', function (e) {
       var b = e.target.closest('[data-mode]'); if (!b) return;
       setMode(b.getAttribute('data-mode'));
       if (YS.sfx) YS.sfx('tick');
     });
-    // touching anything on the screen stops surfing
-    // (a tap, not a scroll that happens to start on it)
-    tv.addEventListener('click', function () { if (mode === 'surf') setMode('screen'); }, true);
 
     // follow the Playground: when it moves to a project, tune to that project's channel
     YS.work.on(function (p, from) {
@@ -546,7 +548,7 @@
     if (yp) ypStop = player(yp, p, A);
   }
   /* ================= THE PLAYER =================
-     Every video on the page opens here: Wall, Screen, Autoplay and Raw → Final all call watchProject().
+     Every video on the page opens here: the Wall, the Screen and Raw → Final all call watchProject().
      Our own controls instead of the browser's: the seek bar is the edit's pace (one bar per couple of
      seconds, as tall as the number of visual beats in it), a live beat counter, slow-mo to see the cuts,
      an ambient glow sampled from the picture, and an end card that says what to do next. */

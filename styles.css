@@ -3334,3 +3334,18 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 @media (max-width: 900px) { #work [data-mode="wall"] .ch-list { display: none; } }
 .yp-tip:empty { display: none; }
 @media (hover: none) { .yp-tip { display: none; } }
+
+/* ===== ROUND 24: the Wall plays by itself ===== */
+img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* every tile is a live mini screen: demos run in .wall-stage at tile size (their type is sized in cqh) */
+.wall-stage { position: absolute; inset: 0; container-type: size; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.wall-tile.live .wall-stage { opacity: 1; }
+.wall-stage .dm { position: absolute; inset: 0; }
+.wall-stage .dm-lower, .wall-stage .dm-wire { display: none; }
+.wall-tile:not(.is-real) .wall-play .rp-logo { display: none; }
+.wall-tile:not(.is-real) .wall-play { opacity: 0; }
+.wall-tile:not(.is-real):hover .wall-play, .wall-tile:not(.is-real):focus-visible .wall-play { opacity: 1; }
+.wall-stage .dm-kin { bottom: auto; top: 50%; font-size: 14cqh; }
+.wall-stage .dm-vo { bottom: auto; top: 54%; }
+.wall-stage .dm-cat { top: 12%; }
+@media (max-width: 600px) { .wall-stage .dm-vo { display: none; } .wall-stage .dm-kin { top: 46%; } }
