@@ -245,7 +245,7 @@
     function tick(now) {
       raf = 0;
       if (!running) return;
-      if (canvas.closest('.buried')) { last = now; raf = requestAnimationFrame(tick); return; }   // covered by a later section
+      if (canvas.closest('.buried') || (window.YS && YS.gliding)) { last = now; raf = requestAnimationFrame(tick); return; }   // covered, or the page is moving
       var gap = document.documentElement.classList.contains('lite') ? 48 : coarse ? 30 : 0;     // ~20fps in light mode, ~30fps on phones
       if (gap && now - last < gap) { raf = requestAnimationFrame(tick); return; }
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -301,12 +301,18 @@
      Any <canvas class="cat-av"> gets the 3D cat, gently looking around and toward the cursor. */
   var avs = [], avRaf = 0, avPtr = null;
   window.addEventListener('pointermove', function (e) { avPtr = [e.clientX, e.clientY]; }, { passive: true });
+  var avLast = 0, avRectAt = 0;
   function avFrame(now) {
     avRaf = 0;
     avs = avs.filter(function (a) { return a.c.isConnected; });
     if (!avs.length || document.hidden) return;
+    // ~30fps (20 in light mode) and still while the page moves: they are small, and always on screen
+    if (now - avLast < (document.documentElement.classList.contains('lite') ? 48 : 30) || (window.YS && YS.gliding)) { avRaf = requestAnimationFrame(avFrame); return; }
+    avLast = now;
+    var fresh = now - avRectAt > 500; if (fresh) avRectAt = now;     // where they are: re-read twice a second, not every frame
     avs.forEach(function (a) {
-      var r = a.c.getBoundingClientRect();
+      if (fresh || !a.r) a.r = a.c.getBoundingClientRect();
+      var r = a.r;
       if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (a.c.width !== Math.round(r.width * dpr)) { a.c.width = Math.round(r.width * dpr); a.c.height = Math.round(r.height * dpr); }

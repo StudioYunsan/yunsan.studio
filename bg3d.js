@@ -57,14 +57,26 @@
     var watch = opts.watch || null, watching = false;
     if (watch) { watch.addEventListener('pointerenter', function () { watching = true; S.blinkT = 0; }); watch.addEventListener('pointerleave', function () { watching = false; }); }
 
+    // the hero cat used to repaint a canvas as big as the whole hero; now the canvas is just a box around the
+    // cat (B × B, moved with a GPU transform) and everything is worked out in hero coordinates as before
+    var B = 0, bx = null, by = null;
+    function box() { return mode === 'hero' ? (host || canvas.parentNode) : canvas; }
     function resize() {
-      var r = canvas.getBoundingClientRect();
-      var area = Math.max(1, r.width * r.height);
+      var r = box().getBoundingClientRect();
+      S.w = r.width; S.h = r.height;
+      var bw = r.width, bh = r.height;
+      if (mode === 'hero') {
+        var g = Math.max(20, innerWidth * 0.04, (innerWidth - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
+        B = Math.ceil(Math.min(cw, S.h) * (innerWidth < 720 ? 0.42 : 0.5) * 1.12 * 1.8);   // biggest cat (with the pop-in overshoot) ±0.9 of its size
+        bw = bh = B;
+        var cs = canvas.style; cs.right = cs.bottom = 'auto'; cs.left = cs.top = '0'; cs.width = cs.height = B + 'px'; cs.willChange = 'transform';
+        bx = by = null;
+      }
+      var area = Math.max(1, bw * bh);
       S.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / area));       // never render more than ~2.2M pixels
       if (root.classList.contains('lite')) S.dpr = Math.min(S.dpr, 1);
       else if (coarse) S.dpr = Math.min(S.dpr, 1.5);      // phones: sharp enough, and far fewer pixels to fill
-      S.w = r.width; S.h = r.height;
-      canvas.width = Math.max(1, Math.round(r.width * S.dpr)); canvas.height = Math.max(1, Math.round(r.height * S.dpr));
+      canvas.width = Math.max(1, Math.round(bw * S.dpr)); canvas.height = Math.max(1, Math.round(bh * S.dpr));
     }
     function layout() {
       var mobile = innerWidth < 720;
@@ -109,7 +121,7 @@
       S.vel += (v - S.vel) * (1 - Math.exp(-dt * 5)); S.vel *= Math.exp(-dt * 1.5);
       var nod = Math.max(-1, Math.min(1, S.vel / 2500));
       // where to look
-      var L = layout(), r = canvas.getBoundingClientRect();
+      var L = layout(), r = box().getBoundingClientRect();
       var cxv = r.left + L.cx, cyv = r.top + L.cy;
       var tyaw = mode === 'hero' ? -0.35 : 0, tpitch = 0.05;
       if (mode === 'peek' && watching && watch) {
@@ -146,11 +158,15 @@
       return off;
     }
     function draw() {
-      var L = layout();
+      var L = layout(), ox = 0, oy = 0;
+      if (mode === 'hero') {      // slide the box under the cat (whole pixels; the rest goes into the drawing)
+        ox = Math.round(L.cx - B / 2); oy = Math.round(L.cy - B / 2);
+        if (ox !== bx || oy !== by) { bx = ox; by = oy; canvas.style.transform = 'translate3d(' + ox + 'px,' + oy + 'px,0)'; }
+      }
       ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-      ctx.clearRect(0, 0, S.w, S.h);
+      ctx.clearRect(0, 0, mode === 'hero' ? B : S.w, mode === 'hero' ? B : S.h);
       if (L.alpha <= 0.01 || L.size < 2) return;
-      var view = { w: S.w, h: S.h, cx: L.cx, cy: L.cy, size: L.size, yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite, disp: disp };
+      var view = { w: S.w, h: S.h, cx: L.cx - ox, cy: L.cy - oy, size: L.size, yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite, disp: disp };
       // A see-through cat is drawn whole and faded as one picture. Fading each triangle on its own
       // let the seams between them stack up into a bright wireframe (and the eyes/whiskers ignored the fade),
       // which is what made the phone version look so bright. The canvas's own opacity does the fade on the
@@ -160,7 +176,7 @@
       G.render(ctx, view);
     }
     function onScreen() {
-      var r = canvas.getBoundingClientRect();
+      var r = box().getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || document.hidden) return false;
       if (mode === 'hero') return scrollY < innerHeight * 1.2 && !(host && host.classList.contains('buried'));
       return sectionIsCurrent(host) || S.peek > 0.01;
@@ -170,6 +186,7 @@
       if (!running) return;
       var gap = root.classList.contains('lite') ? 48 : coarse ? 30 : 0;      // ~20fps in light mode, ~30fps on phones
       if (gap && now - last < gap) { raf = requestAnimationFrame(frame); return; }
+      if (window.YS && YS.gliding) { last = now; raf = requestAnimationFrame(frame); return; }   // the page is moving: hold still
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       step(dt); draw();
       if (!onScreen()) { running = false; return; }
@@ -179,12 +196,12 @@
     window.addEventListener('scroll', start, { passive: true });
     document.addEventListener('visibilitychange', start);
     window.addEventListener('pointermove', start, { passive: true });
-    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { resize(); draw(); }).observe(canvas);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { resize(); draw(); }).observe(box());
     window.addEventListener('resize', function () { resize(); draw(); });
 
     // clicks on the cat: a ripple travels across the head and it blinks
     window.addEventListener('pointerdown', function (e) {
-      var L = layout(), r = canvas.getBoundingClientRect();
+      var L = layout(), r = box().getBoundingClientRect();
       var dx = (e.clientX - r.left - L.cx) / (L.size * 0.5), dy = (e.clientY - r.top - L.cy) / (L.size * 0.5);
       if (Math.hypot(dx, dy) > 1.1 || !onScreen()) return;
       var cy = Math.cos(-S.yaw), sy = Math.sin(-S.yaw), cp = Math.cos(-S.pitch), sp = Math.sin(-S.pitch);

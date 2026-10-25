@@ -116,7 +116,7 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     const clock = new THREE.Clock();
 
     renderer.setAnimationLoop(() => {
-      if (!visible || paused || gl.closest('.buried')) return;
+      if (!visible || paused || gl.closest('.buried') || (window.YS && YS.gliding)) return;
       if (performance.now() - lastDraw < (lite() ? 48 : coarse ? 30 : 0)) return;   // ~20fps in light mode, ~30fps on phones
       lastDraw = performance.now();
       const dt = Math.min(0.05, clock.getDelta());
