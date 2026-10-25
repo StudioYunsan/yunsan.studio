@@ -229,10 +229,10 @@
       })();
     }
 
-    /* Wall: the first thing you see, and it plays by itself. Real work gets the big tile and its preview
-       loops while Work is on screen; a spotlight walks across the channels every few seconds (hovering a
-       tile holds it there). Real work opens straight in the player; demo channels open on the Screen.
-       Artwork slots: a category's `art` (data.js) fills its tile until it has real work, and a project's
+    /* Wall: the first thing you see, and every tile plays by itself while Work is on screen. Real work
+       loops its preview; a channel without real work runs its live demo in the tile (the same one the
+       Screen shows), so the whole wall moves the same way. Slow phones and data-saver get stills.
+       Artwork slots: a category's `art` (data.js) replaces that channel's demo, and a project's
        `preview_url` can be a video loop or a GIF. */
     var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData);
     function loopHTML(src) {
@@ -246,25 +246,20 @@
         var still = t || (!p && cat.art && !isVideo(cat.art) ? cat.art : '');
         var loop = p ? p.preview_url || '' : (cat.art && isVideo(cat.art) ? cat.art : '');
         return '<button type="button" class="wall-tile w-' + esc(cat.id) + (p ? ' is-real' : '') + '" data-cat="' + esc(cat.id) + '" style="--tone:var(--tone-' + esc(cat.tone) + ');--i:' + i + '"' +
-          (p ? ' aria-label="Play ' + esc(cleanTitle(p)) + '"' : '') + '>' +
+          ' aria-label="' + (p ? 'Play ' + esc(cleanTitle(p)) : esc(cat.label) + ' demo') + '">' +
           (still ? '<img src="' + esc(still) + '" alt="" loading="lazy">' : '<i class="wall-art" aria-hidden="true"></i>') +
           (lowEnd && isVideo(loop) ? '' : loopHTML(loop)) +
-          '<i class="wall-bar" aria-hidden="true"></i>' +
-          (p ? '<span class="wall-play" aria-hidden="true"><span class="rp-logo"><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="mono">Play' + (p.runtime ? ' · ' + esc(p.runtime) : '') + '</span></span>' : '') +
+          (!p && !cat.art ? '<div class="wall-stage" aria-hidden="true"></div>' : '') +
+          '<span class="wall-play" aria-hidden="true"><span class="rp-logo"><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="mono">' + (p ? 'Play' + (p.runtime ? ' · ' + esc(p.runtime) : '') : 'Demo') + '</span></span>' +
           '<span class="wall-cap"><span class="mono">CH ' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(cat.label) + '</b><small class="mono">' + (p ? esc(cleanTitle(p)) : 'Demo') + '</small></span></button>';
       }).join('') +
         '<a class="wall-tile w-more" href="#contact" data-goto-contact="" style="--i:' + YS.categories.length + '"><span><b>Your video here</b><small>Send a brief →</small></span></a>';
       Array.prototype.forEach.call(wall.querySelectorAll('img'), function (im) {   // a missing artwork file falls back to the pattern
         im.addEventListener('error', function () { var a = document.createElement('i'); a.className = 'wall-art'; a.setAttribute('aria-hidden', 'true'); im.replaceWith(a); });
       });
-      wall.addEventListener('pointerover', function (e) {
-        var t = e.target.closest('.wall-tile:not(.w-more)'); if (!t || e.pointerType !== 'mouse') return;
-        held = t; spot(t);
-      });
-      wall.addEventListener('pointerleave', function () { held = null; spotNext(); });
     }
-    // the loops play only while the Wall is what's on screen
-    var held = null, spotT = 0, SPOT_MS = 3500, workSec = box.closest('main > section');
+    // everything on the wall runs only while the Wall is what's on screen, and stops (freeing its videos) otherwise
+    var workSec = box.closest('main > section'), wallStops = [];
     function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
       if (YS.sections && YS.currentIndex && workSec) return YS.sections[YS.currentIndex()] === workSec;
       return visible;
@@ -273,30 +268,23 @@
     setInterval(function () {
       if (!wall.firstChild) return;
       var live = wallLive();
-      if (live && !held && !wall.querySelector('.wall-tile.spot')) spotNext();   // start the spotlight as soon as Work comes up
       Array.prototype.forEach.call(wall.querySelectorAll('video.wall-loop'), function (v) {
         var tile = v.parentNode;
         if (live) { if (!v.src) v.src = v.dataset.src; if (v.paused) v.play().then(function () { tile.classList.add('live'); }).catch(function () {}); }
         else if (!v.paused) v.pause();
       });
-    }, 500);
-    function spot(t) {
-      Array.prototype.forEach.call(wall.querySelectorAll('.wall-tile.spot'), function (x) { if (x !== t) x.classList.remove('spot'); });
-      if (!t) return;
-      var bar = t.querySelector('.wall-bar');
-      t.classList.add('spot');
-      if (bar) { bar.style.animationDuration = SPOT_MS + 'ms'; bar.classList.remove('run'); void bar.offsetWidth; if (!held) bar.classList.add('run'); }
-    }
-    function spotNext() {
-      clearTimeout(spotT);
-      if (mode !== 'wall') { spot(null); return; }
-      if (!held && wallLive()) {
-        var tiles = Array.prototype.slice.call(wall.querySelectorAll('.wall-tile:not(.w-more)'));
-        var cur = wall.querySelector('.wall-tile.spot');
-        spot(tiles[(tiles.indexOf(cur) + 1) % tiles.length]);
+      var demos = live && !lowEnd && !document.documentElement.classList.contains('lite');
+      if (demos && !wallStops.length) {
+        Array.prototype.forEach.call(wall.querySelectorAll('.wall-stage'), function (st) {
+          var id = st.parentNode.getAttribute('data-cat');
+          wallStops.push((DEMOS[id] || DEMOS.generic)(st, reel, catById[id]) || function () {});
+          st.parentNode.classList.add('live');
+        });
+      } else if (!demos && wallStops.length) {
+        wallStops.forEach(function (f) { f(); }); wallStops = [];
+        Array.prototype.forEach.call(wall.querySelectorAll('.wall-stage'), function (st) { st.innerHTML = ''; st.parentNode.classList.remove('live'); });
       }
-      spotT = setTimeout(spotNext, SPOT_MS);
-    }
+    }, 500);
     wall.addEventListener('click', function (e) {
       var t = e.target.closest('.wall-tile'); if (!t || t.classList.contains('w-more')) return;
       var id = t.getAttribute('data-cat'), p = real.filter(function (x) { return x.category === id; })[0];
@@ -313,7 +301,6 @@
       wall.hidden = m !== 'wall';
       if (rawEl) { rawEl.hidden = m !== 'raw'; document.dispatchEvent(new CustomEvent('ys:rawview', { detail: m === 'raw' })); }
       if (m === 'wall' && !wall.firstChild) buildWall();
-      spotNext();
     }
     host.querySelector('.ch-modes').addEventListener('click', function (e) {
       var b = e.target.closest('[data-mode]'); if (!b) return;

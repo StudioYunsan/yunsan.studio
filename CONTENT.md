@@ -97,16 +97,17 @@ footage).
 
 ## Work: Wall, Screen and Raw → Final
 
-Work opens on **Wall**, and the Wall plays by itself: the first channel with real work gets the big tile and its
-`preview_url` loops there while Work is on screen (a still on slow phones), and a spotlight moves across the
-channels every 3.5 seconds (hovering a tile holds it). Real work opens straight in the player; demo channels
-open on the Screen, where their demo runs. On phones the "Your video here" tile is hidden so the Wall fits
-above the dock. The separate Autoplay view is gone (old code asking for it gets the Wall).
+Work opens on **Wall**, and every tile plays by itself while Work is on screen: real work loops its
+`preview_url`, and a channel without real work runs its live demo inside the tile (the same demo the Screen
+shows). Everything stops when Work scrolls away or the player opens; slow phones and data-saver get stills.
+Real work opens straight in the player; demo channels open on the Screen. On phones the "Your video here"
+tile is hidden so the Wall fits above the dock. The separate Autoplay view is gone (old code asking for it
+gets the Wall).
 
 **Artwork slots for the Wall:** a project's `preview_url` can be an mp4/webm loop or a GIF. A channel without
 real work can show artwork instead of the striped pattern: put the file in `assets/wall/` and add
-`art: './assets/wall/<name>.gif'` (or .webp/.mp4) to that category in `data.js`. A missing file falls back to
-the pattern.
+`art: './assets/wall/<name>.gif'` (or .webp/.mp4) to that category in `data.js`; it replaces that channel's demo
+on the Wall. A missing file falls back to the pattern.
 
 Every channel shows on the same 16:9 screen with one line under it. **Raw → Final** swaps the screen for
 the raw-vs-final slider (the old Playground section, now merged into Work; old `#playground` links open it).
