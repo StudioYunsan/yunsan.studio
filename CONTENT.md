@@ -53,10 +53,8 @@ Instagram, YouTube, X, LinkedIn, GitHub and Linktree cards get their brand colou
 (`people.js`, `decorate`). Any new `<a class="soc">` or link inside `.socials` is picked up the same way.
 
 The first screen also has its own socials (`nav.hero-socials` in the hero of `index.html`): a slim rail on the left
-edge on desktop and a row under the intro text on screens under 1000px. The last slot is YTJobs, shown as "soon".
-When the YTJobs profile is live, swap that `<span class="hs yj soon" ...>` for
-`<a class="hs yj" href="YOUR-YTJOBS-LINK" target="_blank" rel="noopener noreferrer" title="YTJobs" aria-label="YTJobs">`
-(keep the svg inside, drop the `<em>`), and add the same link to the footer socials.
+edge on desktop and a row under the intro text on screens under 1000px. To add YTJobs later, copy one of the `<a class="hs ...">` lines, point it at the profile,
+and give it the class `hs yj` (its tint is already in styles.css).
 
 ## Project briefs from the contact form
 
@@ -97,12 +95,12 @@ video popup all read from it, and each tells the others which project it is show
 project in one moves the other to the same project (the Playground only when that project has raw
 footage).
 
-## Work: Screen, Wall, Surf and Raw → Final
+## Work: Screen, Wall, Autoplay and Raw → Final
 
 Every channel shows on the same 16:9 screen with one line under it. **Raw → Final** swaps the screen for
 the raw-vs-final slider (the old Playground section, now merged into Work; old `#playground` links open it).
 A project with raw footage also gets a "Raw vs final" button under the screen. **Screen** shows one channel,
-**Wall** shows all of them as equal tiles (plus a "Your video here" tile), and **Surf** flips through
+**Wall** shows all of them as equal tiles (plus a "Your video here" tile), and **Autoplay** (the `surf` mode in code) flips through
 them every 6.5 seconds until someone touches the screen.
 
 "How we cut it" is on every channel. A project with an `analysis` opens the measured breakdown;

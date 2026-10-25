@@ -2995,3 +2995,37 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
   .hs.soon { padding: 0 7px 0 6px; gap: 4px; }
   .hs.soon em { letter-spacing: .08em; }
 }
+
+/* =====================================================================
+   ROUND 20 — Corporate on phones: readable landing text, clear channel tiles, Studio socials in one row
+   ===================================================================== */
+/* landing: the ticker and intro lines sat in mid-grey on the warm glow */
+:root[data-theme="corporate"] .ticker { background: color-mix(in srgb, var(--bg) 72%, transparent); border-color: color-mix(in srgb, var(--ink) 14%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+:root[data-theme="corporate"] .ticker-track span { color: color-mix(in srgb, var(--ink) 82%, transparent); }
+:root[data-theme="corporate"] .ticker-track span.dot { color: var(--accent); }
+:root[data-theme="corporate"] .hero-foot p { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+:root[data-theme="corporate"] .hero-line { color: var(--ink); }
+:root[data-theme="corporate"] .hs { color: color-mix(in oklab, var(--brand) 75%, var(--ink)); background: color-mix(in oklab, var(--brand) 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, var(--line)); }
+:root[data-theme="corporate"] .hs.x { --brand: #3a332d; } :root[data-theme="corporate"] .hs.gh { --brand: #5b4636; }
+
+/* Work channel tiles: Corporate kept a three-column row inside each small tile, which cut the names off */
+:root[data-theme="corporate"] .ch-btn { color: color-mix(in srgb, var(--ink) 78%, transparent); background: var(--surface); border-color: color-mix(in srgb, var(--ink) 16%, transparent); }
+:root[data-theme="corporate"] .ch-count { color: var(--muted); }
+@media (max-width: 900px) {
+  :root[data-theme="corporate"] .ch-btn { grid-template-columns: minmax(0, 1fr); }
+  .ch-btn .ch-name { white-space: nowrap; overflow: visible; text-overflow: clip; line-height: 1.05; }
+  :root[data-theme="corporate"] .ch-btn .ch-name { font-size: clamp(.6rem, 2.9vw, .9rem); letter-spacing: -0.02em; }
+  .ch-no, .ch-count { font-size: 8.5px; }
+}
+
+/* Studio socials: brand cards that read in Corporate, and on phones all five in one row above the dock */
+:root[data-theme="corporate"] .soc.x, :root[data-theme="corporate"] .soc.k-x { --brand: #2d2723; --soc-bg: #2d2723; }
+:root[data-theme="corporate"] .soc.gh, :root[data-theme="corporate"] .soc.k-github { --brand: #4f3d30; --soc-bg: #4f3d30; }
+:root[data-theme="corporate"] .soc small { color: rgba(255, 255, 255, .92); }
+@media (max-width: 520px) {
+  .about .sb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .about .sb-grid .soc { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; row-gap: 5px; padding: 10px 2px 9px; border-radius: 12px; }
+  .about .sb-grid .soc .soc-i { grid-row: auto; width: 32px; height: 32px; padding: 7px; }
+  .about .sb-grid .soc b { font-size: clamp(.5rem, 2.35vw, .68rem); letter-spacing: -0.02em; max-width: 100%; }
+  .about .sb-grid .soc small, .about .sb-grid .soc > span { display: none; }
+}
