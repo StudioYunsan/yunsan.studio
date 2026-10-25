@@ -2869,6 +2869,12 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 .mascots button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent, #0c0a09); --mz-ink: var(--accent); }
 .mz-new { position: absolute; top: -9px; right: -6px; padding: 2px 6px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 700 8px/1.2 var(--f-mono, monospace); letter-spacing: .1em; font-style: normal; animation: mz-pop 1.8s ease-in-out infinite; }
 .mascots.seen .mz-new { display: none; }
+/* a mascot still downloading (cat-glb.js): the old one dims and a ring spins until the new one lands */
+.viewport .cat-gl { transition: opacity .25s, filter .25s; }
+.viewport.is-loading .cat-gl { opacity: .35; filter: saturate(.4); }
+.viewport::after { content: ""; position: absolute; z-index: 2; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.viewport.is-loading::after { opacity: 1; animation: vp-spin .8s linear infinite; }
+@keyframes vp-spin { to { transform: rotate(1turn); } }
 @keyframes mz-pop { 0%, 60%, 100% { transform: scale(1) rotate(0); } 70% { transform: scale(1.2) rotate(-8deg); } 80% { transform: scale(1) rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .mz-new { animation: none; } }
 

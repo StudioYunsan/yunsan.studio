@@ -6,10 +6,6 @@
 const MODEL_URL = './assets/cat.glb';
 const canvasEl = document.getElementById('cat');
 
-async function exists(url) {
-  try { const r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch (e) { return false; }
-}
-
 // wait until the Studio section is about to come on screen: three.js is ~600KB of work we don't need at startup
 function nearView(el) {
   return new Promise((resolve) => {
@@ -25,12 +21,13 @@ function nearView(el) {
 const lite = () => document.documentElement.classList.contains('lite');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (canvasEl) await nearView(canvasEl);
-if (canvasEl && !lite() && await exists(MODEL_URL)) {
+// fetch the cat while three.js downloads, instead of one after the other; no file, no three.js
+const catBytes = canvasEl && !lite() ? fetch(MODEL_URL).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null) : null;
+if (catBytes && await catBytes) {
   try {
-    const THREE = await import('three');
-    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const [THREE, { GLTFLoader }] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js')]);
     const loader = new GLTFLoader();
-    const gltf = await loader.loadAsync(MODEL_URL);
+    const gltf = await loader.parseAsync(await catBytes, './assets/');
 
     const holder = canvasEl.parentNode;
     const gl = document.createElement('canvas');
@@ -43,17 +40,38 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     canvasEl.remove();
     const file = document.getElementById('hud-file');
     if (file) file.textContent = 'cat.glb';
-    // the crew switch (main.js) swaps the model through YS.cat.setMascot: assets/<name>.glb, loaded on first pick
-    let paused = false, pop = 0, popV = 0, want = 'cat';
-    const models = { cat: gltf.scene };
+    // the crew switch (main.js) swaps the model through YS.cat.setMascot: assets/<name>.glb.
+    // The rest of the crew preloads in idle time once the cat is up, so a pick is usually instant;
+    // if it isn't there yet, the viewport shows a loading state until it is.
+    let paused = false, pop = 0, popV = 0, want = 'cat', busyT = 0;
+    const models = { cat: gltf.scene }, pending = {};
+    const fig = holder.closest('.viewport');
     window.YS = window.YS || {};
     window.YS.cat = { start() { paused = false; }, stop() { paused = true; }, setMascot };
+    function load(name) {
+      return pending[name] || (pending[name] = loader.loadAsync('./assets/' + name + '.glb')
+        .then((g) => (models[name] = g.scene))
+        .catch((e) => { delete pending[name]; throw e; }));
+    }
+    function busy(name) {
+      clearTimeout(busyT);
+      if (fig) fig.classList.toggle('is-loading', !!name);
+      if (name) { gl.setAttribute('aria-busy', 'true'); if (file) file.textContent = 'Loading ' + name + '.glb…'; }
+      else gl.removeAttribute('aria-busy');
+    }
     async function setMascot(name) {
       want = name;
       if (!models[name]) {
-        try { models[name] = (await loader.loadAsync('./assets/' + name + '.glb')).scene; } catch (e) { console.warn(name + '.glb could not be loaded', e); return; }
+        busyT = setTimeout(() => { if (want === name) busy(name); }, 120);   // no flash when it's nearly there
+        try { await load(name); } catch (e) {
+          console.warn(name + '.glb could not be loaded', e);
+          if (want === name) { busy(null); if (file) file.textContent = 'Couldn’t load ' + name + '.glb'; }
+          return;
+        }
       }
       if (want !== name) return;
+      busy(null);
+      if (file) file.textContent = name + '.glb';
       show(models[name]);
       if (!reduced) popV = 5;
     }
@@ -96,7 +114,13 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     const picked = document.querySelector('.mascots [aria-pressed="true"]');
     if (picked && picked.dataset.mascot !== 'cat') { setMascot(picked.dataset.mascot); if (file) file.textContent = picked.dataset.mascot + '.glb'; }
 
-    const mixer = gltf.animations.length ? new THREE.AnimationMixer(model) : null;
+    // warm the rest of the crew as soon as the page has a breather: ~30KB each (skipped on Save-Data / 2G)
+    const conn = navigator.connection;
+    if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+      (window.requestIdleCallback || setTimeout)(() => ['panda', 'rabbit', 'fox'].forEach((n) => load(n).catch(() => {})), { timeout: 600 });
+    }
+
+    const mixer = gltf.animations.length ? new THREE.AnimationMixer(gltf.scene) : null;
     if (mixer) gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
 
     function resize() {
