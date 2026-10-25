@@ -95,24 +95,29 @@ video popup all read from it, and each tells the others which project it is show
 project in one moves the other to the same project (the Playground only when that project has raw
 footage).
 
-## Work: Wall, Screen, Autoplay and Raw → Final
+## Work: Wall, Screen and Raw → Final
 
-Work opens on **Wall**. The first channel with real work gets the big tile (it previews on hover and opens
-straight in the player); demo channels open on the Screen, where their demo runs. On phones the
-"Your video here" tile is hidden so the Wall fits above the dock.
+Work opens on **Wall**, and the Wall plays by itself: the first channel with real work gets the big tile and its
+`preview_url` loops there while Work is on screen (a still on slow phones), and a spotlight moves across the
+channels every 3.5 seconds (hovering a tile holds it). Real work opens straight in the player; demo channels
+open on the Screen, where their demo runs. On phones the "Your video here" tile is hidden so the Wall fits
+above the dock. The separate Autoplay view is gone (old code asking for it gets the Wall).
+
+**Artwork slots for the Wall:** a project's `preview_url` can be an mp4/webm loop or a GIF. A channel without
+real work can show artwork instead of the striped pattern: put the file in `assets/wall/` and add
+`art: './assets/wall/<name>.gif'` (or .webp/.mp4) to that category in `data.js`. A missing file falls back to
+the pattern.
 
 Every channel shows on the same 16:9 screen with one line under it. **Raw → Final** swaps the screen for
 the raw-vs-final slider (the old Playground section, now merged into Work; old `#playground` links open it).
-A project with raw footage also gets a "Raw vs final" button under the screen. **Screen** shows one channel,
-**Wall** shows all of them as equal tiles (plus a "Your video here" tile), and **Autoplay** (the `surf` mode in code) flips through
-them every 5 seconds (it moves to the next channel as soon as it is switched on) until someone taps the screen.
+A project with raw footage also gets a "Raw vs final" button under the screen. **Screen** shows one channel at a time.
 
 "How we cut it" is on every channel. A project with an `analysis` opens the measured breakdown;
 anything else shows the short recipe in `RECIPE` (portfolio.js), one per channel.
 
 ## The player
 
-Every video with a `video_url` opens in the same player, from the Wall, the Screen, Autoplay and Raw → Final
+Every video with a `video_url` opens in the same player, from the Wall, the Screen and Raw → Final
 (`watchProject` → `openLightbox` → `player()` in portfolio.js). It has its own controls: the seek bar is the
 edit's pace from `analysis.pace_bins` (a plain bar without one), a live "beats" counter, ½× and ¼× slow-mo,
 mute and full screen, an ambient glow sampled from the picture (off on slow phones), and an end card with
