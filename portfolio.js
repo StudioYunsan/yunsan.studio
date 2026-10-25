@@ -93,7 +93,7 @@
     }).join('');
     host.innerHTML =
       '<div class="ch-modes mono" role="group" aria-label="How to browse">' +
-        '<button type="button" data-mode="screen" aria-pressed="true">Screen</button><button type="button" data-mode="wall" aria-pressed="false">Wall</button><button type="button" data-mode="surf" aria-pressed="false">Surf</button><button type="button" data-mode="raw" aria-pressed="false">Raw → Final</button>' +
+        '<button type="button" data-mode="screen" aria-pressed="true">Screen</button><button type="button" data-mode="wall" aria-pressed="false">Wall</button><button type="button" data-mode="surf" aria-pressed="false" title="Flips through every channel for you, one after another">Autoplay</button><button type="button" data-mode="raw" aria-pressed="false">Raw → Final</button>' +
       '</div>' +
       '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>';
     var tvHost = document.getElementById('ch-tv-host') || host;
