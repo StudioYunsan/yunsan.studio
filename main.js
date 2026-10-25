@@ -522,7 +522,8 @@
     });
   }
   document.addEventListener('ys:lite', stillLoops);
-  document.addEventListener('ys:tile', function () { setTimeout(stillLoops, 600); });
+  // (it walks every animation on the page, so it waits until a section change has finished gliding)
+  document.addEventListener('ys:tile', function () { setTimeout(stillLoops, 1300); });
   if (root.classList.contains('ready')) setTimeout(stillLoops, 600); else document.addEventListener('ys:ready', function () { setTimeout(stillLoops, 600); }, { once: true });
-  setInterval(function () { if (!document.hidden) stillLoops(); }, 4000);
+  setInterval(function () { if (!document.hidden && !YS.gliding) stillLoops(); }, 4000);
 })();

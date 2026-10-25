@@ -43,6 +43,12 @@ main > section.below *, main > section.below *::before, main > section.below *::
 .lite .compare .before.demo > * { filter: grayscale(.5) contrast(.9); }
 .lite .spin-col.rolling .spin-val { filter: none; }
 .lite .hero-media video { animation: none; }
+/* the accent colour fades over 0.9s on every section change; it's inherited, so each frame of that fade
+   restyles the whole page (about 600 elements). On weak phones it switches at once instead, which the
+   facet wall hides anyway. The wall's label slides in without clip-path, which animates on the main thread. */
+.lite:root, :root.lite { transition: none; }
+.lite .tile-cut.run .tc-label { animation-name: tc-label-lite; }
+@keyframes tc-label-lite { 0% { opacity: 0; transform: translateY(30px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
 
 /* the section-change facets are drawn on a canvas now (stack.js) */
 :root[data-theme="corporate"] .tc-canvas { opacity: .85; }
