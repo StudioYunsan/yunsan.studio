@@ -3212,3 +3212,125 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 .ch-surf { height: 5px; }
 @media (max-width: 520px) { .ch-auto { font-size: 8px; padding: 4px 9px; right: 8px; bottom: 10px; } }
 @media (prefers-reduced-motion: reduce) { .ch-play .rp-logo, .ch-tap, .ch-auto i { animation: none; } }
+
+/* ===== ROUND 23: Wall first, and one player for every video ===== */
+/* Wall: the real work gets the big tile (2×2), the demo channels fill in around it */
+.ch-wall { grid-auto-flow: dense; }
+.wall-tile.is-real { grid-column: span 2; grid-row: span 2; border-color: var(--tone); }
+.wall-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.wall-tile.live video { opacity: 1; }
+.wall-play { position: absolute; left: 50%; top: 46%; z-index: 2; display: grid; justify-items: center; gap: 10px; transform: translate(-50%, -50%); color: #f5efe6; pointer-events: none; transition: transform .45s var(--spring), opacity .3s; }
+.wall-play .rp-logo { width: clamp(64px, 6.5vw, 92px); box-shadow: 0 0 0 6px color-mix(in srgb, var(--tone) 28%, transparent), 0 18px 50px rgba(0, 0, 0, .5); }
+.wall-play .rp-ring { animation: rp-ring 2.4s ease-out infinite; }
+.wall-play > .mono { padding: 5px 12px; border-radius: 999px; background: rgba(12, 10, 9, .72); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.wall-tile.is-real:hover .wall-play { transform: translate(-50%, -50%) scale(1.08); }
+.wall-tile.live .wall-play { opacity: .9; }
+.wall-tile.is-real .wall-cap { padding: 40px 16px 14px; }
+.wall-tile.is-real .wall-cap b { font-size: clamp(1.1rem, 1.6vw, 1.5rem); }
+.wall-tile.is-real .wall-cap small { opacity: .85; }
+@media (max-width: 900px) {
+  .wall-tile.is-real { grid-row: span 1; }
+  .wall-tile.w-more { grid-column: span 2; aspect-ratio: auto; min-height: 64px; }
+}
+/* phones: the whole Wall fits above the dock, so the demo tiles go letterbox and the brief tile steps aside */
+@media (max-width: 600px) {
+  .ch-wall { gap: 8px; }
+  .wall-tile:not(.is-real):not(.w-more) { aspect-ratio: 2.4 / 1; }
+  .wall-tile:not(.is-real) .wall-cap { padding: 14px 10px 8px; }
+  .wall-tile.w-more { display: none; }
+  .wall-tile.is-real .wall-cap { padding: 30px 12px 10px; }
+  .wall-play { top: 42%; gap: 6px; }
+}
+
+/* the player opens out of whatever was tapped, in a dark theater whatever the theme */
+.lightbox.yp-open { width: min(1400px, calc(100vw - 2 * var(--gutter))); }
+.lightbox.yp-open[open] { transform-origin: var(--ox, 50%) var(--oy, 30%); animation: yp-grow .55s var(--ease); }
+@keyframes yp-grow { from { opacity: 0; transform: scale(.32); border-radius: 18px; } 40% { opacity: 1; } }
+.lightbox.yp-open .lb-main, .lightbox.yp-open .lb-stage { background: #070605; }
+.lightbox.yp-open .lb-stage { position: relative; overflow: hidden; padding: clamp(10px, 1.6vw, 22px); }
+.yp-glow { position: absolute; inset: -8%; width: 116%; height: 116%; filter: blur(42px) saturate(1.6); opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+.yp-glow.on { opacity: .85; }
+.lb-media.has-yp { z-index: 1; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06); }
+.lb-media.has-yp.vertical > .yp { aspect-ratio: 9 / 16; height: min(70svh, 640px); width: auto; }
+
+.yp { position: relative; width: 100%; height: 100%; background: #000; color: #f5efe6; --tone: var(--accent); -webkit-user-select: none; user-select: none; }
+.yp video { width: 100%; height: 100%; display: block; object-fit: contain; cursor: pointer; }
+.yp[data-ui="0"] video { cursor: none; }
+.yp:fullscreen { display: grid; }
+/* the big cat button sits in the middle whenever it's paused */
+.yp-big { position: absolute; left: 50%; top: 50%; z-index: 3; padding: 0; border: 0; background: none; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; transition: transform .45s var(--spring), opacity .25s; cursor: pointer; }
+.yp-big .rp-logo { width: clamp(72px, 8vw, 110px); box-shadow: 0 0 0 8px color-mix(in srgb, var(--tone) 26%, transparent), 0 18px 50px rgba(0, 0, 0, .55); }
+.yp.is-paused:not(.is-end) .yp-big { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+.yp.is-paused:not(.is-end) .yp-big:hover { transform: translate(-50%, -50%) scale(1.08); }
+.yp-spin { position: absolute; left: 50%; top: 50%; z-index: 2; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .15); border-top-color: var(--tone); opacity: 0; transition: opacity .2s; animation: yp-spin .8s linear infinite; pointer-events: none; }
+.yp.is-wait:not(.is-paused) .yp-spin { opacity: 1; transition-delay: .25s; }
+@keyframes yp-spin { to { transform: rotate(1turn); } }
+.yp-hint { position: absolute; left: 50%; top: 18%; z-index: 4; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: rgba(12, 10, 9, .75); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: 0; pointer-events: none; white-space: nowrap; }
+.yp-hint.on { animation: yp-hint 1.1s var(--ease); }
+@keyframes yp-hint { 15%, 70% { opacity: 1; transform: translateX(-50%) translateY(0); } from { opacity: 0; transform: translateX(-50%) translateY(6px); } to { opacity: 0; } }
+
+/* controls: a shade at the bottom; the seek bar is the edit's pace */
+.yp-ui { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: grid; gap: 6px; padding: 50px clamp(10px, 1.6vw, 18px) 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .35) 40%, rgba(0, 0, 0, .72)); transition: opacity .35s, transform .35s var(--ease); }
+.yp[data-ui="0"] .yp-ui { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.yp-scrub { position: relative; height: 34px; cursor: pointer; touch-action: none; outline: none; }
+.yp-scrub:focus-visible { box-shadow: 0 0 0 2px var(--tone); border-radius: 4px; }
+.yp-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+.yp-bars i { flex: 1; height: calc(14% + var(--h) * 86%); border-radius: 2px 2px 1px 1px; background: rgba(255, 255, 255, .32); transform-origin: bottom; transition: transform .3s var(--spring), height .3s var(--ease); }
+.yp:not(.has-pace) .yp-bars i { height: 5px; border-radius: 3px; }
+.yp:not(.has-pace) .yp-scrub { height: 18px; }
+.yp-done { clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0); pointer-events: none; }
+.yp-done i { background: var(--tone); }
+.yp-bars i.now { transform: scaleY(1.22); }
+.yp-head { position: absolute; top: -3px; bottom: -3px; left: var(--p, 0%); width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, .7); pointer-events: none; }
+.yp-head::before { content: ''; position: absolute; left: 50%; top: -5px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: #fff; transform: scale(0); transition: transform .25s var(--spring); }
+.yp-scrub:hover .yp-head::before, .yp.is-drag .yp-head::before { transform: scale(1); }
+.yp-tip { position: absolute; bottom: calc(100% + 6px); left: var(--tip, 0%); transform: translateX(-50%); padding: 3px 7px; border-radius: 4px; background: #f5efe6; color: #0c0a09; font-size: 10px; font-style: normal; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.yp-scrub:hover .yp-tip { opacity: 1; }
+.yp-row { display: flex; align-items: center; gap: clamp(6px, 1vw, 12px); font-size: 11px; letter-spacing: .08em; }
+.yp-btn { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; transition: background .2s, color .2s; }
+.yp-btn:hover, .yp-btn:focus-visible { background: rgba(255, 255, 255, .12); }
+.yp-btn svg { width: 20px; height: 20px; }
+.yp-btn[data-yp="play"] svg { width: 22px; height: 22px; }
+.yp-rate { font-size: 12px; letter-spacing: 0; }
+.yp-rate.on { background: var(--tone); color: #0c0a09; }
+.yp-snd .w1, .yp-snd .w2 { display: inline; } .yp-snd .x { display: none; }
+.yp.is-muted .yp-snd .w1, .yp.is-muted .yp-snd .w2 { display: none; } .yp.is-muted .yp-snd .x { display: inline; }
+.yp-time { font-variant-numeric: tabular-nums; opacity: .85; white-space: nowrap; }
+.yp-time b { font-weight: 600; opacity: 1; }
+.yp-beat { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .08); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.yp-beat i { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+.yp-beat b { color: var(--tone); }
+.yp-beat.tick i { animation: yp-beat .35s var(--spring); }
+@keyframes yp-beat { 40% { transform: scale(1.9); box-shadow: 0 0 12px var(--tone); } }
+.yp-gap { flex: 1; }
+/* the end card: what to do next */
+.yp-end { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 20px 20px 90px; text-align: center; background: radial-gradient(70% 70% at 50% 45%, rgba(12, 10, 9, .6), rgba(12, 10, 9, .9)); animation: pop-in .5s var(--spring); }
+.yp-end[hidden] { display: none; }
+.yp-end .label { margin: 0; color: var(--tone); }
+.yp-end-acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.yp-chip { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; background: rgba(255, 255, 255, .06); color: inherit; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: border-color .2s, background .2s; }
+.yp-chip:hover { border-color: var(--tone); background: rgba(255, 255, 255, .12); }
+.yp-chip svg { width: 15px; height: 15px; }
+@media (max-width: 720px) {
+  .yp-ui { padding: 34px 8px 6px; gap: 2px; }
+  .yp-scrub { height: 26px; }
+  .yp-btn { min-width: 34px; height: 34px; }
+  .yp-time { font-size: 10px; }
+  .yp-beat { padding: 4px 8px; font-size: 10px; }
+  .yp-rate { display: none; }
+  .yp-end { gap: 10px; padding-bottom: 70px; }
+  .yp-end .send { padding: 11px 16px; font-size: .9rem; }
+  .yp-chip { padding: 9px 12px; }
+  .lightbox.yp-open .lb-stage { padding: 0; }
+  .lb-media.has-yp { border-radius: 0; }
+}
+@media (max-width: 400px) { .yp-beat { display: none; } }
+.lite .yp-glow { display: none; }
+@media (prefers-reduced-motion: reduce) { .lightbox.yp-open[open] { animation: none; } .wall-play .rp-ring, .yp-spin { animation: none; } }
+/* while the controls are hidden, a thin progress line stays at the bottom */
+.yp::after { content: ''; position: absolute; left: 0; bottom: 0; z-index: 4; height: 3px; width: var(--p, 0%); background: var(--tone); opacity: 0; transition: opacity .35s; pointer-events: none; }
+.yp[data-ui="0"]::after { opacity: 1; }
+/* on phones the Wall already shows every channel, so the channel buttons step aside */
+@media (max-width: 900px) { #work [data-mode="wall"] .ch-list { display: none; } }
+.yp-tip:empty { display: none; }
+@media (hover: none) { .yp-tip { display: none; } }
