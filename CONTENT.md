@@ -52,6 +52,12 @@ A live row without `line`, `work` or `ties` borrows them from `data.js` by name.
 Instagram, YouTube, X, LinkedIn, GitHub and Linktree cards get their brand colour and icon automatically from the link
 (`people.js`, `decorate`). Any new `<a class="soc">` or link inside `.socials` is picked up the same way.
 
+The first screen also has its own socials (`nav.hero-socials` in the hero of `index.html`): a slim rail on the left
+edge on desktop and a row under the intro text on screens under 1000px. The last slot is YTJobs, shown as "soon".
+When the YTJobs profile is live, swap that `<span class="hs yj soon" ...>` for
+`<a class="hs yj" href="YOUR-YTJOBS-LINK" target="_blank" rel="noopener noreferrer" title="YTJobs" aria-label="YTJobs">`
+(keep the svg inside, drop the `<em>`), and add the same link to the footer socials.
+
 ## Project briefs from the contact form
 
 Table **`inquiries`**. Every brief is saved here and also emailed to studio.yunsan@gmail.com via Web3Forms.

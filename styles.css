@@ -2959,3 +2959,39 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
   .menu-btn { letter-spacing: .08em; }
   .site-header, header.site-header { gap: 8px; }
 }
+
+/* =====================================================================
+   ROUND 19 — studio socials on the first screen (side rail on desktop, a row on phones)
+   ===================================================================== */
+.hero-socials { position: absolute; z-index: 3; left: max(8px, calc((var(--edge) - 34px) / 2)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hero-socials .hs-label { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); padding-bottom: 10px; margin-bottom: 2px; border-bottom: 0; position: relative; }
+.hero-socials .hs-label::after { content: ''; position: absolute; left: 50%; top: -34px; width: 1px; height: 26px; background: var(--line); }
+.hs { --brand: var(--accent); position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: color-mix(in oklab, var(--brand) 55%, var(--muted)); background: color-mix(in oklab, var(--brand) 10%, color-mix(in srgb, var(--bg) 78%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 26%, var(--line)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: color .25s, background .25s, box-shadow .25s, transform .35s var(--spring); }
+.hs svg { width: 17px; height: 17px; }
+a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in oklab, var(--brand) 38%, var(--surface)); box-shadow: inset 0 0 0 1px var(--brand), 0 10px 22px -12px var(--brand); transform: translateX(3px) scale(1.06); outline: none; }
+.hs.ig { --brand: #d9577a; } .hs.yt { --brand: #e5483b; } .hs.x { --brand: #a89a8c; } .hs.li { --brand: #3b82c4; } .hs.gh { --brand: #b9a48f; } .hs.yj { --brand: #f2c35c; }
+.hs.soon { cursor: default; border: 0; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 34%, transparent); background: transparent; opacity: .8; }
+.hs.soon::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 1px dashed color-mix(in oklab, var(--brand) 55%, transparent); }
+.hs.soon em { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; font-style: normal; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in oklab, var(--brand) 70%, var(--muted)); padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 30%, transparent); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.hs.soon:hover em, .hs.soon:focus em { opacity: 1; }
+.hs.soon::after { content: 'soon'; position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 7.5px; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in oklab, var(--brand) 70%, var(--muted)); }
+.intro:not(.ready) .hero-socials { visibility: hidden; }
+.intro.ready .hero-socials > * { animation: fade-up .8s var(--ease) both; animation-delay: calc(var(--intro-delay) + 1.35s + var(--k, 0) * 70ms); }
+.hero-socials > :nth-child(2) { --k: 1; } .hero-socials > :nth-child(3) { --k: 2; } .hero-socials > :nth-child(4) { --k: 3; } .hero-socials > :nth-child(5) { --k: 4; } .hero-socials > :nth-child(6) { --k: 5; } .hero-socials > :nth-child(7) { --k: 6; }
+
+/* narrower screens: no side margin to live in, so it becomes a row under the intro text */
+@media (max-width: 1000px) {
+  .hero-socials { position: relative; left: auto; top: auto; transform: none; flex-direction: row; flex-wrap: wrap; align-self: flex-start; gap: 7px; margin-top: 22px; }
+  .hero-socials .hs-label { display: none; }
+  .hs { width: 32px; height: 32px; border-radius: 10px; }
+  a.hs:hover, a.hs:focus-visible { transform: translateY(-2px) scale(1.05); }
+  .hs.soon { width: auto; padding: 0 9px 0 7px; gap: 6px; grid-auto-flow: column; }
+  .hs.soon::after { display: none; }
+  .hs.soon em { position: static; transform: none; opacity: 1; padding: 0; background: none; box-shadow: none; font-size: 8.5px; }
+}
+@media (max-width: 360px) {
+  .hero-socials { gap: 4px; margin-top: 16px; }
+  .hs { width: 29px; height: 29px; border-radius: 9px; }
+  .hs.soon { padding: 0 7px 0 6px; gap: 4px; }
+  .hs.soon em { letter-spacing: .08em; }
+}
