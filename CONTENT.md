@@ -101,7 +101,7 @@ Every channel shows on the same 16:9 screen with one line under it. **Raw → Fi
 the raw-vs-final slider (the old Playground section, now merged into Work; old `#playground` links open it).
 A project with raw footage also gets a "Raw vs final" button under the screen. **Screen** shows one channel,
 **Wall** shows all of them as equal tiles (plus a "Your video here" tile), and **Autoplay** (the `surf` mode in code) flips through
-them every 6.5 seconds until someone touches the screen.
+them every 5 seconds (it moves to the next channel as soon as it is switched on) until someone taps the screen.
 
 "How we cut it" is on every channel. A project with an `analysis` opens the measured breakdown;
 anything else shows the short recipe in `RECIPE` (portfolio.js), one per channel.
