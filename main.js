@@ -355,7 +355,7 @@
       if (b.querySelector('.mz-new')) { mascots.classList.add('seen'); try { localStorage.setItem('ys-crew-seen', '1'); } catch (e) {} }
       Array.prototype.forEach.call(mascots.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       if (YS.cat && YS.cat.setMascot) YS.cat.setMascot(name);
-      if (hudFile) hudFile.textContent = /\.glb$/.test(hudFile.textContent) ? name + '.glb' : 'yunsan_' + name + '.blend';
+      if (hudFile && !document.querySelector('.cat-gl')) hudFile.textContent = 'yunsan_' + name + '.blend';   // the WebGL viewer writes its own
       if (cap) cap.textContent = CAPS[name] || CAPS.cat;
       window.YunsanCat.setLead(name);
       if (YS.sfx) YS.sfx('tick');

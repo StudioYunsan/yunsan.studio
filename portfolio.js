@@ -47,9 +47,14 @@
   /* ================= WORK ================= */
   var flat = [];   // projects grouped in category order, for lightbox navigation
 
+  /* phones get a 480p cut of the preview loops: same footage, well under half the download */
+  var PHONE_CUT = { './assets/reel/showreel-loop-720a.mp4': './assets/reel/showreel-loop-480.mp4' };
+  var smallScreen = window.matchMedia('(max-width: 820px)').matches;
+
   function renderWork(projects) {
     var host = document.getElementById('work-cats');
     host.innerHTML = '';
+    if (smallScreen) projects.forEach(function (p) { if (PHONE_CUT[p.preview_url]) p.preview_url = PHONE_CUT[p.preview_url]; });
 
     // everything below reads the shared store: real work only, and the featured reel is its first playable project
     var W = YS.work.load(projects), feat = W.feat, real = W.real;
