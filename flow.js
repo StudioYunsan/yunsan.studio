@@ -27,7 +27,7 @@
   var g = cv.getContext('2d');
   var W = 0, H = 0, dpr = 1;
   function size() {
-    dpr = Math.min(coarse ? 1 : 1.5, window.devicePixelRatio || 1);
+    dpr = 1;      // faint thin lines look the same at 1x, and on hi-dpi screens it is a half or a quarter of the pixels
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);

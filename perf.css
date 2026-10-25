@@ -5,6 +5,10 @@
    its videos and canvases are hidden and its CSS animations wait until it comes back */
 main > section.buried video,
 main > section.buried canvas { visibility: hidden; }
+/* …and the covered section itself is not drawn at all: every pinned section stays layered under the
+   current one, and drawing them all every frame was what made section changes stutter.
+   (opacity, not visibility, so screen readers still find everything) */
+main > section.buried { opacity: 0 !important; }
 main > section.buried, main > section.buried::before, main > section.buried::after,
 main > section.buried *, main > section.buried *::before, main > section.buried *::after { animation-play-state: paused !important; }
 
@@ -39,3 +43,6 @@ main > section.below *, main > section.below *::before, main > section.below *::
 .lite .compare .before.demo > * { filter: grayscale(.5) contrast(.9); }
 .lite .spin-col.rolling .spin-val { filter: none; }
 .lite .hero-media video { animation: none; }
+
+/* the section-change facets are drawn on a canvas now (stack.js) */
+:root[data-theme="corporate"] .tc-canvas { opacity: .85; }

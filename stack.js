@@ -136,12 +136,15 @@
     for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - y) < Math.abs(stops[best] - y)) best = i;
     return best;
   }
-  var cut = null;
+  var cut = null, cutCv = null, cutG = null, cutRaf = 0, tris = [];
   /* the section change: a sheet of low-poly facets, like the Blender cat's, flips across the screen
      and the next title shows through it. Built once: a jittered grid split into triangles, each one
-     shaded by which way it "faces" and timed by where it sits, so the wave sweeps down (or up). */
+     shaded by which way it "faces" and timed by where it sits, so the wave sweeps down (or up).
+     Drawn on one small canvas (not an SVG of 170 animated shapes, which the browser had to repaint
+     whole, full screen, every frame of every section change). */
   function facets() {
-    var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [], polys = '';
+    var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [];
+    tris = [];
     for (var r = 0; r <= R; r++) for (var c = 0; c <= C; c++) {
       var edge = r === 0 || c === 0 || r === R || c === C;
       pts.push([c / C * 100 + (edge ? 0 : (Math.random() - 0.5) * 60 / C), r / R * 100 + (edge ? 0 : (Math.random() - 0.5) * 60 / R)]);
@@ -150,14 +153,69 @@
     function tri(a, b, d, lit) {
       var cx = (a[0] + b[0] + d[0]) / 3, cy = (a[1] + b[1] + d[1]) / 3;
       var shade = Math.max(0, Math.min(4, Math.round(lit * 2 + (1 - cy / 100) * 1.4 + Math.random() * 1.6)));
-      polys += '<polygon class="f s' + shade + '" points="' + [a, b, d].map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ') +
-        '" style="--d:' + ((cy * 4 + cx * 1.2) | 0) + 'ms;--u:' + (((100 - cy) * 4 + cx * 1.2) | 0) + 'ms"/>';
+      // spin about the middle of its bounding box (what transform-box: fill-box did)
+      var bx = (Math.min(a[0], b[0], d[0]) + Math.max(a[0], b[0], d[0])) / 2, by = (Math.min(a[1], b[1], d[1]) + Math.max(a[1], b[1], d[1])) / 2;
+      tris.push({ p: [a, b, d], s: shade, bx: bx, by: by, d: (cy * 4 + cx * 1.2) | 0, u: ((100 - cy) * 4 + cx * 1.2) | 0 });
     }
     for (var r2 = 0; r2 < R; r2++) for (var c2 = 0; c2 < C; c2++) {
       var a = P(c2, r2), b = P(c2 + 1, r2), d = P(c2 + 1, r2 + 1), e = P(c2, r2 + 1);
       if ((r2 + c2) % 2) { tri(a, b, d, 1); tri(a, d, e, 0); } else { tri(a, b, e, 1); tri(b, d, e, 0); }
     }
-    return '<svg class="tc-facets" viewBox="0 0 100 100" preserveAspectRatio="none">' + polys + '</svg>';
+    // five hidden shapes only to read the theme's facet colours from styles.css
+    return '<svg class="tc-facets tc-swatch" viewBox="0 0 1 1" width="0" height="0" style="position:absolute;width:0;height:0">' +
+      [0, 1, 2, 3, 4].map(function (k) { return '<polygon class="f s' + k + '" points="0,0 1,0 0,1"/>'; }).join('') + '</svg>' +
+      '<canvas class="tc-canvas" style="position:absolute;inset:0;width:100%;height:100%"></canvas>';
+  }
+  // cubic-bezier(.6, 0, .3, 1), applied to each keyframe stretch like CSS does
+  function bez(x) {
+    var t = x;
+    for (var i = 0; i < 6; i++) {
+      var cx = 3 * (1 - t) * (1 - t) * t * 0.6 + 3 * (1 - t) * t * t * 0.3 + t * t * t - x;
+      var dx = 3 * (1 - t) * (1 - t) * 0.6 + 6 * (1 - t) * t * (0.3 - 0.6) + 3 * t * t * (1 - 0.3);
+      if (Math.abs(dx) < 1e-6) break;
+      t = Math.max(0, Math.min(1, t - cx / dx));
+    }
+    return 3 * (1 - t) * t * t + t * t * t;
+  }
+  // the facet keyframes: 0% hidden, scale 0, -40° · 28% shown, 1.04 · 52% shown, 1.04 · 100% hidden, scale 0, 30°
+  function facetAt(k) {
+    if (k <= 0 || k >= 1) return null;
+    var f;
+    if (k < 0.28) { f = bez(k / 0.28); return [f, 1.04 * f, -40 * (1 - f)]; }
+    if (k < 0.52) return [1, 1.04, 0];
+    f = bez((k - 0.52) / 0.48); return [1 - f, 1.04 * (1 - f), 30 * f];
+  }
+  function runFacets(up) {
+    cancelAnimationFrame(cutRaf);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.25), W = innerWidth, H = innerHeight;
+    cutCv.width = Math.round(W * dpr); cutCv.height = Math.round(H * dpr);
+    var sw = cutCv.parentNode.querySelectorAll('.tc-swatch polygon'), fills = [], stroke = '', n = 0;
+    // the colours follow the accent as it changes to the next section's mid-move (as the SVG's did)
+    function colours() { fills = []; for (var i = 0; i < sw.length; i++) { var cs = getComputedStyle(sw[i]); fills.push(cs.fill); if (!i) stroke = cs.stroke; } }
+    var t0 = performance.now();
+    (function frame(now) {
+      if (n++ % 6 === 0) colours();
+      var el = now - t0, any = false;
+      cutG.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cutG.clearRect(0, 0, W, H);
+      cutG.lineWidth = 0.5; cutG.strokeStyle = stroke; cutG.lineJoin = 'round';
+      for (var j = 0; j < tris.length; j++) {
+        var q = tris[j], st = facetAt((el - (up ? q.u : q.d)) / 1000);
+        if (el < (up ? q.u : q.d) + 1000) any = true;
+        if (!st || st[0] <= 0.003 || st[1] <= 0.003) continue;
+        var cx = q.bx / 100 * W, cy = q.by / 100 * H, rad = st[2] * Math.PI / 180, co = Math.cos(rad) * st[1], si = Math.sin(rad) * st[1];
+        cutG.globalAlpha = st[0];
+        cutG.beginPath();
+        for (var v = 0; v < 3; v++) {
+          var x = q.p[v][0] / 100 * W - cx, y = q.p[v][1] / 100 * H - cy;
+          var X = cx + x * co - y * si, Y = cy + x * si + y * co;
+          if (v) cutG.lineTo(X, Y); else cutG.moveTo(X, Y);
+        }
+        cutG.closePath(); cutG.fillStyle = fills[q.s] || stroke; cutG.fill(); cutG.stroke();
+      }
+      cutG.globalAlpha = 1;
+      if (any) cutRaf = requestAnimationFrame(frame); else { cutG.clearRect(0, 0, W, H); cutRaf = 0; }
+    })(t0);
   }
   function showCut(secIdx, dir) {
     if (reduced) return;
@@ -165,6 +223,7 @@
       cut = document.createElement('div'); cut.className = 'tile-cut'; cut.setAttribute('aria-hidden', 'true');
       cut.innerHTML = facets() + '<span class="tc-label mono"><b></b><em></em></span>';
       document.body.appendChild(cut);
+      cutCv = cut.querySelector('.tc-canvas'); cutG = cutCv.getContext('2d');
     }
     var s = secs[secIdx];
     cut.querySelector('b').textContent = String(secIdx + 1).padStart(2, '0') + ' / ' + String(secs.length).padStart(2, '0');
@@ -172,6 +231,7 @@
     cut.classList.remove('run', 'up'); void cut.offsetWidth;
     cut.classList.toggle('up', dir < 0);
     cut.classList.add('run');
+    runFacets(dir < 0);
   }
   function tileTo(i, dur) {
     i = Math.max(0, Math.min(stops.length - 1, i));
@@ -182,16 +242,16 @@
     lastTileSec = stopSec[i];
     document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: i, id: secs[stopSec[i]].id, dir: dir, changed: changed } }));
     cancelAnimationFrame(glideRaf);
-    if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; return; }
+    if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; YS.gliding = false; return; }
     var ms = (dur ? dur * 1000 : (changed ? 1050 : 750)) * Math.min(1.6, Math.max(0.8, Math.abs(to - from) / vh));
     var t0 = performance.now();
-    gliding = true;
+    gliding = true; YS.gliding = true;     // the mascots and floating logos hold still while the page moves
     (function step(now) {
       var k = Math.min(1, (now - t0) / ms);
       var e = k < 0.5 ? 8 * k * k * k * k : 1 - Math.pow(-2 * k + 2, 4) / 2;
       window.scrollTo(0, from + (to - from) * e);
       if (k < 1) glideRaf = requestAnimationFrame(step);
-      else { gliding = false; settleAt = performance.now(); }
+      else { gliding = false; YS.gliding = false; settleAt = performance.now(); }
     })(t0);
   }
   YS.tileTo = function (i) { tileTo(i); };
