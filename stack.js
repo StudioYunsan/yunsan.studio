@@ -187,7 +187,7 @@
   }
   function runFacets(up) {
     cancelAnimationFrame(cutRaf);
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.25), W = innerWidth, H = innerHeight;
+    var dpr = root.classList.contains('lite') ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25), W = innerWidth, H = innerHeight;   // weak phones: a softer, cheaper sheet
     cutCv.width = Math.round(W * dpr); cutCv.height = Math.round(H * dpr);
     var sw = cutCv.parentNode.querySelectorAll('.tc-swatch polygon'), fills = [], stroke = '', n = 0;
     // the colours follow the accent as it changes to the next section's mid-move (as the SVG's did)
