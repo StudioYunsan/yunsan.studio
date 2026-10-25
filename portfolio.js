@@ -197,7 +197,7 @@
         acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' +
           (hasRaw ? '<button class="ch-how ch-rawbtn" type="button">Raw vs final</button>' : '') + how + brief;
         if (hasRaw) acts.querySelector('.ch-rawbtn').addEventListener('click', function () { setMode('raw'); if (YS.sfx) YS.sfx('tick'); });
-        var open = function () { var i = flat.indexOf(p); openLightbox(i < 0 ? p : i, i < 0 ? { single: true } : undefined); };
+        var open = function () { watchProject(p); };
         acts.querySelector('.ch-watch').addEventListener('click', open);
         playBtn.hidden = false;
         playBtn.onclick = open;
@@ -443,6 +443,8 @@
   /* The popup is the "maximised" view and the edit room in one: the video with its pace timeline underneath,
      and beside it the story (title, a line, three tags) followed by the measured breakdown and how to get one.
      opts.breakdown spotlights the numbers (and scrolls to them on narrow screens). */
+  // one way to watch a project, wherever the button is: Screen, Raw → Final, anywhere else
+  function watchProject(p) { var i = flat.indexOf(p); openLightbox(i < 0 ? p : i, i < 0 ? { single: true } : undefined); }
   function openLightbox(i, opts) {
     if (!lb || typeof lb.showModal !== 'function') return;
     opts = opts || {};
@@ -619,7 +621,7 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'watch';
       b.innerHTML = '<i aria-hidden="true">▶</i><span>' + esc(label) + (sub ? '<small class="mono">' + esc(sub) + '</small>' : '') + '</span>';
-      b.addEventListener('click', function () { openLightbox(item); });
+      b.addEventListener('click', function () { if (typeof item === 'function') item(); else openLightbox(item); });
       return b;
     }
 
@@ -868,7 +870,7 @@
       actions.innerHTML = '';
       if (p && p.raw_url) actions.appendChild(watchBtn('Watch raw', p.raw_runtime, { title: p.title, kicker: 'Raw footage', category: p.category, video_url: p.raw_url, runtime: p.raw_runtime, summary: 'The unedited footage, exactly as we received it. Compare it with the final cut.' }));
       else if (p && p.raw_youtube_id) actions.appendChild(watchBtn('Watch raw', p.raw_runtime, { title: p.title, kicker: 'Raw footage', category: p.category, youtube_id: p.raw_youtube_id, runtime: p.raw_runtime, raw: true, summary: 'The unedited footage, exactly as we received it. Compare it with the final cut.' }));
-      if (p && (p.youtube_id || p.video_url)) actions.appendChild(watchBtn('Watch final', p.runtime, p));
+      if (p && (p.youtube_id || p.video_url)) actions.appendChild(watchBtn('Watch final', p.runtime, function () { watchProject(p); }));
       count.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(pairs.length).padStart(2, '0');
       if (p) YS.work.select(p, 'playground');
       Array.prototype.forEach.call(tabs.children, function (t, j) {

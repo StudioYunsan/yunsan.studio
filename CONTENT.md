@@ -143,3 +143,17 @@ lines are in `CHEER` in `process-game.js`), and the whole crew floats by as flat
 
 The "We take it all" block under the contact form (`#pay` in index.html), with the cat piggy bank, lists PayPal, Wise, card, bank
 transfer, UPI and crypto. Edit the `li.pm` items to add or drop a method; `--pm` sets each card's colour.
+
+## Contact, mini games and the blog teaser
+
+- **Let's talk** opens straight on the brief form, with the 3D mascot peeking over it. The form is a
+  free-scroll zone (`data-free` on `.contact2`): inside it the page scrolls normally instead of in tile
+  steps. Any other block can opt in the same way.
+- **Email** sits in the side column (`.mailbox`). Copying the address is the main action
+  (`data-copy-mail`), with "Open email app" and Instagram as smaller links.
+- **What happens next** is three steps that light up in turn (CSS only, `.next-steps`).
+- **Idea machine** (`#spin`, logic in `quest.js`) is at the bottom of the Bonus level, hosted by the 3D fox.
+  Each pull gets one to three stars; three stars is a jackpot. Lines are in `LINES`.
+- **Blog** is a "coming soon" card at the end of Studio (`.blog-soon`) and a "Blog soon" tag in the footer.
+- **Background waves** follow the beat: `flow.js` compares the bass against its own recent level, so a
+  kick shows at any volume, with the track's tempo (`MUSIC_BPM`) as a backup.

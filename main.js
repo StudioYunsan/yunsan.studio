@@ -362,15 +362,24 @@
     });
   }
 
-  /* ---------- copy email ---------- */
-  var copyMail = document.getElementById('copy-mail');
-  if (copyMail) {
-    copyMail.addEventListener('click', function () {
-      var done = function (ok) { copyMail.textContent = ok ? 'Copied' : 'Select it above'; setTimeout(function () { copyMail.textContent = 'Copy'; }, 1800); };
-      if (navigator.clipboard) navigator.clipboard.writeText('studio.yunsan@gmail.com').then(function () { done(true); }, function () { done(false); });
-      else done(false);
-    });
+  /* ---------- copy email: the default way to email us (opening a mail app is slow, or missing) ---------- */
+  var MAIL = 'studio.yunsan@gmail.com';
+  var mailbox = document.querySelector('.mailbox'), mailTag = mailbox && mailbox.querySelector('.mbx-tag');
+  function copyMail(btn) {
+    var lab = btn.querySelector('span:not(.mbx-mail)') || btn, was = lab.textContent;
+    var done = function (ok) {
+      lab.textContent = ok ? 'Copied ✓' : 'Hold to select';
+      if (mailTag && lab !== mailTag) mailTag.textContent = ok ? 'Copied ✓' : 'Hold to select';
+      if (mailbox && ok) { mailbox.classList.remove('copied'); void mailbox.offsetWidth; mailbox.classList.add('copied'); }
+      if (YS.sfx && ok) YS.sfx('land');
+      setTimeout(function () { lab.textContent = was; if (mailTag && lab !== mailTag) mailTag.textContent = 'Tap to copy'; if (mailbox) mailbox.classList.remove('copied'); }, 1900);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MAIL).then(function () { done(true); }, function () { done(false); });
+    else done(false);
   }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy-mail]'), function (b) {
+    b.addEventListener('click', function () { copyMail(b); });
+  });
 
   /* ---------- copy link ---------- */
   var copyBtn = document.getElementById('copy-link');
