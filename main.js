@@ -468,26 +468,52 @@
     requestAnimationFrame(hudFrame);
   }
 
-  /* ---------- light mode by measurement: if frames are slow after the intro, lighten the page ---------- */
+  /* ---------- light mode by measurement: if frames are slow after the intro, lighten the page ----------
+     Checks ~1.5s of frames shortly after the intro, then again on every move to another section (the heavy
+     parts are spread around the page), and switches to light mode for the rest of the visit when it stutters. */
   (function probe() {
     if (root.classList.contains('lite') || reduced) return;
+    var busy = false, checks = 0, strikes = 0;
     function run() {
+      if (busy || document.hidden || root.classList.contains('lite') || checks >= 12) return;
+      busy = true; checks++;
       var times = [], last = 0, n = 0;
       (function f(now) {
         if (last) times.push(now - last);
         last = now;
-        if (++n < 100 && !document.hidden) { requestAnimationFrame(f); return; }
+        if (++n < 90 && !document.hidden) { requestAnimationFrame(f); return; }
+        busy = false;
         if (times.length < 60) return;
         times.sort(function (a, b) { return a - b; });
         var median = times[Math.floor(times.length / 2)], slow = times.filter(function (t) { return t > 34; }).length / times.length;
-        if (median > 24 || slow > 0.25) {
-          root.classList.add('lite');
-          try { sessionStorage.setItem('ys-lite', '1'); } catch (e) {}
-          document.dispatchEvent(new Event('ys:lite'));
-        } else { try { sessionStorage.setItem('ys-lite', ''); } catch (e) {} }
+        // clearly slow → light now; borderline twice → light too
+        if (median > 24 || slow > 0.25 || (slow > 0.12 && ++strikes >= 2)) YS.goLite();
+        else if (checks === 1) { try { sessionStorage.setItem('ys-lite', ''); } catch (e) {} }
       })(performance.now());
     }
-    var go = function () { setTimeout(run, 2500); };
+    var go = function () {
+      setTimeout(run, 2500);
+      // after each move to a new section, once the glide has settled
+      document.addEventListener('ys:tile', function (e) { if (e.detail && e.detail.changed) setTimeout(run, 1200); });
+    };
     if (root.classList.contains('ready')) go(); else document.addEventListener('ys:ready', go, { once: true });
   })();
+  YS.goLite = function () {
+    if (root.classList.contains('lite')) return;
+    root.classList.add('lite');
+    try { sessionStorage.setItem('ys-lite', '1'); } catch (e) {}
+    document.dispatchEvent(new Event('ys:lite'));
+  };
+
+  /* ---------- light mode: looping CSS animations (glows, bobbing icons, blinking dots) hold still ---------- */
+  function stillLoops() {
+    if (!root.classList.contains('lite') || !document.getAnimations) return;
+    document.getAnimations().forEach(function (a) {
+      if (a.playState === 'running' && a.animationName && a.effect && a.effect.getTiming().iterations === Infinity) a.pause();
+    });
+  }
+  document.addEventListener('ys:lite', stillLoops);
+  document.addEventListener('ys:tile', function () { setTimeout(stillLoops, 600); });
+  if (root.classList.contains('ready')) setTimeout(stillLoops, 600); else document.addEventListener('ys:ready', function () { setTimeout(stillLoops, 600); }, { once: true });
+  setInterval(function () { if (!document.hidden) stillLoops(); }, 4000);
 })();

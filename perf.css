@@ -13,8 +13,29 @@ main > section.buried *, main > section.buried *::before, main > section.buried 
 main > section.below, main > section.below::before, main > section.below::after,
 main > section.below *, main > section.below *::before, main > section.below *::after { animation-play-state: paused !important; }
 
-/* phones and tablets: the floating crew is drawn with plain transparency instead of a full-screen
-   blend layer (over these backgrounds it looks the same, and the GPU no longer re-blends the whole page) */
-@media (pointer: coarse) {
-  .flow, :root[data-theme="corporate"] .flow { mix-blend-mode: normal; }
+/* the floating crew is drawn with plain transparency instead of a full-screen blend layer
+   (over these backgrounds it looks the same, and the GPU no longer re-blends the whole page every frame) */
+.flow, :root[data-theme="corporate"] .flow { mix-blend-mode: normal; }
+
+/* Firefox: frosted-glass blur on the fixed dock and badges is re-rendered every frame the page moves,
+   which is much slower there than in Chrome. A slightly more solid background reads the same. */
+@supports (-moz-appearance: none) {
+  .dock-snd, .dock-dots, .qhud, .rp-txt, .ch-recipe, .cmp-snd, .lb-bar, .mascots, .snd-group, .hs, .site-header, .menu, .nav {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .dock-snd, .dock-dots, .qhud, .snd-group { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 }
+
+/* ---------- light mode (older phones, slow computers, data saver; main.js also switches it on when
+   frames stutter): no blur, no blend modes, no big glows; looping animations hold still (main.js) ---------- */
+.lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lite .dock-snd, .lite .dock-dots, .lite .qhud, .lite .snd-group { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+.lite .reel-glow { display: none; }
+.lite main > section[data-scheme]::before { animation: none; }
+.lite .tile-cut .tc-band, .lite .ch-noise, .lite .hero-title .rot > .fx-scramble::before, .lite .hero-title .rot > .fx-scramble::after { mix-blend-mode: normal; }
+.lite .process.one .scene { filter: none; }
+.lite .dm-short .dm-bg { filter: brightness(0.4); }
+.lite .compare .before > img, .lite .compare .before > video, .lite .compare .before > .yt-wrap, .lite .compare .before > .still-fallback,
+.lite .compare .before.demo > * { filter: grayscale(.5) contrast(.9); }
+.lite .spin-col.rolling .spin-val { filter: none; }
+.lite .hero-media video { animation: none; }

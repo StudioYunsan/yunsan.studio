@@ -246,7 +246,8 @@
       raf = 0;
       if (!running) return;
       if (canvas.closest('.buried')) { last = now; raf = requestAnimationFrame(tick); return; }   // covered by a later section
-      if (coarse && now - last < 30) { raf = requestAnimationFrame(tick); return; }              // ~30fps on phones: half the drawing
+      var gap = document.documentElement.classList.contains('lite') ? 48 : coarse ? 30 : 0;     // ~20fps in light mode, ~30fps on phones
+      if (gap && now - last < gap) { raf = requestAnimationFrame(tick); return; }
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       var t = (now - t0) / 1000;
       if (!S.pointer || now - S.lastMove > 3500) {
