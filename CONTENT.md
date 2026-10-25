@@ -95,7 +95,11 @@ video popup all read from it, and each tells the others which project it is show
 project in one moves the other to the same project (the Playground only when that project has raw
 footage).
 
-## Work: Screen, Wall, Autoplay and Raw → Final
+## Work: Wall, Screen, Autoplay and Raw → Final
+
+Work opens on **Wall**. The first channel with real work gets the big tile (it previews on hover and opens
+straight in the player); demo channels open on the Screen, where their demo runs. On phones the
+"Your video here" tile is hidden so the Wall fits above the dock.
 
 Every channel shows on the same 16:9 screen with one line under it. **Raw → Final** swaps the screen for
 the raw-vs-final slider (the old Playground section, now merged into Work; old `#playground` links open it).
@@ -105,6 +109,15 @@ them every 5 seconds (it moves to the next channel as soon as it is switched on)
 
 "How we cut it" is on every channel. A project with an `analysis` opens the measured breakdown;
 anything else shows the short recipe in `RECIPE` (portfolio.js), one per channel.
+
+## The player
+
+Every video with a `video_url` opens in the same player, from the Wall, the Screen, Autoplay and Raw → Final
+(`watchProject` → `openLightbox` → `player()` in portfolio.js). It has its own controls: the seek bar is the
+edit's pace from `analysis.pace_bins` (a plain bar without one), a live "beats" counter, ½× and ¼× slow-mo,
+mute and full screen, an ambient glow sampled from the picture (off on slow phones), and an end card with
+"Want one like this?", Replay and "See the raw footage". Keys: space or K, ← → or J L (5 s), M, F, 0–9.
+YouTube-only projects still use YouTube's own player.
 
 ## Video volume
 

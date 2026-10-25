@@ -98,7 +98,7 @@
     }).join('');
     host.innerHTML =
       '<div class="ch-modes mono" role="group" aria-label="How to browse">' +
-        '<button type="button" data-mode="screen" aria-pressed="true">Screen</button><button type="button" data-mode="wall" aria-pressed="false">Wall</button><button type="button" data-mode="surf" aria-pressed="false" title="Flips through every channel for you, one after another">Autoplay</button><button type="button" data-mode="raw" aria-pressed="false">Raw → Final</button>' +
+        '<button type="button" data-mode="wall" aria-pressed="true">Wall</button><button type="button" data-mode="screen" aria-pressed="false">Screen</button><button type="button" data-mode="surf" aria-pressed="false" title="Flips through every channel for you, one after another">Autoplay</button><button type="button" data-mode="raw" aria-pressed="false">Raw → Final</button>' +
       '</div>' +
       '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>';
     var tvHost = document.getElementById('ch-tv-host') || host;
@@ -125,7 +125,7 @@
     }
     var recipeEl = box.querySelector('.ch-recipe'), playBtn = box.querySelector('.ch-play');
     var btns = Array.prototype.slice.call(box.querySelectorAll('.ch-btn'));
-    var stop = null, on = null, visible = false, mode = 'screen', shown = null;
+    var stop = null, on = null, visible = false, mode = 'wall', shown = null;
     try { if (localStorage.getItem('ys-watched')) box.classList.add('watched'); } catch (e) {}
 
     function recipeHTML(cat, p) {
@@ -230,19 +230,35 @@
       })();
     }
 
-    /* Wall: every channel as an equal tile, a still for real work and a moving pattern for demos */
+    /* Wall: the first thing you see. Every channel as a tile; real work gets the big tile, previews on
+       hover and opens straight in the player. Demo channels open on the Screen, where their demo runs. */
     function buildWall() {
       wall.innerHTML = YS.categories.map(function (cat, i) {
         var p = real.filter(function (x) { return x.category === cat.id; })[0], t = p ? thumbUrl(p) : '';
-        return '<button type="button" class="wall-tile w-' + esc(cat.id) + '" data-cat="' + esc(cat.id) + '" style="--tone:var(--tone-' + esc(cat.tone) + ');--i:' + i + '">' +
+        var prev = p && !lowEnd ? p.preview_url || '' : '';
+        return '<button type="button" class="wall-tile w-' + esc(cat.id) + (p ? ' is-real' : '') + '" data-cat="' + esc(cat.id) + '" style="--tone:var(--tone-' + esc(cat.tone) + ');--i:' + i + '"' +
+          (p ? ' aria-label="Play ' + esc(cleanTitle(p)) + '"' : '') + '>' +
           (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '<i class="wall-art" aria-hidden="true"></i>') +
-          '<span class="wall-cap"><span class="mono">CH ' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(cat.label) + '</b><small class="mono">' + (p ? 'Client work' : 'Demo') + '</small></span></button>';
+          (prev ? '<video muted loop playsinline preload="none" data-src="' + esc(prev) + '" aria-hidden="true"></video>' : '') +
+          (p ? '<span class="wall-play" aria-hidden="true"><span class="rp-logo"><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="mono">Play' + (p.runtime ? ' · ' + esc(p.runtime) : '') + '</span></span>' : '') +
+          '<span class="wall-cap"><span class="mono">CH ' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(cat.label) + '</b><small class="mono">' + (p ? esc(cleanTitle(p)) : 'Demo') + '</small></span></button>';
       }).join('') +
         '<a class="wall-tile w-more" href="#contact" data-goto-contact="" style="--i:' + YS.categories.length + '"><span><b>Your video here</b><small>Send a brief →</small></span></a>';
+      Array.prototype.forEach.call(wall.querySelectorAll('.wall-tile video'), function (v) {
+        var tile = v.parentNode;
+        function on_() { if (!v.src) v.src = v.dataset.src; v.play().then(function () { tile.classList.add('live'); }).catch(function () {}); }
+        function off() { v.pause(); tile.classList.remove('live'); }
+        tile.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') on_(); });
+        tile.addEventListener('pointerleave', off);
+        tile.addEventListener('focus', on_); tile.addEventListener('blur', off);
+      });
     }
+    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData);
     wall.addEventListener('click', function (e) {
       var t = e.target.closest('.wall-tile'); if (!t || t.classList.contains('w-more')) return;
-      setMode('screen'); pick(t.getAttribute('data-cat'), { user: true });
+      var id = t.getAttribute('data-cat'), p = real.filter(function (x) { return x.category === id; })[0];
+      if (p) { pick(id, { item: p, keepWall: true }); watchProject(p); try { localStorage.setItem('ys-watched', '1'); } catch (x) {} return; }
+      setMode('screen'); pick(id, { user: true });
     });
 
     /* Surf: flip through the channels on a timer while Work is on screen */
@@ -313,7 +329,7 @@
     } else visible = true;
     pick(feat ? feat.category : YS.categories[0].id, feat ? { item: feat } : undefined);
     var rawHash = /^#(playground|raw)$/.test(location.hash);   // old Playground links open Work on Raw to Final
-    setMode(rawHash ? 'raw' : 'screen');
+    setMode(rawHash ? 'raw' : 'wall');
     if (rawHash) { try { history.replaceState(null, '', '#work'); } catch (e) {} setTimeout(function () { if (YS.goto) YS.goto(document.getElementById('work')); }, 400); }
     YS.workView = setMode;
     if (YS.reveal) { box.setAttribute('data-reveal', ''); YS.reveal(box); }
@@ -444,8 +460,8 @@
   var lb = document.getElementById('lightbox');
   var current = -1;
 
-  function mediaHTML(p) {
-    if (p.video_url) return '<video src="' + esc(p.video_url) + '" controls autoplay playsinline></video>';
+  function mediaHTML(p, A) {
+    if (p.video_url) return playerHTML(p, A);
     if (p.youtube_id) {
       return '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(p.youtube_id) +
         '?autoplay=1&rel=0&modestbranding=1" title="' + esc(p.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
@@ -469,6 +485,7 @@
     var A = !single && p.analysis ? p.analysis : null;
     var B = A ? breakdown(A, !!p.video_url) : null;
     var summary = cleanSummary(p);
+    if (ypStop) { ypStop(); ypStop = null; }
     lb.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
     lb.innerHTML =
       '<div class="lb-bar mono">' +
@@ -480,8 +497,8 @@
       '</div>' +
       '<div class="lb-room' + (A ? ' has-a' : '') + '">' +
         '<div class="lb-main">' +
-          '<div class="lb-stage"><div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + '">' + mediaHTML(p) + '</div></div>' +
-          (B ? B.timeline : '') +
+          '<div class="lb-stage">' + (p.video_url ? '<canvas class="yp-glow" aria-hidden="true"></canvas>' : '') + '<div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + (p.video_url ? ' has-yp' : '') + '">' + mediaHTML(p, A) + '</div></div>' +
+          (B && !p.video_url ? B.timeline : '') +
         '</div>' +
         '<aside class="lb-rail">' +
           '<div class="lb-story">' +
@@ -501,7 +518,15 @@
           '</div>' +
         '</aside>' +
       '</div>';
-    if (!lb.open) { lb.showModal(); document.documentElement.classList.add('modal-open'); }
+    if (!lb.open) {
+      lb.classList.toggle('yp-open', !!p.video_url);
+      lb.showModal(); document.documentElement.classList.add('modal-open');
+      if (p.video_url && lastPoint) {   // the player grows out of whatever was tapped
+        var lr = lb.getBoundingClientRect();
+        lb.style.setProperty('--ox', Math.round(lastPoint[0] - lr.left) + 'px');
+        lb.style.setProperty('--oy', Math.round(lastPoint[1] - lr.top) + 'px');
+      }
+    }
     // always start at the top with focus on Close (otherwise the browser focuses the video and scrolls to it)
     lb.scrollTop = 0;
     var closeBtn = lb.querySelector('.lb-close');
@@ -517,21 +542,181 @@
     fitRail();
     var mv = main.querySelector('video'); if (mv) mv.addEventListener('loadedmetadata', fitRail);
 
-    // the timeline follows this video and seeks it
-    var v = lb.querySelector('.lb-media video');
-    var bars = lb.querySelectorAll('.rp-bar');
-    var head = lb.querySelector('.tl-head');
-    if (v && bars.length) {
-      var bs = A.bin_seconds || 2, total = bars.length * bs;
-      v.addEventListener('timeupdate', function () {
-        var bi = Math.floor(v.currentTime / bs);
-        bars.forEach(function (b, j) { b.classList.toggle('now', j === bi); });
-        if (head) head.style.left = Math.min(100, v.currentTime / total * 100) + '%';
-      });
-      bars.forEach(function (b) {
-        b.addEventListener('click', function () { v.currentTime = Number(b.getAttribute('data-t')) || 0; v.play().catch(function () {}); });
-      });
-    } else if (head) head.hidden = true;
+    var yp = lb.querySelector('.yp');
+    if (yp) ypStop = player(yp, p, A);
+  }
+  /* ================= THE PLAYER =================
+     Every video on the page opens here: Wall, Screen, Autoplay and Raw → Final all call watchProject().
+     Our own controls instead of the browser's: the seek bar is the edit's pace (one bar per couple of
+     seconds, as tall as the number of visual beats in it), a live beat counter, slow-mo to see the cuts,
+     an ambient glow sampled from the picture, and an end card that says what to do next. */
+  var ypStop = null, lastPoint = null;
+  document.addEventListener('pointerdown', function (e) { lastPoint = [e.clientX, e.clientY]; }, true);
+  var ICON = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/></svg>',
+    full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  function playerHTML(p, A) {
+    var bins = A && A.pace_bins && A.pace_bins.length ? A.pace_bins : null, max = bins ? Math.max.apply(null, bins.concat([1])) : 1;
+    var bars = bins ? bins.map(function (n) { return '<i style="--h:' + (n / max).toFixed(3) + '"></i>'; }).join('') : '<i style="--h:1"></i>';
+    var t = thumbUrl(p), hasRaw = (p.before_url && p.after_url) || p.raw_url || p.raw_youtube_id;
+    return '<div class="yp is-paused' + (bins ? ' has-pace' : '') + '" data-ui="1">' +
+      '<video src="' + esc(p.video_url) + '" playsinline preload="auto"' + (t ? ' poster="' + esc(t) + '"' : '') + '></video>' +
+      '<button type="button" class="yp-big" aria-label="Play"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span></button>' +
+      '<span class="yp-spin" aria-hidden="true"></span>' +
+      '<span class="yp-hint mono" aria-hidden="true"></span>' +
+      '<div class="yp-end" hidden><p class="label mono">That was ' + esc(p.runtime || 'the cut') + (A && A.beats ? ' · ' + esc(A.beats) + ' visual beats' : '') + '</p>' +
+        '<div class="yp-end-acts"><a class="send" href="#contact" data-goto-contact="' + esc(p.category || '') + '" data-project="' + esc(cleanTitle(p)) + '">Want one like this? <span class="arrow" aria-hidden="true">→</span></a>' +
+        '<button type="button" class="yp-chip mono" data-yp="replay">' + ICON.replay + 'Replay</button>' +
+        (hasRaw ? '<button type="button" class="yp-chip mono" data-yp="raw">See the raw footage</button>' : '') + '</div></div>' +
+      '<div class="yp-ui">' +
+        '<div class="yp-scrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">' +
+          '<div class="yp-bars">' + bars + '</div><div class="yp-bars yp-done" aria-hidden="true">' + bars + '</div>' +
+          '<b class="yp-head" aria-hidden="true"></b><em class="yp-tip mono" aria-hidden="true"></em></div>' +
+        '<div class="yp-row mono">' +
+          '<button type="button" class="yp-btn" data-yp="play" aria-label="Play">' + ICON.play + '</button>' +
+          '<span class="yp-time"><b>0:00</b> / <span>' + esc(p.runtime ? p.runtime.replace(/^00:/, '0:') : '0:00') + '</span></span>' +
+          (bins ? '<span class="yp-beat" title="Visual beats so far: every cut, punch-in and pop-up"><i aria-hidden="true"></i><b>0</b> / ' + esc(A.beats != null ? A.beats : bins.reduce(function (a, b) { return a + b; }, 0)) + ' beats</span>' : '') +
+          '<span class="yp-gap"></span>' +
+          '<button type="button" class="yp-btn yp-rate" data-yp="rate" title="Slow it down to see every cut">1×</button>' +
+          '<button type="button" class="yp-btn yp-snd" data-yp="mute" aria-label="Mute">' + SPEAKER + '</button>' +
+          '<button type="button" class="yp-btn" data-yp="full" aria-label="Full screen">' + ICON.full + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function player(yp, p, A) {
+    var v = yp.querySelector('video'), scrub = yp.querySelector('.yp-scrub'), done = yp.querySelector('.yp-done');
+    var head = yp.querySelector('.yp-head'), tip = yp.querySelector('.yp-tip'), hint = yp.querySelector('.yp-hint');
+    var timeEl = yp.querySelector('.yp-time b'), totEl = yp.querySelector('.yp-time > span'), beatEl = yp.querySelector('.yp-beat b');
+    var ppBtn = yp.querySelector('[data-yp="play"]'), big = yp.querySelector('.yp-big'), endEl = yp.querySelector('.yp-end');
+    var bins = A && A.pace_bins && A.pace_bins.length ? A.pace_bins : null, bs = (A && A.bin_seconds) || 2;
+    var barEls = yp.querySelectorAll('.yp-bars:not(.yp-done) i'), lastBin = -1, alive = true, idleT = 0, raf = 0;
+    var RATES = [1, 0.5, 0.25], rate = 0;
+    function dur() { return isFinite(v.duration) && v.duration ? v.duration : (bins ? bins.length * bs : 0); }
+    function paint() {
+      var d = dur(), t = v.currentTime, f = d ? Math.min(1, t / d) : 0;
+      yp.style.setProperty('--p', (f * 100).toFixed(2) + '%');
+      timeEl.textContent = clock(t);
+      scrub.setAttribute('aria-valuenow', Math.round(t)); scrub.setAttribute('aria-valuetext', clock(t) + ' of ' + clock(d));
+      if (bins) {
+        var bi = Math.min(bins.length - 1, Math.floor(t / bs));
+        if (bi !== lastBin) {
+          if (barEls[lastBin]) barEls[lastBin].classList.remove('now');
+          if (barEls[bi]) barEls[bi].classList.add('now');
+          lastBin = bi;
+        }
+        var n = 0; for (var k = 0; k < bi; k++) n += bins[k];
+        n += Math.floor(bins[bi] * Math.min(1, (t - bi * bs) / bs));
+        if (beatEl && beatEl.textContent !== String(n)) { beatEl.textContent = n; beatEl.parentNode.classList.remove('tick'); void beatEl.offsetWidth; beatEl.parentNode.classList.add('tick'); }
+      }
+    }
+    function loop() { if (!alive) return; paint(); raf = requestAnimationFrame(loop); }
+    function setPlaying(on) {
+      yp.classList.toggle('is-paused', !on);
+      ppBtn.innerHTML = on ? ICON.pause : ICON.play;
+      ppBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+      big.setAttribute('aria-label', on ? 'Pause' : 'Play');
+      cancelAnimationFrame(raf);
+      if (on) { endEl.hidden = true; yp.classList.remove('is-end'); loop(); glowLoop(); poke(); } else { paint(); showUI(); }
+    }
+    function toggle() { if (v.paused || v.ended) { if (v.ended) v.currentTime = 0; v.play().catch(function () {}); } else v.pause(); }
+    function seek(t) { v.currentTime = Math.max(0, Math.min(dur() - 0.05, t)); paint(); }
+    function flash(text) { hint.textContent = text; hint.classList.remove('on'); void hint.offsetWidth; hint.classList.add('on'); }
+    // controls fade out while it plays and nobody touches anything
+    function showUI() { yp.setAttribute('data-ui', '1'); clearTimeout(idleT); }
+    function poke() { showUI(); idleT = setTimeout(function () { if (!v.paused && !scrub.matches(':hover') && !yp.contains(document.activeElement && document.activeElement.closest('.yp-ui'))) yp.setAttribute('data-ui', '0'); }, 2400); }
+
+    v.addEventListener('play', function () { setPlaying(true); });
+    v.addEventListener('pause', function () { setPlaying(false); });
+    v.addEventListener('waiting', function () { yp.classList.add('is-wait'); });
+    ['playing', 'canplay', 'seeked'].forEach(function (e) { v.addEventListener(e, function () { yp.classList.remove('is-wait'); }); });
+    v.addEventListener('loadedmetadata', function () { totEl.textContent = clock(v.duration); scrub.setAttribute('aria-valuemax', Math.round(v.duration)); paint(); });
+    v.addEventListener('ended', function () { endEl.hidden = false; yp.classList.add('is-end'); showUI(); });
+    v.addEventListener('volumechange', function () { yp.classList.toggle('is-muted', v.muted || v.volume === 0); });
+
+    // tap the picture: play/pause on a mouse; on touch the first tap brings the controls back, double-tap a side skips 5 s
+    var lastTap = 0, tapT = 0;
+    v.addEventListener('click', function (e) {
+      if (e.pointerType === 'mouse' || !matchMedia('(hover: none)').matches) { toggle(); return; }
+      var now = Date.now(), r = v.getBoundingClientRect(), side = (e.clientX - r.left) / r.width;
+      if (now - lastTap < 300 && (side < 0.33 || side > 0.67)) { clearTimeout(tapT); seek(v.currentTime + (side < 0.5 ? -5 : 5)); flash(side < 0.5 ? '« 5s' : '5s »'); lastTap = 0; poke(); return; }
+      lastTap = now;
+      tapT = setTimeout(function () { if (yp.getAttribute('data-ui') === '0') poke(); else toggle(); }, 280);
+    });
+    big.addEventListener('click', toggle);
+    yp.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') poke(); });
+    yp.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-yp]'); if (!b) return;
+      var k = b.getAttribute('data-yp');
+      if (k === 'play') toggle();
+      else if (k === 'replay') { v.currentTime = 0; v.play().catch(function () {}); }
+      else if (k === 'mute') { v.muted = !v.muted; if (!v.muted && !v.volume) v.volume = VIDEO_VOL; }
+      else if (k === 'rate') { rate = (rate + 1) % RATES.length; v.playbackRate = RATES[rate]; b.textContent = RATES[rate] === 0.25 ? '¼×' : RATES[rate] === 0.5 ? '½×' : '1×'; b.classList.toggle('on', rate > 0); flash(rate ? 'Slow-mo · watch the cuts' : 'Normal speed'); }
+      else if (k === 'full') fullscreen();
+      else if (k === 'raw') { lb.close(); if (YS.workView) { YS.workView('raw'); if (YS.goto) YS.goto(document.getElementById('work')); } }
+      poke();
+    });
+    function fullscreen() {
+      var d = document;
+      if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+      if (yp.requestFullscreen) yp.requestFullscreen().catch(function () {});
+      else if (yp.webkitRequestFullscreen) yp.webkitRequestFullscreen();
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();   // iPhone: only the video itself can go full screen
+    }
+    yp.addEventListener('dblclick', function (e) { if (e.target === v && matchMedia('(hover: hover)').matches) fullscreen(); });
+
+    // the pace bars are the seek bar: drag along them, hover to read the time
+    function at(e) { var r = scrub.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }
+    var dragging = false, wasPlaying = false;
+    scrub.addEventListener('pointerdown', function (e) {
+      dragging = true; wasPlaying = !v.paused; v.pause();
+      try { scrub.setPointerCapture(e.pointerId); } catch (x) {}
+      yp.classList.add('is-drag'); seek(at(e) * dur());
+    });
+    scrub.addEventListener('pointermove', function (e) {
+      var f = at(e); tip.textContent = clock(f * dur()); scrub.style.setProperty('--tip', (f * 100) + '%');
+      if (dragging) seek(f * dur());
+    });
+    function release() { if (!dragging) return; dragging = false; yp.classList.remove('is-drag'); if (wasPlaying) v.play().catch(function () {}); }
+    scrub.addEventListener('pointerup', release);
+    scrub.addEventListener('pointercancel', release);
+
+    function onKey(e) {
+      if (!lb.open || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      var k = e.key, d = dur();
+      if (k === ' ' || k === 'k' || k === 'K') { if (e.target.closest && e.target.closest('button, a') && k === ' ') return; e.preventDefault(); toggle(); }
+      else if (k === 'ArrowRight' || k === 'l' || k === 'L') { e.preventDefault(); seek(v.currentTime + 5); flash('5s »'); }
+      else if (k === 'ArrowLeft' || k === 'j' || k === 'J') { e.preventDefault(); seek(v.currentTime - 5); flash('« 5s'); }
+      else if (k === 'm' || k === 'M') { v.muted = !v.muted; flash(v.muted ? 'Muted' : 'Sound on'); }
+      else if (k === 'f' || k === 'F') fullscreen();
+      else if (/^[0-9]$/.test(k)) seek(d * Number(k) / 10);
+      else return;
+      poke();
+    }
+    document.addEventListener('keydown', onKey);
+
+    // ambient glow: a tiny copy of the picture, blown up and blurred behind the frame (skipped on slow phones)
+    var glow = lb.querySelector('.yp-glow'), g = glow && glow.getContext('2d'), gT = 0;
+    function glowLoop() {
+      if (!g || reduced || document.documentElement.classList.contains('lite')) return;
+      clearTimeout(gT);
+      (function step() {
+        if (!alive || v.paused) return;
+        try { glow.width = 32; glow.height = 18; g.drawImage(v, 0, 0, 32, 18); glow.classList.add('on'); } catch (x) {}
+        gT = setTimeout(step, 180);
+      })();
+    }
+    v.addEventListener('loadeddata', function () { if (g && !reduced) { try { glow.width = 32; glow.height = 18; g.drawImage(v, 0, 0, 32, 18); glow.classList.add('on'); } catch (x) {} } });
+
+    // it opens because someone asked to watch: start with sound, and if the browser says no, show the big button
+    var go = v.play();
+    if (go && go.catch) go.catch(function () { setPlaying(false); });
+    paint();
+    return function () { alive = false; clearTimeout(idleT); clearTimeout(gT); cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); v.pause(); v.removeAttribute('src'); v.load(); };
   }
   function jumpToBreakdown() {
     var sec = lb.querySelector('.lb-breakdown');
@@ -554,12 +739,13 @@
     });
     // arrows step between projects while the popup is open (unless a video player has focus)
     document.addEventListener('keydown', function (e) {
-      if (!lb.open || e.altKey || e.ctrlKey || e.metaKey || !lb.querySelector('[data-step]')) return;
+      if (!lb.open || e.altKey || e.ctrlKey || e.metaKey || !lb.querySelector('[data-step]') || lb.querySelector('.yp')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); openLightbox(current + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); openLightbox(current - 1); }
     });
     window.addEventListener('resize', function () { var m = lb.querySelector('.lb-main'), r = lb.querySelector('.lb-rail'); if (m && r) r.style.maxHeight = innerWidth > 900 ? Math.max(360, m.offsetHeight) + 'px' : ''; });
     lb.addEventListener('close', function () {
+      if (ypStop) { ypStop(); ypStop = null; }
       lb.innerHTML = '';
       document.documentElement.classList.remove('modal-open');
       if (YS.lenis) YS.lenis.start();
