@@ -32,6 +32,9 @@
           var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
           var gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : (gl ? '' : 'none');
           lite = /swiftshader|llvmpipe|software|basic render|none/i.test(gpu) ? '1' : '';
+          // very low-end phones and data saver get the lighter page from the start
+          var nav = navigator, mem = nav.deviceMemory, cores = nav.hardwareConcurrency;
+          if ((mem && mem <= 2) || (cores && cores <= 2) || (nav.connection && nav.connection.saveData)) lite = '1';
           if (lite) sessionStorage.setItem('ys-lite', '1');
         }
         if (lite === '1') d.classList.add('lite');
@@ -50,8 +53,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;800&family=Instrument+Serif&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
+  <link rel="preload" href="./Borg.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+  <link rel="stylesheet" href="./perf.css">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
 
@@ -87,13 +92,16 @@
       if (!d.classList.contains('loading')) return;
       var L = document.querySelector('.loader'), pct = document.getElementById('ld-pct'),
           st = document.getElementById('ld-status'), tc = document.getElementById('ld-tc');
-      var minT = d.classList.contains('quick') ? 750 : 2000, t0 = performance.now(), target = 0.12, shown = 0, finished = false;
+      var minT = d.classList.contains('quick') ? 750 : 1500, t0 = performance.now(), target = 0.12, shown = 0, finished = false;
       var stages = [[0, 'Loading the footage'], [0.28, 'Syncing the sound'], [0.52, 'Grading the colour'], [0.78, 'Rendering your cut'], [0.995, 'Ready when you are']];
       function bump(v) { if (v > target) target = v; }
-      document.addEventListener('DOMContentLoaded', function () { bump(0.45); });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { bump(0.7); }); else bump(0.7);
+      // ready = the page is parsed and its fonts are in; pictures further down the page keep loading on their own
+      var dcl = false, fonts = !(document.fonts && document.fonts.ready);
+      function both() { if (dcl && fonts) bump(1); }
+      document.addEventListener('DOMContentLoaded', function () { dcl = true; bump(0.45); both(); });
+      if (!fonts) document.fonts.ready.then(function () { fonts = true; bump(0.7); both(); }); else bump(0.7);
       window.addEventListener('load', function () { bump(1); });
-      setTimeout(function () { bump(1); }, 4200);           // never hold a visitor longer than this
+      setTimeout(function () { bump(1); }, 3500);           // never hold a visitor longer than this
       function p2(n) { return (n < 10 ? '0' : '') + n; }
       function frame(now) {
         if (finished) return;
@@ -285,8 +293,8 @@
         <ul class="toolkit mono" data-reveal aria-label="Our toolkit"><li style="--i:0" title="Premiere Pro"><b>Pr</b><small>Premiere Pro</small></li><li style="--i:1" title="After Effects"><b>Ae</b><small>After Effects</small></li><li style="--i:2" title="Photoshop"><b>Ps</b><small>Photoshop</small></li><li style="--i:3" title="Illustrator"><b>Ai</b><small>Illustrator</small></li><li style="--i:4" title="Blender"><b>Bl</b><small>Blender</small></li><li style="--i:5" title="Clip Studio Paint"><b>Cs</b><small>Clip Studio Paint</small></li></ul>
 
         <div class="faces" data-reveal>
-          <button type="button" class="face-btn" data-profile="Valkyrie"><span class="fb-img"><img src="./assets/yuna-face.webp" alt=""></span><span class="fb-txt"><b>Valkyrie</b><small class="mono">Lead editor</small></span><span class="fb-cta mono">Say hi →</span></button>
-          <button type="button" class="face-btn" data-profile="Insaan"><span class="fb-img"><img src="./assets/insaan-face.webp" alt=""></span><span class="fb-txt"><b>Insaan</b><small class="mono">Studio &amp; tech</small></span><span class="fb-cta mono">Say hi →</span></button>
+          <button type="button" class="face-btn" data-profile="Valkyrie"><span class="fb-img"><img src="./assets/yuna-face.webp" alt="" loading="lazy" decoding="async"></span><span class="fb-txt"><b>Valkyrie</b><small class="mono">Lead editor</small></span><span class="fb-cta mono">Say hi →</span></button>
+          <button type="button" class="face-btn" data-profile="Insaan"><span class="fb-img"><img src="./assets/insaan-face.webp" alt="" loading="lazy" decoding="async"></span><span class="fb-txt"><b>Insaan</b><small class="mono">Studio &amp; tech</small></span><span class="fb-cta mono">Say hi →</span></button>
         </div>
 
         <div class="socials-band" data-reveal>
@@ -304,7 +312,7 @@
       <figure class="viewport" data-reveal style="--d:120ms">
         <canvas id="cat" role="img" aria-label="Yunsan's cat, turning to watch your cursor"></canvas>
         <div class="mascots mono" role="group" aria-label="Pick a mascot"><button type="button" data-mascot="cat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 3.5 3 9 7.5h6L20.5 3 20 11c1 1.3 1.5 2.7 1.5 4 0 4-4.2 6.5-9.5 6.5S2.5 19 2.5 15c0-1.3.5-2.7 1.5-4z" fill="currentColor"/><path d="M8 13.5l2.4 1.4L8 16.3zM16 13.5l-2.4 1.4 2.4 1.4z" fill="var(--mz-ink)"/></svg><span>Cat</span></button><button type="button" data-mascot="panda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="6" r="3.2" fill="currentColor"/><circle cx="18.5" cy="6" r="3.2" fill="currentColor"/><ellipse cx="12" cy="13.5" rx="9" ry="8" fill="currentColor" opacity=".45"/><ellipse cx="8.4" cy="12.6" rx="2" ry="2.7" transform="rotate(-25 8.4 12.6)" fill="currentColor"/><ellipse cx="15.6" cy="12.6" rx="2" ry="2.7" transform="rotate(25 15.6 12.6)" fill="currentColor"/><ellipse cx="12" cy="16.6" rx="1.4" ry="1" fill="currentColor"/></svg><span>Panda</span></button><button type="button" data-mascot="rabbit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.6" cy="6.2" rx="2.1" ry="5.4" transform="rotate(-12 8.6 6.2)" fill="currentColor"/><ellipse cx="15.4" cy="6.2" rx="2.1" ry="5.4" transform="rotate(12 15.4 6.2)" fill="currentColor"/><circle cx="12" cy="15.6" r="6.9" fill="currentColor"/><circle cx="9.3" cy="15" r="1.2" fill="var(--mz-ink)"/><circle cx="14.7" cy="15" r="1.2" fill="var(--mz-ink)"/><path d="M11 17.6h2l-1 1.1z" fill="var(--mz-ink)"/></svg><span>Rabbit</span><i class="mz-new" aria-hidden="true">new</i></button><button type="button" data-mascot="fox" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 2.5 8 7.2h8l5.5-4.7-.4 8.3c0 3.4-3.6 7.6-9.1 10.7-5.5-3.1-9.1-7.3-9.1-10.7z" fill="currentColor"/><path d="M6.8 12.2l3.2 1.3-2.7 1.2zM17.2 12.2 14 13.5l2.7 1.2zM10.6 18.4h2.8L12 19.8z" fill="var(--mz-ink)"/></svg><span>Fox</span><i class="mz-new" aria-hidden="true">new</i></button></div>
-        <img class="fallback" src="./assets/cat-front.webp" alt="Yunsan's cat">
+        <img class="fallback" src="./assets/cat-front.webp" alt="Yunsan's cat" loading="lazy" decoding="async">
         <div class="hud mono" aria-hidden="true">
           <div><span class="live">Viewport // Live</span><span id="hud-file">yunsan_cat.blend</span></div>
           <div><span id="hud-rot">Yaw 0.00 / Pitch 0.00</span><span>Tracking</span></div>
@@ -522,7 +530,6 @@
     </nav>
   </footer>
 
-  <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js" defer></script>
   <script src="./data.js" defer></script>
   <script src="./cat-mesh.js" defer></script>
   <script src="./mascot-meshes.js" defer></script>

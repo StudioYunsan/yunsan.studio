@@ -1,0 +1,20 @@
+/* Yunsan Studio — speed. Kept apart from styles.css so it is easy to find and tune.
+   Nothing here changes how a section looks while you can see it. */
+
+/* a section fully covered by the next one (stack.js adds .buried) stops painting its moving parts:
+   its videos and canvases are hidden and its CSS animations wait until it comes back */
+main > section.buried video,
+main > section.buried canvas { visibility: hidden; }
+main > section.buried, main > section.buried::before, main > section.buried::after,
+main > section.buried *, main > section.buried *::before, main > section.buried *::after { animation-play-state: paused !important; }
+
+/* a section not reached yet (wholly below the screen) keeps its looping animations still too:
+   browsers keep ticking many of them (SVG strokes, colours, shadows) even where nobody can see them */
+main > section.below, main > section.below::before, main > section.below::after,
+main > section.below *, main > section.below *::before, main > section.below *::after { animation-play-state: paused !important; }
+
+/* phones and tablets: the floating crew is drawn with plain transparency instead of a full-screen
+   blend layer (over these backgrounds it looks the same, and the GPU no longer re-blends the whole page) */
+@media (pointer: coarse) {
+  .flow, :root[data-theme="corporate"] .flow { mix-blend-mode: normal; }
+}

@@ -59,7 +59,7 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     }
 
     const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));   // phones: 1.5 is sharp enough
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
@@ -108,14 +108,17 @@ if (canvasEl && !lite() && await exists(MODEL_URL)) {
     new ResizeObserver(resize).observe(gl);
     resize();
 
-    let pointer = null, lastMove = -1e9, yaw = 0, pitch = 0, visible = true;
+    let pointer = null, lastMove = -1e9, yaw = 0, pitch = 0, visible = true, lastDraw = 0;
+    const coarse = matchMedia('(pointer: coarse)').matches;
     addEventListener('pointermove', (e) => { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
     new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(gl);
     const hud = document.getElementById('hud-rot');
     const clock = new THREE.Clock();
 
     renderer.setAnimationLoop(() => {
-      if (!visible || paused) return;
+      if (!visible || paused || gl.closest('.buried')) return;
+      if (coarse && performance.now() - lastDraw < 30) return;   // ~30fps on phones
+      lastDraw = performance.now();
       const dt = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
       let ty, tp;

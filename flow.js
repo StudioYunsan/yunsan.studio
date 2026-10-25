@@ -19,6 +19,7 @@
     // './assets/logos/cat-02.svg',
   ];
 
+  var coarse = window.matchMedia('(pointer: coarse)').matches;
   var cv = document.createElement('canvas');
   cv.className = 'flow';
   cv.setAttribute('aria-hidden', 'true');
@@ -26,7 +27,7 @@
   var g = cv.getContext('2d');
   var W = 0, H = 0, dpr = 1;
   function size() {
-    dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    dpr = Math.min(coarse ? 1 : 1.5, window.devicePixelRatio || 1);
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -127,14 +128,15 @@
       .filter(function (r) { return r.width > 0 && r.bottom > 0 && r.top < H; });
   }
 
-  var last = performance.now(), t = 0, frameGap = 1000 / 40, acc = 0;
+  var last = performance.now(), t = 0, frameGap = 1000 / (coarse ? 24 : 30), acc = 0, blank = false;
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     acc += dt * 1000;
     if (acc < frameGap) return;
     var step = acc / 1000; acc = 0;
-    if (document.hidden || root.classList.contains('modal-open') || root.classList.contains('lite')) { g.clearRect(0, 0, W, H); return; }
+    if (document.hidden || root.classList.contains('modal-open') || root.classList.contains('lite')) { if (!blank) { g.clearRect(0, 0, W, H); blank = true; } return; }
+    blank = false;
     t += step;
     kick *= Math.pow(0.12, step); swell *= Math.pow(0.25, step);
     var lvl = YS.audioLevel ? YS.audioLevel() : 0;

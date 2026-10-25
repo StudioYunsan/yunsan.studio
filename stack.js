@@ -334,6 +334,12 @@
         if (!sec_._dim) { sec_._dim = document.createElement('div'); sec_._dim.className = 'sec-dim'; sec_._dim.setAttribute('aria-hidden', 'true'); sec_.appendChild(sec_._dim); }
         sec_._dim.style.opacity = (p * (root.getAttribute('data-theme') === 'corporate' ? 0.18 : 0.55)).toFixed(3);
       }
+      // fully under the next section (which fills the screen): stop painting it, its videos and its canvases
+      var buried = p >= 1 && heights[i + 1] >= vh - 1;
+      if (buried !== !!secs[i]._buried) { secs[i]._buried = buried; secs[i].classList.toggle('buried', buried); }
+      // not reached yet (wholly below the screen): its looping CSS animations wait too
+      var below = tops[i] - y >= vh;
+      if (below !== !!secs[i]._below) { secs[i]._below = below; secs[i].classList.toggle('below', below); }
     }
     var idx = currentIndex();
     var sec = secs[idx];
@@ -478,6 +484,7 @@
     }
     var startFeel = function () { setTimeout(cycle, 2900); };
     function cycle() {
+      if (YS.heroShown && !YS.heroShown()) { setTimeout(cycle, 1000); return; }   // covered: wait, no point animating unseen
       var cur = words[at], next = words[(at + 1) % words.length];
       cur.classList.remove('on'); cur.classList.add('out');
       next.classList.remove('out'); next.classList.add('on');
@@ -503,7 +510,7 @@
     var keepChars = function () { return feel.parentNode.querySelectorAll('.line:not(.rot) .ch'); };
     function flicker() {
       var list = keepChars();
-      if (list.length && !document.hidden) {
+      if (list.length && !document.hidden && (!YS.heroShown || YS.heroShown())) {
         var k = 1 + (Math.random() < 0.4 ? 1 : 0);
         for (var j = 0; j < k; j++) {
           (function (ch) {
@@ -536,12 +543,13 @@
     fill();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fill);
     var fillT; addEventListener('resize', function () { clearTimeout(fillT); fillT = setTimeout(fill, 150); });
-    var tx = 0, last = performance.now(), lastY = scrollY, vel = 0;
+    var tx = 0, last = performance.now(), sy = scrollY, lastY = sy, vel = 0;
+    window.addEventListener('scroll', function () { sy = scrollY; }, { passive: true });   // (reading scrollY every frame forces a layout)
     (function loop(now) {
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      var dy = scrollY - lastY; lastY = scrollY;
+      var dy = sy - lastY; lastY = sy;
       vel += ((dt > 0 ? dy / dt : 0) - vel) * 0.1;
-      if (!reduced) {
+      if (!reduced && (!YS.heroShown || YS.heroShown())) {
         tx -= (38 + Math.min(900, Math.abs(vel)) * 0.35) * dt * (vel < -30 ? -1 : 1);
         tx = ((tx % lap) - lap) % lap;
         ticker.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';

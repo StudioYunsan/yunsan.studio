@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: 'Borg';
-  src: url('./Borg.ttf') format('truetype');
+  src: url('./Borg.woff2') format('woff2'), url('./Borg.ttf') format('truetype');
   font-display: swap;
 }
 
