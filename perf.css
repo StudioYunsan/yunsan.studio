@@ -57,7 +57,19 @@ main > section.below *, main > section.below *::before, main > section.below *::
    colour grade, baked into one file. Live, that was two full-screen videos, two filter passes and two blend
    layers on every frame, the slowest thing on the page in Chrome. Corporate re-grades it with one filter. ---------- */
 .hero-media video.blend { opacity: 1; filter: none; animation-duration: 30s; }
-.hero-media:has(video.blend)::before { display: none; }
+.hero-media.baked::before { display: none; }
 :root[data-theme="corporate"] .hero-media video.blend { opacity: 0.3; filter: grayscale(1) contrast(1.1) brightness(1.35); }
-:root[data-theme="corporate"] .hero-media:has(video.blend)::before { display: block; }
+:root[data-theme="corporate"] .hero-media.baked::before { display: block; }
 .lite .hero-media video.blend { display: block; animation: none; transform: none; }
+
+/* ---------- "Something broken?" report (debug.js) ---------- */
+.foot-report { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ys-report { width: min(640px, calc(100vw - 32px)); max-height: calc(100svh - 48px); overflow: auto; padding: 22px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px; }
+.ys-report::backdrop { background: rgba(0, 0, 0, .55); }
+.ys-report h2 { margin: 0 0 8px; font-size: 18px; }
+.ys-report p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; font-family: var(--f-body, inherit); }
+.ys-report pre { font-family: var(--f-mono, ui-monospace, monospace); margin: 0 0 14px; padding: 12px; max-height: 40vh; overflow: auto; white-space: pre-wrap; word-break: break-word; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font-size: 11px; line-height: 1.5; user-select: text; }
+.ys-report .ysr-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ys-report .ysr-acts button { font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.ys-report .ysr-acts [data-copy] { background: var(--accent); color: var(--on-accent, #0c0a09); border-color: transparent; }
+.ys-report .ysr-note { margin: 12px 0 0; font-size: 11px; }

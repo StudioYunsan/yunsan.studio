@@ -452,7 +452,7 @@
       // autofocus: follows the cursor, locks onto whatever you hover in the hero
       if (af && finePointer && !reduced) {
         var tx, ty, tw = 120, th = 80, lock = false;
-        if (now - afAt > 80) {
+        if (now - afAt > 80 || !afRect) {
           afAt = now;
           var under = pointer.x != null ? document.elementFromPoint(pointer.x, pointer.y) : null;
           afHit = under && under.closest && heroEl && heroEl.contains(under) ? under.closest('.hero-title .line, .hero-line, .hero-foot p, a, button') : null;
@@ -510,7 +510,7 @@
   YS.goLite = function () {
     if (root.classList.contains('lite')) return;
     root.classList.add('lite');
-    try { sessionStorage.setItem('ys-lite', '1'); } catch (e) {}
+    try { sessionStorage.setItem('ys-lite', '1'); sessionStorage.setItem('ys-lite-why', 'frames were dropping'); } catch (e) {}
     document.dispatchEvent(new Event('ys:lite'));
   };
 
