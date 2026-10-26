@@ -22,6 +22,12 @@
   <meta name="twitter:site" content="@Yunsan_Studio">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Yunsan Studio", "url": "https://yunsanstudio.vercel.app/", "logo": "https://yunsanstudio.vercel.app/assets/apple-touch-icon.png", "description": "Yunsan Studio is a video editing studio for creators and brands: gaming, documentaries, 2D animation, 3D and short-form video.", "email": "studio.yunsan@gmail.com", "founder": [{"@type": "Person", "name": "Valkyrie"}, {"@type": "Person", "name": "Insaan"}], "sameAs": ["https://youtube.com/@Yunsan_Studio", "https://instagram.com/Yunsan_Studio", "https://x.com/Yunsan_Studio", "https://www.linkedin.com/company/yunsan", "https://github.com/StudioYunsan"]}</script>
   <script>
+    // every error on the page is kept (newest 20) for the "Something broken?" report in the footer (debug.js)
+    window.YS_ERR = [];
+    window.addEventListener('error', function (e) { if (YS_ERR.length < 20) YS_ERR.push({ t: Math.round(performance.now()), m: e.message ? String(e.message) : 'could not load ' + String(e.target && (e.target.currentSrc || e.target.src || e.target.href) || 'a file'), at: e.filename ? e.filename.split('/').pop() + ':' + e.lineno : '' }); }, true);
+    window.addEventListener('unhandledrejection', function (e) { if (YS_ERR.length < 20) YS_ERR.push({ t: Math.round(performance.now()), m: 'promise: ' + String(e.reason && (e.reason.message || e.reason)) }); });
+  </script>
+  <script>
     (function () {
       var d = document.documentElement; d.classList.add('js', 'intro');
       // light mode: slow or software-rendered computers get a lighter page (decided once per visit)
@@ -32,14 +38,15 @@
           var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
           var gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : (gl ? '' : 'none');
           lite = /swiftshader|llvmpipe|software|basic render|none/i.test(gpu) ? '1' : '';
+          var why = lite ? 'gpu ' + (gpu || 'none') : '';
           // very low-end phones and data saver get the lighter page from the start
           var nav = navigator, mem = nav.deviceMemory, cores = nav.hardwareConcurrency;
-          if ((mem && mem <= 2) || (cores && cores <= 2) || (nav.connection && nav.connection.saveData)) lite = '1';
+          if ((mem && mem <= 2) || (cores && cores <= 2) || (nav.connection && nav.connection.saveData)) { lite = '1'; why = why || 'low memory/cores or data saver'; }
           // older and mid-range phones too: 4 GB of memory or less, or an Android phone with 4 cores or fewer
           // (iPhones don't report memory and under-report cores, so they are judged by the frame check in main.js)
           var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-          if (touch && ((mem && mem <= 4) || (/Android/i.test(nav.userAgent) && cores && cores <= 4))) lite = '1';
-          if (lite) sessionStorage.setItem('ys-lite', '1');
+          if (touch && ((mem && mem <= 4) || (/Android/i.test(nav.userAgent) && cores && cores <= 4))) { lite = '1'; why = why || 'phone with 4 GB / 4 cores or less'; }
+          if (lite) { sessionStorage.setItem('ys-lite', '1'); sessionStorage.setItem('ys-lite-why', why); }
         }
         if (lite === '1') d.classList.add('lite');
       } catch (e) {}
@@ -106,6 +113,8 @@
       if (!fonts) document.fonts.ready.then(function () { fonts = true; bump(0.7); both(); }); else bump(0.7);
       window.addEventListener('load', function () { bump(1); });
       setTimeout(function () { bump(1); }, 3500);           // never hold a visitor longer than this
+      // failsafe: if the progress animation never finishes (frames throttled, a script error), open the page anyway
+      setTimeout(function () { if (!finished) { finished = true; open_(); } }, 9000);
       function p2(n) { return (n < 10 ? '0' : '') + n; }
       function frame(now) {
         if (finished) return;
@@ -216,7 +225,7 @@
   <main data-tiles>
     <!-- HERO -->
     <section class="hero" id="top" data-scheme="warm" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.5 1.0 -0.35">
-      <div class="hero-media" aria-hidden="true">
+      <div class="hero-media baked" aria-hidden="true">
         <!-- city + ink + the amber grade, baked into one file (tools/bake_hero.py) -->
         <video class="blend" autoplay muted loop playsinline preload="auto" src="./assets/hero-blend.mp4"></video>
       </div>
@@ -551,6 +560,7 @@
       <a class="roll" href="./?intro"><span data-text="Sound &amp; look">Sound &amp; look</span></a>
       <a class="roll" href="#process"><span data-text="Bonus level">Bonus level</span></a>
       <span class="foot-soon" title="Our blog is on its way">Blog <em>soon</em></span>
+      <button type="button" class="roll foot-report" data-report><span data-text="Something broken?">Something broken?</span></button>
     </nav>
     <div class="socials foot" aria-label="Yunsan Studio elsewhere"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
     </nav>
@@ -570,6 +580,7 @@
   <script src="./contact.js" defer></script>
   <script src="./people.js" defer></script>
   <script src="./quest.js" defer></script>
+  <script src="./debug.js" defer></script>
   <script type="module" src="./cat-glb.js"></script>
 </body>
 </html>
