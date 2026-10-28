@@ -258,6 +258,19 @@
       else { gliding = false; YS.gliding = false; settleAt = performance.now(); }
     })(t0);
   }
+  // The first screen always hands over to Work: a scroll, swipe or key from the intro lands on Work's
+  // first screen, however hard the flick, and Work holds for a moment so the momentum can't carry past it
+  var workSec = document.getElementById('work'), holdUntil = 0;
+  function workFirst() { var w = secs.indexOf(workSec); return w > 0 ? stopSec.indexOf(w) : -1; }
+  function gestureStep(d) {
+    var i = nextStop(d), w = workFirst(), now = performance.now();
+    if (d > 0 && w > 0) {
+      if (stopSec[tileAt] === 0 && scrollY < stops[w] - 3) i = w;     // even past the intro's own last few pixels
+      else if (tileAt === w && now < holdUntil) return;
+    }
+    if (d > 0 && w > 0 && i === w && stopSec[tileAt] === 0) holdUntil = now + 1700;
+    tileTo(i);
+  }
   YS.tileTo = function (i) { tileTo(i); };
   YS.tileStep = function (d) { tileTo(tileAt + d); };
   YS.tileInfo = function () { return { at: tileAt, stops: stops.slice(), stopSec: stopSec.slice() }; };
@@ -319,7 +332,7 @@
       wheelAcc += dy;
       if (Math.abs(wheelAcc) < 14) return;
       locked = true;
-      tileTo(nextStop(wheelAcc > 0 ? 1 : -1));
+      gestureStep(wheelAcc > 0 ? 1 : -1);
       wheelAcc = 0;
     }, { passive: false });
 
@@ -341,7 +354,7 @@
       tY = null;
       if (Math.abs(dy) < Math.abs(dx) || (Math.abs(dy) < 40 && !(Math.abs(dy) > 16 && dt < 180))) return;
       if (gliding) return;
-      tileTo(nextStop(dy > 0 ? 1 : -1));
+      gestureStep(dy > 0 ? 1 : -1);
     }, { passive: true });
 
     window.addEventListener('keydown', function (e) {
@@ -355,7 +368,7 @@
       else if (e.key === 'End') { e.preventDefault(); tileTo(stops.length - 1); return; }
       if (!d) return;
       e.preventDefault();
-      if (!gliding) tileTo(nextStop(d));
+      if (!gliding) gestureStep(d);
     });
 
     // anything else that moved the page (scrollbar, find in page, tabbing to a field): settle on the nearest stop

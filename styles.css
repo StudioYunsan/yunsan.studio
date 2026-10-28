@@ -3372,3 +3372,49 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 @media (max-width: 720px) { .hero-watch { padding: 13px 20px 13px 13px; font-size: .95rem; } }
 .intro:not(.ready) .hero-cta { visibility: hidden; }
 .intro.ready .hero-cta { animation: fade-up 1s var(--ease) both; animation-delay: calc(var(--intro-delay) + 1.15s); }
+
+/* ===== ROUND 26: the first screen hands over to Work ===== */
+.hero-next { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px 10px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); color: var(--ink); text-decoration: none; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; background: color-mix(in srgb, var(--bg) 35%, transparent); transition: border-color .3s, background .3s; }
+.hero-next i { font-style: normal; display: inline-block; animation: nt-bob 1.6s ease-in-out infinite; }
+.hero-next:hover, .hero-next:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+@media (max-width: 720px) { .hero-next { display: none; } }   /* phones: the dock arrow is right there, and the hero stays one screen */
+@media (prefers-reduced-motion: reduce) { .hero-next i { animation: none; } }
+/* the reel tile on the wall lights up as the hero loop lands in it */
+.wall-tile.arrive { animation: wall-arrive 1.6s var(--ease) both; }
+@keyframes wall-arrive {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); transform: scale(1.03); }
+  35% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 70%, transparent), 0 18px 60px color-mix(in srgb, var(--accent) 35%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .wall-tile.arrive { animation: none; } }
+/* more of the reel on the wall: a strip of other moments from the same loop along the big tile's top edge */
+.wall-moments { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; gap: 6px; pointer-events: none; }
+.wall-moments .wm { position: relative; width: clamp(64px, 8.5vw, 116px); aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #0c0a09; border: 1px solid rgba(245, 239, 230, .28); box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }
+.wall-moments .wm video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wall-tile.is-real.live .wall-moments .wm:not(.live) video { opacity: 0; }
+/* the big tile says plainly that it opens: a louder pulse, the label always on, and a nudge as Work lands */
+.wall-tile.is-real .wall-play > .mono { background: color-mix(in srgb, var(--tone) 88%, #000); color: #120d0a; font-weight: 600; opacity: 1; }
+.wall-tile.is-real.live .wall-play { opacity: 1; }
+.wall-tile.is-real .wall-play .rp-ring { border-width: 3px; }
+.wall-tile.is-real.arrive .wall-play { animation: wall-nudge 1.4s var(--spring) .5s both; }
+@keyframes wall-nudge { 0% { transform: translate(-50%, -50%) scale(1); } 30% { transform: translate(-50%, -50%) scale(1.18); } 55% { transform: translate(-50%, -50%) scale(.96); } 100% { transform: translate(-50%, -50%) scale(1); } }
+.wall-tile.is-real .wall-play > .mono { white-space: nowrap; }
+[data-theme="corporate"] .wall-tile.is-real .wall-play > .mono { color: #fff; }
+@media (max-width: 600px) {
+  .wall-tile.is-real .wall-play > .mono { font-size: 9px; letter-spacing: .1em; }
+  .wall-tile.is-real .wall-play .wp-rt { display: none; }
+  .wall-tile.is-real .wall-play { top: 54%; }
+  .wall-tile.is-real .wall-play .rp-logo { width: 60px; }
+  .wall-moments { top: 8px; right: 8px; gap: 4px; }
+  .wall-moments .wm { width: 54px; border-radius: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .wall-tile.is-real.arrive .wall-play { animation: none; } }
+/* the player's volume: the speaker mutes, the slider beside it sets the level */
+.yp-volume { display: inline-flex; align-items: center; gap: 2px; }
+.yp-vol { --v: 40%; -webkit-appearance: none; appearance: none; width: clamp(64px, 7vw, 96px); height: 4px; margin: 0 6px 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--tone) var(--v), rgba(255, 255, 255, .25) var(--v)); cursor: pointer; outline: none; }
+.yp-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); transition: transform .2s var(--spring); }
+.yp-vol::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #fff; }
+.yp-vol::-moz-range-track { height: 4px; background: transparent; }
+.yp-vol:hover::-webkit-slider-thumb, .yp-vol:focus-visible::-webkit-slider-thumb { transform: scale(1.25); }
+.yp-vol:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, .5); }
+@media (max-width: 420px) { .yp-vol { width: 56px; } }
