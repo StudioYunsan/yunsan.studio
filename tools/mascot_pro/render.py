@@ -33,10 +33,9 @@ def setup(name, samples, size):
     return T, arm
 
 def pose(arm, clip, frame):
+    for pb in arm.pose.bones:   # start from rest, so nothing carries over from the previous clip
+        pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
     arm.animation_data.action = bpy.data.actions[clip] if clip else None
-    if not clip:
-        for pb in arm.pose.bones:
-            pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
     bpy.context.scene.frame_set(frame)
 
 def head_pos(arm):

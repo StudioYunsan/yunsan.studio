@@ -218,7 +218,8 @@ def fcurves_of(act):
     return out
 
 def prune(act, tol=2e-4):
-    """drop channels that never move (rest location, unit scale, identity rotation), so files stay small"""
+    """collapse channels that never move (rest location, unit scale, identity rotation) to a single rest key,
+    so files stay small but switching actions in Blender still puts every bone back to rest"""
     for bag, fcs in fcurves_of(act):
         groups = {}
         for fc in fcs:
@@ -232,4 +233,6 @@ def prune(act, tol=2e-4):
             else:
                 still = all(flat(fc, rest) for fc in fcl)
             if still:
-                for fc in fcl: bag.fcurves.remove(fc)
+                for fc in fcl:
+                    f0, v = fc.keyframe_points[0].co[0], (1.0 if path.endswith('rotation_quaternion') and fc.array_index == 0 else rest)
+                    fc.keyframe_points.clear(); fc.keyframe_points.insert(f0, v)
