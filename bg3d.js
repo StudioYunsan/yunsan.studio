@@ -35,14 +35,17 @@
   var pointer = null, lastMove = -1e9, overLink = false;
   window.addEventListener('pointermove', function (e) { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
   document.addEventListener('pointerover', function (e) { overLink = !!(e.target.closest && e.target.closest('a, button, .card, label, [data-magnify], .compare')); });
-  var sy = scrollY;    // scroll position as of the last scroll event (reading scrollY every frame forces a layout)
+  // scroll position and window size as of the last scroll/resize event (reading scrollY or innerWidth every frame,
+  // after drawing, forces a layout)
+  var sy = scrollY, vw = innerWidth, vh = innerHeight;
   window.addEventListener('scroll', function () { sy = scrollY; }, { passive: true });
+  window.addEventListener('resize', function () { vw = innerWidth; vh = innerHeight; });
   function ease(t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); }
   function spring(t) { if (t <= 0) return 0; if (t >= 1) return 1; return 1 - Math.exp(-6 * t) * Math.cos(9 * t); }
   function sectionIsCurrent(host) {
     if (!host) return true;
     if (window.YS && YS.sections && YS.currentIndex) return YS.sections[YS.currentIndex()] === host;
-    var r = host.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5;
+    var r = host.getBoundingClientRect(); return r.top < vh * 0.5 && r.bottom > vh * 0.5;
   }
 
   function stage(canvas, opts) {
@@ -68,8 +71,8 @@
       S.w = r.width; S.h = r.height;
       var bw = r.width, bh = r.height;
       if (mode === 'hero') {
-        var g = Math.max(20, innerWidth * 0.04, (innerWidth - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
-        B = Math.ceil(Math.min(cw, S.h) * (innerWidth < 720 ? 0.42 : 0.5) * 1.12 * 1.8);   // biggest cat (with the pop-in overshoot) ±0.9 of its size
+        var g = Math.max(20, vw * 0.04, (vw - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
+        B = Math.ceil(Math.min(cw, S.h) * (vw < 720 ? 0.42 : 0.5) * 1.12 * 1.8);   // biggest cat (with the pop-in overshoot) ±0.9 of its size
         bw = bh = B;
         var cs = canvas.style; cs.right = cs.bottom = 'auto'; cs.left = cs.top = '0'; cs.width = cs.height = B + 'px'; cs.willChange = 'transform';
         bx = by = null;
@@ -81,11 +84,11 @@
       canvas.width = Math.max(1, Math.round(bw * S.dpr)); canvas.height = Math.max(1, Math.round(bh * S.dpr));
     }
     function layout() {
-      var mobile = innerWidth < 720;
+      var mobile = vw < 720;
       if (mode === 'hero') {
         // keep the cat inside the content column on wide screens (same maths as --gutter in styles.css)
-        var g = Math.max(20, innerWidth * 0.04, (innerWidth - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
-        var p = Math.max(0, Math.min(1, sy / Math.max(1, innerHeight)));
+        var g = Math.max(20, vw * 0.04, (vw - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
+        var p = Math.max(0, Math.min(1, sy / Math.max(1, vh)));
         var e = S.enter < 0 ? 0 : spring(S.enter);
         var size = Math.min(cw, S.h) * (mobile ? 0.42 : 0.5) * (0.35 + 0.65 * e) * (1 - p * 0.15);
         return { cx: g + cw * (mobile ? 0.72 : 0.8), cy: S.h * (mobile ? 0.74 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.42 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
@@ -129,10 +132,10 @@
       var tyaw = mode === 'hero' ? -0.35 : 0, tpitch = 0.05;
       if (mode === 'peek' && watching && watch) {
         var wr = watch.getBoundingClientRect();
-        tyaw = Math.tanh(((wr.left + wr.width / 2) - cxv) / innerWidth * 2.5) * 0.5; tpitch = 0.14;
+        tyaw = Math.tanh(((wr.left + wr.width / 2) - cxv) / vw * 2.5) * 0.5; tpitch = 0.14;
       } else if (pointer && now - lastMove < 4000 && !reduced) {
-        tyaw += Math.tanh((pointer[0] - cxv) / innerWidth * 3) * 0.6;
-        tpitch += Math.tanh((pointer[1] - cyv) / innerHeight * 3) * 0.35;
+        tyaw += Math.tanh((pointer[0] - cxv) / vw * 3) * 0.6;
+        tpitch += Math.tanh((pointer[1] - cyv) / vh * 3) * 0.35;
       } else if (!reduced) {
         tyaw += Math.sin(S.t * 0.31) * 0.28 + Math.sin(S.t * 0.77) * 0.06;
         tpitch += Math.sin(S.t * 0.43 + 1) * 0.07;

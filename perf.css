@@ -73,3 +73,7 @@ main > section.below *, main > section.below *::before, main > section.below *::
 .ys-report .ysr-acts button { font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .ys-report .ysr-acts [data-copy] { background: var(--accent); color: var(--on-accent, #0c0a09); border-color: transparent; }
 .ys-report .ysr-note { margin: 12px 0 0; font-size: 11px; }
+
+/* <dialog> in browsers without it (main.js gives it showModal/close): hidden until opened, then over the page */
+dialog:not([open]) { display: none; }
+dialog.dlg-poly[open] { display: block; position: fixed; inset: 0; margin: auto; z-index: 2147483000; }

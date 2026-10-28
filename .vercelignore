@@ -4,6 +4,7 @@ package-lock.json
 node_modules
 tools/*
 !tools/build.mjs
+!tools/legacy-css.mjs
 supabase
 design
 assets/src
