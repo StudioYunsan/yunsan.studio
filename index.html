@@ -34,9 +34,17 @@
       try {
         var lite = sessionStorage.getItem('ys-lite');
         if (lite === null) {
-          var gl = document.createElement('canvas').getContext('webgl');
-          var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
-          var gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : (gl ? '' : 'none');
+          // the graphics chip's name is asked once per browser and remembered: starting WebGL just to ask costs
+          // a weak phone a few hundred ms on every visit (and the test context is let go straight away)
+          var gpu = null;
+          try { gpu = localStorage.getItem('ys-gpu'); } catch (e) {}
+          if (gpu === null) {
+            var gl = document.createElement('canvas').getContext('webgl');
+            var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+            gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : (gl ? '' : 'none');
+            var lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+            try { localStorage.setItem('ys-gpu', gpu); } catch (e) {}
+          }
           lite = /swiftshader|llvmpipe|software|basic render|none/i.test(gpu) ? '1' : '';
           var why = lite ? 'gpu ' + (gpu || 'none') : '';
           // very low-end phones and data saver get the lighter page from the start
@@ -61,9 +69,10 @@
       } catch (e) { d.classList.add('ready'); }
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;800&family=Instrument+Serif&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
+  <!-- the web fonts come from this site (fonts.css), not Google: no extra connections before the first paint -->
+  <link rel="preload" href="./fonts/inter-latin-567244.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/archivo-latin-b92029.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./fonts.css">
   <link rel="preload" href="./Borg.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./perf.css">
@@ -103,7 +112,7 @@
       if (!d.classList.contains('loading')) return;
       var L = document.querySelector('.loader'), pct = document.getElementById('ld-pct'),
           st = document.getElementById('ld-status'), tc = document.getElementById('ld-tc');
-      var minT = d.classList.contains('quick') ? 750 : 1500, t0 = performance.now(), target = 0.12, shown = 0, finished = false;
+      var minT = d.classList.contains('quick') ? 450 : 1000, t0 = performance.now(), target = 0.12, shown = 0, finished = false;
       var stages = [[0, 'Loading the footage'], [0.28, 'Syncing the sound'], [0.52, 'Grading the colour'], [0.78, 'Rendering your cut'], [0.995, 'Ready when you are']];
       function bump(v) { if (v > target) target = v; }
       // ready = the page is parsed and its fonts are in; pictures further down the page keep loading on their own
@@ -229,7 +238,9 @@
       <div class="hero-media reel-bg" aria-hidden="true">
         <!-- the first screen is our work: the showreel loop, muted, behind the headline (480p on phones) -->
         <video class="reel" autoplay muted loop playsinline preload="metadata" poster="./assets/reel/showreel-poster.webp"></video>
-        <script>(function (v) { v.src = matchMedia('(max-width: 820px)').matches ? './assets/reel/showreel-loop-480.mp4' : './assets/reel/showreel-loop-720a.mp4'; })(document.currentScript.previousElementSibling);</script>
+        <!-- the loop is the heaviest file on the page, so it starts once the page's own code is in, and data saver
+             or a 2G/3G connection keeps the poster only -->
+        <script>(function (v) { var c = navigator.connection; if (c && (c.saveData || /2g|3g/.test(c.effectiveType || ''))) return; function go() { v.src = matchMedia('(max-width: 820px)').matches ? './assets/reel/showreel-loop-480.mp4' : './assets/reel/showreel-loop-720a.mp4'; } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go(); })(document.currentScript.previousElementSibling);</script>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-hud mono" aria-hidden="true">

@@ -107,7 +107,7 @@
     return '<div class="pf">' +
       '<div class="pf-top">' +
         '<span class="pf-photo">' +
-          (pic ? '<img src="' + esc(pic) + '" alt="Portrait of ' + esc(m.name) + '">' : '<span class="monogram" aria-hidden="true">' + esc((m.name || '?').charAt(0)) + '</span>') +
+          (pic ? '<img src="' + esc(pic) + '" alt="Portrait of ' + esc(m.name) + '" loading="lazy" decoding="async">' : '<span class="monogram" aria-hidden="true">' + esc((m.name || '?').charAt(0)) + '</span>') +
           '<i class="pf-ring" aria-hidden="true"></i>' +
         '</span>' +
         '<div class="pf-id">' +

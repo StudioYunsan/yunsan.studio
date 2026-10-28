@@ -19,14 +19,18 @@
   if (!main) return;
   var secs = Array.prototype.filter.call(main.children, function (el) { return el.tagName === 'SECTION'; });
   var tops = [], heights = [];
-  var vh = innerHeight;
+  var vh = innerHeight, vw = innerWidth;
+  // scroll position as of the last scroll event: the per-frame code (and the other scripts asking
+  // currentIndex() every frame) reads this instead of scrollY, which makes the browser redo layout first
+  var cy = scrollY;
+  window.addEventListener('scroll', function () { cy = scrollY; }, { passive: true });
   var tiled = main.hasAttribute('data-tiles');
   if (tiled) root.classList.add('tiled');
 
   /* ---------- layout: static positions of pinned sections ---------- */
   function layout() {
-    vh = innerHeight;
-    var y = main.getBoundingClientRect().top + scrollY;
+    vh = innerHeight; vw = innerWidth; cy = scrollY;
+    var y = main.getBoundingClientRect().top + cy;
     secs.forEach(function (s, i) {
       var h = s.offsetHeight;
       heights[i] = h; tops[i] = y; y += h;
@@ -42,7 +46,7 @@
   window.addEventListener('resize', queueLayout);
 
   function currentIndex() {
-    var idx = 0, y = scrollY + vh * 0.4;
+    var idx = 0, y = cy + vh * 0.4;
     for (var i = 0; i < secs.length; i++) if (tops[i] <= y) idx = i;
     return idx;
   }
@@ -51,7 +55,7 @@
   YS.sectionRect = function (el) {
     var i = secs.indexOf(el);
     if (i < 0) return el.getBoundingClientRect();
-    return { top: tops[i] - scrollY, height: heights[i], bottom: tops[i] - scrollY + heights[i] };
+    return { top: tops[i] - cy, height: heights[i], bottom: tops[i] - cy + heights[i] };
   };
 
   /* ---------- go to a section / element ---------- */
@@ -397,11 +401,11 @@
   function progressIn(el) {   // 0 when the section's top is at the bottom of the screen, 1 when it reaches the top
     var host = el.closest('main > section'); var i = secs.indexOf(host);
     if (i < 0) return 1;
-    return Math.max(0, Math.min(1, (scrollY + vh - tops[i]) / (vh * 0.85)));
+    return Math.max(0, Math.min(1, (cy + vh - tops[i]) / (vh * 0.85)));
   }
 
   function update() {
-    var y = scrollY;
+    var y = cy;
     for (var i = 0; i < secs.length; i++) {
       var p = i < secs.length - 1 ? Math.max(0, Math.min(1, (y + vh - tops[i + 1]) / vh)) : 0;
       p = Math.round(p * 1000) / 1000;
@@ -434,11 +438,11 @@
     if (steps && !oneProc) {      // the rail fills to the line at 65% of the screen; each step lights as it reaches it
       var sHost = steps.closest('main > section'), si = secs.indexOf(sHost);
       var sTop = (si > -1 ? tops[si] : 0) + steps.offsetTop, sH = steps.offsetHeight || 1;
-      var line = scrollY + vh * 0.65 - sTop;
+      var line = cy + vh * 0.65 - sTop;
       var sp = reduced ? 1 : Math.max(0, Math.min(1, line / sH));
       steps.style.setProperty('--p', sp.toFixed(3));
       // the screen plays the step whose middle has passed 60% of the screen
-      var act = 0, mid = scrollY + vh * (innerWidth < 900 ? 0.95 : 0.6) - sTop;   // on phones the screen sits on top, so read lower
+      var act = 0, mid = cy + vh * (vw < 900 ? 0.95 : 0.6) - sTop;   // on phones the screen sits on top, so read lower
       for (var k = 0; k < stepItems.length; k++) {
         var it = stepItems[k];
         stepItems[k].classList.toggle('lit', reduced || line >= it.offsetTop + 30);
