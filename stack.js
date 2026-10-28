@@ -258,7 +258,7 @@
   YS.tileStep = function (d) { tileTo(tileAt + d); };
   YS.tileInfo = function () { return { at: tileAt, stops: stops.slice(), stopSec: stopSec.slice() }; };
   function blocked(t) {
-    return root.classList.contains('modal-open') || root.classList.contains('menu-open') ||
+    return root.classList.contains('modal-open') || root.classList.contains('menu-open') || root.classList.contains('loading') ||
       !!(t && t.closest && t.closest('dialog, .qpanel, .mobile-menu'));
   }
   function scrollableInside(t, dy) {     // let real scroll areas (text boxes, side panels) scroll themselves

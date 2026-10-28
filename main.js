@@ -160,33 +160,9 @@
     })(performance.now());
   }
 
-  /* ---------- custom cursor ---------- */
-  var ring = document.querySelector('.cursor');
-  var dot = document.querySelector('.cursor-dot');
-  if (finePointer && ring && dot) {
-    root.classList.add('has-cursor');
-    var cx = pointer.x, cy = pointer.y;
-    var dx_ = null, dy_ = null;
-    (function loop() {
-      requestAnimationFrame(loop);
-      if (Math.abs(pointer.x - cx) + Math.abs(pointer.y - cy) < 0.1 && dx_ === pointer.x && dy_ === pointer.y) return;   // settled: nothing to move
-      cx += (pointer.x - cx) * (reduced ? 1 : 0.18);
-      cy += (pointer.y - cy) * (reduced ? 1 : 0.18);
-      ring.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
-      if (dx_ !== pointer.x || dy_ !== pointer.y) { dx_ = pointer.x; dy_ = pointer.y; dot.style.transform = 'translate3d(' + dx_ + 'px,' + dy_ + 'px,0)'; }
-    })();
-    document.addEventListener('pointerover', function (e) {
-      var t = e.target;
-      var onTrack = !!t.closest('.track, .compare');
-      ring.classList.toggle('drag', onTrack);
-      ring.classList.toggle('big', onTrack || !!t.closest('a, button, label, [data-wave], canvas'));
-      var typing = !!t.closest('input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select');
-      ring.classList.toggle('hide', typing);
-      dot.classList.toggle('hide', typing);
-    });
-    document.addEventListener('pointerleave', function () { ring.classList.add('hide'); dot.classList.add('hide'); });
-    document.addEventListener('pointerenter', function () { ring.classList.remove('hide'); dot.classList.remove('hide'); });
-  }
+  /* ---------- cursor ----------
+     The custom follower cursor (a ring and dot chasing the pointer every frame) is gone: it lagged on slower
+     machines and fought some browsers. Everyone gets the normal system cursor, which is never wrong. */
 
   /* ---------- magnetic buttons ---------- */
   YS.magnetic = function (el) {
