@@ -1085,7 +1085,7 @@ main > section[data-scheme] > .sec-dim { position: absolute; inset: 0; pointer-e
 
 /* ---------- loading screen ---------- */
 .loader { display: none; }
-.loading body { overflow: hidden; }
+.loading, .loading body { overflow: hidden; overscroll-behavior: none; }
 .loading .loader {
   position: fixed; inset: 0; z-index: 400;
   display: grid; grid-template-rows: auto 1fr auto; gap: 24px;

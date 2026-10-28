@@ -38,14 +38,14 @@
     tick:   './assets/audio/tick.mp3',     // small UI clicks (idea machine reels, steps)
     chime:  './assets/audio/chime.mp3'     // a studio tour quest is done
   };
-  var LEVEL = { sting: 0.9, land: 0.7, whoosh: 0.45, tick: 0.35, chime: 0.6 };
+  var LEVEL = { sting: 0.55, land: 0.5, whoosh: 0.45, tick: 0.35, chime: 0.6 };
   /* the theme: the first file that loads wins, so a new track can sit beside the old one */
   /* the theme: one track, the same in every browser. (There used to be a backup track that played if this one
      failed to load, so a browser that hit a load error, or held a stale cached copy, quietly played a different song.)
      Bump ?v= whenever the file changes so no browser keeps an old copy. */
   var MUSIC = './assets/audio/music.mp3?v=2';
   var MUSIC_BPM = 96;   // its tempo, so the background waves can pulse on the beat
-  var MUSIC_LEVEL = 0.32, SFX_LEVEL = 0.55;
+  var MUSIC_LEVEL = 0.2, SFX_LEVEL = 0.45;   // music sits well under conversation level; it fades in over several seconds
 
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
   var want = null;   // null = never asked, true/false = the visitor's choice
@@ -126,13 +126,17 @@
     filter.frequency.setTargetAtTime(scene.cutoff, ctx.currentTime, 0.35);
   }
   function start(withSting) {
-    if (!build()) audio.volume = Math.min(1, MUSIC_LEVEL * vol / VOL_DEFAULT);     // no Web Audio: plain music, no effects
+    if (!build()) {     // no Web Audio: plain music, no effects, faded in by hand
+      var to = Math.min(1, MUSIC_LEVEL * vol / VOL_DEFAULT), k = 0;
+      audio.volume = 0;
+      var fi = setInterval(function () { k++; audio.volume = Math.min(to, to * k / 40); if (k >= 40) clearInterval(fi); }, 100);
+    }
     else if (ctx.state === 'suspended') ctx.resume();
     var p = audio.play();
     var ok = function () {
       playing = true; setUI();
-      if (withSting) { sfx('sting'); setTimeout(function () { sfx('land'); applyMix(2.4); }, 650); }
-      else applyMix(2);
+      if (withSting) { sfx('sting'); setTimeout(function () { sfx('land'); applyMix(6); }, 650); }
+      else applyMix(4);
     };
     if (p && p.then) p.then(ok).catch(function () { playing = false; setUI(); });
     else ok();
