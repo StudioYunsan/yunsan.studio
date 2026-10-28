@@ -50,7 +50,9 @@
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
   var want = null;   // null = never asked, true/false = the visitor's choice
   // the volume slider in the dock: 0..1, 0.6 = the level the music was mixed at
-  var VOL_DEFAULT = 0.6, vol = VOL_DEFAULT;
+  // everyone starts a little under that (VOL_REC, marked on the sliders as the recommended level)
+  var VOL_DEFAULT = 0.6, VOL_REC = 0.45, vol = VOL_REC;
+  YS.VOL_REC = VOL_REC;
   try { var sv = parseFloat(localStorage.getItem('ys-vol')); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) {}
   try { var stored = localStorage.getItem('ys-sound'); if (stored === 'on') want = true; else if (stored === 'off') want = false; } catch (e) {}
 
@@ -163,6 +165,7 @@
   });
   /* music volume: the slider beside the sound button */
   var vols = Array.prototype.slice.call(document.querySelectorAll('[data-vol]'));
+  var recs = Array.prototype.slice.call(document.querySelectorAll('[data-vol-rec]'));
   function drawVol() {
     vols.forEach(function (el) {
       var r = el.querySelector('input');
@@ -170,20 +173,24 @@
       if (r) r.setAttribute('aria-valuetext', vol === 0 ? 'Music muted' : Math.round(vol * 100) + '%');
       el.style.setProperty('--v', (vol * 100).toFixed(1) + '%');
       el.classList.toggle('is-zero', vol === 0);
+      el.style.setProperty('--rec-f', String(VOL_REC));
     });
+    recs.forEach(function (b) { b.setAttribute('aria-pressed', String(Math.abs(vol - VOL_REC) < 0.015)); });
   }
-  YS.musicVolume = function (v) {
+  // quiet: set the level without starting the music (the entry screen, before anyone has entered)
+  YS.musicVolume = function (v, quiet) {
     if (v == null) return vol;
     vol = Math.max(0, Math.min(1, v)); drawVol();
     try { localStorage.setItem('ys-vol', String(vol)); } catch (e) {}
     if (ctx) applyMix(0.15); else audio.volume = Math.min(1, MUSIC_LEVEL * vol / VOL_DEFAULT);
-    if (vol > 0 && !playing) { remember(true); start(false); }
+    if (vol > 0 && !playing && !quiet) { remember(true); start(false); }
   };
   vols.forEach(function (el) {
     var r = el.querySelector('input'); if (!r) return;
-    r.addEventListener('input', function () { YS.musicVolume(r.value / 100); });
+    r.addEventListener('input', function () { YS.musicVolume(r.value / 100, !!el.closest('.ld-gate')); });
     r.addEventListener('change', function () { sfx('tick'); });
   });
+  recs.forEach(function (b) { b.addEventListener('click', function () { YS.musicVolume(VOL_REC, !!b.closest('.ld-gate')); }); });
   drawVol();
 
   // a returning visitor who left the sound on: start on their first click / tap / key

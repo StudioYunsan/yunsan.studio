@@ -7,7 +7,9 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* the showcase videos are mastered loud for YouTube; every video on the page starts at this volume
      (the visitor can still turn it up in the player) */
-  var VIDEO_VOL = 0.4;
+  var VIDEO_VOL = 0.3;
+  // every "open the video" button uses the same plain play triangle, so it reads as play at a glance
+  var PLAY_TRI = '<svg class="pb-tri" viewBox="0 0 24 24"><path d="M8.2 5.2c0-.8.9-1.3 1.6-.9l9.4 6c.6.4.6 1.4 0 1.8l-9.4 6c-.7.4-1.6-.1-1.6-.9z" fill="currentColor"/></svg>';
   document.addEventListener('play', function (e) {
     var v = e.target;
     if (v && v.tagName === 'VIDEO' && !v.hasAttribute('data-vol')) { v.setAttribute('data-vol', ''); v.volume = VIDEO_VOL; }
@@ -120,7 +122,7 @@
       '<div class="ch-tv" role="tabpanel">' +
         '<div class="ch-screen"><div class="ch-stage"></div><canvas class="ch-noise" aria-hidden="true"></canvas>' +
           '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span>' +
-          '<button type="button" class="ch-play" aria-label="Watch with sound"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span>' +
+          '<button type="button" class="ch-play" aria-label="Watch with sound"><span class="rp-logo play-badge" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i>' + PLAY_TRI + '</span>' +
             '<span class="ch-play-lbl"><b>Watch with sound</b><small class="mono"></small></span><span class="ch-tap" aria-hidden="true">👆</span></button>' +
           '<div class="ch-recipe" hidden></div></div>' +
         '<div class="ch-info"><p class="ch-desc"></p><div class="ch-acts"></div></div>' +
@@ -274,7 +276,7 @@
           (lowEnd && isVideo(loop) ? '' : loopHTML(loop)) +
           (p && !lowEnd && isVideo(loop) ? momentsHTML(loop) : '') +
           (!p && !cat.art ? '<div class="wall-stage" aria-hidden="true"></div>' : '') +
-          '<span class="wall-play" aria-hidden="true"><span class="rp-logo"><i class="rp-ring"></i>' + (p ? '<i class="rp-ring"></i>' : '') + '<svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="mono">' + (p ? (touchy ? 'Tap' : 'Click') + ' to watch it big' + (p.runtime ? '<span class="wp-rt"> · ' + esc(p.runtime) + '</span>' : '') : 'Demo') + '</span></span>' +
+          '<span class="wall-play" aria-hidden="true"><span class="rp-logo' + (p ? ' play-badge' : '') + '"><i class="rp-ring"></i>' + (p ? '<i class="rp-ring"></i>' + PLAY_TRI : '<svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg>') + '</span><span class="mono">' + (p ? (touchy ? 'Tap' : 'Click') + ' to watch it big' + (p.runtime ? '<span class="wp-rt"> · ' + esc(p.runtime) + '</span>' : '') : 'Demo') + '</span></span>' +
           '<span class="wall-cap"><span class="mono">CH ' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(cat.label) + '</b><small class="mono">' + (p ? esc(cleanTitle(p)) : 'Demo') + '</small></span></button>';
       }).join('') +
         '<a class="wall-tile w-more" href="#contact" data-goto-contact="" style="--i:' + YS.categories.length + '"><span><b>Your video here</b><small>Tell us your idea →</small></span></a>';
@@ -613,7 +615,7 @@
     var t = thumbUrl(p), hasRaw = (p.before_url && p.after_url) || p.raw_url || p.raw_youtube_id;
     return '<div class="yp is-paused' + (bins ? ' has-pace' : '') + '" data-ui="1">' +
       '<video src="' + esc(p.video_url) + '" playsinline preload="auto"' + (t ? ' poster="' + esc(t) + '"' : '') + '></video>' +
-      '<button type="button" class="yp-big" aria-label="Play"><span class="rp-logo" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span></button>' +
+      '<button type="button" class="yp-big" aria-label="Play"><span class="rp-logo play-badge" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i>' + PLAY_TRI + '</span></button>' +
       '<span class="yp-spin" aria-hidden="true"></span>' +
       '<span class="yp-hint mono" aria-hidden="true"></span>' +
       '<div class="yp-end" hidden><p class="label mono">That was ' + esc(p.runtime || 'the cut') + (A && A.beats ? ' · ' + esc(A.beats) + ' visual beats' : '') + '</p>' +
@@ -631,7 +633,7 @@
           '<span class="yp-gap"></span>' +
           '<button type="button" class="yp-btn yp-rate" data-yp="rate" title="Slow it down to see every cut">1×</button>' +
           '<span class="yp-volume"><button type="button" class="yp-btn yp-snd" data-yp="mute" aria-label="Mute">' + SPEAKER + '</button>' +
-          (CAN_VOL ? '<input class="yp-vol" type="range" min="0" max="100" step="1" value="' + Math.round(VIDEO_VOL * 100) + '" aria-label="Volume">' : '') + '</span>' +
+          (CAN_VOL ? '<span class="yp-volwrap" title="Volume (the mark is the recommended level)"><input class="yp-vol" type="range" min="0" max="100" step="1" value="' + Math.round(VIDEO_VOL * 100) + '" aria-label="Volume"></span>' : '') + '</span>' +
           '<button type="button" class="yp-btn" data-yp="full" aria-label="Full screen">' + ICON.full + '</button>' +
         '</div>' +
       '</div>' +
