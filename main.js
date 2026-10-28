@@ -9,6 +9,21 @@
   window.addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
   window.YS = window.YS || {};
 
+  /* ---------- <dialog> for browsers without it (iPhones before iOS 15.4, old Android WebViews) ----------
+     There a <dialog> is an unknown element, so the reel player, profiles and the report would never open.
+     This gives it showModal / close / open; perf.css shows it fixed over the page. */
+  if (!window.HTMLDialogElement && window.HTMLUnknownElement) {
+    var DP = HTMLUnknownElement.prototype;
+    Object.defineProperty(DP, 'open', { configurable: true, get: function () { return this.hasAttribute('open'); }, set: function (v) { if (v) this.setAttribute('open', ''); else this.removeAttribute('open'); } });
+    DP.showModal = DP.show = function () { this.classList.add('dlg-poly'); this.setAttribute('open', ''); };
+    DP.close = function () { if (!this.hasAttribute('open')) return; this.removeAttribute('open'); this.dispatchEvent(new Event('close')); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = document.querySelectorAll('.dlg-poly[open]');
+      if (open.length) open[open.length - 1].close();
+    });
+  }
+
   /* ---------- split text into letters (keeps <em>, <br>, words intact) ---------- */
   function split(el) {
     if (el.dataset.splitDone) return;

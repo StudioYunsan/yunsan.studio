@@ -1,6 +1,7 @@
 // Yunsan Studio — the deploy build (Vercel runs this; see vercel.json).
 // Copies the site into dist/ with every .js and .css file minified: the same code, about a quarter
-// fewer bytes for phones to download and parse. The source files stay as they are, so keep editing
+// fewer bytes for phones to download and parse. The stylesheets also get fallbacks for older
+// browsers (tools/legacy-css.mjs). The source files stay as they are, so keep editing
 // those; nothing in dist/ is ever committed.
 //
 //   node tools/build.mjs        (needs esbuild: vercel.json's installCommand)
@@ -9,6 +10,7 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { transformSync } from 'esbuild';
+import { legacyFallbacks } from './legacy-css.mjs';
 
 const ROOT = process.cwd(), OUT = join(ROOT, 'dist');
 const SKIP = new Set(['dist', 'node_modules', '.git', 'tools', 'package.json', 'package-lock.json', 'vercel.json', '.vercelignore', '.vercel']);
@@ -28,7 +30,8 @@ function walk(dir) {
       const code = readFileSync(src, 'utf8');
       let out;
       // (no browser target for CSS: esbuild then only strips space and comments, it never drops a -webkit- copy)
-      if (name.endsWith('.css')) out = transformSync(code, { loader: 'css', minify: true, legalComments: 'none' }).code;
+      // older browsers also get fallbacks for color-mix() and svh units (tools/legacy-css.mjs)
+      if (name.endsWith('.css')) out = transformSync(code + legacyFallbacks(code), { loader: 'css', minify: true, legalComments: 'none' }).code;
       else out = transformSync(code, { loader: 'js', minify: true, format: MODULES.has(name) ? 'esm' : undefined, target: MODULES.has(name) ? 'es2022' : 'es2017', legalComments: 'none' }).code;
       writeFileSync(dst, out);
       before += code.length; after += out.length; n++;
