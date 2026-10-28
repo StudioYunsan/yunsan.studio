@@ -225,12 +225,12 @@
   <main data-tiles>
     <!-- HERO -->
     <section class="hero" id="top" data-scheme="warm" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.5 1.0 -0.35">
-      <div class="hero-media baked" aria-hidden="true">
-        <!-- city + ink + the amber grade, baked into one file (tools/bake_hero.py) -->
-        <video class="blend" autoplay muted loop playsinline preload="auto" src="./assets/hero-blend.mp4"></video>
+      <div class="hero-media reel-bg" aria-hidden="true">
+        <!-- the first screen is our work: the showreel loop, muted, behind the headline (480p on phones) -->
+        <video class="reel" autoplay muted loop playsinline preload="metadata" poster="./assets/reel/showreel-poster.webp"></video>
+        <script>(function (v) { v.src = matchMedia('(max-width: 820px)').matches ? './assets/reel/showreel-loop-480.mp4' : './assets/reel/showreel-loop-720a.mp4'; })(document.currentScript.previousElementSibling);</script>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
-      <canvas class="cat-hero" aria-hidden="true"></canvas>
       <div class="hero-hud mono" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
         <b class="thirds"></b><b class="safe"></b><b class="cross"></b>
@@ -246,6 +246,10 @@
         <span class="line rot" id="feel" aria-hidden="true"><span class="on fx-rise">watching.</span><span class="fx-gather">feeling.</span><span class="fx-scramble">hooked.</span><span class="fx-type">obsessed.</span><span class="fx-rewind">coming back.</span><i class="cutbar"></i></span>
       </h1>
       <p class="hero-line">We edit stories people can’t look away from. <b>Every second earns the next.</b></p>
+      <div class="hero-cta">
+        <button type="button" class="send hero-watch" data-watch-reel><span class="hw-play" aria-hidden="true">▶</span> Watch the reel <small class="mono">0:34</small></button>
+        <a class="hero-start" href="#contact" data-goto-contact="">Start a project <span aria-hidden="true">→</span></a>
+      </div>
       <div class="hero-foot">
         <p class="mono muted">Video editing studio<br>Gaming · Docs · 2D · 3D · Shorts</p>
       </div>
