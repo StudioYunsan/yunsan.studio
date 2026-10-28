@@ -102,6 +102,11 @@
           <button type="button" role="radio" data-look="corporate" aria-checked="false">Corporate</button>
         </div>
       </div>
+      <div class="ld-volrow">
+        <span class="ld-opt-k mono">Volume</span>
+        <label class="vol ld-vol" data-vol title="Music volume"><input type="range" min="0" max="100" step="1" value="45" aria-label="Music volume"></label>
+        <button type="button" class="ld-volrec mono" data-vol-rec aria-pressed="true">Recommended</button>
+      </div>
       <p class="ld-hint" aria-live="polite">Scored like an edit: the music moves with you.</p>
       <button type="button" class="ld-enter" data-enter>Enter <span aria-hidden="true">→</span></button>
     </div>
@@ -170,6 +175,7 @@
         function paint() {
           G.querySelectorAll('[data-snd]').forEach(function (b) { b.setAttribute('aria-checked', String((b.getAttribute('data-snd') === 'on') === pick.snd)); });
           G.querySelectorAll('[data-look]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-look') === pick.look)); });
+          G.querySelector('.ld-volrow').hidden = !pick.snd;
           G.querySelector('.ld-hint').textContent = pick.look === 'corporate' ? HINT.corporate : HINT[pick.snd ? 'on' : 'off'];
           if (pick.look === 'corporate') d.setAttribute('data-theme', 'corporate'); else d.removeAttribute('data-theme');
         }
@@ -556,7 +562,7 @@
   <div class="dock" id="dock">
     <div class="snd-group" role="group" aria-label="Sound">
   <button class="sound-btn dock-snd mono" type="button" data-sound aria-pressed="false" aria-label="Turn the sound on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound off</span></button>
-  <label class="vol" data-vol title="Music volume"><input type="range" min="0" max="100" step="1" value="60" aria-label="Music volume"></label>
+  <label class="vol" data-vol title="Music volume (the mark is the recommended level)"><input type="range" min="0" max="100" step="1" value="45" aria-label="Music volume"></label>
     </div>
     <a class="next-tile" id="next-tile" href="#work" aria-label="Scroll to the next section">
       <span class="nt-card" aria-hidden="true">
