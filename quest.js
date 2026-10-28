@@ -75,7 +75,7 @@
         return '<li class="' + (state.done[q.id] ? 'done' : '') + (q.boss ? ' boss' : '') + '"><i aria-hidden="true">' + (state.done[q.id] ? '✓' : '') + '</i><span>' + (q.boss ? '<em class="mono">Final level</em>' : '') + esc(q.label) + '</span><small class="mono">+' + q.xp + ' XP</small></li>';
       }).join('') + '</ol>' +
       '<div class="qp-go">' +
-        '<a class="send" href="#contact" data-path="brief">Send a brief <span class="arrow" aria-hidden="true">→</span></a>' +
+        '<a class="send" href="#contact" data-path="brief">Tell us your idea <span class="arrow" aria-hidden="true">→</span></a>' +
         '<a class="qp-alt" href="' + IG + '" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a>' +
         '<a class="qp-alt" href="' + MAIL + '" data-hello>Email us</a>' +
       '</div>';
@@ -114,7 +114,7 @@
     try { if (sessionStorage.getItem('ys-nudged')) return; sessionStorage.setItem('ys-nudged', '1'); } catch (e) {}
     toast('<span class="studio-av" aria-hidden="true"><canvas class="cat-av"></canvas></span>' +
       '<div class="qt-body"><b>You’ve seen how we work.</b><p>Last level: say hi. Tell us what you’re making, we’d love to hear it.</p>' +
-      '<div class="qt-go"><a class="send" href="#contact" data-path="brief">Send a brief <span class="arrow" aria-hidden="true">→</span></a>' +
+      '<div class="qt-go"><a class="send" href="#contact" data-path="brief">Tell us your idea <span class="arrow" aria-hidden="true">→</span></a>' +
       '<a class="qp-alt" href="' + IG + '" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a></div></div>' +
       '<button type="button" class="qp-x" data-qclose aria-label="Dismiss">✕</button>', { big: true });
   }

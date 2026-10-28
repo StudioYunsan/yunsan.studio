@@ -259,7 +259,7 @@
           '<span class="wall-play" aria-hidden="true"><span class="rp-logo"><i class="rp-ring"></i><svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg></span><span class="mono">' + (p ? 'Play' + (p.runtime ? ' · ' + esc(p.runtime) : '') : 'Demo') + '</span></span>' +
           '<span class="wall-cap"><span class="mono">CH ' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(cat.label) + '</b><small class="mono">' + (p ? esc(cleanTitle(p)) : 'Demo') + '</small></span></button>';
       }).join('') +
-        '<a class="wall-tile w-more" href="#contact" data-goto-contact="" style="--i:' + YS.categories.length + '"><span><b>Your video here</b><small>Send a brief →</small></span></a>';
+        '<a class="wall-tile w-more" href="#contact" data-goto-contact="" style="--i:' + YS.categories.length + '"><span><b>Your video here</b><small>Tell us your idea →</small></span></a>';
       Array.prototype.forEach.call(wall.querySelectorAll('img'), function (im) {   // a missing artwork file falls back to the pattern
         im.addEventListener('error', function () { var a = document.createElement('i'); a.className = 'wall-art'; a.setAttribute('aria-hidden', 'true'); im.replaceWith(a); });
       });
