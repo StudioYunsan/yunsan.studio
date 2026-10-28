@@ -35,6 +35,8 @@
   var pointer = null, lastMove = -1e9, overLink = false;
   window.addEventListener('pointermove', function (e) { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
   document.addEventListener('pointerover', function (e) { overLink = !!(e.target.closest && e.target.closest('a, button, .card, label, [data-magnify], .compare')); });
+  var sy = scrollY;    // scroll position as of the last scroll event (reading scrollY every frame forces a layout)
+  window.addEventListener('scroll', function () { sy = scrollY; }, { passive: true });
   function ease(t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); }
   function spring(t) { if (t <= 0) return 0; if (t >= 1) return 1; return 1 - Math.exp(-6 * t) * Math.cos(9 * t); }
   function sectionIsCurrent(host) {
@@ -83,7 +85,7 @@
       if (mode === 'hero') {
         // keep the cat inside the content column on wide screens (same maths as --gutter in styles.css)
         var g = Math.max(20, innerWidth * 0.04, (innerWidth - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
-        var p = Math.max(0, Math.min(1, scrollY / Math.max(1, innerHeight)));
+        var p = Math.max(0, Math.min(1, sy / Math.max(1, innerHeight)));
         var e = S.enter < 0 ? 0 : spring(S.enter);
         var size = Math.min(cw, S.h) * (mobile ? 0.42 : 0.5) * (0.35 + 0.65 * e) * (1 - p * 0.15);
         return { cx: g + cw * (mobile ? 0.72 : 0.8), cy: S.h * (mobile ? 0.74 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.42 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
@@ -117,12 +119,13 @@
         if (swapTo && (S.peek < 0.15 || !current)) { who = swapTo; G = geo(who); swapTo = null; S.blinkT = 0; }
       }
       // scroll velocity → nod
-      var v = dt > 0 ? (scrollY - S.lastY) / dt : 0; S.lastY = scrollY;
+      var v = dt > 0 ? (sy - S.lastY) / dt : 0; S.lastY = sy;
       S.vel += (v - S.vel) * (1 - Math.exp(-dt * 5)); S.vel *= Math.exp(-dt * 1.5);
       var nod = Math.max(-1, Math.min(1, S.vel / 2500));
       // where to look
-      var L = layout(), r = box().getBoundingClientRect();
-      var cxv = r.left + L.cx, cyv = r.top + L.cy;
+      // (the box is measured only when following a pointer: measuring it every frame re-laid out the page)
+      var L = layout(), follow = (mode === 'peek' && watching && watch) || (pointer && now - lastMove < 4000 && !reduced);
+      var r = follow ? box().getBoundingClientRect() : null, cxv = r ? r.left + L.cx : 0, cyv = r ? r.top + L.cy : 0;
       var tyaw = mode === 'hero' ? -0.35 : 0, tpitch = 0.05;
       if (mode === 'peek' && watching && watch) {
         var wr = watch.getBoundingClientRect();
@@ -175,10 +178,13 @@
       if (op !== fade) { fade = op; canvas.style.opacity = op; }
       G.render(ctx, view);
     }
+    // on screen or not comes from an IntersectionObserver: measuring the box every frame, right after
+    // drawing, made the browser lay the page out again each frame
+    var inView = !('IntersectionObserver' in window);
+    if (!inView) new IntersectionObserver(function (en) { inView = en[en.length - 1].isIntersecting; if (inView) start(); }).observe(box());
     function onScreen() {
-      var r = box().getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight || document.hidden) return false;
-      if (mode === 'hero') return scrollY < innerHeight * 1.2 && !(host && host.classList.contains('buried'));
+      if (!inView || document.hidden) return false;
+      if (mode === 'hero') return (!window.YS || !YS.heroShown || YS.heroShown()) && !(host && host.classList.contains('buried'));
       return sectionIsCurrent(host) || S.peek > 0.01;
     }
     function frame(now) {

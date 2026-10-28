@@ -109,9 +109,9 @@
   // scroll position as of the last scroll event: reading scrollY inside a frame, after other code has
   // changed styles, makes the browser redo the page layout first
   // (innerHeight too: Chrome brings layout up to date before answering)
-  var sy = scrollY, vh = innerHeight;
+  var sy = scrollY, vh = innerHeight, vw = innerWidth;
   window.addEventListener('scroll', function () { sy = scrollY; }, { passive: true });
-  window.addEventListener('resize', function () { vh = innerHeight; sy = scrollY; });
+  window.addEventListener('resize', function () { vh = innerHeight; vw = innerWidth; sy = scrollY; });
   function heroShown() { return !!hero && sy < vh * 1.05 && !hero.classList.contains('buried') && !document.hidden; }
   YS.heroShown = heroShown;
   var glow = document.querySelector('.hero-glow');
@@ -122,7 +122,7 @@
   // the hero is a pinned section, so "visible" means: we have not scrolled past it
   function heroVideoCheck() {
     if (reduced) return;
-    var on = scrollY < innerHeight * 1.05 && !document.hidden && !(hero && hero.classList.contains('buried'));
+    var on = sy < vh * 1.05 && !document.hidden && !(hero && hero.classList.contains('buried'));
     heroVideos.forEach(function (v) { if (on && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!on && !v.paused) v.pause(); });
   }
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
@@ -130,13 +130,13 @@
   var t0 = performance.now();
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   if (hero) {
-    var gx = window.innerWidth * 0.62, gy = window.innerHeight * 0.4, lastTc = 0, tcY = -1, lastMx = '', lastMy = '';
+    var gx = vw * 0.62, gy = vh * 0.4, lastTc = 0, tcY = -1, lastMx = '', lastMy = '';
     (function loop(now) {
       if (heroShown()) {
         if (glow) {
-          var tx = finePointer && !reduced ? pointer.x : window.innerWidth * 0.62;
+          var tx = finePointer && !reduced ? pointer.x : vw * 0.62;
           // the hero is pinned (sticky at --stick), so its top is known without reading layout
-          var ty = finePointer && !reduced ? pointer.y - Math.max(-sy, parseFloat(hero.style.getPropertyValue('--stick')) || 0) : window.innerHeight * 0.4;
+          var ty = finePointer && !reduced ? pointer.y - Math.max(-sy, parseFloat(hero.style.getPropertyValue('--stick')) || 0) : vh * 0.4;
           if (Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5) {
             gx += (tx - gx) * 0.04; gy += (ty - gy) * 0.04;
             glow.style.setProperty('--gx', gx.toFixed(1) + 'px');
@@ -144,7 +144,7 @@
           }
         }
         if (finePointer && !reduced) {      // the two title lines drift apart slightly with the cursor
-          var mx = (pointer.x / innerWidth - 0.5).toFixed(3), my = (pointer.y / innerHeight - 0.5).toFixed(3);
+          var mx = (pointer.x / vw - 0.5).toFixed(3), my = (pointer.y / vh - 0.5).toFixed(3);
           if (mx !== lastMx) { lastMx = mx; hero.style.setProperty('--mx', mx); }
           if (my !== lastMy) { lastMy = my; hero.style.setProperty('--my', my); }
         }

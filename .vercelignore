@@ -2,7 +2,8 @@
 package.json
 package-lock.json
 node_modules
-tools
+tools/*
+!tools/build.mjs
 supabase
 design
 assets/src

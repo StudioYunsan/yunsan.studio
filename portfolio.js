@@ -196,7 +196,7 @@
         var src = p.preview_url || (isVideo(p.video_url) ? p.video_url : ''), t = thumbUrl(p);
         stage.innerHTML = src
           ? '<video class="ch-vid" muted loop playsinline preload="none" ' + (t ? 'poster="' + esc(t) + '" ' : '') + 'data-src="' + esc(src) + '"></video>'
-          : (t ? '<img class="ch-vid" src="' + esc(t) + '" alt="">' : posterHTML(p));
+          : (t ? '<img class="ch-vid" src="' + esc(t) + '" alt="" decoding="async">' : posterHTML(p));
         var v = stage.querySelector('video');
         stop = v ? playWhileVisible(v) : null;
         YS.work.select(p, 'work');
@@ -380,11 +380,18 @@
     },
     '3d': function (stage) {
       stage.innerHTML = '<div class="dm dm-3d"><canvas class="dm-cv"></canvas><span class="dm-wire mono">Blender · 588 faces · live</span></div>';
-      var cv = stage.querySelector('canvas'), g = cv.getContext('2d'), raf = 0, t0 = performance.now();
+      var cv = stage.querySelector('canvas'), g = cv.getContext('2d'), raf = 0, t0 = performance.now(), lastF = 0;
       if (!window.YunsanCat || !g) return function () {};
+      // the canvas size comes from a ResizeObserver (measuring it every frame made the page lay out again each frame);
+      // phones draw ~24 frames a second, and nothing is drawn while the page glides or the tab is hidden
+      var coarse = matchMedia('(pointer: coarse)').matches, r = { width: 0, height: 0 }, ro = null;
+      if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(function (en) { var c = en[0].contentRect; r = { width: c.width, height: c.height }; }); ro.observe(cv); }
       function f(now) {
         raf = requestAnimationFrame(f);
-        var r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+        if (document.hidden || YS.gliding || (coarse && now - lastF < 40)) return;
+        lastF = now;
+        if (!ro) r = cv.getBoundingClientRect();
+        var dpr = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2);
         if (!r.width) return;
         if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
         g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
@@ -392,7 +399,7 @@
         YunsanCat.render(g, { w: r.width, h: r.height, cx: r.width / 2, cy: r.height * 0.54, size: Math.min(r.width, r.height) * 0.62, yaw: Math.sin(t * 0.6) * 0.75, pitch: -0.05 + Math.sin(t * 0.4) * 0.06, roll: 0, blink: 0, dilate: 0, edge: 'rgba(0,0,0,0.25)' });
       }
       raf = requestAnimationFrame(f);
-      return function () { cancelAnimationFrame(raf); };
+      return function () { cancelAnimationFrame(raf); if (ro) ro.disconnect(); };
     },
     shorts: function (stage, reel) {
       stage.innerHTML =
@@ -475,7 +482,7 @@
         '?autoplay=1&rel=0&modestbranding=1" title="' + esc(p.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
     }
     var t = thumbUrl(p);
-    return (t ? '<img src="' + esc(t) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : posterHTML(p)) +
+    return (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">' : posterHTML(p)) +
       '<span class="lb-soon mono">Video coming soon</span>';
   }
 
