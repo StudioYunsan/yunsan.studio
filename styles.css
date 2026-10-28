@@ -3482,3 +3482,21 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 :root[data-theme="corporate"] .socials a.k-github { background: color-mix(in oklab, #6e5a48 70%, #2a1d15); }
 /* links inside text are underlined, not told apart by colour alone */
 .budget-note a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ===== ROUND 28: the light look gets the reel at full strength ===== */
+/* the light look used to fade the reel to half strength under a cream wash; now the footage plays in full
+   colour and only the side the headline sits on gets a soft cream scrim, so dark text still reads */
+:root[data-theme="corporate"] .hero-media video.reel { opacity: 1; filter: saturate(1.08) contrast(1.04); }
+:root[data-theme="corporate"] .hero-media.reel-bg::after {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 58%, transparent) 38%, color-mix(in srgb, var(--bg) 8%, transparent) 66%, transparent 80%),
+    linear-gradient(180deg, transparent 72%, color-mix(in srgb, var(--bg) 85%, transparent) 100%);
+}
+:root[data-theme="corporate"] .hero-title, :root[data-theme="corporate"] .hero-line { text-shadow: 0 0 28px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 2px color-mix(in srgb, var(--bg) 60%, transparent); }
+/* phones: the text runs the full width, so the scrim sits behind the words (top) and the reel shows clear below */
+@media (max-width: 720px) {
+  :root[data-theme="corporate"] .hero-media.reel-bg::after {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, color-mix(in srgb, var(--bg) 64%, transparent) 46%, color-mix(in srgb, var(--bg) 18%, transparent) 64%, transparent 76%, color-mix(in srgb, var(--bg) 80%, transparent) 100%);
+  }
+}
