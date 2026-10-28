@@ -28,7 +28,7 @@
     mark('f-message', !message); if (!message) problems.push(['f-message', 'a short description of the project']);
     if (!consent) problems.push(['f-consent', 'your agreement to the Privacy Policy']);
     if (problems.length) {
-      say('Please add ' + problems.map(function (p) { return p[1]; }).join(', ') + '.', 'err');
+      say('Almost there, just add ' + problems.map(function (p) { return p[1]; }).join(', ') + '.', 'err');
       document.getElementById(problems[0][0]).focus();
       return;
     }
@@ -86,7 +86,7 @@
       var ok = results.some(function (r) { return r.status === 'fulfilled'; });
       btn.disabled = false;
       if (!ok) {
-        say('Your message could not be sent. Please email us at studio.yunsan@gmail.com instead.', 'err');
+        say('Sorry, that didn’t go through. Could you email us at studio.yunsan@gmail.com instead?', 'err');
         return;
       }
       form.hidden = true;
@@ -96,7 +96,7 @@
       done.innerHTML = '<p class="label mono" style="margin:0">Message sent · quest complete</p>' +
         '<h3>Thank you, ' + window.YS.escape(name.split(' ')[0]) + '!</h3>' +
         '<span class="studio-av lg" aria-hidden="true"><canvas class="cat-av"></canvas></span>' +
-        '<p>It’s with us now. Yunsan Studio will reply to ' + window.YS.escape(email) + ' to set up a short call. Can’t wait to see what you’re making.</p>' +
+        '<p>It’s with us now. We’ll write back to ' + window.YS.escape(email) + ' to set up a quick chat. Can’t wait to see what you’re making.</p>' +
         '<p class="mono" style="margin:0;font-size:12px;opacity:.75">Your reference: ' + ref + '</p>' +
         '<button type="button" class="btn-sm" style="justify-self:start">Send another message</button>';
       form.parentNode.insertBefore(done, form);
