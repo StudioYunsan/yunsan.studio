@@ -440,7 +440,7 @@
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </form>
 
-        <aside class="side" data-reveal style="--d:120ms">
+        <div class="side" data-reveal style="--d:120ms">
           <div class="mailbox side-mail">
             <span class="mbx-env" aria-hidden="true"><svg viewBox="0 0 64 48"><rect class="e-body" x="3" y="9" width="58" height="36" rx="7"/><path class="e-flap" d="M5 12 L32 31 L59 12"/><g class="e-heart"><path d="M32 8 C28 4.5 23.5 6 23.5 10 C23.5 14 32 19 32 19 C32 19 40.5 14 40.5 10 C40.5 6 36 4.5 32 8 Z"/></g></svg></span>
             <div class="mbx-txt">
@@ -466,7 +466,7 @@
             <div class="socials"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
           </div>
           <div class="card2 qr-mini"><img src="./qr-yunsan.png" alt="QR code that opens this site" width="84" height="84" loading="lazy"><span>Scan to open the site on your phone.</span></div>
-        </aside>
+        </div>
       </div>
 
       <div class="paybox" id="pay" data-reveal>
@@ -559,7 +559,7 @@
   </main>
 
   <nav class="dock-dots side-dots mono" id="dock-dots" aria-label="Sections"></nav>
-  <div class="dock" id="dock">
+  <div class="dock" id="dock" role="region" aria-label="Sound and next section">
     <div class="snd-group" role="group" aria-label="Sound">
   <button class="sound-btn dock-snd mono" type="button" data-sound aria-pressed="false" aria-label="Turn the sound on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound off</span></button>
   <label class="vol" data-vol title="Music volume (the mark is the recommended level)"><input type="range" min="0" max="100" step="1" value="45" aria-label="Music volume"></label>
