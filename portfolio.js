@@ -38,6 +38,12 @@
   var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function announce(id, on) { document.dispatchEvent(new CustomEvent('ys:media-sound', { detail: { id: id, on: on } })); }
 
+  // "Watch the reel" on the first screen opens the showreel in the player
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-watch-reel]')) return;
+    var p = YS.work.feat || flat[0];
+    if (p) watchProject(p); else if (YS.goto) YS.goto(document.getElementById('work'));
+  });
   YS.getProjects().then(function (res) {
     var projects = res.rows || [];
     renderWork(projects);
