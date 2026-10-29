@@ -2,4 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://yunsanstudio.vercel.app/</loc><lastmod>2026-10-24</lastmod></url>
   <url><loc>https://yunsanstudio.vercel.app/legal</loc><lastmod>2026-10-24</lastmod></url>
+  <url><loc>https://yunsanstudio.vercel.app/blog</loc><lastmod>2026-10-29</lastmod></url>
+  <url><loc>https://yunsanstudio.vercel.app/blog/hello</loc><lastmod>2026-10-29</lastmod></url>
 </urlset>
