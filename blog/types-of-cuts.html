@@ -5,7 +5,7 @@
   <base href="/"><!-- posts sit one folder down; every relative link and asset resolves from the site root -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Types of cuts, explained simply — Yunsan Studio Blog</title>
-  <meta name="description" content="The cuts editors use every day, from jump cuts to J-cuts, explained simply with examples from the kind of videos creators make.">
+  <meta name="description" content="The cuts editors use every day, from jump cuts to J-cuts, explained simply with clips from our own work and our honest take on each.">
   <meta name="theme-color" content="#0c0a09">
   <link rel="canonical" href="https://yunsanstudio.vercel.app/blog/types-of-cuts">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Yunsan Studio">
   <meta property="og:title" content="Types of cuts, explained simply — Yunsan Studio Blog">
-  <meta property="og:description" content="The cuts editors use every day, from jump cuts to J-cuts, explained simply with examples from the kind of videos creators make.">
+  <meta property="og:description" content="The cuts editors use every day, from jump cuts to J-cuts, explained simply with clips from our own work and our honest take on each.">
   <meta property="og:url" content="https://yunsanstudio.vercel.app/blog/types-of-cuts">
   <meta property="og:image" content="https://yunsanstudio.vercel.app/assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -39,7 +39,14 @@
     <div class="header-right">
       <nav class="nav mono" aria-label="Main">
         <a href="./#work"><span class="nl"><span data-text="Work">Work</span></span></a>
-        <a href="./blog"><span class="nl"><span data-text="Blog">Blog</span></span></a>
+        <div class="nav-dd">
+          <a href="./blog" aria-haspopup="true"><span class="nl"><span data-text="Blog">Blog</span></span><i class="dd-caret" aria-hidden="true">▾</i></a>
+          <div class="nav-dd-panel" role="group" aria-label="Blog">
+            <a href="./blog"><b>All posts</b><small>Notes from the edit bay</small></a>
+            <a href="./blog/types-of-cuts"><b>Types of cuts</b><small>Latest · with clips from our work</small></a>
+            <a href="./blog#games"><b>Games</b><small>Speedrun and the idea machine</small></a>
+          </div>
+        </div>
         <a href="./#contact"><span class="nl"><span data-text="Contact">Contact</span></span></a>
       </nav>
       <button class="sound-btn mono" type="button" data-sound aria-pressed="false" aria-label="Background music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound</span></button>
@@ -50,116 +57,153 @@
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
     <a href="./" data-wave>Home</a>
     <a href="./blog" data-wave>Blog</a>
+    <a href="./blog#games" data-wave>Games</a>
     <a href="./#contact" data-wave>Contact</a>
   </nav>
 
-    <main class="blog-page post-page" data-scheme="warm">
+    <main class="blog-page post-page" data-scheme="warm" data-post="types-of-cuts">
     <div class="page-hero">
-      <p class="label mono"><a href="./blog">Blog</a> · <time datetime="2026-10-29">29 Oct 2026</time> · Editing basics</p>
+      <p class="label mono"><a href="./blog">Blog</a> · Editing basics</p>
       <h1 class="sec-title">Types of cuts, <em>explained simply.</em></h1>
-      <p class="blog-intro">A cut is where one shot ends and the next begins. That’s the whole idea, but where and how you cut changes how a video feels. Here are the ten cuts we use most, with the kind of creator videos you’ve already seen them in.</p>
+      <p class="blog-intro">A cut is where one shot ends and the next begins. That’s the whole idea, but where and how you cut changes how a video feels. Here are the ten cuts we use most, with clips from our own work, the kind of creator videos you’ve already seen them in, and what we honestly think of each one.</p>
+      <div class="byline" data-byline></div>
     </div>
 
     <article class="post cuts">
       <p class="cut-key mono"><span><i class="t-a"></i>Shot 1</span><span><i class="t-b"></i>Shot 2</span><span><i class="t-c"></i>Shot 3</span><span><i class="t-m"></i>Music</span> · V is picture, A is sound</p>
       <section class="cut" id="hard">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a hard cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:50"></i><i class="t-b" style="--a:50;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:50"></i><i class="t-b" style="--a:50;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a hard cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:50"></i><i class="t-b" style="--a:50;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:50"></i><i class="t-b" style="--a:50;--b:100"></i></span></span></div>
+          <figure class="cut-clip"><video data-clip src="./assets/blog/hard-cut.mp4" poster="./assets/blog/hard-cut.webp" muted loop playsinline preload="none" aria-label="From our reel for BrentTV: a hard cut from the plush carousel straight back to the host."></video><figcaption class="mono">From our reel for BrentTV: a hard cut from the plush carousel straight back to the host.</figcaption></figure>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">01</p>
           <h2>Hard cut</h2>
           <p>One shot ends, the next one starts. No effect, no blend. It’s the cut you see most, so much that you stop noticing it.</p>
           <p><b>Where you see it:</b> Everywhere: vlogs, tutorials, podcasts, gaming videos. If a video has no style to its cutting at all, it’s mostly hard cuts.</p>
           <p class="cut-tip"><b>Try this:</b> Cut a little earlier than feels comfortable. Most first drafts hold each shot a beat too long.</p>
+          <p class="our-take"><b class="mono">Our take</b>The humble hard cut does most of the work in any good edit. A fancy transition is often covering for a cut that wasn’t timed right.</p>
         </div>
       </section>
       <section class="cut" id="jump">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a jump cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:30"></i><i class="t-a" style="--a:31;--b:62"></i><i class="t-a" style="--a:63;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:30"></i><i class="t-a" style="--a:31;--b:62"></i><i class="t-a" style="--a:63;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a jump cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:30"></i><i class="t-a" style="--a:31;--b:62"></i><i class="t-a" style="--a:63;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:30"></i><i class="t-a" style="--a:31;--b:62"></i><i class="t-a" style="--a:63;--b:100"></i></span></span></div>
+          <figure class="cut-clip"><video data-clip src="./assets/blog/jump-cut.mp4" poster="./assets/blog/jump-cut.webp" muted loop playsinline preload="none" aria-label="From our reel for BrentTV: jump cuts keep the energy up between lines."></video><figcaption class="mono">From our reel for BrentTV: jump cuts keep the energy up between lines.</figcaption></figure>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">02</p>
           <h2>Jump cut</h2>
           <p>A cut between two moments of the same shot, so the person seems to jump forward in time. You lose the pauses and the “umm”s and keep the energy.</p>
           <p><b>Where you see it:</b> Talking-head YouTube is built on it: commentary, video essays, “day in my life” vlogs, reaction videos.</p>
           <p class="cut-tip"><b>Try this:</b> Add a small zoom on every other jump (around 110%) so it feels like a choice, not a glitch.</p>
+          <p class="our-take"><b class="mono">Our take</b>We love them, in moderation. A jump on every sentence starts to feel like being shouted at. When a moment matters, leave the breath in.</p>
         </div>
       </section>
       <section class="cut" id="j">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a j-cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:55"></i><i class="t-b" style="--a:55;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:40"></i><i class="t-b" style="--a:40;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a j-cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:55"></i><i class="t-b" style="--a:55;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:40"></i><i class="t-b" style="--a:40;--b:100"></i></span></span></div>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">03</p>
           <h2>J-cut</h2>
           <p>You hear the next shot before you see it. The sound leads, the picture follows. On a timeline the audio sticks out to the left, like the bottom of a J.</p>
           <p><b>Where you see it:</b> Documentaries and story-driven channels use it to pull you into a new scene: a voice or a sound starts while you’re still looking at the last shot.</p>
           <p class="cut-tip"><b>Try this:</b> Lead the sound by half a second to a second. Longer than that and it starts to feel like a mistake.</p>
+          <p class="our-take"><b class="mono">Our take</b>The most underrated cut on YouTube. It makes a video feel produced, and nobody can quite say why.</p>
         </div>
       </section>
       <section class="cut" id="l">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a l-cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:45"></i><i class="t-b" style="--a:45;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:62"></i><i class="t-b" style="--a:62;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a l-cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:45"></i><i class="t-b" style="--a:45;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:62"></i><i class="t-b" style="--a:62;--b:100"></i></span></span></div>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">04</p>
           <h2>L-cut</h2>
           <p>The opposite of a J-cut: the picture changes, but you keep hearing the last shot for a moment. The audio trails off to the right, like an L.</p>
           <p><b>Where you see it:</b> Interviews and podcast clips: someone keeps talking while we cut to the person listening, or to the thing they’re talking about.</p>
           <p class="cut-tip"><b>Try this:</b> Use it to show a reaction. Cutting to the listener while the speaker finishes their line is often the funniest moment.</p>
+          <p class="our-take"><b class="mono">Our take</b>A favourite for interviews and podcasts. The reaction is often better than the answer.</p>
         </div>
       </section>
       <section class="cut" id="cutaway">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a cutaway (b-roll)"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:35"></i><i class="t-b" style="--a:35;--b:65"></i><i class="t-a" style="--a:65;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a cutaway (b-roll)"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:35"></i><i class="t-b" style="--a:35;--b:65"></i><i class="t-a" style="--a:65;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:100"></i></span></span></div>
+          <figure class="cut-clip"><video data-clip src="./assets/blog/cutaway.mp4" poster="./assets/blog/cutaway.webp" muted loop playsinline preload="none" aria-label="From our reel for BrentTV: a picture-in-picture of his earlier video while he talks about it."></video><figcaption class="mono">From our reel for BrentTV: a picture-in-picture of his earlier video while he talks about it.</figcaption></figure>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">05</p>
           <h2>Cutaway (B-roll)</h2>
           <p>You leave the main shot for a moment to show something else, then come back. The voice keeps going underneath.</p>
           <p><b>Where you see it:</b> Tech reviews, cooking videos and explainers: the host says “the screen is really bright” and we cut to the screen.</p>
           <p class="cut-tip"><b>Try this:</b> Cutaways also hide jump cuts. If an edit in the voice looks rough, cover it with a shot of what they’re talking about.</p>
+          <p class="our-take"><b class="mono">Our take</b>If you say it, show it. A talking head can lose people; a two-second cutaway wins them back.</p>
         </div>
       </section>
       <section class="cut" id="match">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a match cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:50"></i><i class="t-b" style="--a:50;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:50"></i><i class="t-b" style="--a:50;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a match cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:50"></i><i class="t-b" style="--a:50;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:50"></i><i class="t-b" style="--a:50;--b:100"></i></span></span></div>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">06</p>
           <h2>Match cut</h2>
           <p>Two different shots joined by something they share: a shape, a movement, a colour or a sound. The match makes the jump between them feel smooth, and often clever.</p>
           <p><b>Where you see it:</b> Travel videos and short films love it: a door closes in one city and opens in another, a coffee cup turns into the moon.</p>
           <p class="cut-tip"><b>Try this:</b> Line the matching thing up in the same spot of the frame in both shots. That’s what sells it.</p>
+          <p class="our-take"><b class="mono">Our take</b>Hard to plan and easy to overdo. One great match cut beats five forced ones.</p>
         </div>
       </section>
       <section class="cut" id="action">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a cut on action"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:48"></i><i class="t-b" style="--a:48;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:48"></i><i class="t-b" style="--a:48;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a cut on action"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:48"></i><i class="t-b" style="--a:48;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-a" style="--a:0;--b:48"></i><i class="t-b" style="--a:48;--b:100"></i></span></span></div>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">07</p>
           <h2>Cut on action</h2>
           <p>You cut in the middle of a movement and finish it in the next shot. The eye follows the movement and barely notices the cut.</p>
           <p><b>Where you see it:</b> Gaming and sports highlights, skate and dance videos, and any “making of” where hands are busy.</p>
           <p class="cut-tip"><b>Try this:</b> Cut about a third of the way into the move, then let the second shot finish it.</p>
+          <p class="our-take"><b class="mono">Our take</b>When it’s right, nobody notices it. That’s the point.</p>
         </div>
       </section>
       <section class="cut" id="smash">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a smash cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:60"></i><i class="t-b" style="--a:60;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-q" style="--a:0;--b:60"></i><i class="t-l" style="--a:60;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a smash cut"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:60"></i><i class="t-b" style="--a:60;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-q" style="--a:0;--b:60"></i><i class="t-l" style="--a:60;--b:100"></i></span></span></div>
+          <figure class="cut-clip"><video data-clip src="./assets/blog/smash-cut.mp4" poster="./assets/blog/smash-cut.webp" muted loop playsinline preload="none" aria-label="From our reel for BrentTV: from talking to an explosion and colour bars in one frame."></video><figcaption class="mono">From our reel for BrentTV: from talking to an explosion and colour bars in one frame.</figcaption></figure>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">08</p>
           <h2>Smash cut</h2>
           <p>A sudden cut from one mood to the opposite one, usually loud to quiet or calm to chaos. It works because it’s abrupt.</p>
           <p><b>Where you see it:</b> Comedy channels and memes run on it: “This will be easy,” then a smash cut to everything on fire.</p>
           <p class="cut-tip"><b>Try this:</b> Make the sound do the work. A hard stop in the music, or a jump in volume, lands the joke.</p>
+          <p class="our-take"><b class="mono">Our take</b>Comedy lives or dies on the exact frame. One frame late and the joke is gone.</p>
         </div>
       </section>
       <section class="cut" id="cross">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a cross-cutting"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:30"></i><i class="t-b" style="--a:30;--b:52"></i><i class="t-a" style="--a:52;--b:68"></i><i class="t-b" style="--a:68;--b:80"></i><i class="t-a" style="--a:80;--b:89"></i><i class="t-b" style="--a:89;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-m" style="--a:0;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a cross-cutting"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:30"></i><i class="t-b" style="--a:30;--b:52"></i><i class="t-a" style="--a:52;--b:68"></i><i class="t-b" style="--a:68;--b:80"></i><i class="t-a" style="--a:80;--b:89"></i><i class="t-b" style="--a:89;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-m" style="--a:0;--b:100"></i></span></span></div>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">09</p>
           <h2>Cross-cutting</h2>
           <p>Cutting back and forth between two things happening at the same time, so they build together.</p>
           <p><b>Where you see it:</b> Challenge videos and races (two teams, two cars, two players), and trailers that build up to a big moment.</p>
           <p class="cut-tip"><b>Try this:</b> Make the clips shorter each time you switch. It speeds up the pace without anyone noticing why.</p>
+          <p class="our-take"><b class="mono">Our take</b>Great for tension, but it turns into noise if it never pays off. Know where the two stories meet before you start.</p>
         </div>
       </section>
       <section class="cut" id="montage">
-        <div class="cut-tl" role="img" aria-label="Timeline sketch of a montage"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:14"></i><i class="t-b" style="--a:14;--b:26"></i><i class="t-c" style="--a:26;--b:36"></i><i class="t-a" style="--a:36;--b:47"></i><i class="t-b" style="--a:47;--b:56"></i><i class="t-c" style="--a:56;--b:66"></i><i class="t-a" style="--a:66;--b:76"></i><i class="t-b" style="--a:76;--b:88"></i><i class="t-c" style="--a:88;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-m" style="--a:0;--b:100"></i></span></span></div>
+        <div class="cut-side">
+          <div class="cut-tl" role="img" aria-label="Timeline sketch of a montage"><span class="trk"><b class="mono">V</b><span><i class="t-a" style="--a:0;--b:14"></i><i class="t-b" style="--a:14;--b:26"></i><i class="t-c" style="--a:26;--b:36"></i><i class="t-a" style="--a:36;--b:47"></i><i class="t-b" style="--a:47;--b:56"></i><i class="t-c" style="--a:56;--b:66"></i><i class="t-a" style="--a:66;--b:76"></i><i class="t-b" style="--a:76;--b:88"></i><i class="t-c" style="--a:88;--b:100"></i></span></span><span class="trk"><b class="mono">A</b><span><i class="t-m" style="--a:0;--b:100"></i></span></span></div>
+          <figure class="cut-clip"><video data-clip src="./assets/blog/montage.mp4" poster="./assets/blog/montage.webp" muted loop playsinline preload="none" aria-label="From our reel for BrentTV: seven plushies in about five seconds."></video><figcaption class="mono">From our reel for BrentTV: seven plushies in about five seconds.</figcaption></figure>
+        </div>
         <div class="cut-txt">
           <p class="mono cut-n">10</p>
           <h2>Montage</h2>
           <p>Lots of short shots in a row, usually set to music, to squeeze a lot of time into a few seconds.</p>
           <p><b>Where you see it:</b> Training arcs, travel recaps, “a year in 60 seconds”, and the intro of almost every creator’s channel trailer.</p>
           <p class="cut-tip"><b>Try this:</b> Cut on the beat for the big moments and off it for the rest, so it doesn’t feel like a metronome.</p>
+          <p class="our-take"><b class="mono">Our take</b>Montages are where editors show off. That’s fine, as long as it still tells a story.</p>
         </div>
       </section>
 
@@ -167,9 +211,45 @@
         <h2>Putting it together</h2>
         <p>Most good edits mix all of these. A ten-minute video might be mostly hard cuts and jump cuts, with J-cuts into each new section, cutaways to show what’s being talked about, and one smash cut for the joke people will remember.</p>
         <p>Next time you watch a video you love, try spotting the cuts. Once you start seeing them, you can’t stop.</p>
-        <p style="margin-top:40px"><a class="more-link mono" href="./#contact">Want us to cut yours? Tell us your idea <span class="arrow" aria-hidden="true">→</span></a></p>
+        <p style="margin-top:28px"><a class="more-link mono" href="./#contact">Want us to cut yours? Tell us your idea <span class="arrow" aria-hidden="true">→</span></a></p>
       </div>
     </article>
+
+    <div class="post-foot">
+      <div class="share mono" data-share></div>
+      <div class="author-box" data-author-box></div>
+      <form class="sub-box" data-subscribe novalidate>
+        <div>
+          <p class="mono label">Subscribe</p>
+          <h2>New posts, straight to your inbox.</h2>
+          <p>Editing tips, behind the scenes and the odd opinion. No spam, and you can leave any time.</p>
+        </div>
+        <div class="sub-row">
+          <label class="sr-only" for="sub-email-types-of-cuts">Email</label>
+          <input id="sub-email-types-of-cuts" name="email" type="email" autocomplete="email" placeholder="you@email.com" required>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="send">Subscribe <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+        <p class="sub-note mono" aria-live="polite"></p>
+      </form>
+      <section class="comments" data-comments aria-labelledby="cm-title">
+        <h2 id="cm-title" class="cm-count">Comments</h2>
+        <ul class="cm-list"><li class="cm-empty">Loading comments…</li></ul>
+        <form class="cm-form" novalidate>
+          <p class="mono label">Leave a comment</p>
+          <label class="sr-only" for="cm-name">Your name</label>
+          <input id="cm-name" name="name" maxlength="60" autocomplete="name" placeholder="Your name" required>
+          <label class="sr-only" for="cm-body">Comment</label>
+          <textarea id="cm-body" name="body" rows="4" maxlength="2000" placeholder="What did you think? Questions welcome." required></textarea>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="cm-act"><button type="submit" class="send">Post comment <span class="arrow" aria-hidden="true">→</span></button><p class="cm-note mono" aria-live="polite">Your name and comment are shown publicly. Be kind.</p></div>
+        </form>
+      </section>
+      <section class="post-more">
+        <h2>More from the blog</h2>
+        <div class="post-grid" data-more="types-of-cuts"></div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer mono" data-scheme="warm">
@@ -186,5 +266,8 @@
   <script src="./data.js" defer></script>
   <script src="./main.js" defer></script>
   <script src="./sound.js" defer></script>
+  <script src="./people.js" defer></script>
+  <script src="./blog-data.js" defer></script>
+  <script src="./blog.js" defer></script>
 </body>
 </html>

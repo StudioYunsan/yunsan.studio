@@ -39,7 +39,14 @@
     <div class="header-right">
       <nav class="nav mono" aria-label="Main">
         <a href="./#work"><span class="nl"><span data-text="Work">Work</span></span></a>
-        <a href="./blog"><span class="nl"><span data-text="Blog">Blog</span></span></a>
+        <div class="nav-dd">
+          <a href="./blog" aria-haspopup="true"><span class="nl"><span data-text="Blog">Blog</span></span><i class="dd-caret" aria-hidden="true">▾</i></a>
+          <div class="nav-dd-panel" role="group" aria-label="Blog">
+            <a href="./blog"><b>All posts</b><small>Notes from the edit bay</small></a>
+            <a href="./blog/types-of-cuts"><b>Types of cuts</b><small>Latest · with clips from our work</small></a>
+            <a href="./blog#games"><b>Games</b><small>Speedrun and the idea machine</small></a>
+          </div>
+        </div>
         <a href="./#contact"><span class="nl"><span data-text="Contact">Contact</span></span></a>
       </nav>
       <button class="sound-btn mono" type="button" data-sound aria-pressed="false" aria-label="Background music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound</span></button>
@@ -50,22 +57,60 @@
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
     <a href="./" data-wave>Home</a>
     <a href="./blog" data-wave>Blog</a>
+    <a href="./blog#games" data-wave>Games</a>
     <a href="./#contact" data-wave>Contact</a>
   </nav>
 
-    <main class="blog-page post-page" data-scheme="warm">
+    <main class="blog-page post-page" data-scheme="warm" data-post="hello">
     <div class="page-hero">
-      <p class="label mono"><a href="./blog">Blog</a> · <time datetime="2026-10-29">29 Oct 2026</time></p>
+      <p class="label mono"><a href="./blog">Blog</a> · Studio</p>
       <h1 class="sec-title">Hello from <em>Yunsan Studio.</em></h1>
+      <p class="blog-intro">Why we started a blog, and what you’ll find here.</p>
+      <div class="byline" data-byline></div>
     </div>
 
     <article class="legal post section" style="padding-top:0">
       <p>Hi! We’re Yunsan Studio, and we edit videos for creators and brands: gaming, documentaries, 2D animation, 3D and short-form.</p>
-      <p>Most of what we do happens out of sight, in timelines and late-night exports. This blog is where we’ll share some of it: projects we’re proud of, how a cut came together, tools and tricks we lean on, and the odd thing we’re just excited about.</p>
-      <p>Our little games live here now too. Try the brief-to-final-cut speedrun with Coach Panda, or pull the lever on the idea machine and see what video it hands you.</p>
+      <p>Most of what we do happens out of sight, in timelines and late-night exports. This blog is where we’ll share some of it: projects we’re proud of, how a cut came together, tools and tricks we lean on, and what we honestly think about the trends we see.</p>
+      <p>Our little games live here too. Try the brief-to-final-cut speedrun with Coach Panda, or pull the lever on the idea machine and see what video it hands you.</p>
       <p><a href="./blog#games">Play the games</a> · <a href="./#work">See our work</a></p>
-      <p style="margin-top:56px"><a class="more-link mono" href="./#contact">Got an idea? Tell us <span class="arrow" aria-hidden="true">→</span></a></p>
     </article>
+
+    <div class="post-foot">
+      <div class="share mono" data-share></div>
+      <div class="author-box" data-author-box></div>
+      <form class="sub-box" data-subscribe novalidate>
+        <div>
+          <p class="mono label">Subscribe</p>
+          <h2>New posts, straight to your inbox.</h2>
+          <p>Editing tips, behind the scenes and the odd opinion. No spam, and you can leave any time.</p>
+        </div>
+        <div class="sub-row">
+          <label class="sr-only" for="sub-email-hello">Email</label>
+          <input id="sub-email-hello" name="email" type="email" autocomplete="email" placeholder="you@email.com" required>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="send">Subscribe <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+        <p class="sub-note mono" aria-live="polite"></p>
+      </form>
+      <section class="comments" data-comments aria-labelledby="cm-title">
+        <h2 id="cm-title" class="cm-count">Comments</h2>
+        <ul class="cm-list"><li class="cm-empty">Loading comments…</li></ul>
+        <form class="cm-form" novalidate>
+          <p class="mono label">Leave a comment</p>
+          <label class="sr-only" for="cm-name">Your name</label>
+          <input id="cm-name" name="name" maxlength="60" autocomplete="name" placeholder="Your name" required>
+          <label class="sr-only" for="cm-body">Comment</label>
+          <textarea id="cm-body" name="body" rows="4" maxlength="2000" placeholder="What did you think? Questions welcome." required></textarea>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="cm-act"><button type="submit" class="send">Post comment <span class="arrow" aria-hidden="true">→</span></button><p class="cm-note mono" aria-live="polite">Your name and comment are shown publicly. Be kind.</p></div>
+        </form>
+      </section>
+      <section class="post-more">
+        <h2>More from the blog</h2>
+        <div class="post-grid" data-more="hello"></div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer mono" data-scheme="warm">
@@ -82,5 +127,8 @@
   <script src="./data.js" defer></script>
   <script src="./main.js" defer></script>
   <script src="./sound.js" defer></script>
+  <script src="./people.js" defer></script>
+  <script src="./blog-data.js" defer></script>
+  <script src="./blog.js" defer></script>
 </body>
 </html>

@@ -56,3 +56,32 @@ grant insert on public.inquiries to anon, authenticated;
 revoke select, update, delete on public.inquiries from anon, authenticated;
 create index projects_listing_idx on public.projects (category, sort) where published;
 insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict (id) do nothing;
+
+-- Blog (yunsan.studio/blog): comments under posts and the Subscribe box
+create table public.blog_comments (
+  id uuid primary key default gen_random_uuid(),
+  post text not null check (post ~ '^[a-z0-9-]{1,80}$'),
+  name text not null check (char_length(btrim(name)) between 1 and 60),
+  body text not null check (char_length(btrim(body)) between 2 and 2000),
+  hidden boolean not null default false,
+  created_at timestamptz not null default now()
+);
+comment on table public.blog_comments is 'Comments under blog posts on yunsan.studio/blog. Shown right away; set hidden=true to take one down.';
+create index blog_comments_post_idx on public.blog_comments (post, created_at);
+alter table public.blog_comments enable row level security;
+create policy "Visible blog comments are public" on public.blog_comments for select to anon, authenticated using (not hidden);
+create policy "Anyone can comment" on public.blog_comments for insert to anon, authenticated with check (not hidden);
+grant select, insert on public.blog_comments to anon, authenticated;
+revoke update, delete on public.blog_comments from anon, authenticated;
+
+create table public.blog_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique check (email ~* '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$' and char_length(email) <= 200),
+  source text check (source is null or char_length(source) <= 80),
+  created_at timestamptz not null default now()
+);
+comment on table public.blog_subscribers is 'Emails from the blog''s Subscribe box (insert-only from the site). Nothing is sent automatically yet.';
+alter table public.blog_subscribers enable row level security;
+create policy "Anyone can subscribe" on public.blog_subscribers for insert to anon, authenticated with check (true);
+grant insert on public.blog_subscribers to anon, authenticated;
+revoke select, update, delete on public.blog_subscribers from anon, authenticated;
