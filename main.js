@@ -381,8 +381,8 @@
     })();
   }
 
-  /* ---------- hero viewfinder: REC timer (in the mascot's frame), plus audio meters, histogram and autofocus box when present ---------- */
-  var hud = document.querySelector('.hero-hud, .hero-frame .hud');
+  /* ---------- hero viewfinder: REC timer, audio meters, histogram, autofocus box ---------- */
+  var hud = document.querySelector('.hero-hud');
   if (hud) {
     var recEl = document.getElementById('rec-time'), mL = document.getElementById('meter-l'), mR = document.getElementById('meter-r');
     var histo = document.getElementById('histo'), af = document.getElementById('af');
