@@ -2360,7 +2360,8 @@ html.ready:not(.sound-on) .snd-group { animation: snd-hint 2.4s ease-in-out 1.2s
 .spark-burst i.cat svg { width: 100%; height: 100%; display: block; }
 @keyframes spark { 0% { transform: translate(0, 0) scale(0.3) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r)); opacity: 0; } }
 @media (min-width: 901px) {
-  .process.one { position: relative; }
+  /* no position here: the section stays sticky (main > section[data-scheme]), which already anchors .proc-cta.
+     position: relative used to win and turned --stick into a plain upward shift over Contact on short screens */
   .process.one .proc-cta { position: absolute; right: var(--gutter); top: clamp(120px, 15vh, 150px); margin: 0 !important; padding: 10px 12px 10px 20px; }
   html.tiled .process.one .proc-cta { margin-right: 0 !important; }
   .process.one .proc-cta .proc-actions .watch { display: none; }
@@ -3511,4 +3512,10 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   :root[data-theme="corporate"] .hero-media.reel-bg::after {
     background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 58%, color-mix(in srgb, var(--bg) 35%, transparent) 78%, color-mix(in srgb, var(--bg) 70%, transparent) 100%);
   }
+}
+
+/* Bonus level on desktop: Coach Panda sits beside the title instead of on a row of its own,
+   so the game starts higher and fits a 1080p screen (it used to leave a tall empty band) */
+@media (min-width: 901px) {
+  .process.one .proc-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 }
