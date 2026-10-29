@@ -2,7 +2,7 @@
  * bg3d.js — the Yunsan cat on stage. Not a faint overlay any more: the cat appears, in full
  * colour, only where it has a part to play.
  *
- *   <canvas class="cat-hero">   the framed mascot on the first screen (the fox, or data-mascot): fills its
+ *   <canvas class="cat-hero">   the framed mascot on the first screen (the cat, or data-mascot): fills its
  *                               frame, spins in when the loader hands over, watches the cursor, nods as you
  *                               scroll away, blinks/ripples when clicked, bristles over links, and swaps
  *                               when another mascot is picked in the frame's switch.
@@ -58,8 +58,8 @@
     var S = { w: 0, h: 0, dpr: 1, t: 0, yaw: mode === 'hero' ? 1.1 : 0, pitch: 0, roll: 0, excite: 0, blink: 0, blinkT: null, nextBlink: 2.5,
               ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, pv: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
     var raf = 0, running = false, last = 0, fade = '';
-    // the hero shows its own mascot (the fox); each peek starts with a different member of the crew
-    var who = mode === 'hero' ? (opts.mascot || 'fox') : CREW[peeks++ % CREW.length], G = geo(who), swapTo = null;
+    // the hero shows its own mascot (the cat); each peek starts with a different member of the crew
+    var who = mode === 'hero' ? (opts.mascot || 'cat') : CREW[peeks++ % CREW.length], G = geo(who), swapTo = null;
     function nextUp() { return CREW[(CREW.indexOf(who) + 1) % CREW.length]; }
     var host = opts.host || canvas.closest('section');
     var watch = opts.watch || null, watching = false;
