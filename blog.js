@@ -110,7 +110,7 @@
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target;
-        if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; if (!reduced) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+        if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; if (!reduced) { var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); } }   // autoplay blocked (e.g. iPhone low power mode): let people tap play
         else v.pause();
       });
     }, { threshold: 0.4 });
