@@ -532,96 +532,58 @@
   /* No idle snapping: scrolling is entirely the visitor's. The stack still moves when they ask
      (Next button, nav links, keyboard), but it never pulls the page up or down on its own. */
 
-  /* ---------- hero: feelings rotate like cuts ---------- */
-  var feel = document.getElementById('feel');
-  if (feel && !reduced) {
-    var words = feel.children, at = 0;
-    // split each feeling into letters so every word can have its own entrance
-    Array.prototype.forEach.call(words, function (w) {
-      var txt = w.textContent, n = txt.length;
-      w.textContent = '';
-      Array.from(txt).forEach(function (c, i) {
-        var s = document.createElement('span');
-        s.className = 'fc'; s.textContent = c; s.dataset.ch = c;
-        s.style.setProperty('--i', i); s.style.setProperty('--r', n - 1 - i);
-        w.appendChild(s);
-      });
-      w.style.setProperty('--n', n);
-      w.dataset.text = txt;
-      if (w.classList.contains('fx-type')) { var caret = document.createElement('span'); caret.className = 'caret'; w.appendChild(caret); }
-      if (w.classList.contains('fx-rise')) { var scan = document.createElement('i'); scan.className = 'fx-scan'; w.appendChild(scan); }
-    });
-    var cutbar = feel.querySelector('.cutbar');
-    words = Array.prototype.filter.call(feel.children, function (el) { return el.tagName === 'SPAN'; });
-    // fit wide faces on narrow screens
-    function fitFeel() {
-      var avail = feel.clientWidth;
-      Array.prototype.forEach.call(words, function (w) {
-        w.style.fontSize = '';
-        var cs = getComputedStyle(w), base = parseFloat(cs.fontSize);
-        var wd = w.scrollWidth;
-        if (wd > avail && avail > 0) w.style.fontSize = (base * avail / wd * 0.98) + 'px';
+  /* ---------- hero: "Studio" types itself in, then a filmmaker's line types out under the name ---------- */
+  var studio = document.querySelector('.hn-studio .hn-word'), quote = document.querySelector('.hero-quote');
+  if (studio && quote) {
+    var QUOTES = [
+      ['“The essence of cinema is editing.”', 'Francis Ford Coppola'],
+      ['“Cinema is a matter of what’s in the frame and what’s out.”', 'Martin Scorsese'],
+      ['“I love editing. I think I like it more than any other phase of filmmaking.”', 'Stanley Kubrick']
+    ];
+    var qText = quote.querySelector('.hq-text'), qWho = quote.querySelector('.hq-who'), qAt = 0;
+    var WORD = studio.textContent;
+    function typeInto(el, txt, speed, done) {
+      var i = 0;
+      el.textContent = '';
+      (function next() {
+        if (i > txt.length) { if (done) done(); return; }
+        el.textContent = txt.slice(0, i++);
+        setTimeout(next, speed);
+      })();
+    }
+    function eraseFrom(el, speed, done) {
+      (function next() {
+        var t = el.textContent;
+        if (!t.length) { if (done) done(); return; }
+        el.textContent = t.slice(0, -2);
+        setTimeout(next, speed);
+      })();
+    }
+    function showQuote() {
+      if (YS.heroShown && !YS.heroShown()) { setTimeout(showQuote, 1200); return; }   // covered: wait
+      var q = QUOTES[qAt];
+      quote.classList.remove('signed');
+      qWho.textContent = q[1];
+      typeInto(qText, q[0], 34, function () {
+        quote.classList.add('signed');
+        setTimeout(function () {
+          quote.classList.remove('signed');
+          eraseFrom(qText, 14, function () { qAt = (qAt + 1) % QUOTES.length; setTimeout(showQuote, 500); });
+        }, 6500);
       });
     }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFeel); else fitFeel();
-    window.addEventListener('resize', fitFeel);
-    var NOISE = '!<>-_/[]{}=+*^?#%&01';
-    function scramble(w) {
-      var letters = w.querySelectorAll('.fc'), t0 = performance.now();
-      (function step(now) {
-        var done = true;
-        letters.forEach(function (s, i) {
-          var settle = 260 + i * 70;
-          if (now - t0 < settle && s.dataset.ch.trim()) {
-            done = false;
-            s.textContent = NOISE[(Math.random() * NOISE.length) | 0]; s.classList.add('noise');
-          } else { s.textContent = s.dataset.ch; s.classList.remove('noise'); }
+    var startName = function () {
+      if (reduced) { quote.classList.add('signed'); return; }      // reduced motion: the first line, still
+      studio.textContent = ''; qText.textContent = '';
+      setTimeout(function () {
+        typeInto(studio, WORD, 120, function () {
+          studio.parentNode.classList.add('typed');
+          setTimeout(showQuote, 700);
         });
-        if (!done) requestAnimationFrame(step);
-      })(t0);
-    }
-    var startFeel = function () { setTimeout(cycle, 2900); };
-    function cycle() {
-      if (YS.heroShown && !YS.heroShown()) { setTimeout(cycle, 1000); return; }   // covered: wait, no point animating unseen
-      var cur = words[at], next = words[(at + 1) % words.length];
-      cur.classList.remove('on'); cur.classList.add('out');
-      next.classList.remove('out'); next.classList.add('on');
-      feel.classList.remove('cut'); void feel.offsetWidth; feel.classList.add('cut');
-      if (next.classList.contains('fx-scramble')) {
-        scramble(next);
-        var title = feel.closest('.hero-title');
-        if (title && !reduced) { title.classList.remove('shake'); void title.offsetWidth; title.classList.add('shake'); setTimeout(function () { title.classList.remove('shake'); }, 500); }
-      }
-      if (next.classList.contains('fx-type')) {        // typewriter: the caret follows the letters
-        var tl = next.querySelectorAll('.fc');
-        tl.forEach(function (c) { c.classList.remove('typed'); });
-        tl.forEach(function (c, i) { setTimeout(function () { if (next.classList.contains('on')) c.classList.add('typed'); }, 120 + i * 85); });
-        setTimeout(function () { if (cutbar) feel.style.setProperty('--cw', next.offsetWidth + 'px'); }, 140 + tl.length * 85);
-      }
-      if (cutbar) feel.style.setProperty('--cw', next.offsetWidth + 'px');
-      setTimeout(function () { cur.classList.remove('out'); }, 800);
-      at = (at + 1) % words.length;
-      setTimeout(cycle, at === 0 ? 3600 : 2300);
-    }
-    if (root.classList.contains('ready')) startFeel(); else document.addEventListener('ys:ready', startFeel, { once: true });
-    // "Keep them": every few seconds one or two letters flicker into another typeface
-    var keepChars = function () { return feel.parentNode.querySelectorAll('.line:not(.rot) .ch'); };
-    function flicker() {
-      var list = keepChars();
-      if (list.length && !document.hidden && (!YS.heroShown || YS.heroShown())) {
-        var k = 1 + (Math.random() < 0.4 ? 1 : 0);
-        for (var j = 0; j < k; j++) {
-          (function (ch) {
-            var cls = 'ff' + (1 + ((Math.random() * 4) | 0));
-            ch.classList.add(cls);
-            setTimeout(function () { ch.classList.remove(cls); }, 280 + Math.random() * 260);
-          })(list[(Math.random() * list.length) | 0]);
-        }
-      }
-      setTimeout(flicker, 1600 + Math.random() * 2200);
-    }
-    document.addEventListener('ys:ready', function () { setTimeout(flicker, 3200); }, { once: true });
-    if (root.classList.contains('ready')) setTimeout(flicker, 3200);
+      }, 1100);
+    };
+    if (!reduced) { studio.textContent = ''; qText.textContent = ''; }
+    if (root.classList.contains('ready')) startName(); else document.addEventListener('ys:ready', startName, { once: true });
   }
 
   /* ---------- services ticker (speeds up with scrolling) ---------- */

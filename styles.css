@@ -3500,3 +3500,43 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
       linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, color-mix(in srgb, var(--bg) 64%, transparent) 46%, color-mix(in srgb, var(--bg) 18%, transparent) 64%, transparent 76%, color-mix(in srgb, var(--bg) 80%, transparent) 100%);
   }
 }
+
+/* ===== ROUND 29: a simpler first screen ===== */
+/* the name, with "Studio" typing itself in, and a line from a filmmaker under it */
+.hero-name .hn-studio { position: relative; display: block; min-height: 0.9em; color: var(--accent); }
+.hero-name .hn-caret { display: inline-block; width: 0.06em; height: 0.72em; margin-left: 0.05em; vertical-align: baseline; background: var(--accent); animation: hn-blink 1s steps(1) infinite; }
+.hero-name .hn-studio.typed .hn-caret { animation: hn-blink 1s steps(1) 4 forwards; }
+@keyframes hn-blink { 50% { opacity: 0; } 100% { opacity: 0; } }
+.hero-quote { position: relative; z-index: 1; display: grid; align-content: start; gap: 6px; max-width: 34ch; min-height: 3.4em; margin: clamp(18px, 2.4vw, 28px) 0 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.25; color: var(--ink); }
+.hero-quote .hq-who { font-family: var(--f-mono, 'JetBrains Mono', monospace); font-style: normal; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); opacity: 0; transform: translateY(4px); transition: opacity .4s, transform .4s var(--ease); }
+.hero-quote .hq-who::before { content: '— '; }
+.hero-quote.signed .hq-who { opacity: 1; transform: none; }
+.hero-name ~ .hero-line { margin-top: clamp(10px, 1.4vw, 16px); font-size: clamp(1rem, 1.4vw, 1.2rem); font-weight: 400; }
+.intro:not(.ready) .hero-quote { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .hero-name .hn-caret { display: none; } .hero-quote .hq-who { transition: none; } }
+
+/* one quiet frame instead of a camera viewfinder: the HUD keeps its corners and REC, the camera numbers go */
+.hero-hud .tc-top, .hero-hud .tr, .hero-hud .br, .hero-hud .bl, .hero-hud .af, .hero-hud .thirds, .hero-hud .cross { display: none; }
+/* the scrolling list of services was the busiest thing on the first screen; the Work and Studio sections already say it */
+.hero .ticker { display: none; }
+
+/* phones: the name, the line, the reel button. Socials, the HUD and the service ticker step aside */
+@media (max-width: 720px) {
+  .hero-hud, .hero-socials, .hero-foot { display: none; }
+  .hero-name { font-size: clamp(3.4rem, 19vw, 6rem); }
+  .hero-quote { min-height: 4.6em; font-size: 1.2rem; }
+  .hero-cta { gap: 10px 18px; }
+  .hero-start { display: none; }      /* one button on the first screen; Contact is in the menu and at the end */
+}
+
+/* Corporate: the reel stays bright, but the text side gets enough cream behind it to read cleanly */
+:root[data-theme="corporate"] .hero-media.reel-bg::after {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 86%, transparent) 34%, color-mix(in srgb, var(--bg) 40%, transparent) 56%, transparent 72%),
+    linear-gradient(180deg, transparent 72%, color-mix(in srgb, var(--bg) 85%, transparent) 100%);
+}
+@media (max-width: 720px) {
+  :root[data-theme="corporate"] .hero-media.reel-bg::after {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 58%, color-mix(in srgb, var(--bg) 35%, transparent) 78%, color-mix(in srgb, var(--bg) 70%, transparent) 100%);
+  }
+}
