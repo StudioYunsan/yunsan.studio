@@ -238,7 +238,7 @@
     recipeEl.addEventListener('click', function (e) { if (e.target.closest('.ch-rx-x') || e.target === recipeEl) recipeEl.hidden = true; });
 
     var ring = YS.ring(wk.querySelector('.wk-ring'), {
-      cards: cards, gap: 28,
+      cards: cards, gap: 28, flat: true,
       onFront: function (i) { front = i; stopLive(); caption(i); sync(); if (YS.sfx) YS.sfx('tick'); },
       onPick: function (i) { var it = items[i]; if (it.p) watch(it.p); else if (!it.more) howWeCut(); }
     });
