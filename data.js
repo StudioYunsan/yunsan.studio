@@ -23,7 +23,7 @@
 
   // Shown only if Supabase can't be reached. Mirrors the sample rows seeded in the database.
   var FALLBACK_PROJECTS = [
-    { title: 'Minecraft plush unboxing', category: 'gaming', year: 2026, runtime: '00:34', summary: 'A 34-second Minecraft blind-box unboxing for a toy and collectibles creator: a mystery-box intro, a slide-by-slide look at all seven Series 2 clip-on plushies, then one opened on camera to reveal the fox.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: '9CmDnpDmmQI', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
+    { title: 'Minecraft plush unboxing', category: 'gaming', client: 'BrentTV', year: 2026, runtime: '00:34', summary: 'A 34-second Minecraft blind-box unboxing for BrentTV, one of his regular reels: a mystery-box intro, a slide-by-slide look at all seven Series 2 clip-on plushies, then one opened on camera to reveal the fox.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: '9CmDnpDmmQI', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
       analysis: { runtime: '00:34', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 32, beat_every_s: 1.1, hard_cuts: 10, first_change_s: 0.97,
         loudness_lufs: -15.8, lra_lu: 1.7, true_peak_db: -4.1, bin_seconds: 2, pace_bins: [3, 2, 3, 2, 3, 2, 2, 3, 1, 2, 2, 1, 1, 1, 1, 1, 2],
         palette: ['#574c3f', '#1c1912', '#9d7b6a', '#d4c3b3', '#258b0e', '#62b99d'],
