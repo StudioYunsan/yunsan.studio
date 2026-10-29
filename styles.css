@@ -3567,3 +3567,30 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .blog-games.process.one { min-height: 0; padding-top: clamp(40px, 6vw, 80px); scroll-margin-top: 70px; border-top: 1px solid var(--line); }
 .post-page .page-hero .label a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .post p { font-size: 1.05rem; }
+
+/* "Types of cuts" post: each cut gets a small timeline sketch (V = picture, A = sound) beside its text */
+.cuts { padding: 0 var(--gutter) clamp(60px, 8vw, 110px); }
+.cut { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 56px); align-items: center; padding: clamp(28px, 4vw, 48px) 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.cut-txt { max-width: 640px; }
+.cut-txt h2 { margin: 0 0 12px; font: var(--display-weight) clamp(1.8rem, 3.2vw, 2.6rem) / 1 var(--f-display); font-stretch: var(--display-stretch); text-transform: var(--display-case); letter-spacing: var(--display-track); }
+.cut-txt p { margin: 0 0 10px; color: var(--muted); line-height: 1.65; }
+.cut-txt p b { color: var(--ink); font-weight: 600; }
+.cut-n { font-size: 10px; letter-spacing: .2em; color: var(--accent) !important; margin-bottom: 6px !important; }
+.cut-tip { padding: 10px 14px; border-left: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 10px 10px 0; }
+.cut-tl { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.trk { display: grid; grid-template-columns: 18px 1fr; align-items: center; gap: 10px; }
+.trk b { font-size: 10px; color: var(--muted); font-weight: 400; }
+.trk > span { position: relative; height: 30px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.trk i { position: absolute; top: 3px; bottom: 3px; left: calc(var(--a) * 1%); width: calc((var(--b) - var(--a)) * 1% - 2px); border-radius: 4px; transform-origin: left; animation: cut-grow .7s var(--ease) both; }
+.cut-key i { display: inline-block; width: 14px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.t-a { background: var(--accent); }
+.t-b { background: color-mix(in srgb, var(--accent) 45%, #6fb7a8); }
+.t-c { background: color-mix(in srgb, var(--accent) 35%, #c9a0dc); }
+.t-m { background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.t-q { background: color-mix(in srgb, var(--accent) 55%, transparent); top: 11px !important; bottom: 11px !important; }   /* quiet */
+.t-l { background: color-mix(in srgb, var(--accent) 45%, #6fb7a8); top: 0 !important; bottom: 0 !important; }            /* loud */
+.cut-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 0 0 8px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cut-end { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line); }
+@keyframes cut-grow { from { transform: scaleX(0); opacity: 0; } }
+@media (max-width: 760px) { .cut { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .trk i { animation: none; } }
