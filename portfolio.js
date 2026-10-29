@@ -260,7 +260,7 @@
     // so the wall shows several shots at once instead of one
     var touchy = window.matchMedia('(hover: none)').matches;
     function momentsHTML(src) {
-      var at = smallScreen ? [4, 8, 12] : [3, 6.5, 10, 13];
+      var at = smallScreen ? [4, 8, 13] : [3, 5.2, 8, 13];   // mystery box, fox, Alex, caption: each lands on a settled shot
       return '<span class="wall-moments" aria-hidden="true">' + at.map(function (t) {
         return '<span class="wm"><video class="wall-loop" muted loop playsinline preload="none" data-src="' + esc(src) + '" data-at="' + t + '"></video></span>';
       }).join('') + '</span>';
