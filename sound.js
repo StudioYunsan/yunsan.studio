@@ -39,12 +39,15 @@
     chime:  './assets/audio/chime.mp3'     // a studio tour quest is done
   };
   var LEVEL = { sting: 0.55, land: 0.5, whoosh: 0.45, tick: 0.35, chime: 0.6 };
+  /* more effects, synth only for now: hover (buttons), pop (game bursts, picking a mascot), open / close (popups and
+     the menu), send (the brief went through), oops (the form needs something), coin (a jackpot) */
   /* the theme: the first file that loads wins, so a new track can sit beside the old one */
   /* the theme: one track, the same in every browser. (There used to be a backup track that played if this one
      failed to load, so a browser that hit a load error, or held a stale cached copy, quietly played a different song.)
      Bump ?v= whenever the file changes so no browser keeps an old copy. */
   var MUSIC = './assets/audio/music.mp3?v=2';
-  var MUSIC_BPM = 96;   // its tempo, so the background waves can pulse on the beat
+  var MUSIC_BPM = 124;   // its tempo, so the background waves can pulse on the beat
+  var KEY_HZ = 349.23;   // its home note (F4), so pitched effects play in the same key
   var MUSIC_LEVEL = 0.2, SFX_LEVEL = 0.45;   // music sits well under conversation level; it fades in over several seconds
 
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
@@ -219,16 +222,19 @@
     env(g, t, a, peak, d); o.connect(g); g.connect(out || sfxGain);
     o.start(t); o.stop(t + a + d + 0.05);
   }
+  // every pitched effect is in the theme's key, so effects land as part of the music, not on top of it
+  function k(semi) { return KEY_HZ * Math.pow(2, semi / 12); }
+  var MAJ = [0, 4, 7, 12, 16, 19, 24];
   var SYNTH = {
-    sting: function (t) {                // the logo: a rising music-box sparkle in D major
-      [[587.33, 0], [739.99, 0.07], [880, 0.14], [1174.66, 0.21], [1479.98, 0.3]].forEach(function (n, i) {
-        tone('sine', n[0], t + n[1], 0.004, 0.22 - i * 0.02, 1.2);
-        tone('sine', n[0] * 4, t + n[1], 0.002, 0.03, 0.25);
+    sting: function (t) {                // the logo: a rising music-box sparkle up the major chord
+      MAJ.slice(1, 6).concat([24]).forEach(function (s, i) {
+        tone('sine', k(s + 12), t + i * 0.065, 0.004, 0.22 - i * 0.025, 1.2);
+        tone('sine', k(s + 12) * 4, t + i * 0.065, 0.002, 0.03, 0.25);
       });
-      tone('sine', 146.83, t, 0.04, 0.18, 1.4);
+      tone('sine', k(-12), t, 0.04, 0.18, 1.4);
     },
     land: function (t) {                 // the landing: a soft warm chord bloom
-      [293.66, 369.99, 440].forEach(function (f, i) { tone('sine', f, t + i * 0.02, 0.05, 0.12, 1.1); });
+      [0, 4, 7].forEach(function (s, i) { tone('sine', k(s), t + i * 0.02, 0.05, 0.12, 1.1); });
     },
     whoosh: function (t, o) {            // moving between tiles; o.dir: 1 down, -1 up
       var dir = (o && o.dir) || 1, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -241,8 +247,43 @@
       s.connect(f); f.connect(g); out.connect(sfxGain); s.start(t); s.stop(t + 0.65);
     },
     tick: function (t) { tone('square', 1800, t, 0.002, 0.06, 0.03); },
-    chime: function (t) { [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { tone('triangle', f, t + i * 0.07, 0.004, 0.16, 0.45); }); }
+    chime: function (t) { [24, 28, 31, 36].forEach(function (s, i) { tone('triangle', k(s), t + i * 0.07, 0.004, 0.16, 0.45); }); },
+    hover: function (t) { tone('sine', k(31), t, 0.003, 0.035, 0.05); },          // a soft glint on buttons (fine pointers only)
+    pop: function (t) {                  // a bubble: a quick upward blip with a little body
+      tone('sine', k(12), t, 0.002, 0.2, 0.09, null, k(24));
+      tone('triangle', k(19), t + 0.01, 0.002, 0.06, 0.06);
+    },
+    open: function (t) {                 // a popup or menu opens: two notes up and a breath of air
+      tone('triangle', k(7), t, 0.003, 0.14, 0.16);
+      tone('triangle', k(12), t + 0.06, 0.003, 0.14, 0.22);
+      air(t, 1800, 5200, 0.25, 0.08);
+    },
+    close: function (t) {                // ...and closes: the same two notes back down
+      tone('triangle', k(12), t, 0.003, 0.12, 0.12);
+      tone('triangle', k(7), t + 0.05, 0.003, 0.12, 0.18);
+      air(t, 4200, 1400, 0.2, 0.06);
+    },
+    send: function (t) {                 // the brief is sent: a swish up into a bright major run
+      air(t, 600, 6000, 0.45, 0.14);
+      [0, 4, 7, 12, 16, 19, 24].forEach(function (s, i) { tone('triangle', k(s + 12), t + 0.18 + i * 0.05, 0.003, 0.13, 0.4); });
+      tone('sine', k(-12), t + 0.18, 0.02, 0.16, 0.9);
+    },
+    oops: function (t) {                 // something to fix: two soft low notes, never a buzzer
+      tone('sine', k(7), t, 0.006, 0.12, 0.14);
+      tone('sine', k(5), t + 0.11, 0.006, 0.12, 0.22);
+    },
+    coin: function (t) {                 // a jackpot or bonus: the classic two-step ding
+      tone('square', k(31), t, 0.002, 0.05, 0.07);
+      tone('square', k(36), t + 0.07, 0.002, 0.05, 0.3);
+    }
   };
+  function air(t, f1, f2, dur, peak) {   // a short filtered-noise sweep
+    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf(); f.type = 'bandpass'; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    env(g, t, dur * 0.4, peak, dur * 0.6);
+    s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t); s.stop(t + dur + 0.05);
+  }
   function sfx(name, o) {
     if (!playing || !ctx) return;
     var t = ctx.currentTime + 0.01;
@@ -292,8 +333,26 @@
 
   /* ---------- ducking ---------- */
   function duck(id, on) { ducks[id] = !!on; setUI(); applyMix(0.35); }
-  new MutationObserver(function () { duck('modal', root.classList.contains('modal-open')); })
-    .observe(root, { attributes: true, attributeFilter: ['class'] });
+  var wasOpen = { modal: false, menu: false };
+  new MutationObserver(function () {
+    var m = root.classList.contains('modal-open'), n = root.classList.contains('menu-open');
+    if (m !== wasOpen.modal || n !== wasOpen.menu) sfx((m && !wasOpen.modal) || (n && !wasOpen.menu) ? 'open' : 'close');
+    if (m !== wasOpen.modal) duck('modal', m);
+    wasOpen.modal = m; wasOpen.menu = n;
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+  /* a soft glint when a mouse finds a button (not on touch, where hover follows the tap) */
+  var HOVER = 'a[class*="btn"], button[class*="btn"], .cta, [data-mascot], [data-sound]';
+  var lastHover = 0, hoverEl = null;
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointerover', function (e) {
+      var el = e.target.closest && e.target.closest(HOVER);
+      if (!el || el === hoverEl) { if (!el) hoverEl = null; return; }
+      hoverEl = el;
+      var now = performance.now();
+      if (now - lastHover > 90) { lastHover = now; sfx('hover'); }
+    }, { passive: true });
+  }
   document.addEventListener('ys:media-sound', function (e) { duck('media:' + e.detail.id, e.detail.on); });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && playing) { audio.pause(); audio.dataset.hid = '1'; }

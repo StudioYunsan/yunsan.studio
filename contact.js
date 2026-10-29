@@ -10,7 +10,10 @@
   var btn = form.querySelector('[type="submit"]');
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  function say(msg, kind) { status.textContent = msg; status.className = 'form-status' + (kind ? ' ' + kind : ''); }
+  function say(msg, kind) {
+    status.textContent = msg; status.className = 'form-status' + (kind ? ' ' + kind : '');
+    if (kind === 'err' && window.YS.sfx) window.YS.sfx('oops');
+  }
   function mark(id, bad) { var el = document.getElementById(id); if (el) el.setAttribute('aria-invalid', bad ? 'true' : 'false'); }
 
   /* ---------- pickers: the drop-downs become tap-to-pick chips, and the budget a slider ----------
@@ -152,6 +155,7 @@
         '<button type="button" class="btn-sm" style="justify-self:start">Send another message</button>';
       form.parentNode.insertBefore(done, form);
       done.focus();
+      if (window.YS.sfx) window.YS.sfx('send');
       document.dispatchEvent(new CustomEvent('ys:quest', { detail: 'hello' }));
       done.querySelector('button').addEventListener('click', function () {
         form.reset(); form.hidden = false; done.remove(); say('');

@@ -52,6 +52,7 @@
     setTimeout(function () { b.remove(); }, 900);
   }
   function burstAt(node, emoji) {
+    sfx('pop');
     var r = node.getBoundingClientRect(), p = play.getBoundingClientRect();
     burst(r.left - p.left + r.width / 2, r.top - p.top + r.height / 2, emoji);
   }

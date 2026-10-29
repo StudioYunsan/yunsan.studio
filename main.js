@@ -352,7 +352,7 @@
       Array.prototype.forEach.call(mascots.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       if (heroFile) heroFile.textContent = 'yunsan_' + name;
       window.YunsanCat.setLead(name);
-      if (YS.sfx) YS.sfx('tick');
+      if (YS.sfx) YS.sfx('pop');
     });
   }
 
