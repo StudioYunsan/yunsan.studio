@@ -3088,6 +3088,18 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 @keyframes bs-dot { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
 @keyframes bs-blink { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .bs-bar i, .bs-pct, .bs-ghost li, .bs-dots i, .bs-chip { animation: none; } .bs-bar i { width: 87%; } .bs-pct::after { content: '87%'; } }
+/* live blog card: the latest posts as small rows */
+.blog-live { border-style: solid; }
+.blog-live .bs-chip { animation: none; }
+.bs-posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bs-posts:empty { display: none; }
+.bs-posts a { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; color: var(--ink); text-decoration: none; border-radius: 10px; padding: 4px; transition: background .25s var(--ease); }
+.bs-posts a:hover, .bs-posts a:focus-visible { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.bs-posts img { width: 64px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
+.bs-posts b { display: block; font-size: .9rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-posts small { font-size: 9.5px; letter-spacing: .06em; color: var(--muted); }
+.bs-more { justify-self: start; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
+.bs-more:hover { text-decoration: underline; }
 @media (max-width: 520px) { .blog-soon .bs-ghost { display: none; } .blog-soon { padding: 13px 14px; gap: 8px; } }
 
 /* mini games read as games: a chip, a host, a score */

@@ -364,12 +364,11 @@
             <a class="soc gh" href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer"><b>GitHub</b><small class="mono">Build log</small><span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div class="blog-soon" data-reveal role="note" aria-label="Our blog is coming soon">
-          <div class="bs-top"><span class="mono bs-k">The cutting room · our blog</span><span class="mono bs-chip">Soon</span></div>
-          <p class="bs-t">Notes from the edit bay are rendering<span class="bs-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
-          <div class="bs-bar" aria-hidden="true"><i></i></div>
-          <div class="bs-foot mono" aria-hidden="true"><span>post_001_how-we-cut-hooks.mp4</span><span class="bs-pct"></span></div>
-          <ul class="bs-ghost" aria-hidden="true"><li style="--w:82%"></li><li style="--w:64%"></li><li style="--w:73%"></li></ul>
+        <!-- the latest posts from blog-data.js (people.js fills the list); without JS it's one link to the blog -->
+        <div class="blog-soon blog-live" data-reveal>
+          <div class="bs-top"><span class="mono bs-k">The cutting room · our blog</span><span class="mono bs-chip">New</span></div>
+          <ul class="bs-posts" id="home-posts"></ul>
+          <a class="bs-more mono" href="./blog">Read the blog →</a>
         </div>
       </div>
 
@@ -450,7 +449,7 @@
           </div>
           <div class="f"><label for="f-links">Links to footage or references <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000" placeholder="Google Drive, Dropbox, YouTube…"></div>
           <div class="f"><label for="f-message">About the project</label><textarea id="f-message" name="message" required maxlength="4000" placeholder="What are you making, who is it for, and what would a great result look like?"></textarea></div>
-          <label class="check"><input type="checkbox" id="f-consent" name="consent" required><span>I agree that Yunsan Studio may store these details to reply to my enquiry, as described in the <a href="legal.html#privacy">Privacy Policy</a>.</span></label>
+          <label class="check"><input type="checkbox" id="f-consent" name="consent" required><span>I agree that Yunsan Studio may store these details to reply to my enquiry, as described in the <a href="./legal#privacy">Privacy Policy</a>.</span></label>
           <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit" class="send">Send it our way <span class="arrow" aria-hidden="true">→</span></button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
@@ -530,8 +529,8 @@
   <footer class="site-footer mono" data-scheme="warm">
     <span>© <span id="year">2026</span> Yunsan Studio</span>
     <nav aria-label="Footer">
-      <a class="roll" href="legal.html#terms"><span data-text="Terms">Terms</span></a>
-      <a class="roll" href="legal.html#privacy"><span data-text="Privacy">Privacy</span></a>
+      <a class="roll" href="./legal#terms"><span data-text="Terms">Terms</span></a>
+      <a class="roll" href="./legal#privacy"><span data-text="Privacy">Privacy</span></a>
       <a class="roll" href="./?intro"><span data-text="Sound &amp; look">Sound &amp; look</span></a>
       <a class="roll" href="./blog"><span data-text="Blog">Blog</span></a>
       <a class="roll" href="./blog#games"><span data-text="Games">Games</span></a>
@@ -553,6 +552,7 @@
   <script src="./flow.js" defer></script>
   <script src="./portfolio.js" defer></script>
   <script src="./contact.js" defer></script>
+  <script src="./blog-data.js" defer></script>
   <script src="./people.js" defer></script>
   <script src="./quest.js" defer></script>
   <script src="./debug.js" defer></script>
