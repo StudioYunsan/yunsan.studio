@@ -381,7 +381,7 @@
     })();
   }
 
-  /* ---------- hero viewfinder: REC timer (in the fox's frame), plus audio meters, histogram and autofocus box when present ---------- */
+  /* ---------- hero viewfinder: REC timer (in the mascot's frame), plus audio meters, histogram and autofocus box when present ---------- */
   var hud = document.querySelector('.hero-hud, .hero-frame .hud');
   if (hud) {
     var recEl = document.getElementById('rec-time'), mL = document.getElementById('meter-l'), mR = document.getElementById('meter-r');
