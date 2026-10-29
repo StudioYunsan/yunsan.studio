@@ -195,6 +195,7 @@
           try { localStorage.setItem('ys-theme', pick.look); sessionStorage.setItem('ys-gate', '1'); } catch (e) {}
           document.dispatchEvent(new CustomEvent('ys:theme', { detail: pick.look }));
           if (window.YS && window.YS.enter) window.YS.enter(withSound); else window.__ysEnter = withSound;
+          d.classList.add('opener');      // came in through the gate: the opener plays before the first screen (main.js)
           open_();
         }
         function onKey(e) { if (e.key === 'Escape') enter(false); }
@@ -256,8 +257,8 @@
         <video class="blend" autoplay muted loop playsinline preload="auto" src="./assets/hero-blend.mp4"></video>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
-      <!-- moments from our showreel, tall like shorts, on a ring turning slowly behind everything (main.js + ring.js) -->
-      <div class="hero-ring" id="hero-ring" aria-hidden="true"></div>
+      <!-- moments from our showreel, tall like shorts, in tilted columns drifting up and down behind everything (main.js) -->
+      <div class="hero-wall" id="hero-wall" aria-hidden="true"></div>
       <div class="hero-hud mono" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
         <b class="thirds"></b><b class="safe"></b><b class="cross"></b>

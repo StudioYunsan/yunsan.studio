@@ -143,33 +143,43 @@
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
   document.addEventListener('visibilitychange', heroVideoCheck);
 
-  /* ---------- hero: the showreel ring behind everything ----------
-     Moments from the showreel, cut tall like shorts, stand round a ring that turns slowly behind the
-     headline and the mascot (ring.js: one CSS animation, no work per frame). Enough cards stand round it
-     to span the screen, so the moments repeat. It holds still while the first screen is covered. */
-  var heroRing = document.getElementById('hero-ring');
-  if (heroRing && YS.ring) {
-    var TALL = 9, ringN = 0;
-    function buildRing() {
-      var W = heroRing.offsetWidth || innerWidth, H = heroRing.offsetHeight || innerHeight;
-      var cw = H * 9 / 16 + 48;      // a card is as tall as the ring box, 9:16, with a gap
-      var n = Math.max(TALL, Math.round(Math.PI / Math.atan(cw / Math.max(1, W * 1.3))));
-      if (n === ringN) return;
-      ringN = n;
-      var cards = [];
-      // each card deals in by where it stands, left to right across the front
-      for (var k = 0; k < n; k++) {
-        var o = ((k - Math.round(n * 3 / 4)) % n + n) % n;
-        cards.push('<div class="hr-card" style="--i:' + (o < n / 2 ? o * 0.5 : 0) + '"><img src="./assets/reel/tall/t' + (k % TALL + 1) + '.webp" alt="" decoding="async" width="360" height="640"></div>');
-      }
-      YS.ring(heroRing, { cards: cards, gap: 48, spin: true });
+  /* ---------- hero: the wall of shorts behind everything ----------
+     Moments from the showreel, cut tall like shorts, stacked in columns that drift up and down (each
+     column is one CSS animation, so nothing runs per frame), the whole wall tilted back and faded.
+     It holds still while the first screen is covered. */
+  var TALL = 9, TALL_DIR = './assets/reel/tall/t';
+  var heroWall = document.getElementById('hero-wall');
+  if (heroWall) {
+    var cols = innerWidth < 720 ? 6 : 12, html = '';
+    for (var c = 0; c < cols; c++) {
+      var stack = '';
+      for (var k = 0; k < 5; k++) stack += '<div class="hw-card"><img src="' + TALL_DIR + ((c * 2 + k * 3) % TALL + 1) + '.webp" alt="" decoding="async" width="360" height="640"></div>';
+      // two copies of the stack, so the drift loops without a seam
+      html += '<div class="hw-col" style="--c:' + c + '"><div class="hw-run">' + stack + stack + '</div></div>';
     }
-    buildRing();
-    var ringT; window.addEventListener('resize', function () { clearTimeout(ringT); ringT = setTimeout(buildRing, 200); });
-    function ringCheck() { heroRing.classList.toggle('rs-off', !heroShown()); }
-    window.addEventListener('scroll', ringCheck, { passive: true });
-    document.addEventListener('ys:tile', ringCheck);
+    heroWall.innerHTML = '<div class="hw-tilt">' + html + '</div>';
+    function wallCheck() { heroWall.classList.toggle('rs-off', !heroShown()); }
+    window.addEventListener('scroll', wallCheck, { passive: true });
+    document.addEventListener('ys:tile', wallCheck);
   }
+
+  /* ---------- the opener: straight in from the gate, a burst of cuts before the first screen ----------
+     Seven moments, a sixteenth of a beat each at the music's 96 BPM, a word on each, then the wall
+     flies out and the first screen lands. All CSS keyframes on delays; this only builds it and clears it. */
+  function opener() {
+    if (!root.classList.contains('opener') || reduced) { root.classList.remove('opener'); return; }
+    var WORDS = ['We', 'cut', 'videos', 'that', 'keep', 'them', 'watching.'];
+    var el = document.createElement('div');
+    el.className = 'opener-reel'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = WORDS.map(function (w, i) {
+      return '<div class="op-cut" style="--k:' + i + '"><img src="' + TALL_DIR + ([1, 2, 4, 8, 3, 7, 9][i]) + '.webp" alt=""><b>' + w + '</b></div>';
+    }).join('') + '<div class="op-flash"></div>';
+    document.body.appendChild(el);
+    if (YS.sfx) WORDS.forEach(function (w, i) { setTimeout(function () { YS.sfx('tick'); }, 120 + i * 312); });
+    if (YS.sfx) setTimeout(function () { YS.sfx('whoosh', { dir: 1 }); }, 120 + WORDS.length * 312);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3600);
+  }
+  if (root.classList.contains('ready')) opener(); else document.addEventListener('ys:ready', opener, { once: true });
   var t0 = performance.now();
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   if (hero) {
