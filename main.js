@@ -142,6 +142,65 @@
   }
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
   document.addEventListener('visibilitychange', heroVideoCheck);
+
+  /* ---------- hero: the showreel strip ----------
+     The reel, then moments from it on a slowly turning ring (ring.js: one CSS animation, no work per frame),
+     the same ring the Work screen uses. Enough cards stand round it to fill the strip's width, so the
+     moments repeat. The tiles are stills; on a computer, hovering one plays its 2-second clip in a single
+     shared video. The reel tile plays its loop once the gate has opened, and only while the first screen shows. */
+  var strip = document.getElementById('reel-strip');
+  if (strip && YS.ring) {
+    var MOMENTS = [[0.3, 'Hook in 1 s'], [2.2, 'Mystery box'], [6.2, 'Product carousel'], [10.3, 'Pixel shades'], [12.2, 'Pop-up count'],
+                   [14.2, 'Picture-in-picture'], [20.2, 'Meme insert'], [27.2, 'Punch-in zoom'], [29.2, 'Arrows and props']];
+    var M_DIR = './assets/reel/moments/';
+    var tileHTML = MOMENTS.map(function (m, i) {
+      var at = '0:' + pad(Math.floor(m[0]));
+      return '<button class="rs-tile" type="button" data-watch-reel data-t="' + m[0] + '" data-clip="' + M_DIR + 'm' + (i + 1) + '.mp4" aria-label="' + m[1] + ', at ' + at + ' in the showreel">' +
+        '<img src="' + M_DIR + 'm' + (i + 1) + '.webp" alt="" decoding="async" width="384" height="216"><span class="mono"><b>' + at + '</b>' + m[1] + '</span></button>';
+    });
+    var ringN = 0;
+    function buildStrip() {
+      var lead = strip.parentNode.parentNode.querySelector('.rs-lead');
+      var W = strip.offsetWidth, th = lead ? lead.offsetHeight : 70, cw = th * 16 / 9 + 10;
+      // as many cards as it takes for the front half of the ring to span the strip
+      var n = Math.max(MOMENTS.length, Math.round(Math.PI / Math.atan(cw / Math.max(1, W * 1.25))));
+      if (n === ringN) return;
+      ringN = n;
+      var cards = [];
+      for (var k = 0; k < n; k++) {
+        // each card deals in by where it stands on the ring, left to right across the front
+        var o = ((k - Math.round(n * 3 / 4)) % n + n) % n;
+        cards.push(tileHTML[k % MOMENTS.length].replace('<button ', '<button style="--i:' + (o < n / 2 ? o * 0.5 : 0) + '"' + (k >= MOMENTS.length ? ' tabindex="-1"' : '') + ' '));
+      }
+      YS.ring(strip, { cards: cards, gap: 10, spin: true });
+    }
+    buildStrip();
+    var stripT; window.addEventListener('resize', function () { clearTimeout(stripT); stripT = setTimeout(buildStrip, 200); });
+    var reelBox = strip.closest('.reel-strip');
+    var conn = navigator.connection;
+    var lean = root.classList.contains('lite') || !!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')));
+    var leadVid = reelBox.querySelector('.rs-lead video');
+    function stripReady() {
+      reelBox.classList.add('dealt');
+      if (leadVid && finePointer && !lean && !reduced) { leadVid.src = leadVid.getAttribute('data-src'); heroVideos.push(leadVid); heroVideoCheck(); }
+    }
+    if (root.classList.contains('ready')) stripReady(); else document.addEventListener('ys:ready', stripReady, { once: true });
+    // the drift holds still while the first screen is covered
+    function stripCheck() { strip.classList.toggle('rs-off', !heroShown()); }
+    window.addEventListener('scroll', stripCheck, { passive: true });
+    document.addEventListener('ys:tile', stripCheck);
+    if (finePointer && !reduced) {
+      var peekVid = document.createElement('video');
+      peekVid.className = 'rs-peek'; peekVid.muted = true; peekVid.loop = true; peekVid.playsInline = true; peekVid.setAttribute('aria-hidden', 'true');
+      strip.addEventListener('pointerover', function (e) {
+        var t = e.target.closest && e.target.closest('.rs-tile');
+        if (!t || t === peekVid.parentNode || lean) return;
+        peekVid.src = t.getAttribute('data-clip'); t.appendChild(peekVid);
+        var pr = peekVid.play(); if (pr && pr.catch) pr.catch(function () {});
+      });
+      strip.addEventListener('pointerleave', function () { peekVid.pause(); if (peekVid.parentNode) peekVid.parentNode.removeChild(peekVid); });
+    }
+  }
   var t0 = performance.now();
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   if (hero) {
