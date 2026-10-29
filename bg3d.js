@@ -247,7 +247,7 @@
     if (mode === 'hero') {
       var go = function () { S.enter = reduced ? 1 : 0; start(); };
       if (root.classList.contains('ready') || !root.classList.contains('loading')) setTimeout(go, root.classList.contains('intro') ? 450 : 0);
-      else document.addEventListener('ys:ready', function () { setTimeout(go, 450); }, { once: true });
+      else document.addEventListener('ys:ready', function () { setTimeout(go, root.classList.contains('opener') && !reduced ? 2600 : 450); }, { once: true });   // (after the opener, if one plays)
     }
     if (reduced) { S.enter = 1; S.peek = sectionIsCurrent(host) ? 1 : 0; }
     // picked in the frame's switch: the hero swaps with a springy pop, peeks duck and come back up as that one

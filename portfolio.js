@@ -147,13 +147,13 @@
     });
     // every video, small, in a row along the bottom: the one in front is lit, a click turns the ring to it
     var list = wk.querySelector('.wk-list');
-    list.innerHTML = items.map(function (it, k) {
+    list.innerHTML = '<span class="wk-list-label mono"><b>' + String(items.length).padStart(2, '0') + '</b>All videos</span>' + items.map(function (it, k) {
       var t = it.p ? thumbUrl(it.p) : '', name = it.more ? 'Your video here' : it.p ? cleanTitle(it.p) : it.cat.label + ' demo';
       return '<button type="button" class="wk-thumb' + (it.more ? ' is-more' : '') + '" role="listitem" data-k="' + k + '" style="--tone:var(--tone-' + esc(it.more ? 'amber' : it.cat.tone) + ')">' +
         '<span class="wk-thumb-pic">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') + '</span>' +
         '<span class="wk-thumb-txt"><small class="mono">' + (it.more ? 'Next up' : 'CH ' + String(it.ci + 1).padStart(2, '0') + ' · ' + esc(it.cat.label)) + '</small><b>' + esc(name) + '</b></span></button>';
     }).join('');
-    var thumbs = Array.prototype.slice.call(list.children);
+    var thumbs = Array.prototype.slice.call(list.querySelectorAll('.wk-thumb'));
     list.addEventListener('click', function (e) { var b = e.target.closest('.wk-thumb'); if (b) ring.go(+b.getAttribute('data-k')); });
     var mode = 'ring', front = -1, live = null, liveEl = null, shown = null;
     var workSec = box.closest('main > section');
@@ -195,7 +195,8 @@
       wk.querySelector('.wk-count').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
       thumbs.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       var tb = thumbs[i];   // keep the lit one in view (measured only when the ring turns)
-      if (tb && list.scrollWidth > list.clientWidth) list.scrollTo({ left: Math.max(0, tb.offsetLeft - (list.clientWidth - tb.offsetWidth) / 2), behavior: reduced ? 'auto' : 'smooth' });
+      if (tb && list.scrollWidth > list.clientWidth && (tb.offsetLeft < list.scrollLeft || tb.offsetLeft + tb.offsetWidth > list.scrollLeft + list.clientWidth))
+        list.scrollTo({ left: Math.max(0, tb.offsetLeft - (list.clientWidth - tb.offsetWidth) / 2), behavior: reduced ? 'auto' : 'smooth' });
       recipeEl.hidden = true;
       shown = it.p || null;
       btns.forEach(function (b) { var me = !it.more && b.getAttribute('data-cat') === it.cat.id; b.setAttribute('aria-selected', String(me)); });

@@ -3571,28 +3571,51 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .hero-frame canvas.cat-hero { left: 0; width: 100%; top: -12%; height: 124%; }
 }
 
-/* behind everything: moments from the showreel, tall like shorts, on a ring that turns slowly (main.js builds it).
-   Faded back so the words stay first, but always moving */
-.hero-ring, .hero-ring.ring { --chh: min(50svh, 500px); --cw: calc(var(--chh) * 9 / 16); --ring-persp: 1500px; --ring-spin: 150s;
-  position: absolute; z-index: 0; left: 0; right: 0; top: 50%; height: var(--chh); margin-top: calc(var(--chh) / -2); pointer-events: none;
-  perspective-origin: 50% -20%; opacity: .6;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 15%, #000 80%, transparent);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 15%, #000 80%, transparent); mask-composite: intersect; }
-.hero-ring .ring-turn { width: var(--cw); height: var(--chh); }
-.hr-card { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; background: #0c0a09; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent), 0 30px 60px rgba(0, 0, 0, .5); }
-.hr-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; }   /* (the pictures fade, the card edges stay crisp) */
-.hr-card::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; }
-/* when the gate opens, the cards are dealt onto the ring on the beat (96 BPM, an eighth apart), each landing with a white flash like a cut */
-.intro:not(.ready) .hero-ring { visibility: hidden; }
-.intro.ready .hr-card { animation: hr-deal .8s var(--spring) both; animation-delay: calc(var(--intro-delay) + .5s + var(--i, 0) * 156ms); }
-.intro.ready .hr-card::after { animation: rs-cut .55s ease-out both; animation-delay: calc(var(--intro-delay) + .5s + var(--i, 0) * 156ms); }
-@keyframes hr-deal { from { opacity: 0; transform: translate3d(0, 18%, 0) scale(.86); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
-@keyframes rs-cut { 0%, 30% { opacity: .85; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .intro.ready .hr-card, .intro.ready .hr-card::after { animation: none; } }
-:root[data-theme="corporate"] .hero-ring { opacity: .45; }
+/* behind everything: moments from the showreel, tall like shorts, in columns drifting up and down,
+   the whole wall tilted back and faded so the words stay first (main.js builds it) */
+.hero-wall { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: radial-gradient(120% 90% at 60% 50%, #000 30%, transparent 78%); mask-image: radial-gradient(120% 90% at 60% 50%, #000 30%, transparent 78%); }
+.hw-tilt { position: absolute; left: 50%; top: 50%; display: flex; gap: clamp(12px, 1.4vw, 22px); width: max-content;
+  transform: translate(-50%, -50%) perspective(1400px) rotateX(24deg) rotateZ(-12deg) scale(1.15); opacity: .2; filter: saturate(.8); }
+.hw-col { --w: clamp(84px, 8.4vw, 150px); width: var(--w); height: 150svh; overflow: hidden; }
+.hw-col:nth-child(even) { margin-top: calc(var(--w) * -0.6); }
+.hw-run { display: grid; gap: clamp(12px, 1.4vw, 22px); animation: hw-up calc(46s + var(--c) * 4s) linear infinite; will-change: transform; }
+.hw-col:nth-child(even) .hw-run { animation-name: hw-down; }
+.hw-card { position: relative; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #0c0a09; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.hw-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@keyframes hw-up { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-50% - clamp(6px, .7vw, 11px)), 0); } }
+@keyframes hw-down { from { transform: translate3d(0, calc(-50% - clamp(6px, .7vw, 11px)), 0); } to { transform: translate3d(0, 0, 0); } }
+.hero-wall.rs-off .hw-run { animation-play-state: paused; }
+.intro:not(.ready) .hero-wall { visibility: hidden; }
+.intro.ready .hero-wall { animation: fade-up 1.4s var(--ease) both; animation-delay: calc(var(--intro-delay) + .1s); }
+@media (prefers-reduced-motion: reduce) { .hw-run { animation: none; } }
+:root[data-theme="corporate"] .hw-tilt { opacity: .16; }
 @media (max-width: 720px) {
-  .hero-ring { --chh: 54svh; opacity: .55; -webkit-mask-image: linear-gradient(transparent, #000 15%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 15%, #000 80%, transparent); }
+  .hw-tilt { opacity: .2; }
+  .hero-wall { -webkit-mask-image: radial-gradient(120% 80% at 50% 45%, #000 30%, transparent 80%); mask-image: radial-gradient(120% 80% at 50% 45%, #000 30%, transparent 80%); }
+  .hw-col { --w: 24vw; }
 }
+
+/* the opener: in from the gate, seven cuts on the beat (an eighth at 96 BPM = 312ms), a word on each,
+   then a white flash and the first screen lands. The first screen's own intro waits for it. */
+.opener.intro.ready { --intro-delay: 2.55s; }
+.opener-reel { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #070605; pointer-events: none; overflow: hidden;
+  animation: op-out .45s ease-in 2.35s forwards; }
+.op-cut { position: absolute; height: min(74svh, 760px, 150vw); aspect-ratio: 9 / 16; opacity: 0;
+  animation: op-cut .312s linear; animation-delay: calc(.12s + var(--k) * .312s); }
+.op-cut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 22px; box-shadow: 0 0 0 2px var(--accent), 0 40px 120px rgba(0, 0, 0, .7); animation: op-punch .312s cubic-bezier(.2, .9, .3, 1) both; animation-delay: inherit; }
+.op-cut b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, .6);
+  font: var(--display-weight) clamp(3.4rem, 11vw, 10rem) / .9 var(--f-display); font-stretch: var(--display-stretch); text-transform: uppercase; letter-spacing: -.01em; }
+.op-cut:nth-child(even) { transform: rotate(-3deg); } .op-cut:nth-child(odd) { transform: rotate(2.5deg); }
+.op-cut:nth-child(7) b { color: var(--accent); }
+/* the last cut holds a beat longer */
+.op-cut:nth-child(7) { animation-duration: .5s; }
+.op-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: op-flash .4s ease-out both; animation-delay: calc(.12s + 7 * .312s + .1s); }
+@keyframes op-cut { from, to { opacity: 1; } }   /* (shown only while it runs: a hard cut in and out) */
+@keyframes op-punch { from { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes op-flash { 0% { opacity: 0; } 25% { opacity: .9; } to { opacity: 0; } }
+@keyframes op-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .opener-reel { display: none; } }
 
 /* the words: what we are, then the way in (and the reel itself, one tap away) */
 .hero-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: clamp(22px, 3.2vw, 36px); }
@@ -3704,7 +3727,7 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .wk .ch-recipe { z-index: 8; inset: 0 auto auto 50%; width: var(--cw); height: var(--chh); transform: translateX(-50%); border-radius: 16px; }
 
 /* every video, small, in a row along the bottom */
-.wk-list { display: flex; gap: 10px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; scroll-padding: 0 20px; }
+.wk-list { position: relative; display: flex; gap: 10px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; scroll-padding: 0 20px; }
 .wk-list::-webkit-scrollbar { display: none; }
 .wk-thumb { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; height: 58px; padding: 6px 14px 6px 6px; border-radius: 12px; cursor: pointer; text-align: left;
   border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); background: color-mix(in srgb, var(--tone) 12%, var(--surface)); color: var(--ink); transition: transform .35s var(--spring), background .3s, box-shadow .3s; }
@@ -3722,7 +3745,7 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 /* big screens: the list runs along the bottom between the corner buttons, so the ring gets the height */
 @media (min-width: 1100px) and (min-height: 640px) {
   html.tiled #work.section { padding-bottom: 20px; }
-  .wk-list { max-width: min(100%, calc(100vw - 680px)); }
+  .wk-list { max-width: min(100%, calc(100vw - 660px)); }
 }
 @media (max-width: 1099px), (max-height: 639px) {
   .wk { --cw: min(86cqw, calc((100svh - 390px) * 16 / 9)); }
@@ -3751,6 +3774,17 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .wk-list { width: 100%; }
   .wk-thumb { height: 50px; } .wk-thumb-pic { width: 64px; height: 36px; } .wk-thumb-txt b { max-width: 120px; font-size: .8rem; }
 }
+
+/* the label at the head of the video list */
+.wk-list-label { flex: none; display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 64px; padding: 0 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.wk-list-label b { font: var(--display-weight) 1.4rem / 1 var(--f-display); font-stretch: var(--display-stretch); color: var(--accent); letter-spacing: 0; }
+
+/* the video player: see-through glass over the page, so Work stays in view behind it */
+.lightbox.yp-open { background: color-mix(in srgb, var(--bg) 58%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 18px; box-shadow: 0 40px 120px rgba(0, 0, 0, .55); }
+.lightbox.yp-open::backdrop { background: color-mix(in srgb, var(--bg) 40%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.lightbox.yp-open .lb-main, .lightbox.yp-open .lb-stage { background: rgba(7, 6, 5, .4); }
+.lightbox.yp-open .lb-bar { background: color-mix(in srgb, var(--bg) 35%, transparent); }
 
 /* Blog (blog.html, blog/*.html): a list of post cards, then the games that used to be the home page's Bonus level */
 .blog-intro { max-width: 34em; margin: 18px 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
