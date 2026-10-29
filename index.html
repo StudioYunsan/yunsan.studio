@@ -243,37 +243,24 @@
   <main data-tiles>
     <!-- HERO -->
     <section class="hero" id="top" data-scheme="warm" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.5 1.0 -0.35">
-      <div class="hero-media reel-bg" aria-hidden="true">
-        <!-- the first screen is our work: the showreel loop, muted, behind the headline (480p on phones) -->
-        <video class="reel" autoplay muted loop playsinline preload="metadata" poster="./assets/reel/showreel-poster.webp"></video>
-        <!-- the loop is the heaviest file on the page, so it starts once the page's own code is in, and data saver
-             or a 2G/3G connection keeps the poster only -->
-        <script>(function (v) { var c = navigator.connection; if (c && (c.saveData || /2g|3g/.test(c.effectiveType || ''))) return; function go() { v.src = matchMedia('(max-width: 820px)').matches ? './assets/reel/showreel-loop-480.mp4' : './assets/reel/showreel-loop-720a.mp4'; } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go(); })(document.currentScript.previousElementSibling);</script>
-      </div>
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-hud mono" aria-hidden="true">
-        <i></i><i></i><i></i><i></i>
-        <b class="thirds"></b><b class="safe"></b><b class="cross"></b>
-        <span class="tl"><span class="rec-dot"></span><b class="rec-txt">REC</b><span id="rec-time">00:00:00</span><span class="dim">Showreel</span></span>
-        <span class="tc-top">ISO 800 · 1/48 · ƒ2.8 · 5600K · ND 0.6</span>
-        <span class="tr"><span class="dim">A001_C014</span><span class="batt"><i></i></span><span>82%</span></span>
-        <span class="bl"><span class="accent">TC</span>&nbsp;<span id="timecode">00:00:00:00</span>&nbsp;/ 00:01:00:00</span>
-        <span class="br"><span class="histo" id="histo"></span>24 fps · 4K · LOG</span>
-        <span class="af" id="af"><em>AF·C</em></span>
+      <div class="hero-copy">
+        <h1 class="hero-title" aria-label="Keep them watching.">
+          <span class="line" data-magnify>Keep them</span>
+          <span class="line rot" id="feel" aria-hidden="true"><span class="on fx-rise">watching.</span><span class="fx-gather">feeling.</span><span class="fx-scramble">hooked.</span><span class="fx-type">obsessed.</span><span class="fx-rewind">coming back.</span><i class="cutbar"></i></span>
+        </h1>
+        <p class="hero-line">Hi, we’re Yunsan Studio. <b>Come and see what we’ve been editing.</b></p>
+        <a class="send hero-go" href="#work"><span>See our work</span><i aria-hidden="true">↓</i></a>
       </div>
-      <h1 class="hero-title" aria-label="Keep them watching.">
-        <span class="line" data-magnify>Keep them</span>
-        <span class="line rot" id="feel" aria-hidden="true"><span class="on fx-rise">watching.</span><span class="fx-gather">feeling.</span><span class="fx-scramble">hooked.</span><span class="fx-type">obsessed.</span><span class="fx-rewind">coming back.</span><i class="cutbar"></i></span>
-      </h1>
-      <p class="hero-line">Hi, we’re Yunsan Studio. <b>We edit videos people can’t look away from.</b></p>
-      <div class="hero-cta">
-        <button type="button" class="send hero-watch" data-watch-reel><span class="hw-play" aria-hidden="true">▶</span> Watch the reel <small class="mono">0:34</small></button>
-        <a class="hero-start" href="#contact" data-goto-contact="">Let’s make something <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="hero-foot">
-        <p class="mono muted">Video editing studio<br>Gaming · Docs · 2D · 3D · Shorts</p>
-        <a class="hero-next mono" href="#work"><span>See the work</span><i aria-hidden="true">↓</i></a>
-      </div>
+      <!-- the fox in its own frame: drawn on a 2D canvas from mascot-meshes.js, so the first screen needs no WebGL and no extra download -->
+      <figure class="viewport hero-frame">
+        <canvas class="cat-hero" data-mascot="fox" role="img" aria-label="Our fox, watching your cursor"></canvas>
+        <div class="mascots mono" role="group" aria-label="Pick a mascot"><button type="button" data-mascot="cat" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 3.5 3 9 7.5h6L20.5 3 20 11c1 1.3 1.5 2.7 1.5 4 0 4-4.2 6.5-9.5 6.5S2.5 19 2.5 15c0-1.3.5-2.7 1.5-4z" fill="currentColor"/><path d="M8 13.5l2.4 1.4L8 16.3zM16 13.5l-2.4 1.4 2.4 1.4z" fill="var(--mz-ink)"/></svg><span>Cat</span></button><button type="button" data-mascot="panda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="6" r="3.2" fill="currentColor"/><circle cx="18.5" cy="6" r="3.2" fill="currentColor"/><ellipse cx="12" cy="13.5" rx="9" ry="8" fill="currentColor" opacity=".45"/><ellipse cx="8.4" cy="12.6" rx="2" ry="2.7" transform="rotate(-25 8.4 12.6)" fill="currentColor"/><ellipse cx="15.6" cy="12.6" rx="2" ry="2.7" transform="rotate(25 15.6 12.6)" fill="currentColor"/><ellipse cx="12" cy="16.6" rx="1.4" ry="1" fill="currentColor"/></svg><span>Panda</span></button><button type="button" data-mascot="rabbit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.6" cy="6.2" rx="2.1" ry="5.4" transform="rotate(-12 8.6 6.2)" fill="currentColor"/><ellipse cx="15.4" cy="6.2" rx="2.1" ry="5.4" transform="rotate(12 15.4 6.2)" fill="currentColor"/><circle cx="12" cy="15.6" r="6.9" fill="currentColor"/><circle cx="9.3" cy="15" r="1.2" fill="var(--mz-ink)"/><circle cx="14.7" cy="15" r="1.2" fill="var(--mz-ink)"/><path d="M11 17.6h2l-1 1.1z" fill="var(--mz-ink)"/></svg><span>Rabbit</span><i class="mz-new" aria-hidden="true">new</i></button><button type="button" data-mascot="fox" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 2.5 8 7.2h8l5.5-4.7-.4 8.3c0 3.4-3.6 7.6-9.1 10.7-5.5-3.1-9.1-7.3-9.1-10.7z" fill="currentColor"/><path d="M6.8 12.2l3.2 1.3-2.7 1.2zM17.2 12.2 14 13.5l2.7 1.2zM10.6 18.4h2.8L12 19.8z" fill="var(--mz-ink)"/></svg><span>Fox</span><i class="mz-new" aria-hidden="true">new</i></button></div>
+        <div class="hud mono" aria-hidden="true">
+          <div><span class="live">Live</span><span id="hero-file">yunsan_fox</span></div>
+          <div><span>Tap to say hi</span><span class="rec"><span class="rec-dot"></span><span id="rec-time">00:00:00</span></span></div>
+        </div>
+      </figure>
       <nav class="hero-socials mono" aria-label="Follow Yunsan Studio">
         <span class="hs-label">Follow</span>
         <a class="hs ig" href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello title="Instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
@@ -360,15 +347,16 @@
         </div>
       </div>
 
-      <figure class="viewport" data-reveal style="--d:120ms">
-        <canvas id="cat" role="img" aria-label="Yunsan's cat, turning to watch your cursor"></canvas>
-        <div class="mascots mono" role="group" aria-label="Pick a mascot"><button type="button" data-mascot="cat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 3.5 3 9 7.5h6L20.5 3 20 11c1 1.3 1.5 2.7 1.5 4 0 4-4.2 6.5-9.5 6.5S2.5 19 2.5 15c0-1.3.5-2.7 1.5-4z" fill="currentColor"/><path d="M8 13.5l2.4 1.4L8 16.3zM16 13.5l-2.4 1.4 2.4 1.4z" fill="var(--mz-ink)"/></svg><span>Cat</span></button><button type="button" data-mascot="panda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="6" r="3.2" fill="currentColor"/><circle cx="18.5" cy="6" r="3.2" fill="currentColor"/><ellipse cx="12" cy="13.5" rx="9" ry="8" fill="currentColor" opacity=".45"/><ellipse cx="8.4" cy="12.6" rx="2" ry="2.7" transform="rotate(-25 8.4 12.6)" fill="currentColor"/><ellipse cx="15.6" cy="12.6" rx="2" ry="2.7" transform="rotate(25 15.6 12.6)" fill="currentColor"/><ellipse cx="12" cy="16.6" rx="1.4" ry="1" fill="currentColor"/></svg><span>Panda</span></button><button type="button" data-mascot="rabbit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.6" cy="6.2" rx="2.1" ry="5.4" transform="rotate(-12 8.6 6.2)" fill="currentColor"/><ellipse cx="15.4" cy="6.2" rx="2.1" ry="5.4" transform="rotate(12 15.4 6.2)" fill="currentColor"/><circle cx="12" cy="15.6" r="6.9" fill="currentColor"/><circle cx="9.3" cy="15" r="1.2" fill="var(--mz-ink)"/><circle cx="14.7" cy="15" r="1.2" fill="var(--mz-ink)"/><path d="M11 17.6h2l-1 1.1z" fill="var(--mz-ink)"/></svg><span>Rabbit</span><i class="mz-new" aria-hidden="true">new</i></button><button type="button" data-mascot="fox" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 2.5 8 7.2h8l5.5-4.7-.4 8.3c0 3.4-3.6 7.6-9.1 10.7-5.5-3.1-9.1-7.3-9.1-10.7z" fill="currentColor"/><path d="M6.8 12.2l3.2 1.3-2.7 1.2zM17.2 12.2 14 13.5l2.7 1.2zM10.6 18.4h2.8L12 19.8z" fill="var(--mz-ink)"/></svg><span>Fox</span><i class="mz-new" aria-hidden="true">new</i></button></div>
-        <img class="fallback" src="./assets/cat-front.webp" alt="Yunsan's cat" loading="lazy" decoding="async">
+      <!-- our edit room: a small 3D scene (room3d.js) whose light goes from morning to late night; the poster stands in
+           until it loads, and stays on light mode, data saver and browsers without WebGL -->
+      <figure class="viewport room-frame" data-reveal style="--d:120ms">
+        <canvas id="room" role="img" aria-label="A cosy 3D bedroom edit studio, with light that changes from morning to night"></canvas>
+        <img class="fallback" src="./assets/room-poster.webp" alt="Our cosy edit room at night, lamp and fairy lights on" loading="lazy" decoding="async">
         <div class="hud mono" aria-hidden="true">
-          <div><span class="live">Viewport // Live</span><span id="hud-file">yunsan_cat.blend</span></div>
-          <div><span id="hud-rot">Yaw 0.00 / Pitch 0.00</span><span>Tracking</span></div>
+          <div><span class="live">Our edit room</span><span id="room-time">21:30</span></div>
+          <div><span id="room-phase">Late night</span><span class="rf-tap">Tap for the lamp</span></div>
         </div>
-        <figcaption class="mono">Move your cursor. He’s watching.</figcaption>
+        <figcaption class="mono">Where the edits happen, from first coffee to late night.</figcaption>
       </figure>
     </section>
 
@@ -541,6 +529,6 @@
   <script src="./people.js" defer></script>
   <script src="./quest.js" defer></script>
   <script src="./debug.js" defer></script>
-  <script type="module" src="./cat-glb.js"></script>
+  <script type="module" src="./room3d.js"></script>
 </body>
 </html>

@@ -2,9 +2,10 @@
  * bg3d.js — the Yunsan cat on stage. Not a faint overlay any more: the cat appears, in full
  * colour, only where it has a part to play.
  *
- *   <canvas class="cat-hero">   inside a hero section: stands behind the headline, pops in when
- *                               the loader hands over, watches the cursor, nods as you scroll away,
- *                               blinks/ripples when clicked, bristles over links.
+ *   <canvas class="cat-hero">   the framed mascot on the first screen (the fox, or data-mascot): fills its
+ *                               frame, spins in when the loader hands over, watches the cursor, nods as you
+ *                               scroll away, blinks/ripples when clicked, bristles over links, and swaps
+ *                               when another mascot is picked in the frame's switch.
  *   YS.catStage(canvas, { mode: 'peek', host, watch })
  *                               a cat that peeks over the top edge of an element (the featured reel):
  *                               rises when its section comes on screen, watches the cursor, leans in
@@ -32,6 +33,8 @@
       dirs: M.v.map(function (p) { var l = Math.hypot(p[0], p[1] - 0.3, p[2]) || 1; return [p[0] / l, (p[1] - 0.3) / l, p[2] / l]; }) });
   }
   var CREW = window.YunsanCat.mascots, peeks = 0;
+  // the heads aren't the same size: the round panda fills a frame the narrow fox leaves room in
+  var FIT = { fox: 1, cat: 0.86, rabbit: 0.9, panda: 0.74 };
   var pointer = null, lastMove = -1e9, overLink = false;
   window.addEventListener('pointermove', function (e) { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
   document.addEventListener('pointerover', function (e) { overLink = !!(e.target.closest && e.target.closest('a, button, .card, label, [data-magnify], .compare')); });
@@ -55,43 +58,39 @@
     var S = { w: 0, h: 0, dpr: 1, t: 0, yaw: mode === 'hero' ? 1.1 : 0, pitch: 0, roll: 0, excite: 0, blink: 0, blinkT: null, nextBlink: 2.5,
               ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, pv: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
     var raf = 0, running = false, last = 0, fade = '';
-    // the hero is always the cat; each peek starts with a different member of the crew
-    var who = mode === 'hero' ? 'cat' : CREW[peeks++ % CREW.length], G = geo(who), swapTo = null;
+    // the hero shows its own mascot (the fox); each peek starts with a different member of the crew
+    var who = mode === 'hero' ? (opts.mascot || 'fox') : CREW[peeks++ % CREW.length], G = geo(who), swapTo = null;
     function nextUp() { return CREW[(CREW.indexOf(who) + 1) % CREW.length]; }
     var host = opts.host || canvas.closest('section');
     var watch = opts.watch || null, watching = false;
     if (watch) { watch.addEventListener('pointerenter', function () { watching = true; S.blinkT = 0; }); watch.addEventListener('pointerleave', function () { watching = false; }); }
 
-    // the hero cat used to repaint a canvas as big as the whole hero; now the canvas is just a box around the
-    // cat (B × B, moved with a GPU transform) and everything is worked out in hero coordinates as before
-    var B = 0, bx = null, by = null;
-    function box() { return mode === 'hero' ? (host || canvas.parentNode) : canvas; }
+    // the canvas is exactly its frame (hero) or its peek spot. Where it sits on screen is measured on resize
+    // and at most twice a second while following the pointer, never every frame
+    var rect = null, rectAt = 0;
+    function box() { return canvas; }
+    function where(now) {
+      if (!rect || now - rectAt > 500) { rect = canvas.getBoundingClientRect(); rectAt = now; }
+      return rect;
+    }
     function resize() {
-      var r = box().getBoundingClientRect();
+      var r = canvas.getBoundingClientRect();
+      rect = r; rectAt = performance.now();
       S.w = r.width; S.h = r.height;
       var bw = r.width, bh = r.height;
-      if (mode === 'hero') {
-        var g = Math.max(20, vw * 0.04, (vw - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
-        B = Math.ceil(Math.min(cw, S.h) * (vw < 720 ? 0.42 : 0.5) * 1.12 * 1.8);   // biggest cat (with the pop-in overshoot) ±0.9 of its size
-        bw = bh = B;
-        var cs = canvas.style; cs.right = cs.bottom = 'auto'; cs.left = cs.top = '0'; cs.width = cs.height = B + 'px'; cs.willChange = 'transform';
-        bx = by = null;
-      }
       var area = Math.max(1, bw * bh);
       S.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / area));       // never render more than ~2.2M pixels
+      if (mode === 'hero') S.dpr = Math.min(S.dpr, 1.5);                                  // the framed mascot: sharp enough at 1.5
       if (root.classList.contains('lite')) S.dpr = Math.min(S.dpr, 1);
       else if (coarse) S.dpr = Math.min(S.dpr, 1.5);      // phones: sharp enough, and far fewer pixels to fill
       canvas.width = Math.max(1, Math.round(bw * S.dpr)); canvas.height = Math.max(1, Math.round(bh * S.dpr));
     }
     function layout() {
       var mobile = vw < 720;
-      if (mode === 'hero') {
-        // keep the cat inside the content column on wide screens (same maths as --gutter in styles.css)
-        var g = Math.max(20, vw * 0.04, (vw - 1360) / 2), cw = Math.max(1, S.w - 2 * g);
-        var p = Math.max(0, Math.min(1, sy / Math.max(1, vh)));
+      if (mode === 'hero') {      // centred in its frame, rising into place as it spins in
         var e = S.enter < 0 ? 0 : spring(S.enter);
-        var size = Math.min(cw, S.h) * (mobile ? 0.42 : 0.5) * (0.35 + 0.65 * e) * (1 - p * 0.15);
-        return { cx: g + cw * (mobile ? 0.72 : 0.8), cy: S.h * (mobile ? 0.74 : 0.53) + (1 - ease(S.enter)) * S.h * 0.25 + p * S.h * 0.2, size: size, alpha: (mobile ? 0.42 : 1) * Math.min(1, Math.max(0, S.enter) * 3) };
+        var size = Math.min(S.w, S.h) * (mobile ? 0.56 : 0.62) * (FIT[who] || 1) * (0.35 + 0.65 * e) * (1 - S.squash * 0.06);
+        return { cx: S.w * 0.5, cy: S.h * (mobile && S.h > 130 ? 0.62 : 0.55) + (1 - ease(S.enter)) * S.h * 0.2, size: size, alpha: Math.min(1, Math.max(0, S.enter) * 3) };
       }
       // peeking: at full peek the whole face, eyes and muzzle, clears the edge; only the chin stays behind it
       var sizeP = Math.min(S.w * 0.6, S.h);
@@ -128,7 +127,7 @@
       // where to look
       // (the box is measured only when following a pointer: measuring it every frame re-laid out the page)
       var L = layout(), follow = (mode === 'peek' && watching && watch) || (pointer && now - lastMove < 4000 && !reduced);
-      var r = follow ? box().getBoundingClientRect() : null, cxv = r ? r.left + L.cx : 0, cyv = r ? r.top + L.cy : 0;
+      var r = follow ? where(now) : null, cxv = r ? r.left + L.cx : 0, cyv = r ? r.top + L.cy : 0;
       var tyaw = mode === 'hero' ? -0.35 : 0, tpitch = 0.05;
       if (mode === 'peek' && watching && watch) {
         var wr = watch.getBoundingClientRect();
@@ -165,12 +164,8 @@
     }
     function draw() {
       var L = layout(), ox = 0, oy = 0;
-      if (mode === 'hero') {      // slide the box under the cat (whole pixels; the rest goes into the drawing)
-        ox = Math.round(L.cx - B / 2); oy = Math.round(L.cy - B / 2);
-        if (ox !== bx || oy !== by) { bx = ox; by = oy; canvas.style.transform = 'translate3d(' + ox + 'px,' + oy + 'px,0)'; }
-      }
       ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-      ctx.clearRect(0, 0, mode === 'hero' ? B : S.w, mode === 'hero' ? B : S.h);
+      ctx.clearRect(0, 0, S.w, S.h);
       if (L.alpha <= 0.01 || L.size < 2) return;
       var view = { w: S.w, h: S.h, cx: L.cx - ox, cy: L.cy - oy, size: L.size, yaw: S.yaw, pitch: S.pitch, roll: S.roll, blink: S.blink, dilate: S.excite, disp: disp };
       // A see-through cat is drawn whole and faded as one picture. Fading each triangle on its own
@@ -193,7 +188,8 @@
     function frame(now) {
       raf = 0;
       if (!running) return;
-      var gap = root.classList.contains('lite') ? 48 : coarse ? 30 : 0;      // ~20fps in light mode, ~30fps on phones
+      // ~20fps in light mode, ~30fps on phones and for the framed hero mascot (a 2D canvas: half the drawing, still smooth)
+      var gap = root.classList.contains('lite') ? 48 : (coarse || mode === 'hero') ? 30 : 0;
       if (gap && now - last < gap) { raf = requestAnimationFrame(frame); return; }
       if (window.YS && YS.gliding) { last = now; raf = requestAnimationFrame(frame); return; }   // the page is moving: hold still
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -228,7 +224,13 @@
       else document.addEventListener('ys:ready', function () { setTimeout(go, 450); }, { once: true });
     }
     if (reduced) { S.enter = 1; S.peek = sectionIsCurrent(host) ? 1 : 0; }
-    // picked in the Studio switch: duck now and come back up as that one
+    // picked in the frame's switch: the hero swaps with a springy pop, peeks duck and come back up as that one
+    if (mode === 'hero') document.addEventListener('ys:mascot', function (e) {
+      if (e.detail.name === who) return;
+      who = e.detail.name; G = geo(who); S.blinkT = 0; S.ripples = [];
+      if (!reduced) S.squash = 1;
+      start(); draw();
+    });
     if (mode === 'peek') document.addEventListener('ys:mascot', function (e) {
       if (e.detail.name === who) return;
       swapTo = e.detail.name;
@@ -242,7 +244,7 @@
 
   window.YS = window.YS || {};
   YS.catStage = stage;
-  Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-hero'), function (c) { stage(c, { mode: 'hero' }); });
+  Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-hero'), function (c) { YS.heroMascot = stage(c, { mode: 'hero', mascot: c.getAttribute('data-mascot') }); });
   // cameos: <canvas class="cat-peek" data-auto data-watch="#selector"> peeks over (or, flipped in CSS, under) its spot
   Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-peek[data-auto]'), function (c) {
     stage(c, { mode: 'peek', host: c.closest('main > section'), watch: c.dataset.watch ? document.querySelector(c.dataset.watch) : null });

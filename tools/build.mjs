@@ -15,7 +15,7 @@ import { legacyFallbacks } from './legacy-css.mjs';
 const ROOT = process.cwd(), OUT = join(ROOT, 'dist');
 const SKIP = new Set(['dist', 'node_modules', '.git', 'tools', 'package.json', 'package-lock.json', 'vercel.json', '.vercelignore', '.vercel']);
 // module scripts (import/export, top-level await) are minified as modules; the rest stay classic scripts
-const MODULES = new Set(['cat-glb.js']);
+const MODULES = new Set(['cat-glb.js', 'room3d.js']);
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);
