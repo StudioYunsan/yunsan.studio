@@ -41,8 +41,9 @@
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
-  /* Bios stay short on purpose: one line, then slots. Fill `work` with { title, url, thumb } and
-     `ties` with client or collaborator names; empty slots show as "soon". */
+  /* Bios stay short on purpose: one line, then cards. Fill `work` with { title, url, thumb } and
+     `ties` with client or collaborator names. Until a person has their own, the card shows the
+     studio's real projects, posts and clients instead (people.js), never empty frames. */
   var FALLBACK_TEAM = [
     { name: 'Valkyrie', role: 'Co-founder · Lead editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.', work: [], ties: [] },

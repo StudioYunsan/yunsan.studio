@@ -1,6 +1,6 @@
 /* Yunsan Studio — people: profile previews for Valkyrie and Insaan.
    Clicking a face ([data-profile="Name"]) opens a preview like the video popup: portrait, one line,
-   three work slots, a "worked with" row and the socials. Data comes from Supabase team_members
+   up to three work cards, a "worked with" row and the socials. Data comes from Supabase team_members
    (links JSON); line/work/ties fall back to data.js until those columns exist. */
 (function () {
   'use strict';
@@ -81,30 +81,43 @@
     var t = String(m.bio || '').split(/[.!?;]/)[0];
     return t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, '') + '…' : t;
   }
-  /* work and "worked with" are slots: real entries when the row has them, open slots until then */
-  function workHTML(m) {
-    var w = (m.work || []).slice(0, 3);
-    while (w.length < 3) w.push(null);
-    return w.map(function (x, i) {
-      if (!x) return '<span class="pf-slot" style="--i:' + i + '"><i aria-hidden="true"></i><small class="mono">Cut ' + (i + 1) + ' · soon</small></span>';
+  /* Work and "worked with" show only what's real. A person's own `work`/`ties` come first; until they
+     have some, the card shows the studio's real projects and clients (labelled as the studio's), and a
+     row with nothing real in it is left out instead of showing empty frames. */
+  function studioWork() {
+    var real = (YS.work && YS.work.real) || [];
+    var vids = real.filter(function (p) { return p.youtube_id || p.video_url; }).map(function (p) {
+      return { title: p.client ? p.client + ' · ' + p.title : p.title, thumb: p.thumbnail_url || (p.youtube_id ? 'https://i.ytimg.com/vi/' + p.youtube_id + '/hqdefault.jpg' : ''),
+        url: p.youtube_id ? 'https://www.youtube.com/watch?v=' + p.youtube_id : './#work' };
+    });
+    var posts = ((YS.blog && YS.blog.posts) || []).map(function (b) { return { title: 'Blog · ' + b.title, thumb: b.thumb, url: './blog/' + b.slug }; });
+    return vids.concat(posts).slice(0, 3);
+  }
+  function studioTies() {
+    var seen = {};
+    return ((YS.work && YS.work.real) || []).map(function (p) { return p.client; })
+      .filter(function (c) { return c && !/your client here/i.test(c) && !seen[c] && (seen[c] = 1); });
+  }
+  function workHTML(w) {
+    return w.slice(0, 3).map(function (x, i) {
       var img = x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '<i aria-hidden="true"></i>';
-      return x.url && /^https?:/.test(x.url)
-        ? '<a class="pf-slot on" style="--i:' + i + '" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + img + '<small class="mono">' + esc(x.title || 'Watch') + '</small></a>'
+      var ext = /^https?:/.test(x.url || '');
+      return x.url && (ext || /^\.\//.test(x.url))
+        ? '<a class="pf-slot on" style="--i:' + i + '" href="' + esc(x.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + img + '<small class="mono">' + esc(x.title || 'Watch') + '</small></a>'
         : '<span class="pf-slot on" style="--i:' + i + '">' + img + '<small class="mono">' + esc(x.title || '') + '</small></span>';
     }).join('');
   }
-  function tiesHTML(m) {
-    var t = (m.ties || []).slice(0, 4);
-    if (!t.length) t = [null, null, null];
-    return t.map(function (x, i) {
-      return x ? '<span class="pf-tie on" style="--i:' + i + '">' + esc(x) + '</span>' : '<span class="pf-tie" style="--i:' + i + '" aria-hidden="true"></span>';
-    }).join('');
+  function tiesHTML(t) {
+    return t.slice(0, 4).map(function (x, i) { return '<span class="pf-tie on" style="--i:' + i + '">' + esc(x) + '</span>'; }).join('');
   }
 
   /* the popup card: portrait, name, one line, work, ties, tools, socials. No essays. */
   YS.profileHTML = function (m) {
     var mine = personal(m);
     var tools = (m.skills || []).slice(0, 6);
+    var own = (m.work || []).length > 0;
+    var work = own ? m.work : studioWork();
+    var ties = (m.ties || []).length ? m.ties : studioTies();
     var pic = /^\.\/assets\/(yuna|insaan)\.webp$/i.test(m.photo_url || '') ? m.photo_url.replace(/\.webp$/i, '-face.webp') : m.photo_url;
     return '<div class="pf">' +
       '<div class="pf-top">' +
@@ -119,13 +132,22 @@
         '</div>' +
       '</div>' +
       '<div class="pf-body">' +
-        '<p class="mono pf-k">Work</p><div class="pf-work">' + workHTML(m) + '</div>' +
-        '<p class="mono pf-k">Worked with</p><div class="pf-ties">' + tiesHTML(m) + '</div>' +
+        (work.length ? '<p class="mono pf-k">' + (own ? 'Work' : 'From the studio') + '</p><div class="pf-work">' + workHTML(work) + '</div>' : '') +
+        (ties.length ? '<p class="mono pf-k">' + ((m.ties || []).length ? 'Worked with' : 'Studio clients') + '</p><div class="pf-ties">' + tiesHTML(ties) + '</div>' : '') +
         (tools.length ? '<div class="pf-tools mono">' + tools.map(function (s, i) { return '<span style="--i:' + i + '">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
         '<div class="pf-soc">' + (mine.length ? mine : STUDIO).concat(BLOG).map(linkHTML).join('') + '</div>' +   // their own socials only (the studio's, if they have none yet), plus the blog
       '</div>' +
     '</div>';
   };
+
+  /* the home page's blog card: the newest posts from blog-data.js */
+  var homePosts = document.getElementById('home-posts');
+  if (homePosts && YS.blog) {
+    homePosts.innerHTML = YS.blog.posts.slice(0, 2).map(function (b) {
+      return '<li><a href="./blog/' + esc(b.slug) + '">' + (b.thumb ? '<img src="' + esc(b.thumb) + '" alt="" loading="lazy" decoding="async">' : '<span></span>') +
+        '<span><b>' + esc(b.title) + '</b><small class="mono">' + esc((b.tags || [])[0] || 'Blog') + (b.minutes ? ' · ' + b.minutes + ' min' : '') + '</small></span></a></li>';
+    }).join('');
+  }
 
   var team = null;
   var teamP = YS.getTeam().then(function (res) {
@@ -156,8 +178,14 @@
     });
     return dlg;
   }
+  /* pages without Work (the blog) still need the studio's projects for the "From the studio" cards */
+  function workReady() {
+    if (!YS.work || YS.work.all.length || !YS.getProjects) return Promise.resolve();
+    return YS.getProjects().then(function (res) { if (!YS.work.all.length) YS.work.load(res.rows); });
+  }
   function open(name) {
-    teamP.then(function (rows) {
+    Promise.all([teamP, workReady()]).then(function (r) {
+      var rows = r[0];
       var m = rows.filter(function (r) { return String(r.name).toLowerCase() === String(name).toLowerCase(); })[0];
       if (!m) return;
       var d = ensure();
