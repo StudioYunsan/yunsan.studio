@@ -56,7 +56,8 @@
     if (!ctx) return null;
     var mode = opts.mode || 'hero';
     var S = { w: 0, h: 0, dpr: 1, t: 0, yaw: mode === 'hero' ? 1.1 : 0, pitch: 0, roll: 0, excite: 0, blink: 0, blinkT: null, nextBlink: 2.5,
-              ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, pv: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0 };
+              ripples: [], vel: 0, lastY: scrollY, enter: mode === 'hero' ? -1 : 1, peek: 0, pv: 0, peekT: 0, duckUntil: 0, nextDuck: 9, squash: 0,
+              fw: 0, fh: 0, dx: 0, dy: 0, vx: 0, vy: 0, hop: 0, hv: 0, glance: [0, 0, 0, 0], nextGlance: 2 };
     var raf = 0, running = false, last = 0, fade = '';
     // the hero shows its own mascot (the cat); each peek starts with a different member of the crew
     var who = mode === 'hero' ? (opts.mascot || 'cat') : CREW[peeks++ % CREW.length], G = geo(who), swapTo = null;
@@ -65,7 +66,8 @@
     var watch = opts.watch || null, watching = false;
     if (watch) { watch.addEventListener('pointerenter', function () { watching = true; S.blinkT = 0; }); watch.addEventListener('pointerleave', function () { watching = false; }); }
 
-    // the canvas is exactly its frame (hero) or its peek spot. Where it sits on screen is measured on resize
+    // the canvas is its peek spot, or (hero) its frame plus a margin all round, so the head can lean and
+    // drift out past the frame's edge. Where it sits on screen is measured on resize
     // and at most twice a second while following the pointer, never every frame
     var rect = null, rectAt = 0;
     function box() { return canvas; }
@@ -77,20 +79,23 @@
       var r = canvas.getBoundingClientRect();
       rect = r; rectAt = performance.now();
       S.w = r.width; S.h = r.height;
+      if (mode === 'hero') { var f = canvas.parentNode.getBoundingClientRect(); S.fw = f.width || S.w; S.fh = f.height || S.h; }
       var bw = r.width, bh = r.height;
       var area = Math.max(1, bw * bh);
       S.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / area));       // never render more than ~2.2M pixels
-      if (mode === 'hero') S.dpr = Math.min(S.dpr, 1.5);                                  // the framed mascot: sharp enough at 1.5
+      if (mode === 'hero') S.dpr = Math.min(S.dpr, 1.5, Math.sqrt(1.4e6 / area));        // the framed mascot: sharp enough at 1.5, and ~1.4M pixels at most
       if (root.classList.contains('lite')) S.dpr = Math.min(S.dpr, 1);
       else if (coarse) S.dpr = Math.min(S.dpr, 1.5);      // phones: sharp enough, and far fewer pixels to fill
       canvas.width = Math.max(1, Math.round(bw * S.dpr)); canvas.height = Math.max(1, Math.round(bh * S.dpr));
     }
     function layout() {
       var mobile = vw < 720;
-      if (mode === 'hero') {      // centred in its frame, rising into place as it spins in
-        var e = S.enter < 0 ? 0 : spring(S.enter);
-        var size = Math.min(S.w, S.h) * (mobile ? 0.56 : 0.62) * (FIT[who] || 1) * (0.35 + 0.65 * e) * (1 - S.squash * 0.06);
-        return { cx: S.w * 0.5, cy: S.h * (mobile && S.h > 130 ? 0.62 : 0.55) + (1 - ease(S.enter)) * S.h * 0.2, size: size, alpha: Math.min(1, Math.max(0, S.enter) * 3) };
+      if (mode === 'hero') {      // in its frame, rising into place as it spins in, then free to drift and hop about
+        var e = S.enter < 0 ? 0 : spring(S.enter), fw = S.fw || S.w, fh = S.fh || S.h;
+        var size = Math.min(fw, fh) * (mobile ? 0.56 : 0.62) * (FIT[who] || 1) * (0.35 + 0.65 * e) * (1 - S.squash * 0.06);
+        return { cx: S.w * 0.5 + S.dx * fw,
+                 cy: (S.h - fh) / 2 + fh * (mobile && fh > 130 ? 0.62 : 0.55) + S.dy * fh - S.hop * size * 0.22 + (1 - ease(S.enter)) * fh * 0.2,
+                 size: size, alpha: Math.min(1, Math.max(0, S.enter) * 3) };
       }
       // peeking: at full peek the whole face, eyes and muzzle, clears the edge; only the chin stays behind it
       var sizeP = Math.min(S.w * 0.6, S.h);
@@ -129,7 +134,28 @@
       var L = layout(), follow = (mode === 'peek' && watching && watch) || (pointer && now - lastMove < 4000 && !reduced);
       var r = follow ? where(now) : null, cxv = r ? r.left + L.cx : 0, cyv = r ? r.top + L.cy : 0;
       var tyaw = mode === 'hero' ? -0.35 : 0, tpitch = 0.05;
-      if (mode === 'peek' && watching && watch) {
+      if (mode === 'hero') {
+        // a wide range: it turns right round toward the cursor and leans its whole head after it (out of the
+        // frame if the cursor is far off); left alone, it glances about on its own instead of swaying
+        var tdx = 0, tdy = 0;
+        if (pointer && now - lastMove < 4000 && !reduced) {
+          var nx = Math.tanh((pointer[0] - (r.left + S.w * 0.5)) / vw * 2.6), ny = Math.tanh((pointer[1] - (r.top + S.h * 0.5)) / vh * 2.6);
+          tyaw = -0.1 + nx * 1.05; tpitch = 0.05 + ny * 0.5; tdx = nx * 0.16; tdy = ny * 0.1;
+        } else if (!reduced) {
+          S.nextGlance -= dt;
+          if (S.nextGlance <= 0) {
+            S.glance = [(Math.random() * 2 - 1) * 0.85, (Math.random() - 0.4) * 0.45, (Math.random() * 2 - 1) * 0.07, (Math.random() * 2 - 1) * 0.04];
+            S.nextGlance = 1.6 + Math.random() * 3; if (Math.random() < 0.25) S.hv = 3.2;   // now and then, a little hop
+          }
+          tyaw = -0.1 + S.glance[0] + Math.sin(S.t * 0.9) * 0.05; tpitch = 0.05 + S.glance[1];
+          tdx = S.glance[2]; tdy = S.glance[3] + Math.sin(S.t * 1.3) * 0.012;
+        }
+        // springs, so the head swings over and settles rather than sliding
+        S.vx += ((tdx - S.dx) * 28 - S.vx * 7) * dt; S.dx += S.vx * dt;
+        S.vy += ((tdy - S.dy) * 28 - S.vy * 7) * dt; S.dy += S.vy * dt;
+        S.hv += (-S.hop * 90 - S.hv * 8) * dt; S.hop += S.hv * dt;
+        if (reduced) { S.dx = S.dy = S.hop = 0; }
+      } else if (mode === 'peek' && watching && watch) {
         var wr = watch.getBoundingClientRect();
         tyaw = Math.tanh(((wr.left + wr.width / 2) - cxv) / vw * 2.5) * 0.5; tpitch = 0.14;
       } else if (pointer && now - lastMove < 4000 && !reduced) {
@@ -142,9 +168,9 @@
       if (mode === 'hero' && S.enter >= 0 && S.enter < 1) tyaw += (1 - spring(S.enter)) * 1.6;   // spins in
       tpitch += nod * 0.22;
       if (mode === 'peek') tpitch = Math.max(-0.18, Math.min(0.12, tpitch));   // keep the face (and eyes) turned up out of the edge
-      var kk = 1 - Math.exp(-dt * 4);
+      var kk = 1 - Math.exp(-dt * (mode === 'hero' ? 5 : 4));
       S.yaw += (tyaw - S.yaw) * kk; S.pitch += (tpitch - S.pitch) * kk;
-      S.roll += ((-S.yaw * 0.12 + nod * 0.05) - S.roll) * kk;
+      S.roll += ((-S.yaw * 0.12 + nod * 0.05 - S.vx * 0.9) - S.roll) * kk;     // (and leans into a swing)
       S.excite += ((overLink ? 1 : 0) - S.excite) * (1 - Math.exp(-dt * 5));
       S.squash *= Math.exp(-dt * 6);
       S.nextBlink -= dt;
@@ -212,7 +238,7 @@
       var cy = Math.cos(-S.yaw), sy = Math.sin(-S.yaw), cp = Math.cos(-S.pitch), sp = Math.sin(-S.pitch);
       var x = dx, y = -dy, z = 1, x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, l = Math.hypot(x1, y2, z2) || 1;
       S.ripples.push({ dir: [x1 / l, y2 / l, z2 / l], t0: S.t, amp: 0.16 }); if (S.ripples.length > 6) S.ripples.shift();
-      S.blinkT = 0; S.squash = 1; start();
+      S.blinkT = 0; S.squash = 1; if (mode === 'hero' && !reduced) S.hv = 4.5; start();
     }, { passive: true });
     document.addEventListener('ys:theme', function () { S.blinkT = 0; S.excite = 1; start(); });
     document.addEventListener('ys:lite', function () { resize(); draw(); });

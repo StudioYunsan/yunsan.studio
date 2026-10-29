@@ -7,7 +7,7 @@
  *   • When you stop scrolling near a section's start (or a tall section's end), the page
  *     glides onto it. Touch scrolling is left alone.
  *   • Links to #sections scroll to the right place even though sections are pinned.
- *   • Also: accent tone per section, hero feelings rotation, services ticker, process
+ *   • Also: accent tone per section, hero feelings rotation, process
  *     playhead, stat counters and the paragraph that lights up word by word.
  */
 (function () {
@@ -622,38 +622,6 @@
     }
     document.addEventListener('ys:ready', function () { setTimeout(flicker, 3200); }, { once: true });
     if (root.classList.contains('ready')) setTimeout(flicker, 3200);
-  }
-
-  /* ---------- services ticker (speeds up with scrolling) ---------- */
-  var ticker = document.getElementById('ticker');
-  if (ticker) {
-    var items = ['Gaming edits', 'Documentaries', '2D animation', '3D in Blender', 'Shorts & Reels', 'Colour grading', 'Sound design', 'Thumbnails', 'Motion graphics'];
-    var html = items.map(function (t) { return '<span>' + t + '</span><span class="dot">✦</span>'; }).join('');
-    // one "lap" is a single run of the services; enough laps are laid out to cover the screen
-    // twice over, so the strip never runs out and shows a blank gap on wide screens or narrow fonts
-    var lap = 0;
-    function fill() {
-      ticker.innerHTML = '<div class="ticker-lap">' + html + '</div>';
-      lap = ticker.firstChild.getBoundingClientRect().width || 1;
-      var n = Math.max(2, Math.ceil(innerWidth / lap) + 1);
-      ticker.innerHTML = new Array(n + 1).join('<div class="ticker-lap">' + html + '</div>');
-    }
-    fill();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fill);
-    var fillT; addEventListener('resize', function () { clearTimeout(fillT); fillT = setTimeout(fill, 150); });
-    var tx = 0, last = performance.now(), sy = scrollY, lastY = sy, vel = 0;
-    window.addEventListener('scroll', function () { sy = scrollY; }, { passive: true });   // (reading scrollY every frame forces a layout)
-    (function loop(now) {
-      var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      var dy = sy - lastY; lastY = sy;
-      vel += ((dt > 0 ? dy / dt : 0) - vel) * 0.1;
-      if (!reduced && (!YS.heroShown || YS.heroShown())) {
-        tx -= (38 + Math.min(900, Math.abs(vel)) * 0.35) * dt * (vel < -30 ? -1 : 1);
-        tx = ((tx % lap) - lap) % lap;
-        ticker.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
-      }
-      requestAnimationFrame(loop);
-    })(last);
   }
 
   /* ---------- counters ---------- */

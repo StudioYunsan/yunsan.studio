@@ -44,12 +44,18 @@
 
   // "Watch the reel" on the first screen opens the showreel in the player
   document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('[data-watch-reel]')) return;
+    var btn = e.target.closest && e.target.closest('[data-watch-reel]');
+    if (!btn) return;
     var p = YS.work.feat || flat[0], work = document.getElementById('work');
     if (!p) { if (YS.goto) YS.goto(work); return; }
     watchProject(p);
+    // a moment from the showreel strip starts the reel at that moment
+    var at = parseFloat(btn.getAttribute('data-t')), v = lb && lb.querySelector('.yp video');
+    if (at > 0 && v) {
+      var seek = function () { v.currentTime = at; };
+      if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
+    }
     // closing the reel from the first screen carries on to the Work wall (unless a link in it already went somewhere)
-    var lb = document.getElementById('lightbox');
     if (lb && YS.goto && YS.currentIndex && YS.currentIndex() === 0) lb.addEventListener('close', function () {
       setTimeout(function () { if (!YS.gliding && YS.currentIndex() === 0) YS.goto(work); }, 80);
     }, { once: true });
@@ -76,12 +82,11 @@
     var W = YS.work.load(projects), feat = W.feat, real = W.real;
     flat = real.slice();
     if (feat && flat.indexOf(feat) < 0) flat.unshift(feat);
-    renderChannels(host, real, feat);
+    renderRing(host, real, feat);
   }
 
-  /* ---- Work: every video type lives on the same screen, at the same size, with one line of text.
-     Three ways to look: Screen (one channel at a time), Wall (every channel side by side, same-size
-     tiles) and Surf (the screen flips through the channels by itself until you touch it).
+  /* ---- Work: every piece of work, and every video type, stands on one ring (ring.js): the card in
+     front is the big screen and plays, its neighbours curve away at the edges, and you turn it to browse.
      A channel with real work plays it; a channel with nothing public yet runs a short live demo of
      how we cut that kind of video, labelled as such. Every channel has "How we cut it": the measured
      breakdown when a video has one, otherwise the short recipe below. ---- */
@@ -99,280 +104,165 @@
     '3d': ['Model and light in Blender', 'Camera moves that sell the shape', 'Render passes and a grade', 'Cut to music for the final loop'],
     shorts: ['A hook in the first second', 'Reframed for 9:16, face always in shot', 'Captions on every word', 'A loop point that begs a replay']
   };
-  function renderChannels(host, real, feat) {
+  function renderRing(host, real, feat) {
     var reel = real.filter(function (p) { return p.preview_url || isVideo(p.video_url); })[0];   // footage the demos can borrow
     var box = document.querySelector('#work .work-grid') || host;
     var featBox = document.getElementById('reel');
-    if (featBox) { featBox.hidden = true; featBox.innerHTML = ''; }    // the featured cut now plays on the same screen as everything else
-    box.classList.add('chan');
-    var listHTML = YS.categories.map(function (cat, i) {
-      var n = real.filter(function (p) { return p.category === cat.id; }).length;
-      return '<button class="ch-btn" type="button" role="tab" id="ch-' + esc(cat.id) + '" data-cat="' + esc(cat.id) + '" aria-selected="false" tabindex="-1" style="--tone:var(--tone-' + esc(cat.tone) + ')">' +
-        '<span class="ch-no mono">CH ' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<span class="ch-name">' + esc(cat.label) + '</span>' +
-        '<span class="ch-count mono">' + (n ? n + (n === 1 ? ' video' : ' videos') : 'Demo') + '</span></button>';
-    }).join('');
-    host.innerHTML =
-      '<div class="ch-modes mono" role="group" aria-label="How to browse">' +
-        '<button type="button" data-mode="wall" aria-pressed="true">Wall</button><button type="button" data-mode="screen" aria-pressed="false">Screen</button><button type="button" data-mode="raw" aria-pressed="false">Raw → Final</button>' +
-      '</div>' +
-      '<div class="ch-list" role="tablist" aria-label="Video types">' + listHTML + '</div>';
+    if (featBox) { featBox.hidden = true; featBox.innerHTML = ''; }
+    box.classList.add('chan', 'ringed');
+    // one card per piece of real work, a live demo for a channel with none yet, and a card for yours
+    var items = [];
+    YS.categories.forEach(function (cat, ci) {
+      var ps = real.filter(function (p) { return p.category === cat.id; });
+      if (ps.length) ps.forEach(function (p) { items.push({ cat: cat, ci: ci, p: p }); });
+      else items.push({ cat: cat, ci: ci });
+    });
+    items.push({ more: true });
+    host.innerHTML = '<div class="ch-list" role="tablist" aria-label="Video types">' + YS.categories.map(function (cat, i) {
+      return '<button class="ch-btn" type="button" role="tab" id="ch-' + esc(cat.id) + '" data-cat="' + esc(cat.id) + '" aria-selected="false" style="--tone:var(--tone-' + esc(cat.tone) + ')">' +
+        '<span class="ch-no mono">CH ' + String(i + 1).padStart(2, '0') + '</span><span class="ch-name">' + esc(cat.label) + '</span></button>';
+    }).join('') + '</div>';
     var tvHost = document.getElementById('ch-tv-host') || host;
     tvHost.innerHTML =
-      '<div class="ch-tv" role="tabpanel">' +
-        '<div class="ch-screen"><div class="ch-stage"></div><canvas class="ch-noise" aria-hidden="true"></canvas>' +
-          '<span class="ch-osd mono" aria-hidden="true"></span><span class="ch-flag mono"></span>' +
-          '<button type="button" class="ch-play" aria-label="Watch with sound"><span class="rp-logo play-badge" aria-hidden="true"><i class="rp-ring"></i><i class="rp-ring"></i>' + PLAY_TRI + '</span>' +
-            '<span class="ch-play-lbl"><b>Watch with sound</b><small class="mono"></small></span><span class="ch-tap" aria-hidden="true">👆</span></button>' +
-          '<div class="ch-recipe" hidden></div></div>' +
-        '<div class="ch-info"><p class="ch-desc"></p><div class="ch-acts"></div></div>' +
-        '<div class="ch-strip" hidden></div>' +
-      '</div>' +
-      '<div class="ch-wall" hidden></div>';
-
-    var stage = box.querySelector('.ch-stage'), tv = box.querySelector('.ch-tv'), wall = box.querySelector('.ch-wall');
-    var rawEl = document.getElementById('ch-raw');   // Raw to Final lives inside Work as its own view
-    if (rawEl) {
-      rawEl.querySelector('.ch-raw-back').addEventListener('click', function () { setMode('screen'); if (YS.sfx) YS.sfx('tick'); });
-      document.addEventListener('keydown', function (e) {   // Escape also leaves the comparison
-        if (e.key === 'Escape' && mode === 'raw' && !document.documentElement.classList.contains('modal-open')) setMode('screen');
-      });
+      '<div class="wk">' +
+        '<div class="wk-ring" tabindex="0" aria-roledescription="carousel" aria-label="Our work: drag, or use the arrow keys"></div>' +
+        '<div class="ch-recipe" hidden></div>' +
+        '<div class="ch-info"><button class="arrow-btn" type="button" data-step="-1" aria-label="Previous">←</button>' +
+          '<p class="ch-desc"></p><span class="wk-count mono"></span><div class="ch-acts"></div>' +
+          '<button class="arrow-btn" type="button" data-step="1" aria-label="Next">→</button></div>' +
+      '</div>';
+    var wk = tvHost.querySelector('.wk'), recipeEl = wk.querySelector('.ch-recipe');
+    var btns = Array.prototype.slice.call(host.querySelectorAll('.ch-btn'));
+    var rawEl = document.getElementById('ch-raw');
+    var cards = items.map(function (it) {
+      if (it.more) return '<a class="wk-card wk-more" href="#contact" data-goto-contact=""><b>Your video here</b><small class="mono">Tell us your idea →</small></a>';
+      var p = it.p, t = p ? thumbUrl(p) : '', loop = p ? p.preview_url || (isVideo(p.video_url) ? p.video_url : '') : '';
+      return '<div class="wk-card' + (p ? ' is-real' : '') + '" style="--tone:var(--tone-' + esc(it.cat.tone) + ')">' +
+        (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
+        (loop ? '<video class="wk-loop" muted loop playsinline preload="none" data-src="' + esc(loop) + '"></video>' : '<div class="ch-stage wk-stage" aria-hidden="true"></div>') +
+        (p ? '<span class="wall-play" aria-hidden="true"><span class="rp-logo play-badge"><i class="rp-ring"></i><i class="rp-ring"></i>' + PLAY_TRI + '</span><span class="mono">Watch it big' + (p.runtime ? ' · ' + esc(p.runtime) : '') + '</span></span>'
+           : '<span class="wk-flag mono">Style demo</span>') +
+        '<span class="wall-cap"><span class="mono">CH ' + String(it.ci + 1).padStart(2, '0') + '</span><b>' + esc(it.cat.label) + '</b><small class="mono">' + (p ? esc(cleanTitle(p)) : 'Demo') + '</small></span></div>';
+    });
+    var mode = 'ring', front = -1, live = null, liveEl = null, shown = null;
+    var workSec = box.closest('main > section');
+    function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
+      if (YS.sections && YS.currentIndex && workSec) return YS.sections[YS.currentIndex()] === workSec;
+      return true;
     }
-    var recipeEl = box.querySelector('.ch-recipe'), playBtn = box.querySelector('.ch-play');
-    var btns = Array.prototype.slice.call(box.querySelectorAll('.ch-btn'));
-    var stop = null, on = null, visible = false, mode = 'wall', shown = null;
-    try { if (localStorage.getItem('ys-watched')) box.classList.add('watched'); } catch (e) {}
+    function isLive() { return mode === 'ring' && onScreen() && !document.hidden && !document.documentElement.classList.contains('modal-open'); }
+    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData);
 
-    function recipeHTML(cat, p) {
-      var steps = RECIPE[cat.id] || (p && p.services) || [];
-      return '<button type="button" class="ch-rx-x" aria-label="Close">✕</button>' +
-        '<p class="label mono">How we cut ' + (cat.id === '3d' ? '3D' : esc(cat.label.toLowerCase())) + '</p>' +
-        '<ol>' + steps.map(function (t, k) { return '<li style="--k:' + k + '">' + esc(t) + '</li>'; }).join('') + '</ol>';
+    // only the card in front plays: real work loops its preview, a channel without any runs its live demo
+    function stopLive() {
+      if (live) { live(); live = null; }
+      if (liveEl) { liveEl.classList.remove('live'); liveEl = null; }
     }
+    function sync() {
+      var c = ring && ring.cards[front], el = c && c.firstChild;
+      if (!el || el.classList.contains('wk-more')) return;
+      var on = isLive();
+      if (!on) { if (liveEl) stopLive(); return; }
+      if (liveEl === el) return;
+      stopLive(); liveEl = el;
+      var v = el.querySelector('video.wk-loop'), st = el.querySelector('.wk-stage');
+      if (v && !lowEnd) {
+        if (!v.src) v.src = v.dataset.src;
+        v.play().then(function () { if (liveEl === el) el.classList.add('live'); }).catch(function () {});
+        live = function () { v.pause(); };
+      } else if (st && !lowEnd) {
+        var it = items[front], stop = (DEMOS[it.cat.id] || DEMOS.generic)(st, reel, it.cat);
+        el.classList.add('live');
+        live = function () { if (stop) stop(); st.innerHTML = ''; };
+      }
+    }
+    setInterval(sync, 500);
+    document.addEventListener('ys:tile', function () { setTimeout(sync, 50); });
+
+    function caption(i) {
+      var it = items[i], acts = wk.querySelector('.ch-acts'), desc = wk.querySelector('.ch-desc');
+      wk.querySelector('.wk-count').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
+      recipeEl.hidden = true;
+      shown = it.p || null;
+      btns.forEach(function (b) { var me = !it.more && b.getAttribute('data-cat') === it.cat.id; b.setAttribute('aria-selected', String(me)); });
+      if (it.more) {
+        box.style.setProperty('--tone', 'var(--accent)');
+        desc.innerHTML = '<b>Your video could go here.</b> Tell us what you’re making.';
+        acts.innerHTML = '<a class="ch-brief" href="#contact" data-goto-contact="">Tell us your idea <span aria-hidden="true">→</span></a>';
+        return;
+      }
+      var cat = it.cat, p = it.p, kind = cat.id === '3d' ? '3D' : cat.label.toLowerCase();
+      box.style.setProperty('--tone', 'var(--tone-' + cat.tone + ')');
+      var how = '<button type="button" class="ch-how">How we cut it</button>';
+      var brief = '<a class="ch-brief" href="#contact" data-goto-contact="' + esc(cat.id) + '" aria-label="Brief us on a ' + esc(kind) + ' video">Brief one like it <span aria-hidden="true">→</span></a>';
+      if (p) {
+        YS.work.select(p, 'work');
+        desc.innerHTML = '<b>' + esc(cleanTitle(p)) + '</b>' + (p.runtime ? ' <span class="mono">' + esc(p.runtime) + '</span>' : '');
+        var hasRaw = rawEl && ((p.before_url && p.after_url) || p.raw_url || p.raw_youtube_id);
+        acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' +
+          (hasRaw ? '<button class="ch-how ch-rawbtn" type="button">Raw vs final</button>' : '') + how + brief;
+        acts.querySelector('.ch-watch').addEventListener('click', function () { watch(p); });
+        if (hasRaw) acts.querySelector('.ch-rawbtn').addEventListener('click', function () { setMode('raw'); if (YS.sfx) YS.sfx('tick'); });
+      } else {
+        desc.textContent = (DEMO[cat.id] || {}).line || cat.desc;
+        acts.innerHTML = how + brief;
+      }
+      acts.querySelector('.ch-how:not(.ch-rawbtn)').addEventListener('click', howWeCut);
+    }
+    function watch(p) { try { localStorage.setItem('ys-watched', '1'); } catch (x) {} watchProject(p); }
     function howWeCut() {
-      var cat = catById[on]; if (!cat) return;
+      var it = items[front]; if (!it || it.more) return;
       if (shown && shown.analysis) { var i = flat.indexOf(shown); openLightbox(i > -1 ? i : shown, i > -1 ? { breakdown: true } : { single: true }); return; }
-      recipeEl.innerHTML = recipeHTML(cat, shown);
+      var steps = RECIPE[it.cat.id] || (shown && shown.services) || [];
+      recipeEl.innerHTML = '<button type="button" class="ch-rx-x" aria-label="Close">✕</button>' +
+        '<p class="label mono">How we cut ' + (it.cat.id === '3d' ? '3D' : esc(it.cat.label.toLowerCase())) + '</p>' +
+        '<ol>' + steps.map(function (t, k) { return '<li style="--k:' + k + '">' + esc(t) + '</li>'; }).join('') + '</ol>';
       recipeEl.hidden = false;
       quest('breakdown');
     }
     recipeEl.addEventListener('click', function (e) { if (e.target.closest('.ch-rx-x') || e.target === recipeEl) recipeEl.hidden = true; });
 
-    function pick(id, opts) {
-      opts = opts || {};
-      var cat = catById[id]; if (!cat) return;
-      var items = real.filter(function (p) { return p.category === id; });
-      on = id; shown = null;
-      recipeEl.hidden = true;
-      btns.forEach(function (b) { var me = b.getAttribute('data-cat') === id; b.setAttribute('aria-selected', String(me)); b.tabIndex = me ? 0 : -1; });
-      tv.setAttribute('aria-labelledby', 'ch-' + id);
-      box.style.setProperty('--tone', 'var(--tone-' + cat.tone + ')');
-      if (opts.user) static_();
-      if (opts.user && YS.sfx) YS.sfx('tick');
-      var me = box.querySelector('#ch-' + id), list = box.querySelector('.ch-list');
-      if (me && list && list.scrollWidth > list.clientWidth) list.scrollTo({ left: Math.max(0, me.offsetLeft - 24), behavior: reduced ? 'auto' : 'smooth' });
-      if (stop) { stop(); stop = null; }
-      stage.innerHTML = '';
-      box.querySelector('.ch-osd').textContent = 'CH ' + String(YS.categories.indexOf(cat) + 1).padStart(2, '0') + ' · ' + cat.label;
-      var flag = box.querySelector('.ch-flag'), acts = box.querySelector('.ch-acts'), strip = box.querySelector('.ch-strip');
-      var kind = cat.id === '3d' ? '3D' : cat.label.toLowerCase();
-      var how = '<button type="button" class="ch-how">How we cut it</button>';
-      var brief = '<a class="ch-brief" href="#contact" data-goto-contact="' + esc(id) + '" aria-label="Brief us on a ' + esc(kind) + ' video">Brief one like it <span aria-hidden="true">→</span></a>';
-      if (items.length) {
-        showItem(opts.item && items.indexOf(opts.item) > -1 ? opts.item : items[0]);
-        flag.textContent = '● Client work';
-        flag.className = 'ch-flag mono live';
-        strip.hidden = items.length < 2;
-        strip.innerHTML = items.length < 2 ? '' : items.map(function (p, k) {
-          var t = thumbUrl(p);
-          return '<button class="ch-thumb" type="button" data-k="' + k + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + '<span>' + esc(cleanTitle(p)) + '</span></button>';
-        }).join('');
-        Array.prototype.forEach.call(strip.querySelectorAll('.ch-thumb'), function (b) {
-          b.addEventListener('click', function () { if (stop) { stop(); stop = null; } stage.innerHTML = ''; static_(); showItem(items[Number(b.getAttribute('data-k'))]); });
-        });
-      } else {
-        stop = (DEMOS[id] || DEMOS.generic)(stage, reel, cat);
-        flag.textContent = 'Style demo';
-        flag.className = 'ch-flag mono';
-        box.querySelector('.ch-desc').textContent = (DEMO[id] || {}).line || cat.desc;
-        acts.innerHTML = how + brief;
-        strip.hidden = true; strip.innerHTML = '';
-        playBtn.hidden = true;
-        stage.onclick = null;
-      }
-      acts.querySelector('.ch-how:not(.ch-rawbtn)').addEventListener('click', howWeCut);
-      function showItem(p) {
-        shown = p;
-        var src = p.preview_url || (isVideo(p.video_url) ? p.video_url : ''), t = thumbUrl(p);
-        stage.innerHTML = src
-          ? '<video class="ch-vid" muted loop playsinline preload="none" ' + (t ? 'poster="' + esc(t) + '" ' : '') + 'data-src="' + esc(src) + '"></video>'
-          : (t ? '<img class="ch-vid" src="' + esc(t) + '" alt="" decoding="async">' : posterHTML(p));
-        var v = stage.querySelector('video');
-        stop = v ? playWhileVisible(v) : null;
-        YS.work.select(p, 'work');
-        box.querySelector('.ch-desc').innerHTML = '<b>' + esc(cleanTitle(p)) + '</b>' + (p.runtime ? ' <span class="mono">' + esc(p.runtime) + '</span>' : '');
-        var hasRaw = rawEl && ((p.before_url && p.after_url) || p.raw_url || p.raw_youtube_id);
-        acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' +
-          (hasRaw ? '<button class="ch-how ch-rawbtn" type="button">Raw vs final</button>' : '') + how + brief;
-        if (hasRaw) acts.querySelector('.ch-rawbtn').addEventListener('click', function () { setMode('raw'); if (YS.sfx) YS.sfx('tick'); });
-        var open = function () { watchProject(p); };
-        acts.querySelector('.ch-watch').addEventListener('click', open);
-        playBtn.hidden = false;
-        playBtn.querySelector('small').textContent = p.runtime ? 'Full video · ' + p.runtime : 'Full video';
-        playBtn.onclick = function () { try { localStorage.setItem('ys-watched', '1'); } catch (e) {} box.classList.add('watched'); open(); };
-        stage.onclick = open;
-      }
-      if (mode === 'wall' && !opts.keepWall) setMode('screen');
-    }
-    function playWhileVisible(v) {
-      var alive = true;
-      function sync() { if (!alive) return; if (visible && mode === 'screen' && !document.hidden) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); } else v.pause(); }
-      var t = setInterval(sync, 500); sync();
-      return function () { alive = false; clearInterval(t); v.pause(); };
-    }
-
-    // the flicker between channels
-    var noise = box.querySelector('.ch-noise'), nctx = noise.getContext('2d');
-    function static_() {
-      if (reduced || !nctx) return;
-      noise.width = 160; noise.height = 90;
-      var img = nctx.createImageData(160, 90), end = performance.now() + 260;
-      noise.classList.add('on');
-      (function f() {
-        for (var i = 0; i < img.data.length; i += 4) { var g = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = g; img.data[i + 3] = 255; }
-        nctx.putImageData(img, 0, 0);
-        if (performance.now() < end) requestAnimationFrame(f); else noise.classList.remove('on');
-      })();
-    }
-
-    /* Wall: the first thing you see, and every tile plays by itself while Work is on screen. Real work
-       loops its preview; a channel without real work runs its live demo in the tile (the same one the
-       Screen shows), so the whole wall moves the same way. Slow phones and data-saver get stills.
-       Artwork slots: a category's `art` (data.js) replaces that channel's demo, and a project's
-       `preview_url` can be a video loop or a GIF. */
-    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData);
-    function loopHTML(src) {
-      if (!src) return '';
-      return isVideo(src) ? '<video class="wall-loop" muted loop playsinline preload="none" data-src="' + esc(src) + '" aria-hidden="true"></video>'
-        : '<img class="wall-loop" src="' + esc(src) + '" alt="" loading="lazy">';
-    }
-    // the reel tile also plays a strip of other moments from the same loop (one file, already loading),
-    // so the wall shows several shots at once instead of one
-    var touchy = window.matchMedia('(hover: none)').matches;
-    function momentsHTML(src) {
-      var at = smallScreen ? [4, 8, 13] : [3, 5.2, 8, 13];   // mystery box, fox, Alex, caption: each lands on a settled shot
-      return '<span class="wall-moments" aria-hidden="true">' + at.map(function (t) {
-        return '<span class="wm"><video class="wall-loop" muted loop playsinline preload="none" data-src="' + esc(src) + '" data-at="' + t + '"></video></span>';
-      }).join('') + '</span>';
-    }
-    function buildWall() {
-      wall.innerHTML = YS.categories.map(function (cat, i) {
-        var p = real.filter(function (x) { return x.category === cat.id; })[0], t = p ? thumbUrl(p) : '';
-        var still = t || (!p && cat.art && !isVideo(cat.art) ? cat.art : '');
-        var loop = p ? p.preview_url || '' : (cat.art && isVideo(cat.art) ? cat.art : '');
-        return '<button type="button" class="wall-tile w-' + esc(cat.id) + (p ? ' is-real' : '') + '" data-cat="' + esc(cat.id) + '" style="--tone:var(--tone-' + esc(cat.tone) + ');--i:' + i + '"' +
-          ' aria-label="' + (p ? 'Play ' + esc(cleanTitle(p)) : esc(cat.label) + ' demo') + '">' +
-          (still ? '<img src="' + esc(still) + '" alt="" loading="lazy">' : '<i class="wall-art" aria-hidden="true"></i>') +
-          (lowEnd && isVideo(loop) ? '' : loopHTML(loop)) +
-          (p && !lowEnd && isVideo(loop) ? momentsHTML(loop) : '') +
-          (!p && !cat.art ? '<div class="wall-stage" aria-hidden="true"></div>' : '') +
-          '<span class="wall-play" aria-hidden="true"><span class="rp-logo' + (p ? ' play-badge' : '') + '"><i class="rp-ring"></i>' + (p ? '<i class="rp-ring"></i>' + PLAY_TRI : '<svg viewBox="0 0 64 64"><use href="#ys-cat"/></svg>') + '</span><span class="mono">' + (p ? (touchy ? 'Tap' : 'Click') + ' to watch it big' + (p.runtime ? '<span class="wp-rt"> · ' + esc(p.runtime) + '</span>' : '') : 'Demo') + '</span></span>' +
-          '<span class="wall-cap"><span class="mono">CH ' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(cat.label) + '</b><small class="mono">' + (p ? esc(cleanTitle(p)) : 'Demo') + '</small></span></button>';
-      }).join('') +
-        '<a class="wall-tile w-more" href="#contact" data-goto-contact="" style="--i:' + YS.categories.length + '"><span><b>Your video here</b><small>Tell us your idea →</small></span></a>';
-      Array.prototype.forEach.call(wall.querySelectorAll('img'), function (im) {   // a missing artwork file falls back to the pattern
-        im.addEventListener('error', function () { var a = document.createElement('i'); a.className = 'wall-art'; a.setAttribute('aria-hidden', 'true'); im.replaceWith(a); });
-      });
-    }
-    // everything on the wall runs only while the Wall is what's on screen, and stops (freeing its videos) otherwise
-    var workSec = box.closest('main > section'), wallStops = [];
-    var heroReel = document.querySelector('.hero-media video.reel');
-    function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
-      if (YS.sections && YS.currentIndex && workSec) return YS.sections[YS.currentIndex()] === workSec;
-      return visible;
-    }
-    function wallLive() { return mode === 'wall' && onScreen() && !document.hidden && !document.documentElement.classList.contains('modal-open'); }
-    setInterval(function () {
-      if (!wall.firstChild) return;
-      var live = wallLive();
-      Array.prototype.forEach.call(wall.querySelectorAll('video.wall-loop'), function (v) {
-        var tile = v.parentNode;
-        if (live && v._fromHero && heroReel) { v._fromHero = false; try { if (v.readyState >= 1) v.currentTime = heroReel.currentTime % (v.duration || Infinity); } catch (x) {} }
-        if (live && !v.src && v.dataset.at) v.addEventListener('loadedmetadata', function () { try { v.currentTime = +v.dataset.at; } catch (x) {} }, { once: true });
-        if (live) { if (!v.src) v.src = v.dataset.src; if (v.paused) v.play().then(function () { tile.classList.add('live'); }).catch(function () {}); }
-        else if (!v.paused) v.pause();
-      });
-      var demos = live && !lowEnd && !document.documentElement.classList.contains('lite');
-      if (demos && !wallStops.length) {
-        Array.prototype.forEach.call(wall.querySelectorAll('.wall-stage'), function (st) {
-          var id = st.parentNode.getAttribute('data-cat');
-          wallStops.push((DEMOS[id] || DEMOS.generic)(st, reel, catById[id]) || function () {});
-          st.parentNode.classList.add('live');
-        });
-      } else if (!demos && wallStops.length) {
-        wallStops.forEach(function (f) { f(); }); wallStops = [];
-        Array.prototype.forEach.call(wall.querySelectorAll('.wall-stage'), function (st) { st.innerHTML = ''; st.parentNode.classList.remove('live'); });
-      }
-    }, 500);
-    // coming down from the first screen, the wall's showreel tile picks up where the hero loop is,
-    // so the same footage carries on into Work instead of restarting
-    document.addEventListener('ys:tile', function (e) {
-      if (e.detail.id !== 'work' || !e.detail.changed || e.detail.dir < 0 || mode !== 'wall') return;
-      var v = wall.querySelector('.is-real > video.wall-loop'), t = v && v.parentNode;
-      if (!t) return;
-      if (heroReel && heroReel.currentSrc && v.getAttribute('data-src') && heroReel.currentSrc.indexOf(v.getAttribute('data-src').replace(/^\.\//, '')) > -1) {
-        if (!v.src) { v.src = v.dataset.src; v.preload = 'auto'; }
-        v._fromHero = true;                     // the wall's next tick matches the hero loop's time, then plays
-      }
-      t.classList.remove('arrive'); void t.offsetWidth; t.classList.add('arrive');
+    var ring = YS.ring(wk.querySelector('.wk-ring'), {
+      cards: cards, gap: 28,
+      onFront: function (i) { front = i; stopLive(); caption(i); sync(); if (YS.sfx) YS.sfx('tick'); },
+      onPick: function (i) { var it = items[i]; if (it.p) watch(it.p); else if (!it.more) howWeCut(); }
     });
-    wall.addEventListener('click', function (e) {
-      var t = e.target.closest('.wall-tile'); if (!t || t.classList.contains('w-more')) return;
-      var id = t.getAttribute('data-cat'), p = real.filter(function (x) { return x.category === id; })[0];
-      if (p) { pick(id, { item: p, keepWall: true }); watchProject(p); try { localStorage.setItem('ys-watched', '1'); } catch (x) {} return; }
-      setMode('screen'); pick(id, { user: true });
+    front = 0; caption(0);
+    wk.querySelector('.ch-info').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-step]'); if (b) ring.step(+b.getAttribute('data-step'));
+    });
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (mode !== 'ring') setMode('ring');
+        var id = b.getAttribute('data-cat');
+        for (var k = 0; k < items.length; k++) if (items[k].cat && items[k].cat.id === id) { ring.go(k); break; }
+      });
+    });
+    // follow the Raw to Final view: when it moves to a project, turn to that project
+    YS.work.on(function (p, from) {
+      if (from === 'work') return;
+      for (var k = 0; k < items.length; k++) if (items[k].p === p) { if (k !== ring.front()) ring.go(k); break; }
     });
 
     function setMode(m) {
-      if (m === 'surf') m = 'wall';   // Autoplay is now just how the Wall behaves
+      if (m !== 'raw') m = 'ring';   // (old names for the browsing view all land on the ring)
       mode = m;
-      Array.prototype.forEach.call(host.querySelectorAll('[data-mode]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
       box.setAttribute('data-mode', m);
-      tv.hidden = m === 'wall' || m === 'raw';
-      wall.hidden = m !== 'wall';
+      wk.hidden = m === 'raw';
+      if (m === 'raw') stopLive();
       if (rawEl) { rawEl.hidden = m !== 'raw'; document.dispatchEvent(new CustomEvent('ys:rawview', { detail: m === 'raw' })); }
-      if (m === 'wall' && !wall.firstChild) buildWall();
+      setTimeout(sync, 0);
     }
-    host.querySelector('.ch-modes').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-mode]'); if (!b) return;
-      setMode(b.getAttribute('data-mode'));
-      if (YS.sfx) YS.sfx('tick');
-    });
-
-    // follow the Playground: when it moves to a project, tune to that project's channel
-    YS.work.on(function (p, from) {
-      if (from === 'work' || !p.category) return;
-      pick(p.category, { item: p, keepWall: true });
-    });
-    btns.forEach(function (b, i) {
-      b.addEventListener('click', function () {
-        if (mode !== 'screen') setMode('screen');
-        if (on !== b.getAttribute('data-cat')) pick(b.getAttribute('data-cat'), { user: true });
+    if (rawEl) {
+      rawEl.querySelector('.ch-raw-back').addEventListener('click', function () { setMode('ring'); if (YS.sfx) YS.sfx('tick'); });
+      document.addEventListener('keydown', function (e) {   // Escape also leaves the comparison
+        if (e.key === 'Escape' && mode === 'raw' && !document.documentElement.classList.contains('modal-open')) setMode('ring');
       });
-      b.addEventListener('keydown', function (e) {
-        var d = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 0;
-        if (!d) return;
-        e.preventDefault();
-        var n = btns[(i + d + btns.length) % btns.length];
-        n.focus(); n.click();
-      });
-    });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; box.classList.toggle('in-view', visible); }, { threshold: 0.35 }).observe(box);
-    } else visible = true;
-    pick(feat ? feat.category : YS.categories[0].id, feat ? { item: feat } : undefined);
+    }
+    var startAt = feat ? items.map(function (it) { return it.p; }).indexOf(feat) : 0;
+    if (startAt > 0) ring.go(startAt);
     var rawHash = /^#(playground|raw)$/.test(location.hash);   // old Playground links open Work on Raw to Final
-    setMode(rawHash ? 'raw' : 'wall');
+    setMode(rawHash ? 'raw' : 'ring');
     if (rawHash) { try { history.replaceState(null, '', '#work'); } catch (e) {} setTimeout(function () { if (YS.goto) YS.goto(document.getElementById('work')); }, 400); }
     YS.workView = setMode;
     if (YS.reveal) { box.setAttribute('data-reveal', ''); YS.reveal(box); }
