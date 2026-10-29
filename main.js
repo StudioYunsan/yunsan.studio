@@ -143,21 +143,18 @@
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
   document.addEventListener('visibilitychange', heroVideoCheck);
 
-  /* ---------- hero: the wall of shorts behind everything ----------
-     Moments from the showreel, cut tall like shorts, stacked in columns that drift up and down (each
-     column is one CSS animation, so nothing runs per frame), the whole wall tilted back and faded.
-     It holds still while the first screen is covered. */
+  /* ---------- hero: a few shorts behind everything ----------
+     Three tall cards from the showreel, faded back, floating slowly; each one crossfades through three
+     moments. All CSS animation; this only builds them. They hold still while the first screen is covered. */
   var TALL = 9, TALL_DIR = './assets/reel/tall/t';
   var heroWall = document.getElementById('hero-wall');
   if (heroWall) {
-    var cols = innerWidth < 720 ? 6 : 12, html = '';
-    for (var c = 0; c < cols; c++) {
-      var stack = '';
-      for (var k = 0; k < 5; k++) stack += '<div class="hw-card"><img src="' + TALL_DIR + ((c * 2 + k * 3) % TALL + 1) + '.webp" alt="" decoding="async" width="360" height="640"></div>';
-      // two copies of the stack, so the drift loops without a seam
-      html += '<div class="hw-col" style="--c:' + c + '"><div class="hw-run">' + stack + stack + '</div></div>';
-    }
-    heroWall.innerHTML = '<div class="hw-tilt">' + html + '</div>';
+    var SETS = [[1, 4, 8], [3, 6, 9], [2, 5, 7]];
+    heroWall.innerHTML = SETS.map(function (set, c) {
+      return '<div class="hw-card" style="--c:' + c + '">' + set.map(function (n, k) {
+        return '<img src="' + TALL_DIR + n + '.webp" alt="" decoding="async" width="360" height="640" style="--k:' + k + '">';
+      }).join('') + '</div>';
+    }).join('');
     function wallCheck() { heroWall.classList.toggle('rs-off', !heroShown()); }
     window.addEventListener('scroll', wallCheck, { passive: true });
     document.addEventListener('ys:tile', wallCheck);
