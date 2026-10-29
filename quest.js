@@ -15,8 +15,8 @@
     { id: 'watch', label: 'Watch one of our edits', xp: 20 },
     { id: 'breakdown', label: 'Open an edit breakdown', xp: 20 },
     { id: 'slider', label: 'Drag the Raw to final slider', xp: 20 },
-    { id: 'spin', label: 'Spin up a video idea', xp: 20 },
-    { id: 'process', label: 'Speedrun brief to final cut', xp: 20 },
+    { id: 'spin', label: 'Spin up a video idea', xp: 20, href: './blog#games' },   // the games live on the blog
+    { id: 'process', label: 'Speedrun brief to final cut', xp: 20, href: './blog#games' },
     { id: 'team', label: 'Meet the studio', xp: 20 },
     { id: 'hello', label: 'Say hi', xp: 100, boss: true }
   ];
@@ -72,7 +72,7 @@
         '<div><b>Yunsan Studio here</b><p>Have a look around. When you’re ready, the last level is the fun one.</p></div>' +
         '<button type="button" class="qp-x" data-qclose aria-label="Close">✕</button></div>' +
       '<ol class="qp-list">' + QUESTS.map(function (q) {
-        return '<li class="' + (state.done[q.id] ? 'done' : '') + (q.boss ? ' boss' : '') + '"><i aria-hidden="true">' + (state.done[q.id] ? '✓' : '') + '</i><span>' + (q.boss ? '<em class="mono">Final level</em>' : '') + esc(q.label) + '</span><small class="mono">+' + q.xp + ' XP</small></li>';
+        return '<li class="' + (state.done[q.id] ? 'done' : '') + (q.boss ? ' boss' : '') + '"><i aria-hidden="true">' + (state.done[q.id] ? '✓' : '') + '</i><span>' + (q.boss ? '<em class="mono">Final level</em>' : '') + (q.href && !state.done[q.id] ? '<a href="' + q.href + '">' + esc(q.label) + '</a>' : esc(q.label)) + '</span><small class="mono">+' + q.xp + ' XP</small></li>';
       }).join('') + '</ol>' +
       '<div class="qp-go">' +
         '<a class="send" href="#contact" data-path="brief">Tell us your idea <span class="arrow" aria-hidden="true">→</span></a>' +
@@ -304,15 +304,27 @@
       });
     });
     use.addEventListener('click', function () {
-      if (!form) return;
-      var sel = form.querySelector('#f-type');
-      if (sel && sel.querySelector('option[value="' + pick.format[0] + '"]')) sel.value = pick.format[0];
-      var msg = form.querySelector('#f-message');
       var line = 'Idea from the machine: a ' + pick.vibe.toLowerCase() + ' ' + pick.format[1].charAt(0).toLowerCase() + pick.format[1].slice(1) + ', ' + pick.length + '. ';
-      if (msg) msg.value = msg.value.trim() && msg.value.indexOf('Idea from the machine:') !== 0 ? msg.value : line;
-      form.dispatchEvent(new Event('input'));
-      focusBrief();
+      // on the blog there's no brief: the link opens the home page's, and the idea goes along
+      if (!form) { try { sessionStorage.setItem('ys-idea', JSON.stringify({ type: pick.format[0], line: line })); } catch (e) {} return; }
+      briefIdea(pick.format[0], line);
     });
+  }
+  function briefIdea(type, line) {
+    var sel = form.querySelector('#f-type');
+    if (sel && sel.querySelector('option[value="' + type + '"]')) sel.value = type;
+    var msg = form.querySelector('#f-message');
+    if (msg) msg.value = msg.value.trim() && msg.value.indexOf('Idea from the machine:') !== 0 ? msg.value : line;
+    form.dispatchEvent(new Event('input'));
+    focusBrief();
+  }
+  // an idea spun on the blog arrives with the visitor
+  if (form) {
+    try {
+      var carried = JSON.parse(sessionStorage.getItem('ys-idea') || 'null');
+      sessionStorage.removeItem('ys-idea');
+      if (carried && carried.line) briefIdea(carried.type, carried.line);
+    } catch (e) {}
   }
 
   if (document.getElementById('work')) buildHud();

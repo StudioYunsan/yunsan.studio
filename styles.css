@@ -3108,7 +3108,6 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 @keyframes bs-shim { to { background-position: -300% 0; } }
 @keyframes bs-dot { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
 @keyframes bs-blink { 50% { opacity: .55; } }
-.foot-soon { opacity: .7; } .foot-soon em { font-style: normal; font-size: .8em; padding: 1px 6px; margin-left: 4px; border-radius: 99px; border: 1px solid currentColor; }
 @media (prefers-reduced-motion: reduce) { .bs-bar i, .bs-pct, .bs-ghost li, .bs-dots i, .bs-chip { animation: none; } .bs-bar i { width: 87%; } .bs-pct::after { content: '87%'; } }
 @media (max-width: 520px) { .blog-soon .bs-ghost { display: none; } .blog-soon { padding: 13px 14px; gap: 8px; } }
 
@@ -3519,3 +3518,17 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 @media (min-width: 901px) {
   .process.one .proc-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 }
+
+/* Blog (blog.html, blog/*.html): a list of post cards, then the games that used to be the home page's Bonus level */
+.blog-intro { max-width: 34em; margin: 18px 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+.blog-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; padding: 0 var(--gutter) clamp(40px, 6vw, 80px); }
+.post-card { display: grid; gap: 8px; align-content: start; padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: border-color .3s, transform .45s var(--spring); }
+.post-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+.post-card h2 { margin: 0; font: var(--display-weight) clamp(1.4rem, 2.4vw, 1.9rem) / 1.05 var(--f-display); font-stretch: var(--display-stretch); text-transform: var(--display-case); letter-spacing: var(--display-track); }
+.post-card p { margin: 0; color: var(--muted); line-height: 1.55; }
+.post-card .post-meta { display: flex; gap: 12px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.post-go { margin-top: 6px; font-size: 11px; color: var(--ink); }
+/* the games are a normal page section here, not a sticky tile */
+.blog-games.process.one { min-height: 0; padding-top: clamp(40px, 6vw, 80px); scroll-margin-top: 70px; border-top: 1px solid var(--line); }
+.post-page .page-hero .label a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.post p { font-size: 1.05rem; }

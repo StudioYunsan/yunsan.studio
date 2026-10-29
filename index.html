@@ -28,6 +28,8 @@
     window.addEventListener('unhandledrejection', function (e) { if (YS_ERR.length < 20) YS_ERR.push({ t: Math.round(performance.now()), m: 'promise: ' + String(e.reason && (e.reason.message || e.reason)) }); });
   </script>
   <script>
+    // the games moved to the blog: old "Bonus level" links (/#process) go straight there
+    if (location.hash === '#process') location.replace('./blog#games');
     (function () {
       var d = document.documentElement; d.classList.add('js', 'intro');
       // light mode: slow or software-rendered computers get a lighter page (decided once per visit)
@@ -226,7 +228,7 @@
       <a class="mm-tile" href="#work" style="--i:0"><span class="mono">01</span><b>Work</b><small>What we’ve made</small></a>
       <a class="mm-tile" href="#about" style="--i:1"><span class="mono">02</span><b>Studio</b><small>Meet the people</small></a>
       <a class="mm-tile mm-hot" href="#contact" style="--i:2"><span class="mono">03</span><b>Contact</b><small>Say hello</small></a>
-      <a class="mm-tile" href="#process" style="--i:3"><span class="mono">04</span><b>Bonus</b><small>A little game</small></a>
+      <a class="mm-tile" href="./blog" style="--i:3"><span class="mono">04</span><b>Blog</b><small>Notes and games</small></a>
       <a class="mm-tile mm-wide" href="#pay" style="--i:4"><span class="mono">05</span><b>Pay your way</b><small>Card, PayPal, Wise, bank, UPI or crypto</small></a>
     </div>
     <div class="mm-socials mono" style="--i:5">
@@ -492,70 +494,6 @@
       </div>
     </section>
 
-    <!-- BONUS: the playable brief to final cut, out of the main flow -->
-    <section class="section process one" id="process" data-scheme="ember" data-title="Bonus level" data-tone="copper" data-figure="cat 0.9 0.22 0.6 -0.6">
-      <div class="proc-head">
-        <div>
-          <p class="label mono" data-reveal><span class="game-chip">Mini game</span>Bonus level · just for fun</p>
-          <h2 class="sec-title" data-wave data-reveal>Brief to <em>final cut.</em></h2>
-        </div>
-        <figure class="pg-coach" data-reveal>
-          <canvas data-mascot="panda" role="img" aria-label="Coach Panda"></canvas>
-          <figcaption><span class="mono">Coach Panda</span><b class="pg-say">Tap Start. I'll time you.</b></figcaption>
-        </figure>
-      </div>
-
-      <div class="pgame" id="pgame" data-reveal>
-        <ol class="pg-map mono" aria-label="Levels">
-          <li data-l="0"><i>👋</i><span>Hello</span></li>
-          <li data-l="1"><i>🎯</i><span>Kickoff</span></li>
-          <li data-l="2"><i>✍️</i><span>Proposal</span></li>
-          <li data-l="3"><i>📅</i><span>Book</span></li>
-          <li data-l="4"><i>✂️</i><span>Edit</span></li>
-          <li data-l="5"><i>🚀</i><span>Final cut</span></li>
-        </ol>
-        <div class="pg-screen" aria-live="polite">
-          <div class="pg-hud mono"><span class="pg-lvl">Speedrun</span><span class="pg-time">0:00.0</span><span class="pg-best"></span></div>
-          <div class="pg-bar"><i></i></div>
-          <div class="pg-play"></div>
-          <canvas class="cat-peek stage-cat" data-auto data-watch="#pgame" aria-hidden="true"></canvas>
-        </div>
-      </div>
-
-      <div class="side spin-dock" data-reveal>
-      <div class="spin card2 is-game" id="spin">
-        <div class="spin-top">
-          <canvas class="spin-buddy" data-mascot="fox" role="img" aria-label="Fox, host of the idea machine"></canvas>
-          <div class="spin-head">
-            <p class="mono spin-k"><span class="game-chip">Mini game</span>Idea machine</p>
-            <p class="spin-q">Pull the lever. Three reels, one video idea.</p>
-            <p class="spin-say" aria-live="polite"><b>Fox:</b> <span>Feeling lucky? Go on, pull it.</span></p>
-          </div>
-        </div>
-        <div class="spin-win" aria-live="polite">
-          <div class="spin-col" data-col="vibe"><span class="spin-lab mono">Vibe</span><span class="spin-val">Hype</span></div>
-          <div class="spin-col" data-col="format"><span class="spin-lab mono">Format</span><span class="spin-val">Gaming highlight</span></div>
-          <div class="spin-col" data-col="length"><span class="spin-lab mono">Length</span><span class="spin-val">60 seconds</span></div>
-        </div>
-        <div class="spin-score mono" aria-live="polite"><span>Spins <b class="ss-n">0</b></span><span>Jackpots <b class="ss-j">0</b></span><span class="ss-stars" aria-label="Idea rating">☆☆☆</span></div>
-        <div class="spin-act">
-          <button type="button" class="spin-go"><span class="spin-lever" aria-hidden="true"><i></i></span>Spin</button>
-          <a class="spin-use" href="#brief" hidden>Brief this idea <span class="arrow" aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      </div>
-
-      <div class="proc-cta" data-reveal>
-        <div>
-          <h3>Start with a hello.</h3>
-        </div>
-        <div class="proc-actions">
-          <a class="send" href="#contact">Tell us your idea <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="watch" href="mailto:studio.yunsan@gmail.com?subject=Intro%20call" data-hello><i aria-hidden="true">✉</i><span>Email us<small class="mono">studio.yunsan@gmail.com</small></span></a>
-          <a class="watch" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><i aria-hidden="true">✦</i><span>DM on Instagram<small class="mono">@Yunsan_Studio</small></span></a>
-        </div>
-      </div>
-    </section>
   </main>
 
   <nav class="dock-dots side-dots mono" id="dock-dots" aria-label="Sections"></nav>
@@ -581,8 +519,8 @@
       <a class="roll" href="legal.html#terms"><span data-text="Terms">Terms</span></a>
       <a class="roll" href="legal.html#privacy"><span data-text="Privacy">Privacy</span></a>
       <a class="roll" href="./?intro"><span data-text="Sound &amp; look">Sound &amp; look</span></a>
-      <a class="roll" href="#process"><span data-text="Bonus level">Bonus level</span></a>
-      <span class="foot-soon" title="Our blog is on its way">Blog <em>soon</em></span>
+      <a class="roll" href="./blog"><span data-text="Blog">Blog</span></a>
+      <a class="roll" href="./blog#games"><span data-text="Games">Games</span></a>
       <button type="button" class="roll foot-report" data-report><span data-text="Something broken?">Something broken?</span></button>
     </nav>
     <div class="socials foot" aria-label="Yunsan Studio elsewhere"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
@@ -597,7 +535,6 @@
   <script src="./sound.js" defer></script>
   <script src="./stack.js" defer></script>
   <script src="./bg3d.js" defer></script>
-  <script src="./process-game.js" defer></script>
   <script src="./flow.js" defer></script>
   <script src="./portfolio.js" defer></script>
   <script src="./contact.js" defer></script>
