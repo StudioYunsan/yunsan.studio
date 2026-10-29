@@ -38,6 +38,14 @@
     <div class="header-right">
       <nav class="nav mono" aria-label="Main">
         <a href="./#work"><span class="nl"><span data-text="Work">Work</span></span></a>
+        <div class="nav-dd">
+          <a href="./blog" aria-haspopup="true"><span class="nl"><span data-text="Blog">Blog</span></span><i class="dd-caret" aria-hidden="true">▾</i></a>
+          <div class="nav-dd-panel" role="group" aria-label="Blog">
+            <a href="./blog"><b>All posts</b><small>Notes from the edit bay</small></a>
+            <a href="./blog/types-of-cuts"><b>Types of cuts</b><small>Latest · with clips from our work</small></a>
+            <a href="./blog#games"><b>Games</b><small>Speedrun and the idea machine</small></a>
+          </div>
+        </div>
         <a href="./#contact"><span class="nl"><span data-text="Contact">Contact</span></span></a>
       </nav>
       <button class="sound-btn mono" type="button" data-sound aria-pressed="false" aria-label="Background music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Sound</span></button>
@@ -47,6 +55,7 @@
   </header>
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
     <a href="./" data-wave>Home</a>
+    <a href="./blog" data-wave>Blog</a>
     <a href="./#contact" data-wave>Contact</a>
   </nav>
 
@@ -54,7 +63,7 @@
     <div class="page-hero">
       <p class="label mono">Legal</p>
       <h1 class="sec-title">Terms &amp; <em>privacy.</em></h1>
-      <p class="updated mono">Last updated: 28 October 2026</p>
+      <p class="updated mono">Last updated: 29 October 2026</p>
       <div class="legal-nav mono"><a class="chip-link" href="#terms">Terms of Service</a><a class="chip-link" href="#privacy">Privacy Policy</a><a class="chip-link" href="#cookies">Cookies</a></div>
     </div>
 
@@ -98,16 +107,18 @@
       <h3>What we collect</h3>
       <ul>
         <li><strong>Enquiries:</strong> when you use the contact form we collect your name, email address, and any optional details you add (company or channel, phone or Discord, project type, budget, timeline, links and your message), together with the date and your consent.</li>
+        <li><strong>Blog comments:</strong> the name and comment you post under a blog post, and when you posted it. Comments are shown publicly on the website.</li>
+        <li><strong>Blog subscriptions:</strong> your email address, if you subscribe to hear about new posts, and the page you subscribed from.</li>
         <li><strong>Emails and calls:</strong> what you share with us directly while we discuss or deliver a project.</li>
         <li><strong>Technical data:</strong> our hosting and font providers receive standard technical information such as your IP address and browser type when the website loads.</li>
       </ul>
 
       <h3>How we use it</h3>
-      <p>We use your information only to reply to your enquiry, prepare proposals, deliver and invoice projects, and keep records we are legally required to keep. We do not sell your personal information, and we do not use it for advertising.</p>
+      <p>We use your information only to reply to your enquiry, show your blog comments, tell subscribers about new posts, prepare proposals, deliver and invoice projects, and keep records we are legally required to keep. We do not sell your personal information, and we do not use it for advertising.</p>
 
       <h3>Who processes it for us</h3>
       <ul>
-        <li><strong>Supabase</strong> stores contact form submissions in a database hosted in Mumbai, India.</li>
+        <li><strong>Supabase</strong> stores contact form submissions, blog comments and blog subscriptions in a database hosted in Mumbai, India.</li>
         <li><strong>Web3Forms</strong> forwards contact form submissions to our email inbox.</li>
         <li><strong>Vercel</strong> hosts the website.</li>
         <li><strong>Google Fonts</strong> serves the typefaces used on the website.</li>
@@ -116,7 +127,7 @@
       <p>These providers process data on our behalf and under their own security and privacy terms.</p>
 
       <h3>How long we keep it</h3>
-      <p>We keep enquiries for up to 24 months after our last contact with you, and project and invoicing records for as long as the law requires. You can ask us to delete your information sooner.</p>
+      <p>We keep enquiries for up to 24 months after our last contact with you, blog subscriptions until you unsubscribe, and blog comments until you ask us to remove them, and project and invoicing records for as long as the law requires. You can ask us to delete your information sooner.</p>
 
       <h3>Your rights</h3>
       <p>Depending on where you live, including under India’s Digital Personal Data Protection Act, 2023 and the EU and UK GDPR, you may have the right to access, correct or delete your personal information, to withdraw consent, and to complain to a data protection authority. To make a request, email <a href="mailto:studio.yunsan@gmail.com">studio.yunsan@gmail.com</a>. We will respond within the time required by law.</p>
