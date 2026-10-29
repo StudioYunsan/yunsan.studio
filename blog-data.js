@@ -15,7 +15,7 @@
   };
 
   var POSTS = [
-    { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', date: '2026-10-29', author: 'studio', minutes: 7,
+    { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', date: '2026-10-29', author: 'valkyrie', minutes: 7,
       tags: ['Editing basics', 'With clips'], thumb: './assets/blog/montage.webp',
       summary: 'Jump cuts, J-cuts, smash cuts and more, with clips from our own work and what we really think of each one.' },
     { slug: 'hello', title: 'Hello from Yunsan Studio', date: '2026-10-29', author: 'studio', minutes: 1,
