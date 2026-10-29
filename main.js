@@ -317,37 +317,18 @@
   }
   if (document.readyState === 'complete') startLenis(); else window.addEventListener('load', startLenis);
 
-  /* ---------- the cat ---------- */
-  var canvas = document.getElementById('cat');
-  var hudRot = document.getElementById('hud-rot');
-  if (canvas && window.YunsanCat) {
-    var lastHud = 0;
-    YS.cat = window.YunsanCat.mount(canvas, {
-      onFrame: function (s) {
-        var now = performance.now();
-        if (hudRot && now - lastHud > 120) {
-          lastHud = now;
-          hudRot.textContent = 'Yaw ' + (s.yaw * 57.3).toFixed(1) + '° / Pitch ' + (s.pitch * 57.3).toFixed(1) + '°';
-        }
-      }
-    });
-  }
-
-  /* ---------- the crew: the viewport's Cat / Panda / Rabbit / Fox switch ----------
-     The viewer swaps model (cat-glb.js's WebGL one, or the drawn one), and every peek and avatar on the page follows. */
+  /* ---------- the crew: the hero frame's Cat / Panda / Rabbit / Fox switch ----------
+     The framed mascot (bg3d.js) swaps on ys:mascot, and every peek and avatar on the page follows. */
   var mascots = document.querySelector('.mascots');
   if (mascots && window.YunsanCat) {
-    var hudFile = document.getElementById('hud-file'), cap = canvas && canvas.closest('figure').querySelector('figcaption');
-    var CAPS = { cat: 'Move your cursor. He’s watching.', panda: 'Move your cursor. Tap for a bounce.', rabbit: 'Move your cursor. Ears up.', fox: 'Move your cursor. Sly, isn’t it?' };
+    var heroFile = document.getElementById('hero-file');
     try { if (localStorage.getItem('ys-crew-seen')) mascots.classList.add('seen'); } catch (e) {}
     mascots.addEventListener('click', function (e) {
       var b = e.target.closest('[data-mascot]'); if (!b) return;
       var name = b.getAttribute('data-mascot');
       if (b.querySelector('.mz-new')) { mascots.classList.add('seen'); try { localStorage.setItem('ys-crew-seen', '1'); } catch (e) {} }
       Array.prototype.forEach.call(mascots.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      if (YS.cat && YS.cat.setMascot) YS.cat.setMascot(name);
-      if (hudFile && !document.querySelector('.cat-gl')) hudFile.textContent = 'yunsan_' + name + '.blend';   // the WebGL viewer writes its own
-      if (cap) cap.textContent = CAPS[name] || CAPS.cat;
+      if (heroFile) heroFile.textContent = 'yunsan_' + name;
       window.YunsanCat.setLead(name);
       if (YS.sfx) YS.sfx('tick');
     });
@@ -400,8 +381,8 @@
     })();
   }
 
-  /* ---------- hero viewfinder: REC timer, audio meters, histogram, autofocus box ---------- */
-  var hud = document.querySelector('.hero-hud');
+  /* ---------- hero viewfinder: REC timer (in the fox's frame), plus audio meters, histogram and autofocus box when present ---------- */
+  var hud = document.querySelector('.hero-hud, .hero-frame .hud');
   if (hud) {
     var recEl = document.getElementById('rec-time'), mL = document.getElementById('meter-l'), mR = document.getElementById('meter-r');
     var histo = document.getElementById('histo'), af = document.getElementById('af');
