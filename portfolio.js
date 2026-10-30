@@ -148,7 +148,7 @@
     // under the ring, a screen further down: every video as a big card, then the shorts (shelves()), and a cue to it
     var shelf = shelves(items, function (k) { ring.go(k); }, function (p) { watch(p); });
     var thumbs = shelf.cards;
-    wk.querySelector('.wk-down-n').textContent = String(items.length - 1).padStart(2, '0') + ' videos · ' + String(shelf.shorts).padStart(2, '0') + ' shorts';
+    wk.querySelector('.wk-down-n').textContent = shelf.count;
     wk.querySelector('[data-wk-down]').addEventListener('click', function () {
       if (!shelf.el) return;
       // focus moves down with the page, or the settle-on-focus would pull the page back up to the cue
@@ -390,7 +390,7 @@
      Shorts page. One clip at a time. ---- */
   function shelves(items, goTo, play) {
     var el = document.getElementById('wk-shelves');
-    if (!el) return { el: null, cards: [], shorts: 0 };
+    if (!el) return { el: null, cards: [], shorts: 0, count: '' };
     var moments = YS.reelMoments || [];
     var vids = items.map(function (it, k) {
       if (it.more) return '<a class="ws-card ws-tile is-more" href="#contact" data-goto-contact="" role="listitem" style="--ar:1"><span class="ws-pic"><b>Your video here</b></span>' +
@@ -404,15 +404,19 @@
     var shorts = moments.map(function (m, i) {
       return '<a class="ws-short ws-tile" role="listitem" style="--ar:.5625" href="./shorts#s' + (i + 1) + '" data-clip="./assets/shorts/s' + (i + 1) + '.mp4" aria-label="Watch ' + esc(m[2]) + '">' +
         '<span class="ws-pic"><img src="./assets/reel/tall/t' + (i + 1) + '.webp" alt="" loading="lazy" decoding="async" width="360" height="640"></span>' +
-        '<span class="ws-short-cap"><small class="mono">Short · ' + m[1] + ' s</small><b>' + esc(m[2]) + '</b></span></a>';
+        '<span class="ws-short-cap"><small class="mono">Clip · ' + m[1] + ' s</small><b>' + esc(m[2]) + '</b></span></a>';
     });
+    // honest numbers: finished videos and finished shorts only. Style demos and the moments cut from a video don't count
+    var nVid = items.filter(function (it) { return it.p && it.p.category !== 'shorts'; }).length;
+    var nShort = items.filter(function (it) { return it.p && it.p.category === 'shorts'; }).length;
+    var count = nVid + (nVid === 1 ? ' video' : ' videos') + (nShort ? ' · ' + nShort + (nShort === 1 ? ' short' : ' shorts') : '') + (moments.length ? ' · ' + moments.length + ' clips' : '');
     // a video, then two shorts, and so on, so both kinds mix all the way down
     var tiles = [], si = 0;
     vids.forEach(function (v) { tiles.push(v); for (var n = 0; n < 2 && si < shorts.length; n++) tiles.push(shorts[si++]); });
     while (si < shorts.length) tiles.push(shorts[si++]);
     el.innerHTML =
       '<div class="ws-shelf" data-reveal>' +
-        '<div class="ws-head"><h3>Videos &amp; shorts<small class="mono">' + String(items.length - 1 + moments.length).padStart(2, '0') + '</small></h3>' +
+        '<div class="ws-head"><h3>' + (nShort ? 'Videos &amp; shorts' : 'Videos &amp; clips') + '<small class="mono">' + esc(count) + '</small></h3>' +
           '<a class="ws-all mono" href="./shorts">All the shorts <span aria-hidden="true">→</span></a></div>' +
         '<div class="ws-wall" role="list" aria-label="Our videos and shorts">' + tiles.join('') + '</div></div>';
 
@@ -476,7 +480,7 @@
     fit();
     document.addEventListener('ys:tile', off);
     if (YS.reveal) Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'), YS.reveal);
-    return { el: el, cards: Array.prototype.slice.call(wall.querySelectorAll('.ws-card')), shorts: moments.length };
+    return { el: el, cards: Array.prototype.slice.call(wall.querySelectorAll('.ws-card')), shorts: moments.length, count: count };
   }
 
   // mouse drag to scroll a row (touch already scrolls natively); a drag doesn't count as a click

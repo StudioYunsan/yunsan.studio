@@ -47,7 +47,9 @@
     var sources = items.reduce(function (a, it) { if (a.indexOf(it.p) < 0) a.push(it.p); return a; }, []);
     var clients = sources.map(clientOf).filter(Boolean);
     var stat = document.querySelector('[data-stat]');
-    if (stat) stat.textContent = items.length + ' shorts · ' + sources.length + ' source video' + (sources.length > 1 ? 's' : '') + (clients.length ? ' · for ' + clients.join(', ') : '');
+    // honest numbers: the moments are clips cut from one video, so they're counted as clips, not as shorts
+    var nShorts = items.length - MOMENTS.length;
+    if (stat) stat.textContent = (nShorts ? nShorts + (nShorts === 1 ? ' short · ' : ' shorts · ') : '') + MOMENTS.length + ' clips cut from ' + (sources.length === 1 ? 'one video' : sources.length + ' videos') + (clients.length ? ' · for ' + clients.join(', ') : '');
     var line = document.querySelector('[data-src-line]');
     if (line && src) {
       line.innerHTML = 'The first ' + MOMENTS.length + ' are cut tall from one edit: <b>' + esc(titleOf(src)) + '</b>' +
