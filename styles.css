@@ -4202,3 +4202,34 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
   }
 }
 @media (prefers-reduced-motion: reduce) { #wk-shelves.opening, #wk-shelves.opening > *, #work.opening .work-grid { animation: none; } }
+
+/* ===== ROUND 35: the peeks sit right under the content, and the landing's one asks to be opened ===== */
+/* a play cue in the middle of the peek, and every few seconds the peek lifts a little, like a nudge */
+.hp-cue { position: absolute; z-index: 1; left: 50%; top: clamp(18px, 6svh, 56px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 16px 7px 7px; border-radius: 999px; background: color-mix(in srgb, #0c0a09 55%, transparent); color: #fff; font-weight: 600; font-size: .95rem; white-space: nowrap;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); backdrop-filter: blur(6px); transition: background .3s; }
+.hp-cue b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #111; font-size: 13px; padding-left: 2px; animation: hp-ping 2.2s ease-out infinite; }
+.hero-peek:hover .hp-cue, .hero-peek:focus-visible .hp-cue { background: var(--accent); color: #111; }
+.hero-peek:hover .hp-cue b { background: #111; color: var(--accent); }
+@keyframes hp-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 16px transparent; } }
+@keyframes hp-nudge { 0%, 78%, 100% { translate: 0 0; } 86% { translate: 0 -14px; } 92% { translate: 0 0; } 96% { translate: 0 -5px; } }
+.intro.ready .hero-peek { animation: hp-rise 1s var(--spring) both, hp-nudge 4.5s ease-in-out calc(var(--intro-delay) + 3s) infinite; }
+.hero-peek:hover { animation-play-state: running, paused; }
+html.tiled .wall-peek { animation: hp-nudge 4.5s ease-in-out 1s infinite; }
+html.tiled .wall-peek:hover { animation-play-state: paused; }
+@media (min-width: 1001px) {
+  /* the text and frame sit low, just above the peek, so nothing floats far from it */
+  .hero { align-content: end; }
+  .hero:has(.hero-peek) { padding-bottom: calc(clamp(120px, 27svh, 270px) + 22px); }
+}
+@media (min-width: 901px) {
+  /* Work's peek at the wall is taller, so it fills the space under the player instead of leaving a gap */
+  html.tiled .wall-peek { height: clamp(104px, 15svh, 150px); }
+  html.tiled .wall-peek:hover, html.tiled .wall-peek:focus-visible { height: clamp(130px, 19svh, 190px); }
+}
+@media (max-width: 1000px) {
+  .intro.ready .hero-peek { animation-name: hp-rise-m, hp-nudge; }
+  .hp-cue { top: 50%; transform: translate(-50%, -50%); font-size: .85rem; }
+  .hp-cue b { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .intro.ready .hero-peek { animation: none; } html.tiled .wall-peek, .hp-cue b { animation: none; } }

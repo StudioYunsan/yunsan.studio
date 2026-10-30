@@ -160,7 +160,7 @@
        going on, the wall rises as that strip and opens out to the whole screen */
     var grid = box.closest('.work-grid');
     if (grid && shelf.el) {
-      var pics = Array.prototype.slice.call(shelf.el.querySelectorAll('.ws-tile')).slice(0, 9).map(function (t) {
+      var pics = Array.prototype.slice.call(shelf.el.querySelectorAll('.ws-tile')).filter(function (t) { return t.querySelector('img'); }).slice(0, 9).map(function (t) {
         var img = t.querySelector('img'), wide = !t.classList.contains('ws-short');
         return '<i class="' + (wide ? 'is-wide' : '') + '">' + (img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="" loading="lazy" decoding="async">' : '') + '</i>';
       }).join('');
