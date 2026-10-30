@@ -81,22 +81,17 @@
     var t = String(m.bio || '').split(/[.!?;]/)[0];
     return t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, '') + '…' : t;
   }
-  /* Work and "worked with" show only what's real. A person's own `work`/`ties` come first; until they
-     have some, the card shows the studio's real projects and clients (labelled as the studio's), and a
-     row with nothing real in it is left out instead of showing empty frames. */
+  /* Work and "worked with" show only what's real. A person's own `work` comes first; until they have
+     some, the card shows the studio's real projects and posts (labelled as the studio's). "Worked with"
+     lists only a person's own `ties`, and a row with nothing real in it is left out. */
   function studioWork() {
     var real = (YS.work && YS.work.real) || [];
     var vids = real.filter(function (p) { return p.youtube_id || p.video_url; }).map(function (p) {
-      return { title: p.client ? p.client + ' · ' + p.title : p.title, thumb: p.thumbnail_url || (p.youtube_id ? 'https://i.ytimg.com/vi/' + p.youtube_id + '/hqdefault.jpg' : ''),
+      return { title: p.title, thumb: p.thumbnail_url || (p.youtube_id ? 'https://i.ytimg.com/vi/' + p.youtube_id + '/hqdefault.jpg' : ''),
         url: p.youtube_id ? 'https://www.youtube.com/watch?v=' + p.youtube_id : './#work' };
     });
     var posts = ((YS.blog && YS.blog.posts) || []).map(function (b) { return { title: 'Blog · ' + b.title, thumb: b.thumb, url: './blog/' + b.slug }; });
     return vids.concat(posts).slice(0, 3);
-  }
-  function studioTies() {
-    var seen = {};
-    return ((YS.work && YS.work.real) || []).map(function (p) { return p.client; })
-      .filter(function (c) { return c && !/your client here/i.test(c) && !seen[c] && (seen[c] = 1); });
   }
   function workHTML(w) {
     return w.slice(0, 3).map(function (x, i) {
@@ -117,8 +112,9 @@
     var tools = (m.skills || []).slice(0, 6);
     var own = (m.work || []).length > 0;
     var work = own ? m.work : studioWork();
-    var ties = (m.ties || []).length ? m.ties : studioTies();
-    var pic = /^\.\/assets\/(yuna|insaan)\.webp$/i.test(m.photo_url || '') ? m.photo_url.replace(/\.webp$/i, '-face.webp') : m.photo_url;
+    var ties = m.ties || [];
+    var photo = m.photo_url === './assets/yuna.webp' ? './assets/valkyrie.webp' : m.photo_url;   // Supabase still names her old file
+    var pic = /^\.\/assets\/(valkyrie|insaan)\.webp$/i.test(photo || '') ? photo.replace(/\.webp$/i, '-face.webp') : photo;
     return '<div class="pf">' +
       '<div class="pf-top">' +
         '<span class="pf-photo">' +
@@ -133,7 +129,7 @@
       '</div>' +
       '<div class="pf-body">' +
         (work.length ? '<p class="mono pf-k">' + (own ? 'Work' : 'From the studio') + '</p><div class="pf-work">' + workHTML(work) + '</div>' : '') +
-        (ties.length ? '<p class="mono pf-k">' + ((m.ties || []).length ? 'Worked with' : 'Studio clients') + '</p><div class="pf-ties">' + tiesHTML(ties) + '</div>' : '') +
+        (ties.length ? '<p class="mono pf-k">Worked with</p><div class="pf-ties">' + tiesHTML(ties) + '</div>' : '') +
         (tools.length ? '<div class="pf-tools mono">' + tools.map(function (s, i) { return '<span style="--i:' + i + '">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
         '<div class="pf-soc">' + (mine.length ? mine : STUDIO).concat(BLOG).map(linkHTML).join('') + '</div>' +   // their own socials only (the studio's, if they have none yet), plus the blog
       '</div>' +
