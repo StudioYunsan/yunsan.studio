@@ -259,8 +259,6 @@
         <video class="blend" autoplay muted loop playsinline preload="auto" src="./assets/hero-blend.mp4"></video>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
-      <!-- moments from our showreel, tall like shorts, on a ring that turns one card per bar (main.js builds it) -->
-      <div class="hero-ring" id="hero-ring" role="group" aria-label="Moments from our showreel"></div>
       <div class="hero-hud mono" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
         <b class="thirds"></b><b class="safe"></b><b class="cross"></b>
@@ -282,6 +280,11 @@
           <button class="hero-reel mono" type="button" data-watch-reel><i aria-hidden="true">▶</i>Showreel · 0:34</button>
         </div>
       </div>
+      <!-- a peek at the next page: Work's first video, cut off by the bottom edge. Going on, Work opens out of it (main.js) -->
+      <a class="hero-peek" href="#work" aria-label="Open our work">
+        <span class="hp-bar mono"><b>02</b><span>Our work</span><i aria-hidden="true">↓</i></span>
+        <span class="hp-win"><img src="./assets/reel/showreel-poster.webp" alt="" decoding="async"><video muted loop playsinline preload="none" data-src="./assets/reel/showreel-loop-480.mp4" aria-hidden="true"></video></span>
+      </a>
       <!-- the cat in its own frame (the switch swaps in the rest of the crew): drawn on a 2D canvas from mascot-meshes.js, so the first screen needs no WebGL and no extra download -->
       <figure class="viewport hero-frame">
         <canvas class="cat-hero" data-mascot="cat" role="img" aria-label="Our cat, watching your cursor"></canvas>
@@ -302,7 +305,7 @@
     </section>
 
     <!-- WORK -->
-    <section class="section" id="work" data-scheme="copper" data-title="Work" data-tone="copper" data-figure="cat 0.86 0.3 0.8 -0.5">
+    <section class="section" id="work" data-scheme="copper" data-title="Work" data-tone="copper" data-figure="cat 0.86 0.3 0.8 -0.5" data-opens>
       <div class="work-grid">
         <div class="work-side">
           <p class="label mono" data-reveal>Our work · pick a channel</p>

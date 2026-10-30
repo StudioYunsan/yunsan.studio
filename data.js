@@ -23,7 +23,7 @@
 
   // Shown only if Supabase can't be reached. Mirrors the sample rows seeded in the database.
   var FALLBACK_PROJECTS = [
-    { title: 'Minecraft plush unboxing', category: 'gaming', client: 'BrentTV', year: 2026, runtime: '00:34', summary: 'A 34-second Minecraft blind-box unboxing for BrentTV, one of his regular reels: a mystery-box intro, a slide-by-slide look at all seven Series 2 clip-on plushies, then one opened on camera to reveal the fox.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: '9CmDnpDmmQI', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
+    { title: 'Minecraft plush unboxing', category: 'gaming', client: '', year: 2026, runtime: '00:34', summary: 'A 34-second Minecraft blind-box unboxing reel, made for our portfolio: a mystery-box intro, a slide-by-slide look at all seven Series 2 clip-on plushies, then one opened on camera to reveal the fox.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: '9CmDnpDmmQI', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
       analysis: { runtime: '00:34', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 32, beat_every_s: 1.1, hard_cuts: 10, first_change_s: 0.97,
         loudness_lufs: -15.8, lra_lu: 1.7, true_peak_db: -4.1, bin_seconds: 2, pace_bins: [3, 2, 3, 2, 3, 2, 2, 3, 1, 2, 2, 1, 1, 1, 1, 1, 2],
         palette: ['#574c3f', '#1c1912', '#9d7b6a', '#d4c3b3', '#258b0e', '#62b99d'],
@@ -83,8 +83,16 @@
      slider and the video popup all read the same projects from here, and when one of them shows
      a project it says so with select(), so the others can follow along instead of drifting. */
   function WorkStore() { this.all = []; this.real = []; this.feat = null; this.current = null; this.subs = []; }
+  /* Portfolio pieces aren't client work: a name listed here never shows as a client (the database rows still
+     carry it), and the summary drops the "for …" that names it */
+  var NOT_CLIENTS = /^(your client here|brenttv)$/i;
+  function portfolioOnly(p) {
+    if (!p || !p.client || !NOT_CLIENTS.test(p.client)) return p;
+    var name = p.client;
+    return Object.assign({}, p, { client: '', summary: String(p.summary || '').replace(new RegExp(' for ' + name + ', one of his regular reels', 'i'), ' reel, made for our portfolio').replace(new RegExp(' for ' + name, 'gi'), '') });
+  }
   WorkStore.prototype.load = function (rows) {
-    this.all = rows || [];
+    this.all = (rows || []).map(portfolioOnly);
     this.real = this.all.filter(function (p) { return !p.is_sample; });   // samples never reach the page
     this.feat = this.real.filter(function (p) { return p.video_url || p.youtube_id; })[0] || null;
     return this;

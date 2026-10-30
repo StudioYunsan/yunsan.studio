@@ -3547,9 +3547,9 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .hero-frame .mascots button { padding: 4px 6px; }
   .hero-frame .mascots button svg { width: 16px; height: 16px; }
   .hero-frame .mz-new { display: none; }
-  /* the ring takes the last row: a card opens the reel, so the Showreel button and the socials row (also in the menu) step aside */
+  /* the peek at Work takes the last row, so the socials row (also in the menu) steps aside */
   .hero { grid-template-rows: minmax(96px, 1fr) auto auto; }
-  .hero-acts .hero-reel, .hero-socials { display: none; }
+  .hero-socials { display: none; }
 }
 
 /* the Studio frame: our edit room (room3d.js). The poster shows until the scene's first frame is drawn */
@@ -3763,7 +3763,7 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 /* the ring's size comes from the space Work has: the front card is as wide as fits, and as tall as the
    screen allows above the list of videos */
 .wk { position: relative; display: grid; gap: clamp(10px, 1.6vh, 14px); justify-items: center; min-width: 0; container-type: inline-size;
-  --cw: min(74cqw, calc((100svh - 290px) * 16 / 9)); --chh: calc(var(--cw) * 9 / 16); }
+  --cw: min(86cqw, calc((100svh - 290px) * 16 / 9)); --chh: calc(var(--cw) * 9 / 16); }
 .wk[hidden] { display: none; }
 .wk-ring { width: 100%; outline: none; --ring-persp: 2200px; }
 .wk-ring .ring-turn { height: var(--chh); }
@@ -3873,7 +3873,7 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 @media (min-width: 901px) {
   html.tiled #work { height: auto; display: block; padding-top: 0; padding-bottom: 0; overflow: visible; }
   /* the ring's screen, then the shorts and every video straight on under it, no empty screen between */
-  html.tiled #work .work-grid { box-sizing: border-box; padding-top: 96px; padding-bottom: 0; }
+  html.tiled #work .work-grid { box-sizing: border-box; min-height: 100svh; padding-top: 96px; padding-bottom: 0; }
   html.tiled #work .wk-shelves { box-sizing: border-box; padding: 76px 0 96px; }
 }
 @media (max-width: 1099px), (max-height: 639px) {
@@ -4134,3 +4134,40 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
   .ws-wall { --rh: clamp(130px, min(calc((100svh - 300px) / 3), 13.5vw), 260px); }
 }
 .ws-card.ws-tile.is-more .ws-pic b { font-size: clamp(1rem, 1.4vw, 1.4rem); text-align: center; padding: 0 10px; }
+
+/* ===== ROUND 33: no showreel ring; a peek at Work on the first screen, and Work opening out of it ===== */
+.hero-peek { position: absolute; z-index: 2; left: 50%; bottom: 0; width: min(52vw, 760px); height: clamp(120px, 27svh, 270px); transform: translateX(-50%);
+  display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: 22px 22px 0 0; text-decoration: none; color: var(--ink);
+  background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--line)), 0 -24px 60px -20px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: height .5s var(--spring), box-shadow .3s; }
+.hero-peek:hover, .hero-peek:focus-visible { height: clamp(140px, 31svh, 310px); box-shadow: 0 0 0 2px var(--accent), 0 -30px 70px -20px color-mix(in srgb, var(--accent) 50%, transparent); }
+.hp-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; }
+.hp-bar b { color: var(--accent); font-weight: 600; }
+.hp-bar i { margin-left: auto; font-style: normal; color: var(--accent); animation: nt-bob 1.6s ease-in-out infinite; }
+.hp-win { position: relative; overflow: hidden; margin: 0 10px; border-radius: 14px 14px 0 0; background: #0c0a09; }
+.hp-win img, .hp-win video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+.hp-win video { opacity: 0; transition: opacity .4s; } .hp-win video.on { opacity: 1; }
+.intro:not(.ready) .hero-peek { visibility: hidden; }
+.intro.ready .hero-peek { animation: hp-rise 1s var(--spring) both; animation-delay: calc(var(--intro-delay) + 1.4s); }
+@keyframes hp-rise { from { transform: translate(-50%, 100%); } to { transform: translateX(-50%); } }
+.hero:has(.hero-peek) { padding-bottom: calc(clamp(120px, 27svh, 270px) + 30px); }
+/* Work, entered from the first screen: it rises as the peek's card, then opens out to the whole screen */
+#work.opening { animation: wk-open 1.15s cubic-bezier(.7, 0, .2, 1) both; }
+@keyframes wk-open {
+  0% { clip-path: inset(0 calc(50% - min(26vw, 380px)) 0 round 22px); }
+  45% { clip-path: inset(0 calc(50% - min(26vw, 380px)) 0 round 22px); }
+  100% { clip-path: inset(0 0 0 round 0); }
+}
+@media (max-width: 1000px) {
+  .hero-peek { position: relative; left: auto; bottom: auto; transform: none; order: 3; justify-self: stretch; width: auto; margin: 0 -4px calc(var(--hero-pad-b, 0px) * -1); height: clamp(96px, 16svh, 150px); }
+  .hero-peek:hover { height: clamp(96px, 16svh, 150px); }
+  .intro.ready .hero-peek { animation-name: hp-rise-m; }
+  @keyframes hp-rise-m { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .hero:has(.hero-peek) { padding-bottom: 96px; }
+  @keyframes wk-open { 0%, 45% { clip-path: inset(0 16px 0 round 22px); } 100% { clip-path: inset(0 0 0 round 0); } }
+}
+@media (prefers-reduced-motion: reduce) { .hp-bar i { animation: none; } }
+@media (max-width: 720px) and (max-height: 700px) {
+  .hero-acts .hero-reel { display: none; }
+  .hero-peek, .hero-peek:hover { height: clamp(72px, 13svh, 110px); }
+}

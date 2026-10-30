@@ -143,58 +143,37 @@
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
   document.addEventListener('visibilitychange', heroVideoCheck);
 
-  /* ---------- hero: the showreel ring ----------
-     Twelve tall moments from the showreel round a ring (ring.js); the CSS turns it one card per bar of the
-     music, so the front card is known from the animation's clock. Each bar this lights the card that has
-     landed in front and plays its moment there (one small clip at a time); a click opens the reel at it. */
+  /* ---------- hero: a peek at Work, and Work opening out of it ----------
+     The first video of Work sits at the foot of the first screen, cut off by the bottom edge. Going on to
+     Work (scroll, key, the button or the peek), Work slides up as that same narrow card and opens out to
+     the full screen, instead of the usual cut. */
+  var peek = document.querySelector('.hero-peek'), workEl = document.getElementById('work');
+  if (peek) {
+    var pv = peek.querySelector('video'), pvOn = !(navigator.connection && navigator.connection.saveData) && !reduced && !root.classList.contains('lite');
+    var peekCheck = function () {
+      if (!pv || !pvOn) return;
+      if (heroShown()) {
+        if (!pv.getAttribute('src')) { pv.src = pv.getAttribute('data-src'); pv.addEventListener('playing', function () { pv.classList.add('on'); }, { once: true }); }
+        if (pv.paused) { var pr = pv.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      } else if (!pv.paused) pv.pause();
+    };
+    window.addEventListener('scroll', peekCheck, { passive: true });
+    document.addEventListener('ys:tile', peekCheck);
+    document.addEventListener('visibilitychange', peekCheck);
+    setTimeout(peekCheck, 1200);
+  }
+  var lastTile = 'top';
+  document.addEventListener('ys:tile', function (e) {
+    var d = e.detail || {};
+    if (workEl && !reduced && d.changed && d.id === 'work' && lastTile === 'top' && d.dir > 0) {
+      workEl.classList.remove('opening'); void workEl.offsetWidth; workEl.classList.add('opening');
+      setTimeout(function () { workEl.classList.remove('opening'); }, 1500);
+    }
+    lastTile = d.id || lastTile;
+  });
+
   var TALL_DIR = './assets/reel/tall/t';
   var MOMENTS = YS.reelMoments || [];   // [start in the showreel, length, what it shows] (data.js)
-  var heroRing = document.getElementById('hero-ring');
-  if (heroRing && YS.ring && MOMENTS.length) {
-    var RN = 12;
-    var order = [];
-    for (var ri = 0; ri < RN; ri++) order.push(ri % MOMENTS.length);
-    YS.ring(heroRing, { gap: Math.round(innerWidth * .07), spin: true, cards: order.map(function (m, i) {
-      // dealt in from the front outwards, as the opener hands over
-      var d = Math.min(i, RN - i) * 2 - (i > RN / 2 ? 1 : 0);
-      return '<button type="button" class="hr-card" data-watch-reel data-t="' + MOMENTS[m][0] + '" style="--d:' + Math.max(0, d) + '" aria-label="Watch the showreel from ' + MOMENTS[m][2] + '">' +
-        '<img src="' + TALL_DIR + (m + 1) + '.webp" alt="" decoding="async" width="360" height="640"><b><i>' + String(m + 1).padStart(2, '0') + '</i>' + MOMENTS[m][2] + '</b></button>';
-    }) });
-    var rCards = Array.prototype.slice.call(heroRing.querySelectorAll('.ring-card'));
-    var turn = heroRing.querySelector('.ring-turn'), anim = null, live = -1, clipOn = !(navigator.connection && navigator.connection.saveData) && !reduced && !root.classList.contains('lite');
-    var clip = document.createElement('video');
-    clip.muted = true; clip.loop = true; clip.playsInline = true; clip.setAttribute('playsinline', ''); clip.preload = 'none';
-    clip.addEventListener('playing', function () { clip.classList.add('on'); });
-    function landed() {
-      if (!anim && turn.getAnimations) anim = turn.getAnimations()[0] || null;
-      var p = anim && anim.effect ? anim.effect.getComputedTiming().progress || 0 : 0;
-      return Math.floor(p * RN + 0.5) % RN;   // (rounded: from just before a card lands it counts as in front)
-    }
-    function light() {
-      var k = landed();
-      if (k === live) return;
-      live = k;
-      rCards.forEach(function (c, i) { c.classList.toggle('is-live', i === k); });
-      if (!clipOn) return;
-      clip.classList.remove('on');
-      clip.src = './assets/shorts/s' + (order[k] + 1) + '.mp4';
-      rCards[k].querySelector('.hr-card').appendChild(clip);
-      var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {});
-    }
-    var lightT = 0;
-    function ringCheck() {
-      var on = heroShown();
-      heroRing.classList.toggle('rs-off', !on);
-      clearInterval(lightT); lightT = 0;
-      if (on) { light(); lightT = setInterval(light, 250); if (clip.paused && clip.getAttribute('src')) { var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {}); } }
-      else clip.pause();
-    }
-    window.addEventListener('scroll', ringCheck, { passive: true });
-    document.addEventListener('ys:tile', ringCheck);
-    document.addEventListener('visibilitychange', ringCheck);
-    ringCheck();
-  }
-
   /* ---------- the opener: straight in from the gate, a burst of cuts before the first screen ----------
      Seven moments, a sixteenth of a beat each at the music's 96 BPM, a word on each. The last cut is
      the ring's first front card, so as the reel fades the same moment is waiting in the ring,
