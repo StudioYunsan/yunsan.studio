@@ -43,9 +43,9 @@
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
   /* Bios stay short on purpose: one line, then cards. Fill `work` with { title, url, thumb } and
      `ties` with client or collaborator names. Until a person has their own, the card shows the
-     studio's real projects, posts and clients instead (people.js), never empty frames. */
+     studio's real projects and posts instead (people.js), never empty frames. */
   var FALLBACK_TEAM = [
-    { name: 'Valkyrie', role: 'Co-founder · Lead editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
+    { name: 'Valkyrie', role: 'Co-founder · Lead editor', photo_url: './assets/valkyrie.webp', skills: TOOLS, links: {},
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.', work: [], ties: [] },
     { name: 'Insaan', role: 'Co-founder · Studio & tech', photo_url: './assets/insaan.webp', skills: TOOLS, links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' },
       line: 'Runs the studio, the tech and the plan from brief to delivery.', work: [], ties: [] }

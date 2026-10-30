@@ -10,7 +10,7 @@
     insaan: { name: 'Insaan', role: 'Co-founder · Studio & tech', photo: './assets/insaan-face.webp', profile: 'Insaan',
       line: 'Runs the studio, the tech and the plan from brief to delivery.',
       links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' } },
-    valkyrie: { name: 'Valkyrie', role: 'Co-founder · Lead editor', photo: './assets/yuna-face.webp', profile: 'Valkyrie',
+    valkyrie: { name: 'Valkyrie', role: 'Co-founder · Lead editor', photo: './assets/valkyrie-face.webp', profile: 'Valkyrie',
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.' }
   };
 
