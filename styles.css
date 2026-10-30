@@ -4233,3 +4233,23 @@ html.tiled .wall-peek:hover { animation-play-state: paused; }
   .hp-cue b { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .intro.ready .hero-peek { animation: none; } html.tiled .wall-peek, .hp-cue b { animation: none; } }
+
+/* ===== ROUND 36: the landing sits halfway; Work's peek at the wall is one card, like the landing's peek at Work ===== */
+@media (min-width: 1001px) { .hero { align-content: center; } }
+@media (min-width: 901px) {
+  /* the player ends a little above the card, at every height */
+  html.tiled #work .wk { --cw: min(86cqw, calc((100svh - 196px - clamp(120px, 18svh, 190px)) * 16 / 9)); }
+  html.tiled .wall-peek { --wp-w: min(52vw, 760px); width: var(--wp-w); height: clamp(120px, 18svh, 190px); border-radius: 22px 22px 0 0; }
+  html.tiled .wall-peek:hover, html.tiled .wall-peek:focus-visible { height: clamp(140px, 22svh, 230px); }
+  .wall-peek .hp-cue { top: 50%; transform: translate(-50%, -50%); }
+  .wall-peek:hover .hp-win img, .wall-peek:hover .hp-win video, .wall-peek:focus-visible .hp-win video { filter: none; }
+  .wall-peek:hover .hp-cue, .wall-peek:focus-visible .hp-cue { background: var(--accent); color: #111; }
+  .wall-peek:hover .hp-cue b { background: #111; color: var(--accent); }
+  .wp-trio { display: flex; gap: 8px; background: none; border-radius: 0; }
+  .wp-trio i { position: relative; flex: 1 1 0; overflow: hidden; border-radius: 12px 12px 0 0; background: #0c0a09; }
+  .wall-peek .hp-win img, .wall-peek .hp-win video { object-position: 50% 28%; }
+  @keyframes wall-open {
+    0%, 40% { clip-path: inset(0 calc(50% - min(26vw, 380px)) 0 round 22px); }
+    100% { clip-path: inset(0 0 0 round 0); }
+  }
+}
