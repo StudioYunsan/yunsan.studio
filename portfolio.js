@@ -130,7 +130,7 @@
         '<button class="wk-arrow prev" type="button" data-step="-1" aria-label="Previous video"><span aria-hidden="true">←</span></button>' +
         '<button class="wk-arrow next" type="button" data-step="1" aria-label="Next video"><span aria-hidden="true">→</span></button>' +
         '<div class="ch-info"><p class="ch-desc"></p><span class="wk-count mono"></span><div class="ch-acts"></div></div>' +
-        '<div class="wk-list" role="list" aria-label="All our videos"></div>' +
+        '<button class="wk-down mono" type="button" data-wk-down><span>More to watch</span><b class="wk-down-n"></b><i aria-hidden="true">↓</i></button>' +
       '</div>';
     var wk = tvHost.querySelector('.wk'), recipeEl = wk.querySelector('.ch-recipe');
     var btns = Array.prototype.slice.call(host.querySelectorAll('.ch-btn'));
@@ -145,16 +145,11 @@
            : '<span class="wk-flag mono">Style demo</span>') +
         '<span class="wall-cap"><span class="mono">CH ' + String(it.ci + 1).padStart(2, '0') + '</span><b>' + esc(it.cat.label) + '</b><small class="mono">' + (p ? esc(cleanTitle(p)) : 'Demo') + '</small></span></div>';
     });
-    // every video, small, in a row along the bottom: the one in front is lit, a click turns the ring to it
-    var list = wk.querySelector('.wk-list');
-    list.innerHTML = '<span class="wk-list-label mono"><b>' + String(items.length).padStart(2, '0') + '</b>All videos</span>' + items.map(function (it, k) {
-      var t = it.p ? thumbUrl(it.p) : '', name = it.more ? 'Your video here' : it.p ? cleanTitle(it.p) : it.cat.label + ' demo';
-      return '<button type="button" class="wk-thumb' + (it.more ? ' is-more' : '') + '" role="listitem" data-k="' + k + '" style="--tone:var(--tone-' + esc(it.more ? 'amber' : it.cat.tone) + ')">' +
-        '<span class="wk-thumb-pic">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') + '</span>' +
-        '<span class="wk-thumb-txt"><small class="mono">' + (it.more ? 'Next up' : 'CH ' + String(it.ci + 1).padStart(2, '0') + ' · ' + esc(it.cat.label)) + '</small><b>' + esc(name) + '</b></span></button>';
-    }).join('');
-    var thumbs = Array.prototype.slice.call(list.querySelectorAll('.wk-thumb'));
-    list.addEventListener('click', function (e) { var b = e.target.closest('.wk-thumb'); if (b) ring.go(+b.getAttribute('data-k')); });
+    // under the ring, a screen further down: every video as a big card, then the shorts (shelves()), and a cue to it
+    var shelf = shelves(items, function (k) { ring.go(k); }, function (p) { watch(p); });
+    var thumbs = shelf.cards;
+    wk.querySelector('.wk-down-n').textContent = String(items.length - 1).padStart(2, '0') + ' videos · ' + String(shelf.shorts).padStart(2, '0') + ' shorts';
+    wk.querySelector('[data-wk-down]').addEventListener('click', function () { if (shelf.el && YS.goto) YS.goto(shelf.el); else if (shelf.el) shelf.el.scrollIntoView({ behavior: 'smooth' }); });
     var mode = 'ring', front = -1, live = null, liveEl = null, shown = null;
     var workSec = box.closest('main > section');
     function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
@@ -194,9 +189,6 @@
       var it = items[i], acts = wk.querySelector('.ch-acts'), desc = wk.querySelector('.ch-desc');
       wk.querySelector('.wk-count').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
       thumbs.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-      var tb = thumbs[i];   // keep the lit one in view (measured only when the ring turns)
-      if (tb && list.scrollWidth > list.clientWidth && (tb.offsetLeft < list.scrollLeft || tb.offsetLeft + tb.offsetWidth > list.scrollLeft + list.clientWidth))
-        list.scrollTo({ left: Math.max(0, tb.offsetLeft - (list.clientWidth - tb.offsetWidth) / 2), behavior: reduced ? 'auto' : 'smooth' });
       recipeEl.hidden = true;
       shown = it.p || null;
       btns.forEach(function (b) { var me = !it.more && b.getAttribute('data-cat') === it.cat.id; b.setAttribute('aria-selected', String(me)); });
@@ -384,6 +376,79 @@
         (A.palette && A.palette.length ? '<div><p class="mono rp-k">Colour palette</p><div class="rp-pal">' + A.palette.map(function (c) { return '<i style="background:' + esc(c) + '" title="' + esc(c) + '"></i>'; }).join('') + '</div></div>' : '') +
         (A.method ? '<p class="rp-method mono">' + esc(A.method) + '</p>' : '')
     };
+  }
+
+  /* ---- Work, further down: two shelves that scroll sideways. Every video big (a click plays it, or turns the
+     ring to a demo), then the shorts cut tall from the showreel (a click opens it on the Shorts page). A card
+     plays its clip under the pointer, or on touch while it's in the middle of its shelf; one clip at a time. ---- */
+  function shelves(items, goTo, play) {
+    var el = document.getElementById('wk-shelves');
+    if (!el) return { el: null, cards: [], shorts: 0 };
+    var moments = YS.reelMoments || [];
+    var vids = items.map(function (it, k) {
+      if (it.more) return '<a class="ws-card is-more" href="#contact" data-goto-contact="" role="listitem"><span class="ws-pic"><b>Your video here</b></span>' +
+        '<span class="ws-txt"><small class="mono">Next up</small><b>Tell us your idea →</b></span></a>';
+      var p = it.p, t = p ? thumbUrl(p) : '', loop = p ? p.preview_url || (isVideo(p.video_url) ? p.video_url : '') : '';
+      return '<button type="button" class="ws-card" role="listitem" data-k="' + k + '" style="--tone:var(--tone-' + esc(it.cat.tone) + ')"' + (loop ? ' data-clip="' + esc(loop) + '"' : '') + '>' +
+        '<span class="ws-pic">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
+        '<span class="ws-play" aria-hidden="true">' + (p ? '▶' : 'Demo') + '</span>' + (p && p.runtime ? '<span class="ws-time mono">' + esc(p.runtime) + '</span>' : '') + '</span>' +
+        '<span class="ws-txt"><small class="mono">CH ' + String(it.ci + 1).padStart(2, '0') + ' · ' + esc(it.cat.label) + '</small><b>' + esc(p ? cleanTitle(p) : it.cat.label + ' style demo') + '</b></span></button>';
+    }).join('');
+    var shorts = moments.map(function (m, i) {
+      return '<a class="ws-short" href="./shorts#s' + (i + 1) + '" role="listitem" data-clip="./assets/shorts/s' + (i + 1) + '.mp4" style="--i:' + i + '">' +
+        '<span class="ws-pic"><img src="./assets/reel/tall/t' + (i + 1) + '.webp" alt="" loading="lazy" decoding="async" width="360" height="640"></span>' +
+        '<span class="ws-short-cap"><small class="mono">' + String(i + 1).padStart(2, '0') + ' · ' + m[1] + ' s</small><b>' + esc(m[2]) + '</b></span></a>';
+    }).join('') + '<a class="ws-short is-all" href="./shorts" role="listitem"><span class="ws-pic"><b>The Shorts wall</b><small class="mono">Every short, one tap to watch →</small></span></a>';
+    function head(title, n) {
+      return '<div class="ws-head"><h3>' + title + '<small class="mono">' + n + '</small></h3>' +
+        '<span class="ws-arrows"><button type="button" class="arrow-btn" data-ws="-1" aria-label="Scroll back">←</button><button type="button" class="arrow-btn" data-ws="1" aria-label="Scroll on">→</button></span></div>';
+    }
+    el.innerHTML = '<p class="label mono" data-reveal>More to watch</p>' +
+      '<div class="ws-shelf" data-reveal>' + head('All videos', String(items.length - 1).padStart(2, '0')) + '<div class="ws-row ws-vids" role="list" aria-label="All our videos">' + vids + '</div></div>' +
+      '<div class="ws-shelf" data-reveal style="--d:120ms">' + head('Shorts', String(moments.length).padStart(2, '0')) + '<div class="ws-row ws-shorts" role="list" aria-label="Shorts">' + shorts + '</div></div>';
+    Array.prototype.forEach.call(el.querySelectorAll('.ws-row'), dragScroll);
+    el.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-ws]');
+      if (a) { var row = a.closest('.ws-shelf').querySelector('.ws-row'); row.scrollBy({ left: +a.getAttribute('data-ws') * row.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' }); return; }
+      var c = e.target.closest('.ws-card[data-k]');
+      if (!c) return;
+      var k = +c.getAttribute('data-k'), it = items[k];
+      goTo(k);
+      if (it.p) play(it.p);
+      else if (YS.goto) YS.goto(document.getElementById('work'));
+    });
+    // the clip under the pointer (or, on touch, in the middle of its shelf) plays
+    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData) || reduced;
+    var cur = null;
+    function on(c) {
+      if (cur === c || lowEnd || !c.getAttribute('data-clip')) return;
+      off();
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.src = c.getAttribute('data-clip');
+      v.addEventListener('playing', function () { c.classList.add('is-on'); }, { once: true });
+      c.querySelector('.ws-pic').appendChild(v); cur = c;
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
+    function off() {
+      if (!cur) return;
+      var v = cur.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
+      cur.classList.remove('is-on'); cur = null;
+    }
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      el.addEventListener('pointerover', function (e) { var c = e.target.closest('[data-clip]'); if (c) on(c); });
+      el.addEventListener('pointerleave', off);
+    } else if (typeof IntersectionObserver === 'function') {
+      Array.prototype.forEach.call(el.querySelectorAll('.ws-row'), function (row) {
+        var io = new IntersectionObserver(function (en) {
+          en.forEach(function (e) { if (e.isIntersecting) on(e.target); else if (e.target === cur) off(); });
+        }, { root: row, rootMargin: '0px -40% 0px -40%' });
+        Array.prototype.forEach.call(row.querySelectorAll('[data-clip]'), function (c) { io.observe(c); });
+      });
+    }
+    document.addEventListener('ys:tile', off);
+    if (YS.reveal) Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'), YS.reveal);
+    return { el: el, cards: Array.prototype.slice.call(el.querySelectorAll('.ws-vids > *')), shorts: moments.length };
   }
 
   // mouse drag to scroll a row (touch already scrolls natively); a drag doesn't count as a click

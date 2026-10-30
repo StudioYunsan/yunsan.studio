@@ -13,7 +13,58 @@
   function say(msg, kind) { status.textContent = msg; status.className = 'form-status' + (kind ? ' ' + kind : ''); }
   function mark(id, bad) { var el = document.getElementById(id); if (el) el.setAttribute('aria-invalid', bad ? 'true' : 'false'); }
 
+  /* ---------- pickers: the drop-downs become tap-to-pick chips, and the budget a slider ----------
+     The <select>s stay in the form (hidden) and hold the answer, so sending and the brief meter read
+     them as before; picking here sets one and fires its change event. */
+  var ICON = { gaming: '🎮', documentary: '🎞️', animation: '✏️', '3d': '🧊', shorts: '📱', other: '✨' };
+  var pickers = [];
+  Array.prototype.forEach.call(form.querySelectorAll('select[data-pick]'), function (sel) {
+    var kind = sel.getAttribute('data-pick');
+    var opts = Array.prototype.filter.call(sel.options, function (o) { return !/^(select|choose)/i.test(o.textContent); });
+    var lab = form.querySelector('label[for="' + sel.id + '"]');
+    if (lab) { lab.id = sel.id + '-l'; lab.removeAttribute('for'); }
+    sel.hidden = true;
+    var box = document.createElement('div'), paint;
+    if (kind === 'slider') {
+      box.className = 'pick-range';
+      box.innerHTML = '<output class="pr-val" aria-hidden="true"></output>' +
+        '<input type="range" min="0" max="' + (opts.length - 1) + '" step="1" value="0"' + (lab ? ' aria-labelledby="' + lab.id + '"' : '') + '>' +
+        '<div class="pr-ends mono" aria-hidden="true"><span>' + opts[0].textContent + '</span><span>' + opts[opts.length - 1].textContent + '</span></div>';
+      var rng = box.querySelector('input'), out = box.querySelector('output');
+      paint = function () {
+        var i = Math.max(0, opts.map(function (o) { return o.value; }).indexOf(sel.value));
+        rng.value = i; box.style.setProperty('--v', i / (opts.length - 1));
+        rng.setAttribute('aria-valuetext', opts[i].textContent);
+        if (out.textContent !== opts[i].textContent) { out.textContent = opts[i].textContent; out.classList.remove('pop'); void out.offsetWidth; out.classList.add('pop'); }
+      };
+      rng.addEventListener('input', function () { sel.value = opts[+rng.value].value; sel.dispatchEvent(new Event('change', { bubbles: true })); paint(); });
+    } else {
+      box.className = 'pick-chips';
+      box.setAttribute('role', 'radiogroup');
+      if (lab) box.setAttribute('aria-labelledby', lab.id);
+      box.innerHTML = opts.map(function (o, i) {
+        return '<button type="button" class="chip" role="radio" aria-checked="false" data-v="' + window.YS.escape(o.value) + '" style="--i:' + i + '">' +
+          (ICON[o.value] ? '<i aria-hidden="true">' + ICON[o.value] + '</i>' : '') + window.YS.escape(o.textContent) + '</button>';
+      }).join('');
+      var chips = Array.prototype.slice.call(box.children);
+      paint = function () { chips.forEach(function (c) { c.setAttribute('aria-checked', String(c.getAttribute('data-v') === sel.value)); }); };
+      box.addEventListener('click', function (e) {
+        var c = e.target.closest('.chip'); if (!c) return;
+        var v = c.getAttribute('data-v');
+        sel.value = c.getAttribute('aria-checked') === 'true' && v ? '' : v;   // tapping a picked one again unpicks it
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        paint();
+        if (window.YS.sfx) window.YS.sfx('tick');
+      });
+    }
+    sel.parentNode.insertBefore(box, sel.nextSibling);
+    pickers.push(paint);
+    paint();
+  });
+  form.addEventListener('reset', function () { setTimeout(function () { pickers.forEach(function (p) { p(); }); }, 0); });
+
   form.addEventListener('submit', function (e) {
+
     e.preventDefault();
     var fd = new FormData(form);
     if (fd.get('botcheck')) return;

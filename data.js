@@ -70,6 +70,11 @@
   window.YS = window.YS || {};
   window.YS.config = CONFIG;
   window.YS.categories = CATEGORIES;
+  /* Nine moments from the showreel, cut tall: the first screen's ring, the Work screen's shorts and the Shorts page
+     all show these. [start in the showreel (s), length (s), what it shows]; clip assets/shorts/sN.mp4, still
+     assets/reel/tall/tN.webp (N = position + 1). */
+  window.YS.reelMoments = [[0.3, 1.9, 'Hook in 1 s'], [2.2, 3, 'Mystery box'], [6.2, 3, 'Product carousel'], [10.3, 1.9, 'Pixel shades'], [12.2, 2, 'Pop-up count'],
+    [14.2, 3, 'Picture-in-picture'], [20.2, 3, 'Meme insert'], [27.2, 2, 'Punch-in zoom'], [29.2, 3, 'Arrows and props']];
   window.YS.fallbackTeam = FALLBACK_TEAM;
   window.YS.getProjects = function () {
     return getJSON('projects?select=*&published=eq.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
