@@ -18,9 +18,7 @@
   var saver = !!conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '');
 
   var SOURCE = './assets/reel/showreel-1080.mp4';
-  // [start in the source, length of the clip, what the moment shows]
-  var MOMENTS = [[0.3, 1.9, 'Hook in 1 s'], [2.2, 3, 'Mystery box'], [6.2, 3, 'Product carousel'], [10.3, 1.9, 'Pixel shades'], [12.2, 2, 'Pop-up count'],
-                 [14.2, 3, 'Picture-in-picture'], [20.2, 3, 'Meme insert'], [27.2, 2, 'Punch-in zoom'], [29.2, 3, 'Arrows and props']];
+  var MOMENTS = YS.reelMoments;   // [start in the source, length of the clip, what the moment shows] (data.js)
 
   var stage = document.getElementById('wall'), wallEl = stage && stage.querySelector('[data-wall]');
   var listEl = document.querySelector('[data-list]');
@@ -59,6 +57,9 @@
     buildWall();
     buildList();
     intro();
+    // a link to one short (#s3, from the Work screen) opens it straight away
+    var want = /^#s(\d+)$/.exec(location.hash), wk = want ? +want[1] - 1 : -1;
+    if (items[wk]) setTimeout(function () { open(wk); }, 700);
   }
 
   /* ---------- the wall ---------- */

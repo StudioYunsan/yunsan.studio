@@ -259,8 +259,8 @@
         <video class="blend" autoplay muted loop playsinline preload="auto" src="./assets/hero-blend.mp4"></video>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
-      <!-- moments from our showreel, tall like shorts, in tilted columns drifting up and down behind everything (main.js) -->
-      <div class="hero-wall" id="hero-wall" aria-hidden="true"></div>
+      <!-- moments from our showreel, tall like shorts, on a ring that turns one card per bar (main.js builds it) -->
+      <div class="hero-ring" id="hero-ring" role="group" aria-label="Moments from our showreel"></div>
       <div class="hero-hud mono" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
         <b class="thirds"></b><b class="safe"></b><b class="cross"></b>
@@ -339,6 +339,8 @@
           </div>
         </div>
       </div>
+      <!-- a screen further down: every video big, and the shorts, on two shelves that scroll sideways (portfolio.js) -->
+      <div class="wk-shelves" id="wk-shelves" data-stop></div>
     </section>
 
     <!-- PROCESS -->
@@ -389,7 +391,7 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact" id="contact" data-scheme="wine" data-title="Contact" data-tone="rose" data-figure="cat 0.9 0.2 0.6 -0.5">
+    <section class="section contact" id="contact" data-scheme="honey" data-title="Contact" data-tone="amber" data-figure="cat 0.9 0.2 0.6 -0.5">
       <p class="label mono" data-reveal>Contact</p>
       <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
 
@@ -407,7 +409,7 @@
           </div>
           <div class="grid2">
             <div class="f"><label for="f-type">Type of project</label>
-              <select id="f-type" name="project_type">
+              <select id="f-type" name="project_type" data-pick="chips">
                 <option value="">Select one</option>
                 <option value="gaming">Gaming / Let’s Play</option>
                 <option value="documentary">Documentary</option>
@@ -418,7 +420,7 @@
               </select>
             </div>
             <div class="f"><label for="f-budget">Budget <small>(USD)</small></label>
-              <select id="f-budget" name="budget">
+              <select id="f-budget" name="budget" data-pick="slider">
                 <option value="">Not sure yet</option>
                 <option>Under $100</option>
                 <option>$100 – $250</option>
@@ -432,7 +434,7 @@
           <p class="budget-note"><b>Projects start under $100.</b> Give us a rough range and we’ll make it work: fewer revisions, a shorter cut or a simpler style all bring the price down. Paying in INR, EUR or GBP? Just say so. <a href="#pay">Pay by card, PayPal, Wise, bank or crypto ↓</a></p>
           <div class="grid2">
             <div class="f"><label for="f-scope">Budget is for</label>
-              <select id="f-scope" name="budget_scope">
+              <select id="f-scope" name="budget_scope" data-pick="chips">
                 <option value="">Choose one</option>
                 <option>One video</option>
                 <option>A batch or series</option>
@@ -441,7 +443,7 @@
               </select>
             </div>
             <div class="f"><label for="f-timeline">Timeline</label>
-              <select id="f-timeline" name="timeline">
+              <select id="f-timeline" name="timeline" data-pick="chips">
                 <option value="">Flexible</option>
                 <option>Within 2 weeks</option>
                 <option>2 – 4 weeks</option>
