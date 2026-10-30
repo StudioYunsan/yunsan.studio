@@ -154,7 +154,7 @@
     var RN = 12;
     var order = [];
     for (var ri = 0; ri < RN; ri++) order.push(ri % MOMENTS.length);
-    YS.ring(heroRing, { gap: Math.round(innerWidth * .1), spin: true, cards: order.map(function (m, i) {
+    YS.ring(heroRing, { gap: Math.round(innerWidth * .07), spin: true, cards: order.map(function (m, i) {
       // dealt in from the front outwards, as the opener hands over
       var d = Math.min(i, RN - i) * 2 - (i > RN / 2 ? 1 : 0);
       return '<button type="button" class="hr-card" data-watch-reel data-t="' + MOMENTS[m][0] + '" style="--d:' + Math.max(0, d) + '" aria-label="Watch the showreel from ' + MOMENTS[m][2] + '">' +
@@ -181,10 +181,9 @@
       rCards[k].querySelector('.hr-card').appendChild(clip);
       var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {});
     }
-    var lightT = 0, narrow = window.matchMedia('(max-width: 1000px)');
-    if (narrow.addEventListener) narrow.addEventListener('change', function () { ringCheck(); });
+    var lightT = 0;
     function ringCheck() {
-      var on = heroShown() && !narrow.matches;
+      var on = heroShown();
       heroRing.classList.toggle('rs-off', !on);
       clearInterval(lightT); lightT = 0;
       if (on) { light(); lightT = setInterval(light, 250); if (clip.paused && clip.getAttribute('src')) { var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {}); } }
