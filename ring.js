@@ -9,7 +9,9 @@
    on the ring, so nothing is measured or drawn per frame.
      spin: true   it turns by itself (a CSS animation) and pauses under the pointer: the first screen
      otherwise    it turns to a card: click a side card, drag or swipe, or use ← → (the Work screen);
-                  clicking the card in front calls onPick */
+                  clicking the card in front calls onPick
+     flat: true   instead of a full circle, the cards stand in a shallow arc (cover-flow): the ones either
+                  side of the front card turn only a little, so they read clearly (the Work screen) */
 (function () {
   'use strict';
   var YS = window.YS = window.YS || {};
@@ -19,6 +21,7 @@
     var n = opts.cards.length, pos = 0, front = 0;
     el.classList.add('ring');
     if (opts.spin) el.classList.add('ring-spins');
+    if (opts.flat) el.classList.add('ring-flat');
     el.innerHTML = '<div class="ring-turn">' + opts.cards.map(function (html, i) {
       return '<div class="ring-card" style="--i:' + i + '" data-i="' + i + '">' + html + '</div>';
     }).join('') + '</div>';
@@ -48,6 +51,7 @@
         var off = mod(i - front); if (off > n / 2) off -= n;
         c.classList.toggle('is-front', off === 0);
         c.classList.toggle('is-near', Math.abs(off) === 1);
+        if (opts.flat) { c.style.setProperty('--off', off); c.style.setProperty('--abs', Math.abs(off)); c.classList.toggle('is-far', Math.abs(off) > 2); }
         c.setAttribute('aria-hidden', String(off !== 0));
         Array.prototype.forEach.call(c.querySelectorAll('a, button, video'), function (b) { if (off !== 0) b.setAttribute('tabindex', '-1'); else b.removeAttribute('tabindex'); });
       });
@@ -73,13 +77,13 @@
       if (x0 === null) return;
       dx = e.clientX - x0;
       if (!dragged && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - y0)) { dragged = true; el.classList.add('is-dragging'); }
-      if (dragged) el.style.setProperty('--drag', (dx / w0 * step).toFixed(2) + 'deg');
+      if (dragged) el.style.setProperty(opts.flat ? '--drag-x' : '--drag', opts.flat ? dx.toFixed(1) + 'px' : (dx / w0 * step).toFixed(2) + 'deg');
     }, { passive: true });
     window.addEventListener('pointerup', function () {
       if (x0 === null) return;
       x0 = null;
       if (!dragged) return;
-      el.classList.remove('is-dragging'); el.style.setProperty('--drag', '0deg');
+      el.classList.remove('is-dragging'); el.style.setProperty('--drag', '0deg'); el.style.setProperty('--drag-x', '0px');
       var k = Math.round(dx / w0);
       if (k) go(front - k);
       setTimeout(function () { dragged = false; }, 0);

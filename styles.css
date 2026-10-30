@@ -3571,29 +3571,28 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .hero-frame canvas.cat-hero { left: 0; width: 100%; top: -12%; height: 124%; }
 }
 
-/* behind everything: moments from the showreel, tall like shorts, in columns drifting up and down,
-   the whole wall tilted back and faded so the words stay first (main.js builds it) */
-.hero-wall { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: radial-gradient(120% 90% at 60% 50%, #000 30%, transparent 78%); mask-image: radial-gradient(120% 90% at 60% 50%, #000 30%, transparent 78%); }
-.hw-tilt { position: absolute; left: 50%; top: 50%; display: flex; gap: clamp(12px, 1.4vw, 22px); width: max-content;
-  transform: translate(-50%, -50%) perspective(1400px) rotateX(24deg) rotateZ(-12deg) scale(1.15); opacity: .2; filter: saturate(.8); }
-.hw-col { --w: clamp(84px, 8.4vw, 150px); width: var(--w); height: 150svh; overflow: hidden; }
-.hw-col:nth-child(even) { margin-top: calc(var(--w) * -0.6); }
-.hw-run { display: grid; gap: clamp(12px, 1.4vw, 22px); animation: hw-up calc(46s + var(--c) * 4s) linear infinite; will-change: transform; }
-.hw-col:nth-child(even) .hw-run { animation-name: hw-down; }
-.hw-card { position: relative; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #0c0a09; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
-.hw-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-@keyframes hw-up { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-50% - clamp(6px, .7vw, 11px)), 0); } }
-@keyframes hw-down { from { transform: translate3d(0, calc(-50% - clamp(6px, .7vw, 11px)), 0); } to { transform: translate3d(0, 0, 0); } }
-.hero-wall.rs-off .hw-run { animation-play-state: paused; }
+/* behind everything: just three shorts, faded back, floating slowly and each crossfading through three
+   moments from the showreel (main.js builds them). Less is more: the words and the mascot stay first */
+.hero-wall { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.hw-card { position: absolute; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #0c0a09; opacity: .2;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 30px 80px rgba(0, 0, 0, .5);
+  animation: hw-float 14s ease-in-out infinite alternate; animation-delay: calc(var(--c) * -5s); }
+.hw-card:nth-child(1) { left: 36%; top: 14%; height: min(42svh, 420px); --r: -5deg; }
+.hw-card:nth-child(2) { left: 50%; top: 46%; height: min(34svh, 340px); --r: 4deg; }
+.hw-card:nth-child(3) { right: 2%; top: 8%; height: min(30svh, 300px); --r: -3deg; opacity: .14; }
+.hw-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+  animation: hw-fade 18s linear infinite; animation-delay: calc(var(--k) * 6s - var(--c) * 2s); }
+@keyframes hw-float { from { transform: translate3d(0, 0, 0) rotate(var(--r)); } to { transform: translate3d(0, -24px, 0) rotate(calc(var(--r) * -.4)); } }
+@keyframes hw-fade { 0% { opacity: 0; } 6%, 33% { opacity: 1; } 39%, 100% { opacity: 0; } }
+.hero-wall.rs-off .hw-card, .hero-wall.rs-off .hw-card img { animation-play-state: paused; }
 .intro:not(.ready) .hero-wall { visibility: hidden; }
-.intro.ready .hero-wall { animation: fade-up 1.4s var(--ease) both; animation-delay: calc(var(--intro-delay) + .1s); }
-@media (prefers-reduced-motion: reduce) { .hw-run { animation: none; } }
-:root[data-theme="corporate"] .hw-tilt { opacity: .16; }
-@media (max-width: 720px) {
-  .hw-tilt { opacity: .2; }
-  .hero-wall { -webkit-mask-image: radial-gradient(120% 80% at 50% 45%, #000 30%, transparent 80%); mask-image: radial-gradient(120% 80% at 50% 45%, #000 30%, transparent 80%); }
-  .hw-col { --w: 24vw; }
+.intro.ready .hero-wall { animation: fade-up 1.6s var(--ease) both; animation-delay: calc(var(--intro-delay) + .2s); }
+@media (prefers-reduced-motion: reduce) { .hw-card { animation: none; transform: rotate(var(--r)); } .hw-card img { animation: none; } .hw-card img:first-child { opacity: 1; } }
+:root[data-theme="corporate"] .hw-card { opacity: .14; }
+@media (max-width: 1000px) {
+  .hw-card:nth-child(1) { left: auto; right: 6%; top: auto; bottom: 22%; height: 30svh; }
+  .hw-card:nth-child(2) { left: 4%; top: auto; bottom: 8%; height: 22svh; }
+  .hw-card:nth-child(3) { display: none; }
 }
 
 /* the opener: in from the gate, seven cuts on the beat (an eighth at 96 BPM = 312ms), a word on each,
@@ -3675,7 +3674,7 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 /* the ring's size comes from the space Work has: the front card is as wide as fits, and as tall as the
    screen allows above the list of videos */
 .wk { position: relative; display: grid; gap: clamp(10px, 1.6vh, 14px); justify-items: center; min-width: 0; container-type: inline-size;
-  --cw: min(86cqw, calc((100svh - 290px) * 16 / 9)); --chh: calc(var(--cw) * 9 / 16); }
+  --cw: min(74cqw, calc((100svh - 290px) * 16 / 9)); --chh: calc(var(--cw) * 9 / 16); }
 .wk[hidden] { display: none; }
 .wk-ring { width: 100%; outline: none; --ring-persp: 2200px; }
 .wk-ring .ring-turn { height: var(--chh); }
@@ -3748,7 +3747,7 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .wk-list { max-width: min(100%, calc(100vw - 660px)); }
 }
 @media (max-width: 1099px), (max-height: 639px) {
-  .wk { --cw: min(86cqw, calc((100svh - 390px) * 16 / 9)); }
+  .wk { --cw: min(74cqw, calc((100svh - 390px) * 16 / 9)); }
 }
 @media (max-width: 900px) {
   #work .ringed #work-cats { margin-left: 0; flex-basis: 100%; }
@@ -3785,6 +3784,18 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .lightbox.yp-open::backdrop { background: color-mix(in srgb, var(--bg) 40%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .lightbox.yp-open .lb-main, .lightbox.yp-open .lb-stage { background: rgba(7, 6, 5, .4); }
 .lightbox.yp-open .lb-bar { background: color-mix(in srgb, var(--bg) 35%, transparent); }
+
+/* the flat ring (Work): a shallow arc, so the cards either side read clearly. Each card is placed from its
+   distance to the front one (--off, set by ring.js when the ring turns) */
+.ring-flat .ring-turn { transform: translate3d(var(--drag-x, 0px), 0, 0); transition: transform .4s var(--ease); }
+.ring-flat.is-dragging .ring-turn { transition: none; }
+.ring-flat .ring-card { --off: 0; --abs: 0;
+  transform: translate3d(calc(var(--off) * var(--cw) * .74), 0, calc(var(--abs) * -220px)) rotateY(calc(var(--off) * -10deg));
+  transition: transform .8s cubic-bezier(.2, .85, .25, 1), opacity .5s; -webkit-backface-visibility: visible; backface-visibility: visible; }
+.ring-flat .ring-card.is-far { opacity: 0; pointer-events: none; }
+.wk-ring.ring-flat .ring-card:not(.is-front) .wk-card { filter: brightness(.62) saturate(.85); }
+.wk-ring.ring-flat .ring-card.is-near:hover .wk-card { filter: brightness(.85); }
+@media (prefers-reduced-motion: reduce) { .ring-flat .ring-card { transition: none; } }
 
 /* Blog (blog.html, blog/*.html): a list of post cards, then the games that used to be the home page's Bonus level */
 .blog-intro { max-width: 34em; margin: 18px 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
