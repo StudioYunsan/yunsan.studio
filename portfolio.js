@@ -383,82 +383,42 @@
     };
   }
 
-  /* ---- Work, further down: the shorts on a ring like the first screen's (ring.js), then every video on a shelf
-     that scrolls sideways. The ring turns one short per bar of the music (2.5 s) while it's on screen and
-     you're not using it; the short in front plays its clip, a click opens it on the Shorts page, and a
-     click on a side one (or a drag, the arrows, ← →) turns to it. A video card plays its preview under
-     the pointer; a click plays it big (or turns the ring above to a demo). One clip at a time. ---- */
+  /* ---- Work, further down: one wall of every video and every short, wide and tall tiles side by side in
+     even rows (each tile's width follows its shape). A tile plays its clip under the pointer (on touch, the
+     one in the middle of the screen); while nobody is pointing, the shorts take turns, one a bar of the
+     music (2.5 s). A video plays big on click (a demo turns the ring above to it); a short opens on the
+     Shorts page. One clip at a time. ---- */
   function shelves(items, goTo, play) {
     var el = document.getElementById('wk-shelves');
     if (!el) return { el: null, cards: [], shorts: 0 };
     var moments = YS.reelMoments || [];
     var vids = items.map(function (it, k) {
-      if (it.more) return '<a class="ws-card is-more" href="#contact" data-goto-contact="" role="listitem"><span class="ws-pic"><b>Your video here</b></span>' +
+      if (it.more) return '<a class="ws-card ws-tile is-more" href="#contact" data-goto-contact="" role="listitem" style="--ar:1"><span class="ws-pic"><b>Your video here</b></span>' +
         '<span class="ws-txt"><small class="mono">Next up</small><b>Tell us your idea →</b></span></a>';
       var p = it.p, t = p ? thumbUrl(p) : '', loop = p ? p.preview_url || (isVideo(p.video_url) ? p.video_url : '') : '';
-      return '<button type="button" class="ws-card" role="listitem" data-k="' + k + '" style="--tone:var(--tone-' + esc(it.cat.tone) + ')"' + (loop ? ' data-clip="' + esc(loop) + '"' : '') + '>' +
+      return '<button type="button" class="ws-card ws-tile" role="listitem" data-k="' + k + '" style="--ar:1.78;--tone:var(--tone-' + esc(it.cat.tone) + ')"' + (loop ? ' data-clip="' + esc(loop) + '"' : '') + '>' +
         '<span class="ws-pic">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
         '<span class="ws-play" aria-hidden="true">' + (p ? '▶' : 'Demo') + '</span>' + (p && p.runtime ? '<span class="ws-time mono">' + esc(p.runtime) + '</span>' : '') + '</span>' +
         '<span class="ws-txt"><small class="mono">CH ' + String(it.ci + 1).padStart(2, '0') + ' · ' + esc(it.cat.label) + '</small><b>' + esc(p ? cleanTitle(p) : it.cat.label + ' style demo') + '</b></span></button>';
-    }).join('');
-    var shorts = moments.map(function (m, i) {
-      return '<a class="ws-short" href="./shorts#s' + (i + 1) + '" aria-label="Watch ' + esc(m[2]) + '">' +
-        '<span class="ws-pic"><img src="./assets/reel/tall/t' + (i + 1) + '.webp" alt="" loading="lazy" decoding="async" width="360" height="640"></span>' +
-        '<span class="ws-short-cap"><small class="mono">' + String(i + 1).padStart(2, '0') + ' · ' + m[1] + ' s</small><b>' + esc(m[2]) + '</b></span></a>';
     });
+    var shorts = moments.map(function (m, i) {
+      return '<a class="ws-short ws-tile" role="listitem" style="--ar:.5625" href="./shorts#s' + (i + 1) + '" data-clip="./assets/shorts/s' + (i + 1) + '.mp4" aria-label="Watch ' + esc(m[2]) + '">' +
+        '<span class="ws-pic"><img src="./assets/reel/tall/t' + (i + 1) + '.webp" alt="" loading="lazy" decoding="async" width="360" height="640"></span>' +
+        '<span class="ws-short-cap"><small class="mono">Short · ' + m[1] + ' s</small><b>' + esc(m[2]) + '</b></span></a>';
+    });
+    // a video, then two shorts, and so on, so both kinds mix all the way down
+    var tiles = [], si = 0;
+    vids.forEach(function (v) { tiles.push(v); for (var n = 0; n < 2 && si < shorts.length; n++) tiles.push(shorts[si++]); });
+    while (si < shorts.length) tiles.push(shorts[si++]);
     el.innerHTML =
-      '<div class="ws-shelf ws-shorts-stage" data-reveal>' +
-        '<div class="ws-head"><h3>Shorts<small class="mono">' + String(moments.length).padStart(2, '0') + '</small></h3>' +
-          '<span class="ws-arrows"><button type="button" class="arrow-btn" data-wr="-1" aria-label="Previous short">←</button><button type="button" class="arrow-btn" data-wr="1" aria-label="Next short">→</button>' +
-          '<a class="ws-all mono" href="./shorts">The Shorts wall <span aria-hidden="true">→</span></a></span></div>' +
-        '<div class="ws-ring" tabindex="0" aria-roledescription="carousel" aria-label="Shorts: drag, or use the arrow keys"></div>' +
-      '</div>' +
-      '<div class="ws-shelf" data-reveal style="--d:120ms"><div class="ws-head"><h3>All videos<small class="mono">' + String(items.length - 1).padStart(2, '0') + '</small></h3>' +
-        '<span class="ws-arrows"><button type="button" class="arrow-btn" data-ws="-1" aria-label="Scroll back">←</button><button type="button" class="arrow-btn" data-ws="1" aria-label="Scroll on">→</button></span></div>' +
-        '<div class="ws-row ws-vids" role="list" aria-label="All our videos">' + vids + '</div></div>';
-    Array.prototype.forEach.call(el.querySelectorAll('.ws-row'), dragScroll);
+      '<div class="ws-shelf" data-reveal>' +
+        '<div class="ws-head"><h3>Videos &amp; shorts<small class="mono">' + String(items.length - 1 + moments.length).padStart(2, '0') + '</small></h3>' +
+          '<a class="ws-all mono" href="./shorts">All the shorts <span aria-hidden="true">→</span></a></div>' +
+        '<div class="ws-wall" role="list" aria-label="Our videos and shorts">' + tiles.join('') + '</div></div>';
 
     var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData) || reduced;
-    // the shorts ring: the short in front plays its clip
-    var ringEl = el.querySelector('.ws-ring'), sFront = 0, clip = null, touched = 0;
-    function playFront() {
-      var c = sRing && sRing.cards[sFront];
-      if (clip) { clip.pause(); clip.removeAttribute('src'); clip.load(); clip.remove(); clip = null; }
-      if (!c || lowEnd || !inView()) return;
-      clip = document.createElement('video');
-      clip.muted = true; clip.loop = true; clip.playsInline = true; clip.setAttribute('playsinline', ''); clip.src = './assets/shorts/s' + (sFront % moments.length + 1) + '.mp4';
-      clip.addEventListener('playing', function () { if (clip) clip.classList.add('on'); }, { once: true });
-      c.querySelector('.ws-pic').appendChild(clip);
-      var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {});
-    }
-    // (two rounds of the nine, so the ring is wide and four stand either side of the one in front)
-    var sRing = moments.length ? YS.ring(ringEl, {
-      cards: shorts.concat(shorts), gap: 22,
-      onFront: function (i) { sFront = i; playFront(); }
-    }) : null;
-    var workSec = document.getElementById('work');
-    function inView() {   // (asked every bar, not every frame)
-      if (document.hidden || document.documentElement.classList.contains('modal-open')) return false;
-      if (YS.sections && YS.currentIndex && YS.sections[YS.currentIndex()] !== workSec) return false;
-      var r = ringEl.getBoundingClientRect();
-      return r.bottom > 0 && r.top < innerHeight;
-    }
-    if (sRing) {
-      ['pointerdown', 'keydown', 'focusin'].forEach(function (t) { ringEl.addEventListener(t, function () { touched = Date.now(); }); });
-      setInterval(function () {
-        var on = inView();
-        if (!on) { if (clip) clip.pause(); return; }
-        if (clip && clip.paused) { var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        else if (!clip) playFront();
-        // turn on by itself, one short a bar, unless someone is using it
-        if (!reduced && !ringEl.matches(':hover') && Date.now() - touched > 8000) sRing.step(1);
-      }, 2500);
-    }
+    var wall = el.querySelector('.ws-wall'), workSec = document.getElementById('work');
     el.addEventListener('click', function (e) {
-      var w = e.target.closest('[data-wr]');
-      if (w && sRing) { touched = Date.now(); sRing.step(+w.getAttribute('data-wr')); return; }
-      var a = e.target.closest('[data-ws]');
-      if (a) { var row = a.closest('.ws-shelf').querySelector('.ws-row'); row.scrollBy({ left: +a.getAttribute('data-ws') * row.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' }); return; }
       var c = e.target.closest('.ws-card[data-k]');
       if (!c) return;
       var k = +c.getAttribute('data-k'), it = items[k];
@@ -466,7 +426,6 @@
       if (it.p) play(it.p);
       else if (YS.goto) YS.goto(document.getElementById('work'));
     });
-    // a video card plays its preview under the pointer (or, on touch, in the middle of its shelf)
     var cur = null;
     function on(c) {
       if (cur === c || lowEnd || !c.getAttribute('data-clip')) return;
@@ -483,19 +442,41 @@
       if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
       cur.classList.remove('is-on'); cur = null;
     }
-    var vrow = el.querySelector('.ws-vids');
+    function inView() {   // (asked every bar, not every frame)
+      if (document.hidden || document.documentElement.classList.contains('modal-open')) return false;
+      if (YS.sections && YS.currentIndex && YS.sections[YS.currentIndex()] !== workSec) return false;
+      var r = wall.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    }
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      vrow.addEventListener('pointerover', function (e) { var c = e.target.closest('[data-clip]'); if (c) on(c); });
-      vrow.addEventListener('pointerleave', off);
+      var pointing = false, turn = -1, tall = wall.querySelectorAll('.ws-short');
+      wall.addEventListener('pointerover', function (e) { var c = e.target.closest('[data-clip]'); pointing = true; if (c) on(c); });
+      wall.addEventListener('pointerleave', function () { pointing = false; off(); });
+      if (tall.length && !reduced) setInterval(function () {
+        if (pointing) return;
+        if (!inView()) { off(); return; }
+        turn = (turn + 1) % tall.length; on(tall[turn]);
+      }, 2500);
     } else if (typeof IntersectionObserver === 'function') {
       var io = new IntersectionObserver(function (en) {
         en.forEach(function (e) { if (e.isIntersecting) on(e.target); else if (e.target === cur) off(); });
-      }, { root: vrow, rootMargin: '0px -40% 0px -40%' });
-      Array.prototype.forEach.call(vrow.querySelectorAll('[data-clip]'), function (c) { io.observe(c); });
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      Array.prototype.forEach.call(wall.querySelectorAll('[data-clip]'), function (c) { io.observe(c); });
     }
+    // big screens: the tallest rows that still let the whole wall fit the screen (how many rows it takes depends
+    // on the width, so try sizes; only on load and resize)
+    var big = window.matchMedia('(min-width: 901px)');
+    function fit() {
+      if (!big.matches) { wall.style.removeProperty('--rh'); return; }
+      var room = innerHeight - (wall.getBoundingClientRect().top - el.getBoundingClientRect().top) - 96;
+      for (var h = 280; h > 120; h -= 10) { wall.style.setProperty('--rh', h + 'px'); if (wall.offsetHeight <= room) break; }
+    }
+    var fitT = 0;
+    window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fit, 150); });
+    fit();
     document.addEventListener('ys:tile', off);
     if (YS.reveal) Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'), YS.reveal);
-    return { el: el, cards: Array.prototype.slice.call(el.querySelectorAll('.ws-vids > *')), shorts: moments.length };
+    return { el: el, cards: Array.prototype.slice.call(wall.querySelectorAll('.ws-card')), shorts: moments.length };
   }
 
   // mouse drag to scroll a row (touch already scrolls natively); a drag doesn't count as a click

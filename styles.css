@@ -3805,25 +3805,16 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .ws-card.is-more .ws-pic b { font: var(--display-weight) 1.4rem / 1 var(--f-display); font-stretch: var(--display-stretch); text-transform: uppercase; color: var(--accent); }
 /* shorts: tall cards, the caption on the picture */
 /* shorts: tall cards on a ring (ring.js) right under the video above, the one in front lit and playing */
-.ws-ring.ring { --chh: clamp(220px, calc(100svh - 630px), 380px); --cw: calc(var(--chh) * 9 / 16); --ring-persp: 1400px; height: calc(var(--chh) + 44px); padding-top: 10px; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
-.ws-ring .ring-turn { transform: translateZ(calc(var(--r) * -1)) rotateX(-4deg) rotateY(calc(var(--pos) * -360deg / var(--ring-n) + var(--drag))); }
-.ws-ring:focus-visible { outline: none; }
 .ws-short { position: absolute; inset: 0; display: block; color: #fff; text-decoration: none; }
 .ws-short .ws-pic { position: absolute; inset: 0; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 50px -24px rgba(0, 0, 0, .85); filter: brightness(.4) saturate(.6); transition: filter .6s var(--ease), box-shadow .6s var(--ease); }
 .ws-short .ws-pic::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); pointer-events: none; }
 .ws-pic video.on { opacity: 1; }
-.ring-card.is-front .ws-short .ws-pic { filter: none; box-shadow: 0 0 0 2px var(--accent), 0 0 46px -6px color-mix(in srgb, var(--accent) 55%, transparent), 0 30px 60px -24px rgba(0, 0, 0, .85); }
-.ring-card.is-near .ws-short:hover .ws-pic { filter: brightness(.75); }
-.ws-ring:focus-visible .ring-card.is-front .ws-pic { outline: 2px solid var(--accent); outline-offset: 4px; }
 .ws-short-cap { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: grid; gap: 3px; opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .5s var(--spring); }
-.ring-card.is-front .ws-short-cap { opacity: 1; transform: none; }
 .ws-short-cap small { font-size: 9.5px; letter-spacing: .12em; color: var(--accent); }
 .ws-short-cap b { font-size: .95rem; font-weight: 600; line-height: 1.2; }
 .ws-all { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line)); color: var(--ink); text-decoration: none; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; transition: background .3s; }
 .ws-all:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-:root[data-theme="corporate"] .ws-short .ws-pic { filter: saturate(.5) opacity(.45); }
-:root[data-theme="corporate"] .ring-card.is-front .ws-short .ws-pic { filter: none; }
 :root[data-theme="corporate"] .ws-card.is-more .ws-pic { background: color-mix(in srgb, var(--accent) 8%, #fff); }
 
 /* big screens: Work is two screens, the ring, then the shelves */
@@ -3861,7 +3852,6 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .wk-shelves { margin-top: 36px; padding-top: 0; }
   .ws-row { margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); scroll-padding-inline: var(--gutter, 20px); }
   .ws-card { width: 72vw; }
-  .ws-ring.ring { --chh: min(40vw * 16 / 9, 52svh); --ring-persp: 900px; }
   .ws-arrows .arrow-btn { display: none; }
 }
 
@@ -4051,7 +4041,7 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
 /* the mascot fills more of its frame (bg3d.js), and the frame draws in closer round it */
 @media (min-width: 1001px) {
   .hero { align-content: start; padding-top: clamp(112px, 14svh, 150px); }
-  .hero-frame { width: min(100%, max(340px, calc(100svh - 400px))); align-self: start; }
+  .hero-frame { width: min(88%, max(300px, calc(100svh - 470px))); align-self: start; }
 }
 @media (max-width: 720px) {
   .hero-frame .hud > div:last-child { visibility: hidden; }   /* the bigger mascot needs the room; the switch says it all */
@@ -4062,3 +4052,33 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
 :root[data-theme="corporate"] .hero .hero-title { font-size: clamp(3rem, 8vw, 7.2rem); }
 @media (max-width: 1000px) { :root[data-theme="corporate"] .hero .hero-title { font-size: clamp(3rem, 13vw, 6.5rem); } }
 @media (max-width: 720px) { :root[data-theme="corporate"] .hero .hero-title { font-size: 14vw; } }
+
+/* the Work wall: every video (wide) and every short (tall) in even rows; each tile's width follows its shape, and the
+   rows share one height, sized so the whole wall fits the second screen */
+.ws-wall { --rh: clamp(130px, calc((100svh - 330px) / 3), 250px); display: flex; flex-wrap: wrap; gap: clamp(8px, 1vw, 14px); }
+.ws-wall::after { content: ''; flex: 999 1 0; }   /* the last row keeps its tiles' shapes instead of stretching */
+.ws-tile { position: relative; flex: calc(var(--ar) * 100) 1 calc(var(--ar) * var(--rh)); height: var(--rh); min-width: 0; width: auto; display: block; padding: 0; border: 0; background: none; color: #fff; text-align: left; text-decoration: none; cursor: pointer; }
+.ws-tile .ws-pic { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 14px; filter: none; }
+.ws-tile .ws-pic::after { content: ''; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); pointer-events: none; }
+.ws-short .ws-pic { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, var(--line)); transition: box-shadow .3s, transform .4s var(--spring); }
+.ws-short:hover .ws-pic, .ws-short:focus-visible .ws-pic, .ws-short.is-on .ws-pic { box-shadow: 0 0 0 2px var(--accent), 0 18px 40px -16px color-mix(in srgb, var(--accent) 60%, transparent); }
+.ws-short:hover .ws-pic, .ws-short:focus-visible .ws-pic { transform: translateY(-4px); }
+.ws-tile .ws-txt, .ws-tile .ws-short-cap { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 10px; display: grid; gap: 3px; opacity: 1; transform: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+.ws-tile .ws-txt b { color: #fff; font-size: clamp(.85rem, 1vw, 1rem); }
+.ws-short-cap b { font-size: .85rem; font-weight: 600; line-height: 1.2; }
+.ws-tile .ws-time { top: 8px; bottom: auto; }
+.ws-card.ws-tile.is-more .ws-txt b { color: var(--ink); text-shadow: none; }
+.ws-card.ws-tile.is-more .ws-pic::after { display: none; }
+@media (max-width: 900px) {
+  .ws-wall { --rh: clamp(110px, 30vw, 180px); }
+  .ws-short-cap small, .ws-tile .ws-txt small { display: none; }
+  .ws-tile .ws-txt b, .ws-short-cap b { font-size: .8rem; white-space: normal; }
+  .wk-shelves .ws-head h3 { font-size: 1.5rem; }
+  .wk-shelves .ws-all { height: 36px; padding: 0 12px; font-size: 10px; white-space: nowrap; }
+}
+@media (min-width: 901px) {
+  /* the wall is the whole second screen, so its stop shows none of the carousel above */
+  html.tiled #work .wk-shelves { min-height: 100svh; align-content: center; }
+  .ws-wall { --rh: clamp(130px, min(calc((100svh - 300px) / 3), 13.5vw), 260px); }
+}
+.ws-card.ws-tile.is-more .ws-pic b { font-size: clamp(1rem, 1.4vw, 1.4rem); text-align: center; padding: 0 10px; }
