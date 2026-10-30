@@ -149,7 +149,12 @@
     var shelf = shelves(items, function (k) { ring.go(k); }, function (p) { watch(p); });
     var thumbs = shelf.cards;
     wk.querySelector('.wk-down-n').textContent = String(items.length - 1).padStart(2, '0') + ' videos · ' + String(shelf.shorts).padStart(2, '0') + ' shorts';
-    wk.querySelector('[data-wk-down]').addEventListener('click', function () { if (shelf.el && YS.goto) YS.goto(shelf.el); else if (shelf.el) shelf.el.scrollIntoView({ behavior: 'smooth' }); });
+    wk.querySelector('[data-wk-down]').addEventListener('click', function () {
+      if (!shelf.el) return;
+      // focus moves down with the page, or the settle-on-focus would pull the page back up to the cue
+      var to = shelf.el.querySelector('.ws-ring') || shelf.el; to.focus({ preventScroll: true });
+      if (YS.goto) YS.goto(shelf.el); else shelf.el.scrollIntoView({ behavior: 'smooth' });
+    });
     var mode = 'ring', front = -1, live = null, liveEl = null, shown = null;
     var workSec = box.closest('main > section');
     function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
@@ -378,9 +383,11 @@
     };
   }
 
-  /* ---- Work, further down: two shelves that scroll sideways. Every video big (a click plays it, or turns the
-     ring to a demo), then the shorts cut tall from the showreel (a click opens it on the Shorts page). A card
-     plays its clip under the pointer, or on touch while it's in the middle of its shelf; one clip at a time. ---- */
+  /* ---- Work, further down: the shorts on a ring like the first screen's (ring.js), then every video on a shelf
+     that scrolls sideways. The ring turns one short per bar of the music (2.5 s) while it's on screen and
+     you're not using it; the short in front plays its clip, a click opens it on the Shorts page, and a
+     click on a side one (or a drag, the arrows, ← →) turns to it. A video card plays its preview under
+     the pointer; a click plays it big (or turns the ring above to a demo). One clip at a time. ---- */
   function shelves(items, goTo, play) {
     var el = document.getElementById('wk-shelves');
     if (!el) return { el: null, cards: [], shorts: 0 };
@@ -395,19 +402,61 @@
         '<span class="ws-txt"><small class="mono">CH ' + String(it.ci + 1).padStart(2, '0') + ' · ' + esc(it.cat.label) + '</small><b>' + esc(p ? cleanTitle(p) : it.cat.label + ' style demo') + '</b></span></button>';
     }).join('');
     var shorts = moments.map(function (m, i) {
-      return '<a class="ws-short" href="./shorts#s' + (i + 1) + '" role="listitem" data-clip="./assets/shorts/s' + (i + 1) + '.mp4" style="--i:' + i + '">' +
+      return '<a class="ws-short" href="./shorts#s' + (i + 1) + '" aria-label="Watch ' + esc(m[2]) + '">' +
         '<span class="ws-pic"><img src="./assets/reel/tall/t' + (i + 1) + '.webp" alt="" loading="lazy" decoding="async" width="360" height="640"></span>' +
         '<span class="ws-short-cap"><small class="mono">' + String(i + 1).padStart(2, '0') + ' · ' + m[1] + ' s</small><b>' + esc(m[2]) + '</b></span></a>';
-    }).join('') + '<a class="ws-short is-all" href="./shorts" role="listitem"><span class="ws-pic"><b>The Shorts wall</b><small class="mono">Every short, one tap to watch →</small></span></a>';
-    function head(title, n) {
-      return '<div class="ws-head"><h3>' + title + '<small class="mono">' + n + '</small></h3>' +
-        '<span class="ws-arrows"><button type="button" class="arrow-btn" data-ws="-1" aria-label="Scroll back">←</button><button type="button" class="arrow-btn" data-ws="1" aria-label="Scroll on">→</button></span></div>';
-    }
-    el.innerHTML = '<p class="label mono" data-reveal>More to watch</p>' +
-      '<div class="ws-shelf" data-reveal>' + head('All videos', String(items.length - 1).padStart(2, '0')) + '<div class="ws-row ws-vids" role="list" aria-label="All our videos">' + vids + '</div></div>' +
-      '<div class="ws-shelf" data-reveal style="--d:120ms">' + head('Shorts', String(moments.length).padStart(2, '0')) + '<div class="ws-row ws-shorts" role="list" aria-label="Shorts">' + shorts + '</div></div>';
+    });
+    el.innerHTML =
+      '<div class="ws-shelf ws-shorts-stage" data-reveal>' +
+        '<div class="ws-head"><h3>Shorts<small class="mono">' + String(moments.length).padStart(2, '0') + '</small></h3>' +
+          '<span class="ws-arrows"><button type="button" class="arrow-btn" data-wr="-1" aria-label="Previous short">←</button><button type="button" class="arrow-btn" data-wr="1" aria-label="Next short">→</button>' +
+          '<a class="ws-all mono" href="./shorts">The Shorts wall <span aria-hidden="true">→</span></a></span></div>' +
+        '<div class="ws-ring" tabindex="0" aria-roledescription="carousel" aria-label="Shorts: drag, or use the arrow keys"></div>' +
+      '</div>' +
+      '<div class="ws-shelf" data-reveal style="--d:120ms"><div class="ws-head"><h3>All videos<small class="mono">' + String(items.length - 1).padStart(2, '0') + '</small></h3>' +
+        '<span class="ws-arrows"><button type="button" class="arrow-btn" data-ws="-1" aria-label="Scroll back">←</button><button type="button" class="arrow-btn" data-ws="1" aria-label="Scroll on">→</button></span></div>' +
+        '<div class="ws-row ws-vids" role="list" aria-label="All our videos">' + vids + '</div></div>';
     Array.prototype.forEach.call(el.querySelectorAll('.ws-row'), dragScroll);
+
+    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData) || reduced;
+    // the shorts ring: the short in front plays its clip
+    var ringEl = el.querySelector('.ws-ring'), sFront = 0, clip = null, touched = 0;
+    function playFront() {
+      var c = sRing && sRing.cards[sFront];
+      if (clip) { clip.pause(); clip.removeAttribute('src'); clip.load(); clip.remove(); clip = null; }
+      if (!c || lowEnd || !inView()) return;
+      clip = document.createElement('video');
+      clip.muted = true; clip.loop = true; clip.playsInline = true; clip.setAttribute('playsinline', ''); clip.src = './assets/shorts/s' + (sFront % moments.length + 1) + '.mp4';
+      clip.addEventListener('playing', function () { if (clip) clip.classList.add('on'); }, { once: true });
+      c.querySelector('.ws-pic').appendChild(clip);
+      var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
+    // (two rounds of the nine, so the ring is wide and four stand either side of the one in front)
+    var sRing = moments.length ? YS.ring(ringEl, {
+      cards: shorts.concat(shorts), gap: 22,
+      onFront: function (i) { sFront = i; playFront(); }
+    }) : null;
+    var workSec = document.getElementById('work');
+    function inView() {   // (asked every bar, not every frame)
+      if (document.hidden || document.documentElement.classList.contains('modal-open')) return false;
+      if (YS.sections && YS.currentIndex && YS.sections[YS.currentIndex()] !== workSec) return false;
+      var r = ringEl.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    }
+    if (sRing) {
+      ['pointerdown', 'keydown', 'focusin'].forEach(function (t) { ringEl.addEventListener(t, function () { touched = Date.now(); }); });
+      setInterval(function () {
+        var on = inView();
+        if (!on) { if (clip) clip.pause(); return; }
+        if (clip && clip.paused) { var pr = clip.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else if (!clip) playFront();
+        // turn on by itself, one short a bar, unless someone is using it
+        if (!reduced && !ringEl.matches(':hover') && Date.now() - touched > 8000) sRing.step(1);
+      }, 2500);
+    }
     el.addEventListener('click', function (e) {
+      var w = e.target.closest('[data-wr]');
+      if (w && sRing) { touched = Date.now(); sRing.step(+w.getAttribute('data-wr')); return; }
       var a = e.target.closest('[data-ws]');
       if (a) { var row = a.closest('.ws-shelf').querySelector('.ws-row'); row.scrollBy({ left: +a.getAttribute('data-ws') * row.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' }); return; }
       var c = e.target.closest('.ws-card[data-k]');
@@ -417,8 +466,7 @@
       if (it.p) play(it.p);
       else if (YS.goto) YS.goto(document.getElementById('work'));
     });
-    // the clip under the pointer (or, on touch, in the middle of its shelf) plays
-    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData) || reduced;
+    // a video card plays its preview under the pointer (or, on touch, in the middle of its shelf)
     var cur = null;
     function on(c) {
       if (cur === c || lowEnd || !c.getAttribute('data-clip')) return;
@@ -435,16 +483,15 @@
       if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
       cur.classList.remove('is-on'); cur = null;
     }
+    var vrow = el.querySelector('.ws-vids');
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      el.addEventListener('pointerover', function (e) { var c = e.target.closest('[data-clip]'); if (c) on(c); });
-      el.addEventListener('pointerleave', off);
+      vrow.addEventListener('pointerover', function (e) { var c = e.target.closest('[data-clip]'); if (c) on(c); });
+      vrow.addEventListener('pointerleave', off);
     } else if (typeof IntersectionObserver === 'function') {
-      Array.prototype.forEach.call(el.querySelectorAll('.ws-row'), function (row) {
-        var io = new IntersectionObserver(function (en) {
-          en.forEach(function (e) { if (e.isIntersecting) on(e.target); else if (e.target === cur) off(); });
-        }, { root: row, rootMargin: '0px -40% 0px -40%' });
-        Array.prototype.forEach.call(row.querySelectorAll('[data-clip]'), function (c) { io.observe(c); });
-      });
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { if (e.isIntersecting) on(e.target); else if (e.target === cur) off(); });
+      }, { root: vrow, rootMargin: '0px -40% 0px -40%' });
+      Array.prototype.forEach.call(vrow.querySelectorAll('[data-clip]'), function (c) { io.observe(c); });
     }
     document.addEventListener('ys:tile', off);
     if (YS.reveal) Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'), YS.reveal);

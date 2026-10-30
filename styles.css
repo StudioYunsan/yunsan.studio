@@ -3547,6 +3547,9 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .hero-frame .mascots button { padding: 4px 6px; }
   .hero-frame .mascots button svg { width: 16px; height: 16px; }
   .hero-frame .mz-new { display: none; }
+  /* the ring takes the last row: a card opens the reel, so the Showreel button and the socials row (also in the menu) step aside */
+  .hero { grid-template-rows: minmax(96px, 1fr) auto auto; }
+  .hero-acts .hero-reel, .hero-socials { display: none; }
 }
 
 /* the Studio frame: our edit room (room3d.js). The poster shows until the scene's first frame is drawn */
@@ -3578,9 +3581,9 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
    little from above. It turns one card per bar of the music (96 BPM: 2.5 s), holding, then gliding on, the
    way the opener cuts on the beat; the card that lands in front lights up and plays its moment (main.js).
    The back half of the ring faces away and isn't drawn, so only the front arc shows. */
-.hero-ring.ring { --cw: clamp(124px, 13.5vw, 230px); --chh: calc(var(--cw) * 16 / 9); --ring-persp: 1400px; --hr-tilt: -8deg;
-  position: absolute; z-index: 0; inset: 0; display: grid; align-content: center; padding-top: 40px; pointer-events: none; overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 22%, #000 78%, transparent 98%); mask-image: linear-gradient(90deg, transparent 2%, #000 22%, #000 78%, transparent 98%); }
+.hero-ring.ring { --cw: clamp(110px, 10.5vw, 200px); --chh: calc(var(--cw) * 16 / 9); --ring-persp: 1400px; --hr-tilt: -6deg;
+  position: absolute; z-index: 0; inset: 0; display: grid; align-content: end; padding-bottom: clamp(84px, 10svh, 108px); pointer-events: none; overflow: hidden;
+  -webkit-mask-image: radial-gradient(42% 58% at 50% 78%, #000 55%, transparent); mask-image: radial-gradient(42% 58% at 50% 78%, #000 55%, transparent); }
 .hero-ring.ring .ring-turn { animation: none; transform: translateZ(calc(var(--r) * -1)) rotateX(var(--hr-tilt)); }
 /* it starts turning once the first screen is in, and holds the first card a bar longer while the rest are dealt in */
 .intro.ready .hero-ring.ring .ring-turn { animation: hr-turn 30s linear infinite both; animation-delay: calc(var(--intro-delay) + 2.5s); }
@@ -3617,7 +3620,15 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 :root[data-theme="corporate"] .hr-card { filter: saturate(.5); opacity: .32; }
 :root[data-theme="corporate"] .ring-card.is-live .hr-card { filter: none; }
 @media (max-width: 1000px) {
-  .hero-ring.ring { display: none; }   /* (stacked first screen: the words and the mascot fill it; the Work screen is one swipe away) */
+  /* stacked first screen: the ring gets its own row under the words, and the frame above gives up the height */
+  .hero-ring.ring { --cw: clamp(84px, 22vw, 140px); --hr-tilt: -5deg; --ring-persp: 900px; order: 2; position: relative; inset: auto; height: calc(var(--chh) * 1.1 + 12px); padding: 0 0 calc(var(--chh) * .1); align-content: center; overflow: visible;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); }
+  .hr-card { border-radius: 12px; }
+  .hr-card b { left: 7px; right: 7px; bottom: 7px; font-size: 8px; }
+}
+@media (max-width: 720px) and (max-height: 700px) {
+  .hero-ring.ring { --cw: 60px; }
+  .hr-card b { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-ring.ring .ring-turn { animation: none; transform: translateZ(calc(var(--r) * -1)) rotateX(var(--hr-tilt)); } .intro.ready .hr-card { animation: none; } }
 
@@ -3762,7 +3773,7 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 @media (prefers-reduced-motion: reduce) { .wk-arrow::after, .wk-down i { animation: none; } }
 
 /* Work, a screen further down: every video big, then the shorts, each on a shelf that scrolls sideways */
-.wk-shelves { display: grid; gap: clamp(12px, 2.2vh, 24px); align-content: center; min-width: 0; padding-top: clamp(28px, 5vh, 56px); }
+.wk-shelves { display: grid; gap: clamp(18px, 3vh, 32px); align-content: start; min-width: 0; }
 .wk-shelves > .label { margin: 0; }
 .ws-shelf { display: grid; gap: 10px; min-width: 0; }
 .ws-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -3793,24 +3804,34 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .ws-card.is-more .ws-pic { border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .ws-card.is-more .ws-pic b { font: var(--display-weight) 1.4rem / 1 var(--f-display); font-stretch: var(--display-stretch); text-transform: uppercase; color: var(--accent); }
 /* shorts: tall cards, the caption on the picture */
-.ws-short { position: relative; flex: none; height: clamp(200px, calc((100svh - 433px) * .58), 440px); aspect-ratio: 9 / 16; color: #fff; text-decoration: none; scroll-snap-align: start; }
-.ws-short .ws-pic { position: absolute; inset: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 20px 40px -20px rgba(0, 0, 0, .8); transition: box-shadow .3s, transform .4s var(--spring); }
+/* shorts: tall cards on a ring (ring.js) right under the video above, the one in front lit and playing */
+.ws-ring.ring { --chh: clamp(220px, calc(100svh - 630px), 380px); --cw: calc(var(--chh) * 9 / 16); --ring-persp: 1400px; height: calc(var(--chh) + 44px); padding-top: 10px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.ws-ring .ring-turn { transform: translateZ(calc(var(--r) * -1)) rotateX(-4deg) rotateY(calc(var(--pos) * -360deg / var(--ring-n) + var(--drag))); }
+.ws-ring:focus-visible { outline: none; }
+.ws-short { position: absolute; inset: 0; display: block; color: #fff; text-decoration: none; }
+.ws-short .ws-pic { position: absolute; inset: 0; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 50px -24px rgba(0, 0, 0, .85); filter: brightness(.4) saturate(.6); transition: filter .6s var(--ease), box-shadow .6s var(--ease); }
 .ws-short .ws-pic::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); pointer-events: none; }
-.ws-short:hover .ws-pic, .ws-short:focus-visible .ws-pic, .ws-short.is-on .ws-pic { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--accent), 0 0 40px -8px color-mix(in srgb, var(--accent) 55%, transparent); }
-.ws-short-cap { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: grid; gap: 3px; }
+.ws-pic video.on { opacity: 1; }
+.ring-card.is-front .ws-short .ws-pic { filter: none; box-shadow: 0 0 0 2px var(--accent), 0 0 46px -6px color-mix(in srgb, var(--accent) 55%, transparent), 0 30px 60px -24px rgba(0, 0, 0, .85); }
+.ring-card.is-near .ws-short:hover .ws-pic { filter: brightness(.75); }
+.ws-ring:focus-visible .ring-card.is-front .ws-pic { outline: 2px solid var(--accent); outline-offset: 4px; }
+.ws-short-cap { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: grid; gap: 3px; opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .5s var(--spring); }
+.ring-card.is-front .ws-short-cap { opacity: 1; transform: none; }
 .ws-short-cap small { font-size: 9.5px; letter-spacing: .12em; color: var(--accent); }
 .ws-short-cap b { font-size: .95rem; font-weight: 600; line-height: 1.2; }
-.ws-short.is-all .ws-pic { display: grid; align-content: center; justify-items: center; gap: 10px; padding: 16px; text-align: center; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); }
-.ws-short.is-all .ws-pic::after { display: none; }
-.ws-short.is-all b { font: var(--display-weight) 1.5rem / 1 var(--f-display); font-stretch: var(--display-stretch); text-transform: uppercase; color: var(--accent); }
-.ws-short.is-all small { font-size: 10px; letter-spacing: .1em; color: var(--ink); }
-:root[data-theme="corporate"] .ws-short.is-all .ws-pic, :root[data-theme="corporate"] .ws-card.is-more .ws-pic { background: color-mix(in srgb, var(--accent) 8%, #fff); }
+.ws-all { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line)); color: var(--ink); text-decoration: none; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; transition: background .3s; }
+.ws-all:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+:root[data-theme="corporate"] .ws-short .ws-pic { filter: saturate(.5) opacity(.45); }
+:root[data-theme="corporate"] .ring-card.is-front .ws-short .ws-pic { filter: none; }
+:root[data-theme="corporate"] .ws-card.is-more .ws-pic { background: color-mix(in srgb, var(--accent) 8%, #fff); }
 
 /* big screens: Work is two screens, the ring, then the shelves */
 @media (min-width: 901px) {
   html.tiled #work { height: auto; display: block; padding-top: 0; padding-bottom: 0; overflow: visible; }
-  html.tiled #work .work-grid { height: 100svh; box-sizing: border-box; padding-top: 96px; padding-bottom: 28px; align-content: center; }
-  html.tiled #work .wk-shelves { height: 100svh; box-sizing: border-box; padding: 96px 0 104px; }
+  /* the ring's screen, then the shorts and every video straight on under it, no empty screen between */
+  html.tiled #work .work-grid { box-sizing: border-box; padding-top: 96px; padding-bottom: 0; }
+  html.tiled #work .wk-shelves { box-sizing: border-box; padding: 76px 0 96px; }
 }
 @media (max-width: 1099px), (max-height: 639px) {
   .wk { --cw: min(74cqw, calc((100svh - 350px) * 16 / 9)); }
@@ -3838,10 +3859,10 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .wk-card .wall-cap small { display: none; }
   .wk-down { display: none; }   /* (the shelves follow straight on as you scroll) */
   .wk-shelves { margin-top: 36px; padding-top: 0; }
-  .ws-arrows { display: none; }
   .ws-row { margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); scroll-padding-inline: var(--gutter, 20px); }
   .ws-card { width: 72vw; }
-  .ws-short { height: min(46vw * 16 / 9, 48svh); }
+  .ws-ring.ring { --chh: min(40vw * 16 / 9, 52svh); --ring-persp: 900px; }
+  .ws-arrows .arrow-btn { display: none; }
 }
 
 /* the video player: see-through glass over the page, so Work stays in view behind it */
