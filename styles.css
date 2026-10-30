@@ -4171,3 +4171,34 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
   .hero-acts .hero-reel { display: none; }
   .hero-peek, .hero-peek:hover { height: clamp(72px, 13svh, 110px); }
 }
+
+/* ===== ROUND 34: Work opens into the wall the same way; the peeks start dim and light up as they open ===== */
+.hp-win img, .hp-win video.on { filter: brightness(.55) saturate(.8); transition: filter .5s, opacity .4s; }
+.hero-peek:hover .hp-win img, .hero-peek:hover .hp-win video, .hero-peek:focus-visible .hp-win video { filter: none; }
+/* the page that opens starts dim, like its peek, and lights up as it opens out */
+#work.opening .work-grid, #wk-shelves.opening > * { animation: open-light 1.15s cubic-bezier(.7, 0, .2, 1) both; }
+@keyframes open-light { 0%, 40% { filter: brightness(.55) saturate(.8); } 100% { filter: none; } }
+.wall-peek { display: none; }
+@media (min-width: 901px) {
+  html.tiled #work .work-grid { position: relative; }
+  html.tiled #work .wk { --cw: min(86cqw, calc((100svh - 335px) * 16 / 9)); }
+  html.tiled #work .work-grid { align-content: start; }
+  html.tiled #work .wk-down { display: none; }   /* the peek below does its job */
+  html.tiled .wall-peek { --wp-w: min(64vw, 940px); position: absolute; z-index: 2; left: 50%; bottom: 0; width: var(--wp-w); height: clamp(76px, 10.5svh, 104px); transform: translateX(-50%);
+    display: grid; grid-template-rows: auto 1fr; padding: 0; border: 0; border-radius: 20px 20px 0 0; overflow: hidden; cursor: pointer; color: var(--ink); text-align: left;
+    background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--line)), 0 -24px 60px -20px color-mix(in srgb, var(--accent) 35%, transparent); transition: height .5s var(--spring), box-shadow .3s; }
+  html.tiled .wall-peek:hover, html.tiled .wall-peek:focus-visible { height: clamp(110px, 16svh, 160px); box-shadow: 0 0 0 2px var(--accent), 0 -30px 70px -20px color-mix(in srgb, var(--accent) 50%, transparent); }
+  .wall-peek .hp-bar em { font-style: normal; color: var(--muted, inherit); opacity: .7; letter-spacing: .12em; }
+  .wp-strip { display: flex; gap: 8px; padding: 0 10px; min-height: 0; }
+  .wp-strip i { position: relative; flex: .5625 1 0; overflow: hidden; border-radius: 10px 10px 0 0; background: #0c0a09; }
+  .wp-strip i.is-wide { flex-grow: 1.78; }
+  .wp-strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.55) saturate(.8); transition: filter .5s; }
+  .wall-peek:hover .wp-strip img, .wall-peek:focus-visible .wp-strip img { filter: none; }
+  /* the wall, entered from Work's first screen: it rises as the peek's strip, then opens out */
+  #wk-shelves.opening { animation: wall-open 1.15s cubic-bezier(.7, 0, .2, 1) both; }
+  @keyframes wall-open {
+    0%, 40% { clip-path: inset(0 calc(50% - min(32vw, 470px)) 0 round 20px); }
+    100% { clip-path: inset(0 0 0 round 0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { #wk-shelves.opening, #wk-shelves.opening > *, #work.opening .work-grid { animation: none; } }

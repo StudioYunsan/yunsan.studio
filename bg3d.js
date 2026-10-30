@@ -94,7 +94,7 @@
         var e = S.enter < 0 ? 0 : spring(S.enter), fw = S.fw || S.w, fh = S.fh || S.h;
         var size = Math.min(fw, fh) * (mobile ? 0.62 : 0.64) * (FIT[who] || 1) * (0.35 + 0.65 * e) * (1 - S.squash * 0.06);
         return { cx: S.w * 0.5 + S.dx * fw,
-                 cy: (S.h - fh) / 2 + fh * (mobile && fh > 130 ? 0.64 : 0.5) + S.dy * fh - S.hop * size * 0.22 + (1 - ease(S.enter)) * fh * 0.2,
+                 cy: (S.h - fh) / 2 + fh * (mobile && fh > 130 ? 0.6 : 0.44) + S.dy * fh - S.hop * size * 0.22 + (1 - ease(S.enter)) * fh * 0.2,
                  size: size, alpha: Math.min(1, Math.max(0, S.enter) * 3) };
       }
       // peeking: at full peek the whole face, eyes and muzzle, clears the edge; only the chin stays behind it

@@ -149,12 +149,36 @@
     var shelf = shelves(items, function (k) { ring.go(k); }, function (p) { watch(p); });
     var thumbs = shelf.cards;
     wk.querySelector('.wk-down-n').textContent = shelf.count;
-    wk.querySelector('[data-wk-down]').addEventListener('click', function () {
+    function toShelves() {
       if (!shelf.el) return;
       // focus moves down with the page, or the settle-on-focus would pull the page back up to the cue
-      var to = shelf.el.querySelector('.ws-ring') || shelf.el; to.focus({ preventScroll: true });
+      var to = shelf.el.querySelector('.ws-tile') || shelf.el; to.focus({ preventScroll: true });
       if (YS.goto) YS.goto(shelf.el); else shelf.el.scrollIntoView({ behavior: 'smooth' });
-    });
+    }
+    wk.querySelector('[data-wk-down]').addEventListener('click', toShelves);
+    /* big screens: the wall below peeks up from the foot of this screen, like Work does on the first one, and
+       going on, the wall rises as that strip and opens out to the whole screen */
+    var grid = box.closest('.work-grid');
+    if (grid && shelf.el) {
+      var pics = Array.prototype.slice.call(shelf.el.querySelectorAll('.ws-tile')).slice(0, 9).map(function (t) {
+        var img = t.querySelector('img'), wide = !t.classList.contains('ws-short');
+        return '<i class="' + (wide ? 'is-wide' : '') + '">' + (img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="" loading="lazy" decoding="async">' : '') + '</i>';
+      }).join('');
+      var wp = document.createElement('button');
+      wp.type = 'button'; wp.className = 'wall-peek'; wp.setAttribute('aria-label', 'Open every video and clip');
+      wp.innerHTML = '<span class="hp-bar mono"><b>03</b><span>Videos &amp; clips</span><em>' + esc(shelf.count) + '</em><i aria-hidden="true">↓</i></span><span class="wp-strip">' + pics + '</span>';
+      grid.appendChild(wp);
+      wp.addEventListener('click', toShelves);
+      var shEl = shelf.el, lastAt = -1;
+      document.addEventListener('ys:tile', function (e) {
+        var d = e.detail || {};
+        if (!reduced && d.id === 'work' && !d.changed && d.dir > 0 && d.index > lastAt && lastAt > -1) {
+          shEl.classList.remove('opening'); void shEl.offsetWidth; shEl.classList.add('opening');
+          setTimeout(function () { shEl.classList.remove('opening'); }, 1500);
+        }
+        lastAt = d.index;
+      });
+    }
     var mode = 'ring', front = -1, live = null, liveEl = null, shown = null;
     var workSec = box.closest('main > section');
     function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
