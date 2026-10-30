@@ -377,14 +377,20 @@
         </div>
       </div>
 
-      <!-- our edit room: a small 3D scene (room3d.js) whose light goes from morning to late night; the poster stands in
-           until it loads, and stays on light mode, data saver and browsers without WebGL -->
+      <!-- our edit studio: a small 3D scene (room3d.js) whose light goes from morning to late night; the poster stands in
+           until it loads, and stays on light mode, data saver and browsers without WebGL. room3d.js adds the tap dots -->
       <figure class="viewport room-frame" data-reveal style="--d:120ms">
-        <canvas id="room" role="img" aria-label="A cosy 3D bedroom edit studio, with light that changes from morning to night"></canvas>
-        <img class="fallback" src="./assets/room-poster.webp" alt="Our cosy edit room at night, lamp and fairy lights on" loading="lazy" decoding="async">
-        <div class="hud mono" aria-hidden="true">
-          <div><span class="live">Our edit room</span><span id="room-time">21:30</span></div>
-          <div><span id="room-phase">Late night</span><span class="rf-tap">Tap for the lamp</span></div>
+        <canvas id="room" role="img" aria-label="Our cosy 3D edit studio, with light that changes from morning to night"></canvas>
+        <img class="fallback" src="./assets/room-poster.webp" alt="Our cosy edit studio at night, the neon sign and the lamp on" loading="lazy" decoding="async">
+        <div class="rf-spots"></div>
+        <div class="hud mono">
+          <div aria-hidden="true"><span class="live">Our edit studio</span><span id="room-time">21:30</span></div>
+          <div class="rf-bar">
+            <p class="rf-hint" aria-hidden="true"><b>✦</b> Tap the glowing dots</p>
+            <button type="button" class="rf-flip" aria-label="Switch to day"><span class="sun" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span></button>
+            <label class="rf-day"><span class="sr-only">Time of day</span><input class="rf-scrub" type="range" min="0" max="23.9" step="0.1" value="21.5"></label>
+            <span id="room-phase" aria-hidden="true">Late night</span>
+          </div>
         </div>
         <figcaption class="mono">Where the edits happen, from first coffee to late night.</figcaption>
       </figure>
