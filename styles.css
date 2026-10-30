@@ -3618,7 +3618,7 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .intro.ready .hr-card { animation: hr-deal .7s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--intro-delay) + .15s + var(--d) * .156s); }
 @keyframes hr-deal { from { opacity: 0; transform: scale(1.35); } }
 :root[data-theme="corporate"] .hr-card { filter: saturate(.5); opacity: .32; }
-:root[data-theme="corporate"] .ring-card.is-live .hr-card { filter: none; }
+:root[data-theme="corporate"] .ring-card.is-live .hr-card { filter: none; opacity: 1; }
 @media (max-width: 1000px) {
   /* stacked first screen: the ring gets its own row under the words, and the frame above gives up the height */
   .hero-ring.ring { --cw: clamp(84px, 22vw, 140px); --hr-tilt: -5deg; --ring-persp: 900px; order: 2; position: relative; inset: auto; height: calc(var(--chh) * 1.1 + 12px); padding: 0 0 calc(var(--chh) * .1); align-content: center; overflow: visible;
@@ -4041,3 +4041,24 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
 .f .pick-range input:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 999px; }
 .pr-ends { display: flex; justify-content: space-between; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .pick-chips .chip[aria-checked="true"], .pr-val.pop { animation: none; } }
+
+/* ===== ROUND 32: Corporate landing fixes, a bigger mascot in a closer frame, the first screen sits higher ===== */
+/* Corporate's lowercase headline is taller than the dark one: give "watching." room under "Keep them" so the
+   viewfinder's corners and REC tally don't land on the letters above */
+:root[data-theme="corporate"] .hero-title .rot { margin-top: 0.16em; }
+:root[data-theme="corporate"] .hero-title .rot > .fx-rise::before { inset: -0.04em -0.12em -0.02em -0.1em; }
+:root[data-theme="corporate"] .hero-title .rot > .fx-rise::after { left: auto; right: -0.1em; top: -0.22em; }
+/* the mascot fills more of its frame (bg3d.js), and the frame draws in closer round it */
+@media (min-width: 1001px) {
+  .hero { align-content: start; padding-top: clamp(112px, 14svh, 150px); }
+  .hero-frame { width: min(100%, max(340px, calc(100svh - 400px))); align-self: start; }
+}
+@media (max-width: 720px) {
+  .hero-frame .hud > div:last-child { visibility: hidden; }   /* the bigger mascot needs the room; the switch says it all */
+}
+/* Corporate's headline is wider than the dark one: on big screens it outgrew its column and "Keep them" broke onto two
+   lines under "watching." — keep each line whole and the size within the column */
+.hero .hero-title .line { white-space: nowrap; }
+:root[data-theme="corporate"] .hero .hero-title { font-size: clamp(3rem, 8vw, 7.2rem); }
+@media (max-width: 1000px) { :root[data-theme="corporate"] .hero .hero-title { font-size: clamp(3rem, 13vw, 6.5rem); } }
+@media (max-width: 720px) { :root[data-theme="corporate"] .hero .hero-title { font-size: 14vw; } }
