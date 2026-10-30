@@ -34,7 +34,7 @@
   }
   var CREW = window.YunsanCat.mascots, peeks = 0;
   // the heads aren't the same size: the round panda fills a frame the narrow fox leaves room in
-  var FIT = { fox: 1, cat: 0.86, rabbit: 0.9, panda: 0.74 };
+  var FIT = { fox: 0.9, cat: 0.86, rabbit: 0.9, panda: 0.74 };
   var pointer = null, lastMove = -1e9, overLink = false;
   window.addEventListener('pointermove', function (e) { pointer = [e.clientX, e.clientY]; lastMove = performance.now(); }, { passive: true });
   document.addEventListener('pointerover', function (e) { overLink = !!(e.target.closest && e.target.closest('a, button, .card, label, [data-magnify], .compare')); });
@@ -92,7 +92,7 @@
       var mobile = vw < 720;
       if (mode === 'hero') {      // in its frame, rising into place as it spins in, then free to drift and hop about
         var e = S.enter < 0 ? 0 : spring(S.enter), fw = S.fw || S.w, fh = S.fh || S.h;
-        var size = Math.min(fw, fh) * (mobile ? 0.72 : 0.8) * (FIT[who] || 1) * (0.35 + 0.65 * e) * (1 - S.squash * 0.06);
+        var size = Math.min(fw, fh) * (mobile ? 0.62 : 0.64) * (FIT[who] || 1) * (0.35 + 0.65 * e) * (1 - S.squash * 0.06);
         return { cx: S.w * 0.5 + S.dx * fw,
                  cy: (S.h - fh) / 2 + fh * (mobile && fh > 130 ? 0.64 : 0.5) + S.dy * fh - S.hop * size * 0.22 + (1 - ease(S.enter)) * fh * 0.2,
                  size: size, alpha: Math.min(1, Math.max(0, S.enter) * 3) };
