@@ -18,7 +18,7 @@
 ## What's inside
 
 - **3D mascots.** A Blender-made cat watches the cursor behind every page, and a little crew of cats, pandas, rabbits and foxes floats across the site.
-- **Sound.** An original forest-style score with small sound effects, all mixed live in Web Audio. Visitors choose sound or silence when they arrive.
+- **Sound.** An original upbeat theme ("Daylight", future-funk) with small sound effects in its key, all mixed live in Web Audio. Visitors choose sound or silence when they arrive.
 - **Work channels.** One full-width screen for every channel, with Screen, Wall and Surf views, plus "How we cut it" breakdowns and a Raw to final slider.
 - **Contact game.** "Brief to final cut" turns our process into six tiny levels, and a light studio tour leads to sending a brief.
 - **Two looks.** Dark and Corporate (warm paper) themes, remembered per visitor.

@@ -45,7 +45,7 @@
   /* the theme: one track, the same in every browser. (There used to be a backup track that played if this one
      failed to load, so a browser that hit a load error, or held a stale cached copy, quietly played a different song.)
      Bump ?v= whenever the file changes so no browser keeps an old copy. */
-  var MUSIC = './assets/audio/music.mp3?v=2';
+  var MUSIC = './assets/audio/music.mp3?v=3';
   var MUSIC_BPM = 124;   // its tempo, so the background waves can pulse on the beat
   var KEY_HZ = 349.23;   // its home note (F4), so pitched effects play in the same key
   var MUSIC_LEVEL = 0.2, SFX_LEVEL = 0.45;   // music sits well under conversation level; it fades in over several seconds

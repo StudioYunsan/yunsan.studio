@@ -146,7 +146,7 @@
   var TALL_DIR = './assets/reel/tall/t';
   var MOMENTS = YS.reelMoments || [];   // [start in the showreel, length, what it shows] (data.js)
   /* ---------- the opener: straight in from the gate, a burst of cuts before the first screen ----------
-     Seven moments, a sixteenth of a beat each at the music's 96 BPM, a word on each. The last cut is
+     Seven moments, 312 ms apart (the old theme's 96 BPM eighths; the opener isn't tied to the music's clock), a word on each. The last cut is
      the ring's first front card, so as the reel fades the same moment is waiting in the ring,
      dealt in around it. All CSS keyframes on delays; this only builds it and clears it. */
   function opener() {
