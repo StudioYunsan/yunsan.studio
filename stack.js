@@ -242,9 +242,7 @@
     var from = scrollY, to = stops[i], dir = i >= tileAt ? 1 : -1;
     var changed = stopSec[i] !== lastTileSec;
     tileAt = i;
-    // (going on from the first screen, Work opens out of the peek instead of the cut: main.js)
-    var opens = dir > 0 && lastTileSec === 0 && secs[stopSec[i]].hasAttribute('data-opens');
-    if (changed && lastTileSec > -1 && !opens) showCut(stopSec[i], dir);
+    if (changed && lastTileSec > -1) showCut(stopSec[i], dir);
     lastTileSec = stopSec[i];
     document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: i, id: secs[stopSec[i]].id, dir: dir, changed: changed } }));
     cancelAnimationFrame(glideRaf);

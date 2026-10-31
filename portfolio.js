@@ -156,46 +156,6 @@
       if (YS.goto) YS.goto(shelf.el); else shelf.el.scrollIntoView({ behavior: 'smooth' });
     }
     wk.querySelector('[data-wk-down]').addEventListener('click', toShelves);
-    /* big screens: the wall below peeks up from the foot of this screen, like Work does on the first one, and
-       going on, the wall rises as that strip and opens out to the whole screen */
-    var grid = box.closest('.work-grid');
-    if (grid && shelf.el) {
-      /* one card, like the landing's peek at Work: three of the wall's clips play side by side in it, dimmed until hover */
-      var clips = Array.prototype.slice.call(shelf.el.querySelectorAll('.ws-short[data-clip]')).map(function (t) { return [t.getAttribute('data-clip'), (t.querySelector('img') || {}).src || '']; });
-      var trio = clips.slice(0, 3).map(function (c) { return '<i><img src="' + esc(c[1]) + '" alt="" loading="lazy" decoding="async"><video muted playsinline preload="none" aria-hidden="true"></video></i>'; }).join('');
-      var wp = document.createElement('button');
-      wp.type = 'button'; wp.className = 'wall-peek'; wp.setAttribute('aria-label', 'Open every video and clip');
-      wp.innerHTML = '<span class="hp-bar mono"><b>03</b><span>Videos &amp; clips</span><em>' + esc(shelf.count) + '</em><i aria-hidden="true">↓</i></span>' +
-        '<span class="hp-win wp-trio">' + trio + '<span class="hp-cue" aria-hidden="true"><b>▶</b>See them all</span></span>';
-      grid.appendChild(wp);
-      wp.addEventListener('click', toShelves);
-      var shEl = shelf.el, lastAt = -1;
-      document.addEventListener('ys:tile', function (e) {
-        var d = e.detail || {};
-        if (!reduced && d.id === 'work' && !d.changed && d.dir > 0 && d.index > lastAt && lastAt > -1) {
-          shEl.classList.remove('opening'); void shEl.offsetWidth; shEl.classList.add('opening');
-          setTimeout(function () { shEl.classList.remove('opening'); }, 1500);
-        }
-        lastAt = d.index;
-        var ti = YS.tileInfo && YS.tileInfo();   // Work's own first stop, not the wall's
-        wpPlay(d.id === 'work' && !!ti && ti.stopSec.indexOf(ti.stopSec[d.index]) === d.index);
-      });
-      var wpVs = Array.prototype.slice.call(wp.querySelectorAll('video')), wpOn = false;
-      function wpPlay(on) {
-        if (!wpVs.length || reduced || !matchMedia('(min-width: 901px)').matches) return;
-        wpOn = on;
-        wpVs.forEach(function (v, k) {
-          if (!on) { v.pause(); return; }
-          if (!v.src) { v.dataset.at = k; v.src = clips[k][0]; }
-          var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
-        });
-      }
-      // each window steps on by three when its clip ends, so the three show every clip between them
-      wpVs.forEach(function (v) {
-        v.addEventListener('playing', function () { v.classList.add('on'); });
-        v.addEventListener('ended', function () { var n = (+v.dataset.at + wpVs.length) % clips.length; v.dataset.at = n; v.src = clips[n][0]; if (wpOn) wpPlay(true); });
-      });
-    }
     var mode = 'ring', front = -1, live = null, liveEl = null, shown = null;
     var workSec = box.closest('main > section');
     function onScreen() {   // stacked sections stay "intersecting" underneath, so ask the page which one is up
