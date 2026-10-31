@@ -396,6 +396,16 @@
     });
     // honest numbers: finished pieces only (no style demos, no moments cut out of a video)
     var real = items.filter(function (it) { return it.p; });
+    /* open slots fill the wall out to four rows: each is plainly an empty frame waiting for a video (never a fake
+       one), tagged with a video type, the empty types first, so every filter has somewhere to point */
+    vids = vids.filter(function (v, k) { return !items[k].more; });
+    var empties = YS.categories.filter(function (cat) { return !real.some(function (it) { return it.cat.id === cat.id; }); });
+    var order = empties.concat(YS.categories.filter(function (cat) { return empties.indexOf(cat) < 0; }));
+    for (var n = 0; vids.length < 12; n++) {
+      var cat = order[n % order.length];
+      vids.push('<a class="ws-card ws-tile is-more ws-slot" href="#contact" data-goto-contact="" role="listitem" data-cat="' + esc(cat.id) + '">' +
+        '<span class="ws-pic"><b>Your video here</b></span><span class="ws-txt"><small class="mono">' + esc(cat.label) + ' · open slot</small><b>Tell us your idea →</b></span></a>');
+    }
     var count = real.length + (real.length === 1 ? ' video' : ' videos');
     // the video types sit here as filters on the wall; one with nothing yet says so instead of showing filler
     var filters = '<button type="button" class="ws-f" data-f="*" aria-pressed="true">All <i class="mono">' + real.length + '</i></button>' +
@@ -404,10 +414,10 @@
         return '<button type="button" class="ws-f" data-f="' + esc(cat.id) + '" aria-pressed="false">' + esc(cat.label) + ' <i class="mono">' + n + '</i></button>';
       }).join('');
     el.innerHTML =
-      '<div class="ws-shelf" data-reveal>' +
-        '<div class="ws-head"><h3>All videos<small class="mono">' + esc(count) + '</small></h3>' +
+      '<div class="ws-shelf">' +
+        '<div class="ws-head" data-reveal><h3>All videos<small class="mono">' + esc(count) + '</small></h3>' +
           '<div class="ws-filters" role="group" aria-label="Filter by video type">' + filters + '</div></div>' +
-        '<div class="ws-wall" role="list" aria-label="Our videos">' + vids.join('') +
+        '<div class="ws-wall" role="list" aria-label="Our videos" data-reveal>' + vids.join('') +
           '<p class="ws-empty" hidden>Nothing here yet. <a href="#contact" data-goto-contact="">Yours could be the first →</a></p></div></div>';
     var fWall = el.querySelector('.ws-wall'), empty = el.querySelector('.ws-empty');
     el.querySelector('.ws-filters').addEventListener('click', function (e) {
@@ -415,8 +425,8 @@
       var f = b.getAttribute('data-f'), shown = 0;
       Array.prototype.forEach.call(el.querySelectorAll('.ws-f'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       Array.prototype.forEach.call(fWall.querySelectorAll('.ws-tile'), function (t) {
-        var c = t.getAttribute('data-cat'), show = f === '*' || c === f;   // (the "your video" card only under All)
-        t.hidden = !show; if (show && c !== '*') shown++;
+        var c = t.getAttribute('data-cat'), show = f === '*' || c === f;
+        t.hidden = !show; if (show) shown++;
       });
       empty.hidden = shown > 0;
       fWall.scrollTop = 0;
@@ -458,6 +468,11 @@
       Array.prototype.forEach.call(wall.querySelectorAll('[data-clip]'), function (c) { io.observe(c); });
     }
     document.addEventListener('ys:tile', off);
+    // at the wall's own stop the player's foot sits under the menu bar, so the bar turns solid there
+    document.addEventListener('ys:tile', function (e) {
+      var d = e.detail || {}, ti = YS.tileInfo && YS.tileInfo();
+      document.documentElement.classList.toggle('nav-solid', d.id === 'work' && !!ti && ti.stopSec.indexOf(ti.stopSec[d.index]) !== d.index);
+    });
     if (YS.reveal) Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'), YS.reveal);
     return { el: el, cards: Array.prototype.slice.call(wall.querySelectorAll('.ws-card')), count: count };
   }
