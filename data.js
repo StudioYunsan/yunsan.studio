@@ -67,11 +67,21 @@
   window.YS = window.YS || {};
   window.YS.config = CONFIG;
   window.YS.categories = CATEGORIES;
-  /* Nine moments from the showreel, cut tall: the first screen's ring, the Work screen's shorts and the Shorts page
-     all show these. [start in the showreel (s), length (s), what it shows]; clip assets/shorts/sN.mp4, still
-     assets/reel/tall/tN.webp (N = position + 1). */
-  window.YS.reelMoments = [[0.3, 1.9, 'Hook in 1 s'], [2.2, 3, 'Mystery box'], [6.2, 3, 'Product carousel'], [10.3, 1.9, 'Pixel shades'], [12.2, 2, 'Pop-up count'],
-    [14.2, 3, 'Picture-in-picture'], [20.2, 3, 'Meme insert'], [27.2, 2, 'Punch-in zoom'], [29.2, 3, 'Arrows and props']];
+  /* The clips cut tall from our videos: seven moments from each, every one a 360x640, 30 fps, silent loop with a
+     still from the same frame. The Work wall's Shorts row, the Shorts page and the opener all read these.
+     Each moment is [start in the source (s), length (s), what it shows, file number]; clip = clip + N + '.mp4',
+     still = still + N + '.webp'. A moment's own video plays on from its start in the Shorts player, so keep
+     each set in time order. */
+  window.YS.clipSets = [
+    { from: 'Minecraft unboxing', video: './assets/reel/showreel-1080.mp4', clip: './assets/shorts/s', still: './assets/reel/tall/t',
+      moments: [[0.3, 1.9, 'Hook in 1 s', 1], [2.2, 3, 'Mystery box', 2], [6.2, 3, 'Product carousel', 3], [10.3, 1.9, 'Pixel shades', 4],
+        [12.2, 2, 'Pop-up count', 5], [27.2, 2, 'Punch-in zoom', 8], [29.2, 3, 'Arrows and props', 9]] },
+    { from: 'Daisy Sue', video: './assets/work/daisy-sue-1080.mp4', clip: './assets/shorts/d', still: './assets/shorts/tall/d',
+      moments: [[0, 1.3, 'Neon hello', 1], [1.5, 1.9, 'Type-on title', 2], [3.4, 1, 'Food props pop', 3], [4.4, 1.6, 'Paint-stroke wipe', 4],
+        [7.8, 3.2, 'Subscribe pop-up', 5], [12.3, 1.5, 'Pop-up captions', 6], [13.8, 1, 'Colour flash', 7]] }
+  ];
+  // the showreel's moments on their own (the opener cuts between their stills)
+  window.YS.reelMoments = window.YS.clipSets[0].moments;
   window.YS.fallbackTeam = FALLBACK_TEAM;
   window.YS.getProjects = function () {
     return getJSON('projects?select=*&published=eq.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
@@ -95,19 +105,24 @@
     return this;
   };
   WorkStore.prototype.inCategory = function (id) { return this.real.filter(function (p) { return p.category === id; }); };
-  /* Every short, in one list for the Work wall and the Shorts page alike: the reel moments cut tall from the source
-     edit, then any real project in the Shorts category (a new row in the data shows up in both places). */
-  var REEL_SOURCE = './assets/reel/showreel-1080.mp4';
+  /* Every short, in one list for the Work wall and the Shorts page alike: the clips cut tall from our videos
+     (YS.clipSets), then any real project in the Shorts category (a new row in the data shows up in both places). */
   WorkStore.prototype.shorts = function () {
-    var src = this.real.filter(function (p) { return p.video_url === REEL_SOURCE; })[0] || this.feat, out = [];
-    window.YS.reelMoments.forEach(function (m, i) {
-      out.push({ p: src, video: REEL_SOURCE, at: m[0], len: m[1], label: m[2], moment: true, clip: './assets/shorts/s' + (i + 1) + '.mp4', poster: './assets/reel/tall/t' + (i + 1) + '.webp' });
-    });
-    this.real.forEach(function (p) {
-      if (p.category !== 'shorts' || p === src || !(p.video_url || p.preview_url)) return;
+    var real = this.real, out = [], used = [];
+    // every clip set, in order, each tied to the project whose video it was cut from
+    window.YS.clipSets.forEach(function (set, si) {
+      var src = real.filter(function (p) { return p.video_url === set.video; })[0] || (si === 0 ? this.feat : null);
+      if (src) used.push(src);
+      set.moments.forEach(function (m) {
+        out.push({ p: src, video: set.video, at: m[0], len: m[1], label: m[2], from: set.from, moment: true, clip: set.clip + m[3] + '.mp4', poster: set.still + m[3] + '.webp' });
+      });
+    }, this);
+    real.forEach(function (p) {
+      if (p.category !== 'shorts' || used.indexOf(p) > -1 || !(p.video_url || p.preview_url)) return;
       out.push({ p: p, video: p.video_url || p.preview_url, at: 0, len: 0, label: String(p.title || ''), clip: p.preview_url || '', poster: p.thumbnail_url || '' });
     });
-    out.source = src;
+    out.source = used[0] || null;
+    out.sources = used;
     return out;
   };
   WorkStore.prototype.on = function (fn) { this.subs.push(fn); };

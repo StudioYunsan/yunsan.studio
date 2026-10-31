@@ -4,9 +4,8 @@
    then the columns drift up and down for good (one CSS animation each, nothing per frame).
    Under it, the list of every short, and one player (translucent, swipe or ↑ ↓ between shorts).
 
-   The shorts come from the project data (YS.getProjects): the moments below are cut tall from the
-   project whose video is SOURCE, and any real project in the Shorts category is added too.
-   Clips: assets/shorts/sN.mp4 (360x640, no sound), stills: assets/reel/tall/tN.webp. */
+   The shorts come from YS.work.shorts() (data.js): seven clips cut tall from each of our videos
+   (YS.clipSets), then any real project in the Shorts category. */
 (function () {
   'use strict';
   var YS = window.YS = window.YS || {};
@@ -17,8 +16,6 @@
   var conn = navigator.connection || {};
   var saver = !!conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '');
 
-  var SOURCE = './assets/reel/showreel-1080.mp4';
-  var MOMENTS = YS.reelMoments;   // [start in the source, length of the clip, what the moment shows] (data.js)
 
   var stage = document.getElementById('wall'), wallEl = stage && stage.querySelector('[data-wall]');
   var listEl = document.querySelector('[data-list]');
@@ -26,7 +23,6 @@
 
   function clientOf(p) { return p && p.client && !/your client here/i.test(p.client) ? p.client : ''; }
   function titleOf(p) { return String((p && p.title) || '').replace(/^Sample\s*[—–-]\s*/i, ''); }
-  function tc(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
   var cat = (YS.categories || []).filter(function (c) { return c.id === 'shorts'; })[0];
   if (cat) Array.prototype.forEach.call(document.querySelectorAll('[data-cat-desc]'), function (el) { el.textContent = cat.desc; });
@@ -36,18 +32,20 @@
     YS.work.load(rows);
     // one shared list (data.js), so the Work wall and this page always show the same shorts
     items = YS.work.shorts();
-    var src = items.source;
-    var sources = items.reduce(function (a, it) { if (a.indexOf(it.p) < 0) a.push(it.p); return a; }, []);
+    var srcs = items.sources || [];
+    var sources = items.reduce(function (a, it) { if (it.p && a.indexOf(it.p) < 0) a.push(it.p); return a; }, []);
     var clients = sources.map(clientOf).filter(Boolean);
     var stat = document.querySelector('[data-stat]');
-    // honest numbers: the moments are clips cut from one video, so they're counted as clips, not as shorts
-    var nShorts = items.length - MOMENTS.length;
-    if (stat) stat.textContent = (nShorts ? nShorts + (nShorts === 1 ? ' short · ' : ' shorts · ') : '') + MOMENTS.length + ' clips cut from ' + (sources.length === 1 ? 'one video' : sources.length + ' videos') + (clients.length ? ' · for ' + clients.join(', ') : '');
+    // honest numbers: moments cut from a video are clips, not shorts
+    var nClips = items.filter(function (it) { return it.moment; }).length, nShorts = items.length - nClips;
+    if (stat) stat.textContent = (nShorts ? nShorts + (nShorts === 1 ? ' short · ' : ' shorts · ') : '') + nClips + ' clips cut from ' + (srcs.length === 1 ? 'one video' : srcs.length + ' videos') + (clients.length ? ' · for ' + clients.join(', ') : '');
     var line = document.querySelector('[data-src-line]');
-    if (line && src) {
-      line.innerHTML = 'The first ' + MOMENTS.length + ' are cut tall from one edit: <b>' + esc(titleOf(src)) + '</b>' +
-        (clientOf(src) ? ' for ' + esc(clientOf(src)) : '') + (src.runtime ? ' (' + esc(src.runtime) + ')' : '') + '. ' +
-        '<button type="button" class="sw-orig mono" data-orig>Watch the original →</button>';
+    if (line && srcs.length) {
+      line.innerHTML = 'Cut tall from ' + (srcs.length === 1 ? 'one edit' : 'our edits') + ': ' + srcs.map(function (p) {
+        var k = items.map(function (it) { return it.p; }).indexOf(p);
+        return '<b>' + esc(titleOf(p)) + '</b>' + (clientOf(p) ? ' for ' + esc(clientOf(p)) : '') + (p.runtime ? ' (' + esc(p.runtime) + ')' : '') +
+          ' <button type="button" class="sw-orig mono" data-orig="' + k + '">Watch it →</button>';
+      }).join(' · ');
     }
     buildWall();
     buildList();
@@ -197,7 +195,7 @@
       return '<button type="button" class="sw-card" data-k="' + k + '" style="--i:' + k + '">' +
         '<span class="sw-card-pic">' + (it.poster ? '<img src="' + esc(it.poster) + '" alt="" loading="lazy" decoding="async" width="360" height="640">' : '<i class="wall-art"></i>') +
         '<span class="sw-card-play" aria-hidden="true">▶</span></span>' +
-        '<span class="sw-card-txt"><span class="mono">' + String(k + 1).padStart(2, '0') + (it.len ? ' · at ' + tc(it.at) + ' · ' + it.len + ' s' : '') + '</span>' +
+        '<span class="sw-card-txt"><span class="mono">' + String(k + 1).padStart(2, '0') + (it.moment ? ' · Clip · ' + it.len + ' s' : '') + '</span>' +
         '<b>' + esc(it.label) + '</b>' + (from ? '<small>From ' + esc(from) + (clientOf(it.p) ? ' · ' + esc(clientOf(it.p)) : '') + '</small>' : '') + '</span></button>';
     }).join('');
     if (more) listEl.appendChild(more);
@@ -352,7 +350,7 @@
     }, { passive: false });
   }
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-orig]')) open(0, true);
+    var og = e.target.closest('[data-orig]'); if (og) open(+og.getAttribute('data-orig') || 0, true);
     else if (e.target.closest('[data-play-first]')) { e.preventDefault(); open(0); }
   });
 

@@ -4284,3 +4284,4 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 .sw-more { border: 1px dashed color-mix(in srgb, var(--accent) 60%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .sw-more:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .wsh-cap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wsh-cap small { display: block; white-space: normal; line-height: 1.35; margin-bottom: 3px; font-size: 9px; letter-spacing: .1em; color: color-mix(in srgb, #fff 70%, var(--accent)); }
