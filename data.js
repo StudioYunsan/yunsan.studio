@@ -29,7 +29,12 @@
         palette: ['#574c3f', '#1c1912', '#9d7b6a', '#d4c3b3', '#258b0e', '#62b99d'],
         techniques: ['Hook under 1 s', '3D title', 'Mystery-box reveal', 'Product carousel', 'Face-tracked pixel shades', 'Captions', 'Picture-in-picture', 'Punch-in zooms', 'Glitch transitions', 'Meme inserts', 'Pop-up arrows and props'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
-    { title: 'Daisy Sue: 24-hour food challenge', category: 'animation', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and word-by-word captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: '53bkHcvB6Co', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false },
+    { title: 'Daisy Sue: 24-hour food challenge', category: 'animation', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and punchy pop-up captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: '53bkHcvB6Co', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false,
+      analysis: { runtime: '00:16', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 24, beat_every_s: 0.7, hard_cuts: 2, first_change_s: 0.07,
+        loudness_lufs: -9.5, lra_lu: 3.2, true_peak_db: 0.3, bin_seconds: 2, pace_bins: [5, 3, 3, 3, 3, 2, 4, 1],
+        palette: ['#221b1f', '#6c4641', '#fbfaf8', '#b8898d', '#738694', '#d3c6c0'],
+        techniques: ['Hook under 1 s', 'Neon title pop-in', 'Illustrated 2D scene', 'Food props popping in', 'Kinetic type', 'Paint-stroke wipe', 'Colour flashes', 'Pop-up stickers', '3D title', 'Animated subscribe button', 'Pop-up captions'],
+        method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
