@@ -412,11 +412,11 @@
        through to the full page; a tile opens that short there */
     if (sh.length) {
       var nClips = sh.filter(function (x) { return x.moment; }).length, nReal = sh.length - nClips;
-      var what = (nReal ? nReal + (nReal === 1 ? ' short' : ' shorts') + (nClips ? ' + ' : '') : '') + (nClips ? nClips + ' clips cut tall from our ' + esc(cleanTitle(sh.source || {}) || 'showreel') : '');
+      var what = (nReal ? nReal + (nReal === 1 ? ' short' : ' shorts') + (nClips ? ' + ' : '') : '') + (nClips ? nClips + ' clips cut tall from ' + ((sh.sources || []).length > 1 ? sh.sources.length + ' of our videos' : 'our ' + esc(cleanTitle(sh.source || {}) || 'showreel')) : '');
       var row = sh.map(function (x, i) {
         return '<a class="wsh-tile" href="./shorts#s' + (i + 1) + '"' + (x.clip ? ' data-clip="' + esc(x.clip) + '"' : '') + '><span class="ws-pic">' +
           (x.poster ? '<img src="' + esc(x.poster) + '" alt="" loading="lazy" decoding="async" width="360" height="640">' : '<i class="wall-art" aria-hidden="true"></i>') +
-          '</span><span class="wsh-cap mono">' + esc(x.label) + '</span></a>';
+          '</span><span class="wsh-cap mono">' + (x.from ? '<small>Clip · from ' + esc(x.from) + '</small>' : '') + esc(x.label) + '</span></a>';
       }).join('') + '<a class="wsh-tile wsh-more" href="./shorts"><b>See all shorts</b><small class="mono">Open the Shorts page →</small></a>';
       vids.splice(nVids, 0, '<div class="ws-shorts" role="listitem" data-cat="shorts">' +
         '<div class="wsh-head"><h4>Shorts<small class="mono">' + what + '</small></h4><a class="wsh-all mono" href="./shorts">See all shorts →</a></div>' +

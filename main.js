@@ -155,7 +155,7 @@
     var el = document.createElement('div');
     el.className = 'opener-reel'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = WORDS.map(function (w, i) {
-      return '<div class="op-cut" style="--k:' + i + '"><img src="' + TALL_DIR + ([2, 4, 8, 3, 7, 9, 1][i]) + '.webp" alt=""><b>' + w + '</b>' +
+      return '<div class="op-cut" style="--k:' + i + '"><img src="' + TALL_DIR + ([2, 4, 8, 3, 5, 9, 1][i]) + '.webp" alt=""><b>' + w + '</b>' +
         '<span class="op-tc mono">00:00:0' + i + ':' + pad(i * 8) + '</span></div>';
     }).join('') + '<div class="op-hud mono"><span><i></i>Rec</span><span>Yunsan · showreel</span></div><div class="op-flash"></div>';
     document.body.appendChild(el);
