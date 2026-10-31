@@ -425,7 +425,6 @@ em { font-style: normal; }   /* no italics anywhere: the second beat is set apar
   line-height: 0.86;
   letter-spacing: var(--display-track);
 }
-:root[data-theme="corporate"] .hero-title { letter-spacing: -0.055em; line-height: 0.9; font-size: clamp(3.4rem, 13vw, 11.5rem); }
 .hero-title .line { display: block; width: max-content; max-width: 100%; padding-right: 0.08em; }
 .hero-title .line + .line { margin-left: clamp(0rem, 7vw, 9rem); }
 .hero-title em { color: var(--muted); }
@@ -1324,7 +1323,7 @@ main > section[data-scheme] > .sec-dim { position: absolute; inset: 0; pointer-e
 .toolkit { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .toolkit span { padding: 12px 18px; border: 1px solid var(--line); border-radius: 999px; font: 600 0.95rem var(--f-sans); background: var(--surface); transition: border-color 0.3s, color 0.3s, transform 0.45s var(--spring); }
 .toolkit span:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
-.legal { max-width: 760px; }
+.legal { max-width: calc(760px + 2 * var(--gutter)); }   /* the gutter is padding, so it must not eat the 760px text column on wide screens */
 .legal h2 { scroll-margin-top: 110px; margin: 56px 0 14px; font: var(--display-weight) clamp(1.8rem, 3.2vw, 2.6rem) / 1 var(--f-display); font-stretch: var(--display-stretch); text-transform: var(--display-case); letter-spacing: var(--display-track); }
 .legal h3 { margin: 28px 0 8px; font: 600 1.05rem var(--f-sans); }
 .legal p, .legal li { color: var(--muted); line-height: 1.7; }
@@ -1398,7 +1397,6 @@ main > section[data-scheme] > .sec-dim { position: absolute; inset: 0; pointer-e
 .play-count { font-size: .8rem; color: var(--muted); min-width: 64px; text-align: center; }
 .play-bar { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 18px 28px; margin-top: 22px; }
 .play-bar h3 { font-family: var(--display); font-weight: 800; font-stretch: 72%; text-transform: uppercase; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1; margin: 8px 0 6px; }
-[data-theme="corporate"] .play-bar h3 { font-weight: 700; font-stretch: 100%; text-transform: none; }
 .play-stat { margin: 0; font-size: .8rem; }
 .play-stat:empty { display: none; }
 .play-actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -1487,7 +1485,6 @@ main > section[data-scheme] > .sec-dim { position: absolute; inset: 0; pointer-e
 
 /* ---------- kinetic hero v2: louder, signature effects per word ---------- */
 .hero-title .line:not(.rot) { height: 0.86em; }
-:root[data-theme="corporate"] .hero-title .line:not(.rot) { height: 0.9em; }
 .hero-title .line .ch[class*="ff"] { line-height: 0.86; vertical-align: top; }
 .hero-title .rot > span { will-change: auto; }
 
@@ -3508,7 +3505,6 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .hero-copy { pointer-events: none; }
 .hero-copy .ch, .hero-copy .rot, .hero-copy a, .hero-copy button { pointer-events: auto; }
 .hero .hero-title { font-size: clamp(3.2rem, 7.4vw, 8.4rem); }
-:root[data-theme="corporate"] .hero .hero-title { font-size: clamp(3.2rem, 8vw, 9rem); }
 .hero .hero-title .line + .line { margin-left: clamp(0rem, 4vw, 5rem); }
 .hero-go { margin-top: clamp(22px, 3.2vw, 36px); padding: 15px 22px 15px 26px; font-size: 1.05rem; }
 .hero-go i { font-style: normal; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0c0a09; color: var(--accent); font-size: 13px; animation: nt-bob 1.6s ease-in-out infinite; }
@@ -4087,9 +4083,6 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
 /* ===== ROUND 32: Corporate landing fixes, a bigger mascot in a closer frame, the first screen sits higher ===== */
 /* Corporate's lowercase headline is taller than the dark one: give "watching." room under "Keep them" so the
    viewfinder's corners and REC tally don't land on the letters above */
-:root[data-theme="corporate"] .hero-title .rot { margin-top: 0.16em; }
-:root[data-theme="corporate"] .hero-title .rot > .fx-rise::before { inset: -0.04em -0.12em -0.02em -0.1em; }
-:root[data-theme="corporate"] .hero-title .rot > .fx-rise::after { left: auto; right: -0.1em; top: -0.22em; }
 /* the mascot fills more of its frame (bg3d.js), and the frame draws in closer round it */
 @media (min-width: 1001px) {
   .hero { align-content: start; padding-top: clamp(112px, 14svh, 150px); }
@@ -4101,9 +4094,6 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
 /* Corporate's headline is wider than the dark one: on big screens it outgrew its column and "Keep them" broke onto two
    lines under "watching." — keep each line whole and the size within the column */
 .hero .hero-title .line { white-space: nowrap; }
-:root[data-theme="corporate"] .hero .hero-title { font-size: clamp(3rem, 8vw, 7.2rem); }
-@media (max-width: 1000px) { :root[data-theme="corporate"] .hero .hero-title { font-size: clamp(3rem, 13vw, 6.5rem); } }
-@media (max-width: 720px) { :root[data-theme="corporate"] .hero .hero-title { font-size: 14vw; } }
 
 /* the Work wall: every video (wide) and every short (tall) in even rows; each tile's width follows its shape, and the
    rows share one height, sized so the whole wall fits the second screen */
@@ -4207,3 +4197,63 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
 .ws-wall .ws-card.ws-tile, .ws-wall .ws-card.ws-tile.is-more { aspect-ratio: auto; height: 0; min-height: 0; padding: 56.25% 0 0; }
 html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); transition: background .3s; }
 @media (min-width: 901px) { html.tiled #work .wk-shelves { padding-top: 22px; } }
+/* ===== ROUND 33: Corporate = the studio look, inverted =====
+   Corporate used to be its own thing (Inter headlines, beige paper, grey-washed footage, black 3D frame). Now it is
+   the Dark theme turned inside out: the same condensed uppercase title cards, the same amber, the same thin
+   viewfinder lines, on clean warm paper with near-black ink. Every colour below is the dark one's opposite. */
+:root[data-theme="corporate"] {
+  --bg: #f6f1e9; --surface: #fffcf7; --surface-2: #efe7da; --line: #e0d4c2;
+  --line-soft: rgba(20, 15, 11, .1); --grid: rgba(20, 15, 11, .045);
+  --ink: #15100c; --muted: #5e5146; --faint: rgba(21, 16, 12, .42); --on-accent: #fff;
+  --shadow: 0 1px 2px rgba(70, 42, 16, .06), 0 22px 48px -22px rgba(70, 42, 16, .28);
+  --tone-amber: #c25e0c; --tone-ember: #b4481a; --tone-gold: #9a6a08; --tone-coral: #b8492c; --tone-sand: #8a6a10; --tone-copper: #bf5a16; --tone-rose: #b33c3c;
+  /* the same title cards as the studio */
+  --f-display: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  --display-weight: 800; --display-track: -0.01em; --display-stretch: 72%; --display-case: uppercase;
+  --vignette: 0%;
+}
+:root[data-theme="corporate"].loading .loader { background: #f6f1e9; }
+/* every section on the same paper, a hair apart, like the dark grades are a hair apart */
+:root[data-theme="corporate"] [data-scheme="warm"]   { --bg: #f6f1e9; --surface: #fffcf7; --surface-2: #efe7da; --line: #e0d4c2; --muted: #5e5146; }
+:root[data-theme="corporate"] [data-scheme="copper"] { --bg: #f7efe6; --surface: #fffbf6; --surface-2: #f0e4d6; --line: #e3d2bf; --muted: #62503f; --grid: rgba(191, 90, 22, .05); }
+:root[data-theme="corporate"] [data-scheme="olive"]  { --bg: #f5f1e6; --surface: #fffcf5; --surface-2: #ece6d6; --line: #ddd5c0; --muted: #5d5844; }
+:root[data-theme="corporate"] [data-scheme="ember"]  { --bg: #f7efe7; --surface: #fffbf7; --surface-2: #f0e3d7; --line: #e3d1c1; --muted: #634e40; }
+:root[data-theme="corporate"] [data-scheme="rust"]   { --bg: #f8eee8; --surface: #fffaf7; --surface-2: #f1e2da; --line: #e5d0c5; --muted: #664c41; }
+:root[data-theme="corporate"] [data-scheme="cocoa"]  { --bg: #f6f0e8; --surface: #fffbf6; --surface-2: #eee5da; --line: #e0d3c4; --muted: #605244; }
+:root[data-theme="corporate"] [data-scheme="honey"]  { --bg: #f8f0e5; --surface: #fffbf5; --surface-2: #f1e5d4; --line: #e4d3bc; --muted: #645039; }
+:root[data-theme="corporate"] main > section[data-scheme]::before { opacity: .35; }
+:root[data-theme="corporate"] .flow { opacity: .35; }
+
+/* the landing: inverted footage, no beige wash; the headline sits on clean paper */
+:root[data-theme="corporate"] .hero-media::before { display: none; }
+:root[data-theme="corporate"] .hero-title, :root[data-theme="corporate"] .hero-line { text-shadow: none; }
+:root[data-theme="corporate"] .hero-line { color: color-mix(in srgb, var(--ink) 82%, transparent); }
+:root[data-theme="corporate"] .af { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+
+/* frames: one crisp ink-tinted hairline and a soft lift instead of beige boxes and muddy shadows */
+:root[data-theme="corporate"] .hero-frame {
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 40px 40px,
+    color-mix(in srgb, var(--surface) 70%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: var(--shadow);
+}
+:root[data-theme="corporate"] .viewport { border-color: color-mix(in srgb, var(--ink) 14%, transparent); }
+
+/* Work: the cards either side fade toward the paper instead of going grey-black */
+:root[data-theme="corporate"] .wk-card { box-shadow: 0 2px 4px rgba(70, 42, 16, .08), 0 34px 70px -30px rgba(70, 42, 16, .45); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+:root[data-theme="corporate"] .wk-ring .ring-card:not(.is-front) .wk-card { filter: saturate(.7) brightness(1.04); opacity: .5; }
+:root[data-theme="corporate"] .wk-ring .ring-card.is-near:hover .wk-card { filter: saturate(.9); opacity: .8; }
+:root[data-theme="corporate"] .wk-ring.ring-flat .ring-card:not(.is-front) .wk-card { filter: saturate(.8); opacity: .6; }
+:root[data-theme="corporate"] .hr-card { filter: saturate(.8); opacity: .6; }
+:root[data-theme="corporate"] .ring-card.is-live .hr-card { box-shadow: 0 0 0 2px var(--accent), 0 30px 60px -26px rgba(70, 42, 16, .5); }
+
+/* the Studio room: a light stage in daylight instead of a black box */
+:root[data-theme="corporate"] .room-frame { background: radial-gradient(ellipse at 50% 60%, #fffaf2 0%, #f1e6d6 70%, #e9dcc8 100%); border-color: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: var(--shadow); }
+:root[data-theme="corporate"] .room-frame .hud, :root[data-theme="corporate"] .room-frame .hud .live,
+:root[data-theme="corporate"] .room-frame #room-time, :root[data-theme="corporate"] .rf-bar #room-phase { color: var(--ink); }
+:root[data-theme="corporate"] .room-frame .hud > div:first-child { text-shadow: none; }
+:root[data-theme="corporate"] .rf-bar { background: rgba(255, 250, 242, .86); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent); }
+/* form fields and choice chips: white wells with a clear edge, like the dark theme's dark wells */
+:root[data-theme="corporate"] .f input, :root[data-theme="corporate"] .f select, :root[data-theme="corporate"] .f textarea { background: #fff; border-color: color-mix(in srgb, var(--ink) 16%, transparent); }
+:root[data-theme="corporate"] .pick-chips .chip:not([aria-checked="true"]) { background: #fff; border-color: color-mix(in srgb, var(--ink) 14%, transparent); }

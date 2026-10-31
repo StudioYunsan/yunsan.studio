@@ -177,3 +177,19 @@
   .sw-cam { transition: none; }
 }
 :root.lite .sw-tile { transition: none; }
+
+/* Corporate: the same wall, inverted — cream stage and scrim, ink headline, the tiles keep their colour */
+:root[data-theme="corporate"] .sw-stage { background: var(--bg); color: var(--ink); }
+:root[data-theme="corporate"] .sw-tile { background: var(--surface-2); border-color: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: 0 18px 40px -22px rgba(70, 42, 16, .35); }
+:root[data-theme="corporate"] .sw-tile::after { background: linear-gradient(transparent 60%, rgba(20, 15, 11, .35)); }
+:root[data-theme="corporate"] .sw-scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 94%, transparent), color-mix(in srgb, var(--bg) 70%, transparent) 45%, transparent 75%), linear-gradient(transparent 55%, color-mix(in srgb, var(--bg) 90%, transparent)); }
+:root[data-theme="corporate"] .sw-acts .chip-link { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 25%, transparent); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+:root[data-theme="corporate"] .sw-skip { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 25%, transparent); background: color-mix(in srgb, var(--surface) 80%, transparent); }
+:root[data-theme="corporate"] .sw-stage::after { background: radial-gradient(40% 50% at 50% 50%, rgba(255, 250, 240, .8), transparent 70%); }
+@media (max-width: 720px) {
+  :root[data-theme="corporate"] .sw-scrim { background: linear-gradient(transparent 25%, color-mix(in srgb, var(--bg) 75%, transparent) 50%, color-mix(in srgb, var(--bg) 95%, transparent)); }
+}
+:root[data-theme="corporate"] .sw-title { text-shadow: none; }
+:root[data-theme="corporate"] .sw-sub { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+:root[data-theme="corporate"] .sw-stat { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+:root[data-theme="corporate"] .sw-kick { color: var(--tone-amber); }

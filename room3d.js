@@ -28,6 +28,18 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const conn = navigator.connection;
 const slowNet = !!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')));
 const posterMode = /[?&]poster\b/.test(location.search);
+const posterDay = /[?&]poster=day\b/.test(location.search);
+const corp = () => root.getAttribute('data-theme') === 'corporate';
+// Corporate gets the room by day (a lit poster, and the first time-lapse stops at golden hour) instead of a dark night scene
+const posterImg = canvasEl && canvasEl.parentElement.querySelector('.fallback');
+function syncPoster() {
+  if (!posterImg) return;
+  const want = corp() ? './assets/room-poster-day.webp' : './assets/room-poster.webp';
+  if (posterImg.getAttribute('src') !== want) posterImg.setAttribute('src', want);
+  posterImg.alt = corp() ? 'Our cosy edit studio on a sunny afternoon' : 'Our cosy edit studio at night, the neon sign and the lamp on';
+}
+syncPoster();
+document.addEventListener('ys:theme', syncPoster);
 
 function nearView(el) {
   return new Promise((resolve) => {
@@ -724,7 +736,7 @@ async function build() {
     const dt = Math.min(0.1, (now - last) / 1000); last = now; lastDraw = now;
     t += dt;
     // the first time we're seen, the day runs as a time-lapse so the trick shows itself
-    if (!seen) { seen = true; if (!reduced && !posterMode) sweepTo(21.5, 5.5); }
+    if (!seen) { seen = true; if (!reduced && !posterMode) sweepTo(corp() ? 16.5 : 21.5, corp() ? 4.5 : 5.5); }
     if (sweep) stepSweep();
     else if (!reduced && t > holdUntil) hour = (hour + dt * 24 / DAY) % 24;
     const k = 1 - Math.exp(-dt * 3);
@@ -746,11 +758,14 @@ async function build() {
   document.addEventListener('ys:section', wake);
 
   resize();
-  if (posterMode) hour = 21.5;                         // the poster: neon, lamp, screens and fairy lights on
+  if (posterMode) hour = posterDay ? 14 : 21.5;         // the poster: neon, lamp, screens and fairy lights on (?poster=day: full sun)
+  else if (reduced && corp()) hour = 14;
   setHour(hour, 10, 0); animateCat(); place(0); hud(); placeSpots(); renderer.render(scene, camera);
   gl.classList.add('is-live');
   if (frameEl) frameEl.classList.add('is-live');
   if (!posterMode) wake();
+  // switching theme while the room is up runs the clock to that theme's hour
+  document.addEventListener('ys:theme', () => { if (seen) sweepTo(corp() ? 16.5 : 21.5, 3); });
   window.YS = window.YS || {};
   YS.room = { setHour: (h) => { sweep = null; hour = h; holdUntil = t + 8; setHour(h, 10, t); animateCat(); place(t); hud(); placeSpots(); renderer.render(scene, camera); }, act, wake };
 }
