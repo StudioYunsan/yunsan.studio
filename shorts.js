@@ -34,16 +34,9 @@
   var items = [];
   function build(rows) {
     YS.work.load(rows);
-    var real = YS.work.real;
-    var src = real.filter(function (p) { return p.video_url === SOURCE; })[0] || YS.work.feat;
-    // the moments belong to the source video: if the data no longer has it, they still play from the file
-    MOMENTS.forEach(function (m, i) {
-      items.push({ p: src, video: SOURCE, at: m[0], len: m[1], label: m[2], clip: './assets/shorts/s' + (i + 1) + '.mp4', poster: './assets/reel/tall/t' + (i + 1) + '.webp' });
-    });
-    real.forEach(function (p) {
-      if (p.category !== 'shorts' || p === src || !(p.video_url || p.preview_url)) return;
-      items.push({ p: p, video: p.video_url || p.preview_url, at: 0, len: 0, label: titleOf(p), clip: p.preview_url || '', poster: p.thumbnail_url || '' });
-    });
+    // one shared list (data.js), so the Work wall and this page always show the same shorts
+    items = YS.work.shorts();
+    var src = items.source;
     var sources = items.reduce(function (a, it) { if (a.indexOf(it.p) < 0) a.push(it.p); return a; }, []);
     var clients = sources.map(clientOf).filter(Boolean);
     var stat = document.querySelector('[data-stat]');

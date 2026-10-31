@@ -388,6 +388,7 @@
     var vids = items.map(function (it, k) {
       if (it.more) return '<a class="ws-card ws-tile is-more" href="#contact" data-goto-contact="" role="listitem" data-cat="*"><span class="ws-pic"><b>Your video here</b></span>' +
         '<span class="ws-txt"><small class="mono">Next up</small><b>Tell us your idea →</b></span></a>';
+      if (it.cat.id === 'shorts') return '';   // real shorts stand in the shorts row below, tall
       var p = it.p, t = thumbUrl(p), loop = p.preview_url || (isVideo(p.video_url) ? p.video_url : '');
       return '<button type="button" class="ws-card ws-tile" role="listitem" data-k="' + k + '" data-cat="' + esc(it.cat.id) + '" style="--tone:var(--tone-' + esc(it.cat.tone) + ')"' + (loop ? ' data-clip="' + esc(loop) + '"' : '') + '>' +
         '<span class="ws-pic">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
@@ -398,19 +399,34 @@
     var real = items.filter(function (it) { return it.p; });
     /* open slots fill the wall out to four rows: each is plainly an empty frame waiting for a video (never a fake
        one), tagged with a video type, the empty types first, so every filter has somewhere to point */
-    vids = vids.filter(function (v, k) { return !items[k].more; });
-    var empties = YS.categories.filter(function (cat) { return !real.some(function (it) { return it.cat.id === cat.id; }); });
-    var order = empties.concat(YS.categories.filter(function (cat) { return empties.indexOf(cat) < 0; }));
+    vids = vids.filter(function (v, k) { return v && !items[k].more; });
+    var sh = YS.work.shorts(), nVids = vids.length;
+    var empties = YS.categories.filter(function (cat) { return !(cat.id === 'shorts' && sh.length) && !real.some(function (it) { return it.cat.id === cat.id; }); });
+    var order = empties.concat(YS.categories.filter(function (cat) { return empties.indexOf(cat) < 0 && !(cat.id === 'shorts' && sh.length); }));
     for (var n = 0; vids.length < 12; n++) {
       var cat = order[n % order.length];
       vids.push('<a class="ws-card ws-tile is-more ws-slot" href="#contact" data-goto-contact="" role="listitem" data-cat="' + esc(cat.id) + '">' +
         '<span class="ws-pic"><b>Your video here</b></span><span class="ws-txt"><small class="mono">' + esc(cat.label) + ' · open slot</small><b>Tell us your idea →</b></span></a>');
     }
+    /* the shorts row: the same list as the Shorts page (YS.work.shorts), tall stills that play on hover, and a way
+       through to the full page; a tile opens that short there */
+    if (sh.length) {
+      var nClips = sh.filter(function (x) { return x.moment; }).length, nReal = sh.length - nClips;
+      var what = (nReal ? nReal + (nReal === 1 ? ' short' : ' shorts') + (nClips ? ' + ' : '') : '') + (nClips ? nClips + ' clips cut tall from our ' + esc(cleanTitle(sh.source || {}) || 'showreel') : '');
+      var row = sh.map(function (x, i) {
+        return '<a class="wsh-tile" href="./shorts#s' + (i + 1) + '"' + (x.clip ? ' data-clip="' + esc(x.clip) + '"' : '') + '><span class="ws-pic">' +
+          (x.poster ? '<img src="' + esc(x.poster) + '" alt="" loading="lazy" decoding="async" width="360" height="640">' : '<i class="wall-art" aria-hidden="true"></i>') +
+          '</span><span class="wsh-cap mono">' + esc(x.label) + '</span></a>';
+      }).join('') + '<a class="wsh-tile wsh-more" href="./shorts"><b>See all shorts</b><small class="mono">Open the Shorts page →</small></a>';
+      vids.splice(nVids, 0, '<div class="ws-shorts" role="listitem" data-cat="shorts">' +
+        '<div class="wsh-head"><h4>Shorts<small class="mono">' + what + '</small></h4><a class="wsh-all mono" href="./shorts">See all shorts →</a></div>' +
+        '<div class="wsh-row">' + row + '</div></div>');
+    }
     var count = real.length + (real.length === 1 ? ' video' : ' videos');
     // the video types sit here as filters on the wall; one with nothing yet says so instead of showing filler
     var filters = '<button type="button" class="ws-f" data-f="*" aria-pressed="true">All <i class="mono">' + real.length + '</i></button>' +
       YS.categories.map(function (cat) {
-        var n = real.filter(function (it) { return it.cat.id === cat.id; }).length;
+        var n = cat.id === 'shorts' && sh.length ? sh.length : real.filter(function (it) { return it.cat.id === cat.id; }).length;
         return '<button type="button" class="ws-f" data-f="' + esc(cat.id) + '" aria-pressed="false">' + esc(cat.label) + ' <i class="mono">' + n + '</i></button>';
       }).join('');
     el.innerHTML =
@@ -424,7 +440,7 @@
       var b = e.target.closest('.ws-f'); if (!b) return;
       var f = b.getAttribute('data-f'), shown = 0;
       Array.prototype.forEach.call(el.querySelectorAll('.ws-f'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      Array.prototype.forEach.call(fWall.querySelectorAll('.ws-tile'), function (t) {
+      Array.prototype.forEach.call(fWall.querySelectorAll('.ws-tile, .ws-shorts'), function (t) {
         var c = t.getAttribute('data-cat'), show = f === '*' || c === f;
         t.hidden = !show; if (show) shown++;
       });

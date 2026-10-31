@@ -4207,3 +4207,30 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
 .ws-wall .ws-card.ws-tile, .ws-wall .ws-card.ws-tile.is-more { aspect-ratio: auto; height: 0; min-height: 0; padding: 56.25% 0 0; }
 html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); transition: background .3s; }
 @media (min-width: 901px) { html.tiled #work .wk-shelves { padding-top: 22px; } }
+
+/* ===== ROUND 40: the shorts row on the wall, the same list as the Shorts page, with a way through to it ===== */
+.ws-wall { grid-auto-flow: row dense; }
+.ws-shorts { grid-column: 1 / -1; min-width: 0; display: grid; gap: 12px; padding: 16px 0 6px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.ws-shorts[hidden] { display: none; }
+.wsh-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.wsh-head h4 { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-family: var(--f-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; font-size: clamp(1.2rem, 1.6vw, 1.6rem); color: var(--ink); }
+.wsh-head h4 small { font-family: var(--f-mono, monospace); font-weight: 400; font-stretch: normal; text-transform: none; font-size: 12px; letter-spacing: .04em; color: var(--muted, var(--ink)); opacity: .8; }
+.wsh-all { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; transition: background .25s, color .25s; }
+.wsh-all:hover, .wsh-all:focus-visible { background: var(--accent); color: var(--bg); }
+.wsh-row { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(118px, 9.5vw, 168px); gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 10px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 50%, transparent) transparent; }
+.wsh-tile { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; scroll-snap-align: start; background: var(--surface, #111); color: #fff; outline-offset: 3px; }
+.wsh-tile .ws-pic { position: absolute; inset: 0; display: block; border-radius: inherit; overflow: hidden; }
+.wsh-tile img, .wsh-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--spring, ease); }
+.wsh-tile .ws-pic::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); }
+.wsh-tile:hover img, .wsh-tile:hover video { transform: scale(1.04); }
+.wsh-cap { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 9px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.wsh-more { display: grid; place-content: center; gap: 8px; padding: 12px; text-align: center; border: 1px dashed color-mix(in srgb, var(--accent) 60%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--ink); }
+.wsh-more b { font-family: var(--f-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; font-size: 1.15rem; line-height: 1.05; }
+.wsh-more small { color: var(--accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.wsh-more:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+@media (max-width: 720px) { .wsh-row { grid-auto-columns: 34vw; gap: 10px; } .wsh-all { height: 36px; padding: 0 14px; font-size: 12px; } }
+
+/* the Shorts page: its open slot matches the wall's, and in Corporate the wall stays a dark stage the copy reads on */
+.sw-more { border: 1px dashed color-mix(in srgb, var(--accent) 60%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.sw-more:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.wsh-cap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
