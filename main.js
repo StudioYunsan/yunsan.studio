@@ -69,10 +69,10 @@
   function setTheme(t) {
     if (t === 'corporate') root.setAttribute('data-theme', 'corporate'); else root.removeAttribute('data-theme');
     try { localStorage.setItem('ys-theme', t); } catch (e) {}
-    if (themeMeta) themeMeta.setAttribute('content', t === 'corporate' ? '#f6f5f2' : '#0c0a09');
+    if (themeMeta) themeMeta.setAttribute('content', t === 'corporate' ? '#f6f1e9' : '#0c0a09');
     document.dispatchEvent(new CustomEvent('ys:theme', { detail: t }));
   }
-  document.addEventListener('ys:theme', function (e) { if (themeMeta) themeMeta.setAttribute('content', e.detail === 'corporate' ? '#f6f5f2' : '#0c0a09'); });
+  document.addEventListener('ys:theme', function (e) { if (themeMeta) themeMeta.setAttribute('content', e.detail === 'corporate' ? '#f6f1e9' : '#0c0a09'); });
   document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var next = root.getAttribute('data-theme') === 'corporate' ? 'dark' : 'corporate';
