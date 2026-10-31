@@ -95,6 +95,21 @@
     return this;
   };
   WorkStore.prototype.inCategory = function (id) { return this.real.filter(function (p) { return p.category === id; }); };
+  /* Every short, in one list for the Work wall and the Shorts page alike: the reel moments cut tall from the source
+     edit, then any real project in the Shorts category (a new row in the data shows up in both places). */
+  var REEL_SOURCE = './assets/reel/showreel-1080.mp4';
+  WorkStore.prototype.shorts = function () {
+    var src = this.real.filter(function (p) { return p.video_url === REEL_SOURCE; })[0] || this.feat, out = [];
+    window.YS.reelMoments.forEach(function (m, i) {
+      out.push({ p: src, video: REEL_SOURCE, at: m[0], len: m[1], label: m[2], moment: true, clip: './assets/shorts/s' + (i + 1) + '.mp4', poster: './assets/reel/tall/t' + (i + 1) + '.webp' });
+    });
+    this.real.forEach(function (p) {
+      if (p.category !== 'shorts' || p === src || !(p.video_url || p.preview_url)) return;
+      out.push({ p: p, video: p.video_url || p.preview_url, at: 0, len: 0, label: String(p.title || ''), clip: p.preview_url || '', poster: p.thumbnail_url || '' });
+    });
+    out.source = src;
+    return out;
+  };
   WorkStore.prototype.on = function (fn) { this.subs.push(fn); };
   WorkStore.prototype.select = function (p, from) {
     if (!p || p === this.current) return;
