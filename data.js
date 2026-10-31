@@ -21,7 +21,7 @@
     { id: 'shorts', label: 'Shorts', tone: 'sand', desc: 'Vertical cuts with hooks and captions.' }
   ];
 
-  // Shown only if Supabase can't be reached. Mirrors the sample rows seeded in the database.
+  // Shown only if Supabase can't be reached. Real work only, the same rows the database publishes.
   var FALLBACK_PROJECTS = [
     { title: 'Minecraft plush unboxing', category: 'gaming', client: '', year: 2026, runtime: '00:34', summary: 'A 34-second Minecraft blind-box unboxing reel, made for our portfolio: a mystery-box intro, a slide-by-slide look at all seven Series 2 clip-on plushies, then one opened on camera to reveal the fox.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: '9CmDnpDmmQI', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
       analysis: { runtime: '00:34', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 32, beat_every_s: 1.1, hard_cuts: 10, first_change_s: 0.97,
@@ -30,15 +30,6 @@
         techniques: ['Hook under 1 s', '3D title', 'Mystery-box reveal', 'Product carousel', 'Face-tracked pixel shades', 'Captions', 'Picture-in-picture', 'Punch-in zooms', 'Glitch transitions', 'Meme inserts', 'Pop-up arrows and props'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
     { title: 'Daisy Sue: 24-hour food challenge', category: 'animation', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and word-by-word captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: '53bkHcvB6Co', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false },
-    { title: 'Sample — Let’s Play series', category: 'gaming', client: 'Your client here', year: 2026, runtime: '18:40', summary: 'Long-form gameplay cut for retention: dead air removed, punch-ins on reactions, meme SFX on beats.', services: ['Editing', 'Sound design', 'Thumbnails'], result: 'e.g. +32% average view duration', is_sample: true },
-    { title: 'Sample — Speedrun highlights', category: 'gaming', client: 'Your client here', year: 2025, runtime: '12:05', summary: 'Fast-paced highlight reel with on-screen timers and splits.', services: ['Editing', 'Motion graphics'], is_sample: true },
-    { title: 'Sample — Esports recap', category: 'gaming', client: 'Your client here', year: 2025, runtime: '09:30', summary: 'Tournament recap with commentary sync and stat overlays.', services: ['Editing', 'Graphics'], is_sample: true },
-    { title: 'Sample — Faceless history doc', category: 'documentary', client: 'Your client here', year: 2026, runtime: '24:10', summary: 'Scripted documentary with archival footage, map animations and a paced voiceover edit.', services: ['Editing', 'Research', 'Colour'], result: 'e.g. 1.2M views in 30 days', is_sample: true },
-    { title: 'Sample — True story explainer', category: 'documentary', client: 'Your client here', year: 2025, runtime: '16:55', summary: 'Narrative explainer built around one interview.', services: ['Editing', 'Sound design'], is_sample: true },
-    { title: 'Sample — Animated intro', category: 'animation', client: 'Your client here', year: 2026, runtime: '00:45', summary: 'Hand-built 2D character intro for a channel rebrand.', services: ['2D animation', 'Illustration'], is_sample: true },
-    { title: 'Sample — Explainer short', category: 'animation', client: 'Your client here', year: 2025, runtime: '01:30', summary: 'Motion-graphic explainer with kinetic type.', services: ['Motion design', 'Voice sync'], is_sample: true },
-    { title: 'Sample — Product turntable', category: '3d', client: 'Your client here', year: 2026, runtime: '00:20', summary: 'Blender product render and turntable loop.', services: ['Blender', 'Lighting', 'Render'], is_sample: true },
-    { title: 'Sample — Shorts pack', category: 'shorts', client: 'Your client here', year: 2026, runtime: '60s × 12', summary: 'Twelve vertical cuts from one long-form video, captioned and hooked in the first second.', services: ['Shorts', 'Captions'], is_sample: true }
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];

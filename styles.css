@@ -4166,3 +4166,25 @@ body:has(.blog-page) .site-header, body:has(.legal-page) .site-header { backgrou
 /* Corporate's ground is light: the words keep a dark edge where they run past the picture */
 :root[data-theme="corporate"] .op-cut b { -webkit-text-stroke: .05em var(--ink); paint-order: stroke fill; text-shadow: none; }
 :root[data-theme="corporate"] .op-cut:nth-child(7) b { -webkit-text-stroke-color: transparent; }
+
+/* ===== ROUND 38: the video types are filters on the wall; the wall is an even grid of real videos that scrolls ===== */
+#work .ch-list, #work-cats:empty { display: none; }
+.wk-shelves .ws-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.ws-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.ws-f { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer; font: 600 .9rem/1 var(--f-body, inherit);
+  color: var(--ink); background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); transition: background .2s, color .2s, border-color .2s; }
+.ws-f i { font-style: normal; font-size: 11px; opacity: .65; }
+.ws-f:hover { border-color: var(--accent); }
+.ws-f[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #111; }
+.ws-f[aria-pressed="true"] i { opacity: .8; }
+.ws-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: clamp(12px, 1.2vw, 18px); align-content: start; }
+.ws-wall::after { content: none; }
+.ws-tile, .ws-wall .ws-tile { flex: none; height: auto; width: auto; aspect-ratio: 16 / 9; }
+.ws-tile[hidden] { display: none; }
+.ws-empty { grid-column: 1 / -1; margin: 0; padding: 28px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 14px; text-align: center; color: var(--muted, var(--ink)); }
+.ws-empty a { color: var(--accent); font-weight: 600; }
+@media (min-width: 901px) {
+  /* the wall scrolls inside itself once there's more than fits under the heading */
+  html.tiled #work .ws-wall { max-height: calc(100svh - 280px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px 4px 0; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 50%, transparent) transparent; }
+}
+.ws-wall .ws-card.ws-tile, .ws-wall .ws-card.ws-tile.is-more { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
