@@ -143,35 +143,6 @@
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
   document.addEventListener('visibilitychange', heroVideoCheck);
 
-  /* ---------- hero: a peek at Work, and Work opening out of it ----------
-     The first video of Work sits at the foot of the first screen, cut off by the bottom edge. Going on to
-     Work (scroll, key, the button or the peek), Work slides up as that same narrow card and opens out to
-     the full screen, instead of the usual cut. */
-  var peek = document.querySelector('.hero-peek'), workEl = document.getElementById('work');
-  if (peek) {
-    var pv = peek.querySelector('video'), pvOn = !(navigator.connection && navigator.connection.saveData) && !reduced && !root.classList.contains('lite');
-    var peekCheck = function () {
-      if (!pv || !pvOn) return;
-      if (heroShown()) {
-        if (!pv.getAttribute('src')) { pv.src = pv.getAttribute('data-src'); pv.addEventListener('playing', function () { pv.classList.add('on'); }, { once: true }); }
-        if (pv.paused) { var pr = pv.play(); if (pr && pr.catch) pr.catch(function () {}); }
-      } else if (!pv.paused) pv.pause();
-    };
-    window.addEventListener('scroll', peekCheck, { passive: true });
-    document.addEventListener('ys:tile', peekCheck);
-    document.addEventListener('visibilitychange', peekCheck);
-    setTimeout(peekCheck, 1200);
-  }
-  var lastTile = 'top';
-  document.addEventListener('ys:tile', function (e) {
-    var d = e.detail || {};
-    if (workEl && !reduced && d.changed && d.id === 'work' && lastTile === 'top' && d.dir > 0) {
-      workEl.classList.remove('opening'); void workEl.offsetWidth; workEl.classList.add('opening');
-      setTimeout(function () { workEl.classList.remove('opening'); }, 1500);
-    }
-    lastTile = d.id || lastTile;
-  });
-
   var TALL_DIR = './assets/reel/tall/t';
   var MOMENTS = YS.reelMoments || [];   // [start in the showreel, length, what it shows] (data.js)
   /* ---------- the opener: straight in from the gate, a burst of cuts before the first screen ----------
@@ -184,8 +155,9 @@
     var el = document.createElement('div');
     el.className = 'opener-reel'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = WORDS.map(function (w, i) {
-      return '<div class="op-cut" style="--k:' + i + '"><img src="' + TALL_DIR + ([2, 4, 8, 3, 7, 9, 1][i]) + '.webp" alt=""><b>' + w + '</b></div>';
-    }).join('') + '<div class="op-flash"></div>';
+      return '<div class="op-cut" style="--k:' + i + '"><img src="' + TALL_DIR + ([2, 4, 8, 3, 7, 9, 1][i]) + '.webp" alt=""><b>' + w + '</b>' +
+        '<span class="op-tc mono">00:00:0' + i + ':' + pad(i * 8) + '</span></div>';
+    }).join('') + '<div class="op-hud mono"><span><i></i>Rec</span><span>Yunsan · showreel</span></div><div class="op-flash"></div>';
     document.body.appendChild(el);
     if (YS.sfx) WORDS.forEach(function (w, i) { setTimeout(function () { YS.sfx('tick'); }, 120 + i * 312); });
     if (YS.sfx) setTimeout(function () { YS.sfx('whoosh', { dir: 1 }); }, 120 + WORDS.length * 312);
