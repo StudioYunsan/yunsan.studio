@@ -295,7 +295,7 @@
             use.hidden = false;
             var stars = Math.random() < 0.22 ? 3 : Math.random() < 0.6 ? 2 : 1;
             if (starEl) starEl.textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(stars);
-            if (stars === 3) { jackpots++; if (jEl) jEl.textContent = jackpots; spin.classList.add('jackpot'); if (YS.sfx) YS.sfx('chime'); }
+            if (stars === 3) { jackpots++; if (jEl) jEl.textContent = jackpots; spin.classList.add('jackpot'); if (YS.sfx) { YS.sfx('chime'); YS.sfx('coin'); } }
             if (buddy) buddy.poke();
             say(any(LINES[stars]));
             complete('spin');
