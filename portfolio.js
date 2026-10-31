@@ -70,7 +70,7 @@
   var flat = [];   // projects grouped in category order, for lightbox navigation
 
   /* phones get a 480p cut of the preview loops: same footage, well under half the download */
-  var PHONE_CUT = { './assets/reel/showreel-loop-720a.mp4': './assets/reel/showreel-loop-480.mp4' };
+  var PHONE_CUT = { './assets/reel/showreel-loop-720a.mp4': './assets/reel/showreel-loop-480.mp4', './assets/work/daisy-sue-loop-720.mp4': './assets/work/daisy-sue-loop-480.mp4' };
   var smallScreen = window.matchMedia('(max-width: 820px)').matches;
 
   function renderWork(projects) {
