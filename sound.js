@@ -17,16 +17,17 @@
   var root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---- the score: tweak freely. rate = playback speed (1 = normal, lower also lowers the pitch),
-     cutoff = how bright it sounds in Hz (20000 = fully open), level = loudness of the theme. ---- */
+  /* ---- the score: tweak freely. cutoff = how bright it sounds in Hz (20000 = fully open),
+     level = loudness of the theme. The track always plays at its own speed: nudging playbackRate
+     made Chrome stutter and drift off the beat, so each section only changes tone and level. ---- */
   var SCORE = {
-    top:        { rate: 1.00, cutoff: 20000, level: 1.00 },
-    work:       { rate: 1.05, cutoff: 20000, level: 0.95 },
-    process:    { rate: 1.00, cutoff: 9000,  level: 0.90 },
-    playground: { rate: 1.08, cutoff: 20000, level: 1.00 },
-    about:      { rate: 1.00, cutoff: 9000,  level: 0.85 },
-    contact:    { rate: 0.96, cutoff: 4000,  level: 0.75 },
-    _default:   { rate: 1.00, cutoff: 20000, level: 1.00 }
+    top:        { cutoff: 20000, level: 1.00 },
+    work:       { cutoff: 20000, level: 0.95 },
+    process:    { cutoff: 9000,  level: 0.90 },
+    playground: { cutoff: 20000, level: 1.00 },
+    about:      { cutoff: 9000,  level: 0.85 },
+    contact:    { cutoff: 4000,  level: 0.75 },
+    _default:   { cutoff: 20000, level: 1.00 }
   };
   /* real sound files (e.g. from Epidemic Sound). Save them under these names in assets/audio/;
      any file that isn't there falls back to the built-in synth version. LEVEL sets each one's loudness. */
@@ -37,24 +38,44 @@
     tick:   './assets/audio/tick.mp3',     // small UI clicks (idea machine reels, steps)
     chime:  './assets/audio/chime.mp3'     // a studio tour quest is done
   };
-  var LEVEL = { sting: 0.9, land: 0.7, whoosh: 0.45, tick: 0.35, chime: 0.6 };
+  var LEVEL = { sting: 0.55, land: 0.5, whoosh: 0.45, tick: 0.35, chime: 0.6 };
+  /* more effects, synth only for now: hover (buttons), pop (game bursts, picking a mascot), open / close (popups and
+     the menu), send (the brief went through), oops (the form needs something), coin (a jackpot) */
   /* the theme: the first file that loads wins, so a new track can sit beside the old one */
-  var MUSIC = ['./assets/audio/music.mp3', './assets/audio/theme.mp3'];
-  var MUSIC_LEVEL = 0.32, SFX_LEVEL = 0.55;
+  /* the theme: one track, the same in every browser. (There used to be a backup track that played if this one
+     failed to load, so a browser that hit a load error, or held a stale cached copy, quietly played a different song.)
+     Bump ?v= whenever the file changes so no browser keeps an old copy. */
+  var MUSIC = './assets/audio/music.mp3?v=3';
+  var MUSIC_BPM = 124;   // its tempo, so the background waves can pulse on the beat
+  var KEY_HZ = 349.23;   // its home note (F4), so pitched effects play in the same key
+  var MUSIC_LEVEL = 0.2, SFX_LEVEL = 0.45;   // music sits well under conversation level; it fades in over several seconds
 
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
   var want = null;   // null = never asked, true/false = the visitor's choice
+  // the volume slider in the dock: 0..1, 0.6 = the level the music was mixed at
+  // everyone starts a little under that (VOL_REC, marked on the sliders as the recommended level)
+  var VOL_DEFAULT = 0.6, VOL_REC = 0.45, vol = VOL_REC;
+  YS.VOL_REC = VOL_REC;
+  try { var sv = parseFloat(localStorage.getItem('ys-vol')); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) {}
   try { var stored = localStorage.getItem('ys-sound'); if (stored === 'on') want = true; else if (stored === 'off') want = false; } catch (e) {}
 
-  var audio = new Audio(MUSIC[0]), musicAt = 0;
-  audio.addEventListener('error', function () {
-    if (++musicAt >= MUSIC.length) return;
+  // settings first, then the source: new Audio(url) would start fetching before preload/crossOrigin apply
+  var audio = new Audio(), retried = false;
+  audio.loop = true; audio.preload = 'none'; audio.crossOrigin = 'anonymous';
+  audio.src = MUSIC;
+  audio.addEventListener('error', function () {     // a failed load gets one fresh retry of the same track, never another song
+    console.warn('music.mp3 failed to load', audio.error && audio.error.code);
+    if (retried) return;
+    retried = true;
     var wasPlaying = playing;
-    audio.src = MUSIC[musicAt];
+    audio.src = MUSIC + '&r=' + Date.now(); audio.load();
     if (wasPlaying) audio.play().catch(function () {});
   });
-  audio.loop = true; audio.preload = 'auto'; audio.crossOrigin = 'anonymous';
-  try { audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false; } catch (e) {}
+  // the music is the biggest file on the page: start fetching it only after everything else has loaded
+  // (play() fetches it right away if the visitor turns the sound on sooner)
+  // (not on Save-Data or in lite mode: there it waits for the visitor to ask for sound)
+  function warm() { setTimeout(function () { var c = navigator.connection; if (want !== false && audio.preload === 'none' && !(c && c.saveData) && !document.documentElement.classList.contains('lite')) audio.preload = 'auto'; }, 1200); }
+  if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm, { once: true });
   try { var at = parseFloat(sessionStorage.getItem('ys-sound-t')); if (at > 0) audio.currentTime = at; } catch (e) {}
 
   var ctx = null, master, musicGain, filter, sfxGain, analyser, levels = null, buffers = {};
@@ -83,7 +104,7 @@
   }
 
   /* ---------- state ---------- */
-  var playing = false, ducks = {}, scene = SCORE._default, rate = 1, push = 0;
+  var playing = false, ducks = {}, scene = SCORE._default;
   function ducked() { return Object.keys(ducks).some(function (k) { return ducks[k]; }); }
   function setUI() {
     btns.forEach(function (b) {
@@ -102,7 +123,7 @@
     param.setValueAtTime(param.value, t);
     param.linearRampToValueAtTime(v, t + secs);
   }
-  function musicTarget() { return playing && !ducked() ? MUSIC_LEVEL * scene.level : 0; }
+  function musicTarget() { return playing && !ducked() ? MUSIC_LEVEL * scene.level * vol / VOL_DEFAULT : 0; }
   function applyMix(secs) {
     if (!ctx) return;
     ramp(musicGain.gain, musicTarget(), secs == null ? 0.8 : secs);
@@ -110,13 +131,17 @@
     filter.frequency.setTargetAtTime(scene.cutoff, ctx.currentTime, 0.35);
   }
   function start(withSting) {
-    if (!build()) audio.volume = MUSIC_LEVEL;     // no Web Audio: plain music, no effects
+    if (!build()) {     // no Web Audio: plain music, no effects, faded in by hand
+      var to = Math.min(1, MUSIC_LEVEL * vol / VOL_DEFAULT), k = 0;
+      audio.volume = 0;
+      var fi = setInterval(function () { k++; audio.volume = Math.min(to, to * k / 40); if (k >= 40) clearInterval(fi); }, 100);
+    }
     else if (ctx.state === 'suspended') ctx.resume();
     var p = audio.play();
     var ok = function () {
       playing = true; setUI();
-      if (withSting) { sfx('sting'); setTimeout(function () { sfx('land'); applyMix(2.4); }, 650); }
-      else applyMix(2);
+      if (withSting) { sfx('sting'); setTimeout(function () { sfx('land'); applyMix(6); }, 650); }
+      else applyMix(4);
     };
     if (p && p.then) p.then(ok).catch(function () { playing = false; setUI(); });
     else ok();
@@ -141,9 +166,39 @@
       if (playing) { remember(false); stop(); } else { remember(true); start(false); sfx('tick'); }
     });
   });
+  /* music volume: the slider beside the sound button */
+  var vols = Array.prototype.slice.call(document.querySelectorAll('[data-vol]'));
+  var recs = Array.prototype.slice.call(document.querySelectorAll('[data-vol-rec]'));
+  function drawVol() {
+    vols.forEach(function (el) {
+      var r = el.querySelector('input');
+      if (r && +r.value !== Math.round(vol * 100)) r.value = Math.round(vol * 100);
+      if (r) r.setAttribute('aria-valuetext', vol === 0 ? 'Music muted' : Math.round(vol * 100) + '%');
+      el.style.setProperty('--v', (vol * 100).toFixed(1) + '%');
+      el.classList.toggle('is-zero', vol === 0);
+      el.style.setProperty('--rec-f', String(VOL_REC));
+    });
+    recs.forEach(function (b) { b.setAttribute('aria-pressed', String(Math.abs(vol - VOL_REC) < 0.015)); });
+  }
+  // quiet: set the level without starting the music (the entry screen, before anyone has entered)
+  YS.musicVolume = function (v, quiet) {
+    if (v == null) return vol;
+    vol = Math.max(0, Math.min(1, v)); drawVol();
+    try { localStorage.setItem('ys-vol', String(vol)); } catch (e) {}
+    if (ctx) applyMix(0.15); else audio.volume = Math.min(1, MUSIC_LEVEL * vol / VOL_DEFAULT);
+    if (vol > 0 && !playing && !quiet) { remember(true); start(false); }
+  };
+  vols.forEach(function (el) {
+    var r = el.querySelector('input'); if (!r) return;
+    r.addEventListener('input', function () { YS.musicVolume(r.value / 100, !!el.closest('.ld-gate')); });
+    r.addEventListener('change', function () { sfx('tick'); });
+  });
+  recs.forEach(function (b) { b.addEventListener('click', function () { YS.musicVolume(VOL_REC, !!b.closest('.ld-gate')); }); });
+  drawVol();
+
   // a returning visitor who left the sound on: start on their first click / tap / key
   function firstGesture(e) {
-    if (e && e.target && e.target.closest && e.target.closest('[data-sound], .ld-gate')) return;
+    if (e && e.target && e.target.closest && e.target.closest('[data-sound], [data-vol], .ld-gate')) return;
     ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { window.removeEventListener(ev, firstGesture, true); });
     if (want === true && !playing) start(false);
   }
@@ -167,16 +222,19 @@
     env(g, t, a, peak, d); o.connect(g); g.connect(out || sfxGain);
     o.start(t); o.stop(t + a + d + 0.05);
   }
+  // every pitched effect is in the theme's key, so effects land as part of the music, not on top of it
+  function k(semi) { return KEY_HZ * Math.pow(2, semi / 12); }
+  var MAJ = [0, 4, 7, 12, 16, 19, 24];
   var SYNTH = {
-    sting: function (t) {                // the logo: a rising music-box sparkle in D major
-      [[587.33, 0], [739.99, 0.07], [880, 0.14], [1174.66, 0.21], [1479.98, 0.3]].forEach(function (n, i) {
-        tone('sine', n[0], t + n[1], 0.004, 0.22 - i * 0.02, 1.2);
-        tone('sine', n[0] * 4, t + n[1], 0.002, 0.03, 0.25);
+    sting: function (t) {                // the logo: a rising music-box sparkle up the major chord
+      MAJ.slice(1, 6).concat([24]).forEach(function (s, i) {
+        tone('sine', k(s + 12), t + i * 0.065, 0.004, 0.22 - i * 0.025, 1.2);
+        tone('sine', k(s + 12) * 4, t + i * 0.065, 0.002, 0.03, 0.25);
       });
-      tone('sine', 146.83, t, 0.04, 0.18, 1.4);
+      tone('sine', k(-12), t, 0.04, 0.18, 1.4);
     },
     land: function (t) {                 // the landing: a soft warm chord bloom
-      [293.66, 369.99, 440].forEach(function (f, i) { tone('sine', f, t + i * 0.02, 0.05, 0.12, 1.1); });
+      [0, 4, 7].forEach(function (s, i) { tone('sine', k(s), t + i * 0.02, 0.05, 0.12, 1.1); });
     },
     whoosh: function (t, o) {            // moving between tiles; o.dir: 1 down, -1 up
       var dir = (o && o.dir) || 1, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -189,8 +247,43 @@
       s.connect(f); f.connect(g); out.connect(sfxGain); s.start(t); s.stop(t + 0.65);
     },
     tick: function (t) { tone('square', 1800, t, 0.002, 0.06, 0.03); },
-    chime: function (t) { [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { tone('triangle', f, t + i * 0.07, 0.004, 0.16, 0.45); }); }
+    chime: function (t) { [24, 28, 31, 36].forEach(function (s, i) { tone('triangle', k(s), t + i * 0.07, 0.004, 0.16, 0.45); }); },
+    hover: function (t) { tone('sine', k(31), t, 0.003, 0.035, 0.05); },          // a soft glint on buttons (fine pointers only)
+    pop: function (t) {                  // a bubble: a quick upward blip with a little body
+      tone('sine', k(12), t, 0.002, 0.2, 0.09, null, k(24));
+      tone('triangle', k(19), t + 0.01, 0.002, 0.06, 0.06);
+    },
+    open: function (t) {                 // a popup or menu opens: two notes up and a breath of air
+      tone('triangle', k(7), t, 0.003, 0.14, 0.16);
+      tone('triangle', k(12), t + 0.06, 0.003, 0.14, 0.22);
+      air(t, 1800, 5200, 0.25, 0.08);
+    },
+    close: function (t) {                // ...and closes: the same two notes back down
+      tone('triangle', k(12), t, 0.003, 0.12, 0.12);
+      tone('triangle', k(7), t + 0.05, 0.003, 0.12, 0.18);
+      air(t, 4200, 1400, 0.2, 0.06);
+    },
+    send: function (t) {                 // the brief is sent: a swish up into a bright major run
+      air(t, 600, 6000, 0.45, 0.14);
+      [0, 4, 7, 12, 16, 19, 24].forEach(function (s, i) { tone('triangle', k(s + 12), t + 0.18 + i * 0.05, 0.003, 0.13, 0.4); });
+      tone('sine', k(-12), t + 0.18, 0.02, 0.16, 0.9);
+    },
+    oops: function (t) {                 // something to fix: two soft low notes, never a buzzer
+      tone('sine', k(7), t, 0.006, 0.12, 0.14);
+      tone('sine', k(5), t + 0.11, 0.006, 0.12, 0.22);
+    },
+    coin: function (t) {                 // a jackpot or bonus: the classic two-step ding
+      tone('square', k(31), t, 0.002, 0.05, 0.07);
+      tone('square', k(36), t + 0.07, 0.002, 0.05, 0.3);
+    }
   };
+  function air(t, f1, f2, dur, peak) {   // a short filtered-noise sweep
+    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf(); f.type = 'bandpass'; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    env(g, t, dur * 0.4, peak, dur * 0.6);
+    s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t); s.stop(t + dur + 0.05);
+  }
   function sfx(name, o) {
     if (!playing || !ctx) return;
     var t = ctx.currentTime + 0.01;
@@ -209,7 +302,7 @@
   document.addEventListener('ys:tile', function (e) {
     var d = e.detail || {};
     var next = SCORE[d.id] || SCORE._default;
-    if (d.changed) { sfx('whoosh', { dir: d.dir }); push = reduced ? 0 : 0.07; }
+    if (d.changed) sfx('whoosh', { dir: d.dir });
     if (next !== scene) { scene = next; applyMix(1.2); }
     if (d.changed && ctx && playing && !reduced) {     // the filter dips and opens with the move
       var t = ctx.currentTime;
@@ -219,13 +312,6 @@
       filter.frequency.exponentialRampToValueAtTime(scene.cutoff, t + 1.1);
     }
   });
-  setInterval(function () {
-    if (!playing || audio.paused) return;
-    push *= 0.82;
-    var target = (scene.rate + push);
-    rate += (target - rate) * 0.18;
-    if (Math.abs(audio.playbackRate - rate) > 0.004) { try { audio.playbackRate = Math.round(rate * 1000) / 1000; } catch (e) {} }
-  }, 90);
 
   /* the hero meters (and anything else) can read the real level: 0..1 */
   YS.audioLevel = function () {
@@ -235,10 +321,38 @@
     return Math.min(1, s / (38 * 190));
   };
 
+  /* the background waves (flow.js) read this: bass / mid / high 0..1, and the beat count from the track's
+     own clock (null when the tempo is unknown), so they move with the music rather than just its loudness */
+  YS.audioBands = function () {
+    if (!playing || !analyser || audio.paused) return null;
+    analyser.getByteFrequencyData(levels);
+    function avg(a, b) { var t = 0; for (var i = a; i <= b; i++) t += levels[i]; return t / ((b - a + 1) * 255); }
+    var bpm = MUSIC_BPM;
+    return { bass: avg(1, 3), mid: avg(4, 20), high: avg(21, 64), beat: bpm ? audio.currentTime * bpm / 60 : null };
+  };
+
   /* ---------- ducking ---------- */
   function duck(id, on) { ducks[id] = !!on; setUI(); applyMix(0.35); }
-  new MutationObserver(function () { duck('modal', root.classList.contains('modal-open')); })
-    .observe(root, { attributes: true, attributeFilter: ['class'] });
+  var wasOpen = { modal: false, menu: false };
+  new MutationObserver(function () {
+    var m = root.classList.contains('modal-open'), n = root.classList.contains('menu-open');
+    if (m !== wasOpen.modal || n !== wasOpen.menu) sfx((m && !wasOpen.modal) || (n && !wasOpen.menu) ? 'open' : 'close');
+    if (m !== wasOpen.modal) duck('modal', m);
+    wasOpen.modal = m; wasOpen.menu = n;
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+  /* a soft glint when a mouse finds a button (not on touch, where hover follows the tap) */
+  var HOVER = 'a[class*="btn"], button[class*="btn"], .cta, [data-mascot], [data-sound]';
+  var lastHover = 0, hoverEl = null;
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointerover', function (e) {
+      var el = e.target.closest && e.target.closest(HOVER);
+      if (!el || el === hoverEl) { if (!el) hoverEl = null; return; }
+      hoverEl = el;
+      var now = performance.now();
+      if (now - lastHover > 90) { lastHover = now; sfx('hover'); }
+    }, { passive: true });
+  }
   document.addEventListener('ys:media-sound', function (e) { duck('media:' + e.detail.id, e.detail.on); });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && playing) { audio.pause(); audio.dataset.hid = '1'; }

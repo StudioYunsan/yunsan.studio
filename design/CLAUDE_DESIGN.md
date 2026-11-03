@@ -3,7 +3,7 @@
 This repo is set up so design work happens in Claude and lands here as code.
 
 Design system: **Yunsan Studio** — https://claude.ai/artifact/CscSs3whswnPDBU1xijr2W
-(private to Insaan's account; share it with Yuna from its Share menu).
+(private to Insaan's account; share it with Valkyrie from its Share menu).
 
 ## The loop
 

@@ -9,6 +9,21 @@
   window.addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
   window.YS = window.YS || {};
 
+  /* ---------- <dialog> for browsers without it (iPhones before iOS 15.4, old Android WebViews) ----------
+     There a <dialog> is an unknown element, so the reel player, profiles and the report would never open.
+     This gives it showModal / close / open; perf.css shows it fixed over the page. */
+  if (!window.HTMLDialogElement && window.HTMLUnknownElement) {
+    var DP = HTMLUnknownElement.prototype;
+    Object.defineProperty(DP, 'open', { configurable: true, get: function () { return this.hasAttribute('open'); }, set: function (v) { if (v) this.setAttribute('open', ''); else this.removeAttribute('open'); } });
+    DP.showModal = DP.show = function () { this.classList.add('dlg-poly'); this.setAttribute('open', ''); };
+    DP.close = function () { if (!this.hasAttribute('open')) return; this.removeAttribute('open'); this.dispatchEvent(new Event('close')); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = document.querySelectorAll('.dlg-poly[open]');
+      if (open.length) open[open.length - 1].close();
+    });
+  }
+
   /* ---------- split text into letters (keeps <em>, <br>, words intact) ---------- */
   function split(el) {
     if (el.dataset.splitDone) return;
@@ -54,10 +69,10 @@
   function setTheme(t) {
     if (t === 'corporate') root.setAttribute('data-theme', 'corporate'); else root.removeAttribute('data-theme');
     try { localStorage.setItem('ys-theme', t); } catch (e) {}
-    if (themeMeta) themeMeta.setAttribute('content', t === 'corporate' ? '#f6f5f2' : '#0c0a09');
+    if (themeMeta) themeMeta.setAttribute('content', t === 'corporate' ? '#f6f1e9' : '#0c0a09');
     document.dispatchEvent(new CustomEvent('ys:theme', { detail: t }));
   }
-  document.addEventListener('ys:theme', function (e) { if (themeMeta) themeMeta.setAttribute('content', e.detail === 'corporate' ? '#f6f5f2' : '#0c0a09'); });
+  document.addEventListener('ys:theme', function (e) { if (themeMeta) themeMeta.setAttribute('content', e.detail === 'corporate' ? '#f6f1e9' : '#0c0a09'); });
   document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var next = root.getAttribute('data-theme') === 'corporate' ? 'dark' : 'corporate';
@@ -106,6 +121,14 @@
 
   /* ---------- hero: glow, video and running timecode ---------- */
   var hero = document.querySelector('.hero');
+  // scroll position as of the last scroll event: reading scrollY inside a frame, after other code has
+  // changed styles, makes the browser redo the page layout first
+  // (innerHeight too: Chrome brings layout up to date before answering)
+  var sy = scrollY, vh = innerHeight, vw = innerWidth;
+  window.addEventListener('scroll', function () { sy = scrollY; }, { passive: true });
+  window.addEventListener('resize', function () { vh = innerHeight; vw = innerWidth; sy = scrollY; });
+  function heroShown() { return !!hero && sy < vh * 1.05 && !hero.classList.contains('buried') && !document.hidden; }
+  YS.heroShown = heroShown;
   var glow = document.querySelector('.hero-glow');
   var heroVideos = Array.prototype.slice.call(document.querySelectorAll('.hero-media video'));
   var video = heroVideos[0];
@@ -114,35 +137,120 @@
   // the hero is a pinned section, so "visible" means: we have not scrolled past it
   function heroVideoCheck() {
     if (reduced) return;
-    var on = scrollY < innerHeight * 1.05 && !document.hidden;
+    var on = sy < vh * 1.05 && !document.hidden && !(hero && hero.classList.contains('buried'));
     heroVideos.forEach(function (v) { if (on && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!on && !v.paused) v.pause(); });
   }
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
   document.addEventListener('visibilitychange', heroVideoCheck);
+  // the glide onto Work ends before stack.js marks the first screen covered (.buried), so no scroll event follows:
+  // without this the full-screen city kept decoding under every other section
+  if (hero && window.MutationObserver) new MutationObserver(heroVideoCheck).observe(hero, { attributes: true, attributeFilter: ['class'] });
+
+  var TALL_DIR = './assets/reel/tall/t';
+  var MOMENTS = YS.reelMoments || [];   // [start in the showreel, length, what it shows] (data.js)
+  /* ---------- the opener: straight in from the gate, a burst of cuts before the first screen ----------
+     Seven moments, 312 ms apart (the old theme's 96 BPM eighths; the opener isn't tied to the music's clock), a word on each. The last cut is
+     the ring's first front card, so as the reel fades the same moment is waiting in the ring,
+     dealt in around it. All CSS keyframes on delays; this only builds it and clears it. */
+  var REEL = (YS.showreels || [])[0];   // the last cut is our showreel, and it becomes the first screen's tiles
+  function opener() {
+    if (!root.classList.contains('opener') || reduced) { root.classList.remove('opener'); return; }
+    var WORDS = ['We', 'cut', 'videos', 'that', 'keep', 'them', 'watching.'];
+    var el = document.createElement('div');
+    el.className = 'opener-reel'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = WORDS.map(function (w, i) {
+      // every word lands in its own style (s0-s6 in styles.css): slam, cut in half, glitch, typed, dropped, flipped, outline-to-fill
+      var letters = Array.from(w).map(function (c, j) { return '<span class="l" style="--i:' + j + '">' + c + '</span>'; }).join('');
+      var img = i === 6 && REEL ? REEL.poster : TALL_DIR + ([2, 4, 8, 3, 5, 9, 1][i]) + '.webp';
+      return '<div class="op-cut s' + i + '" style="--k:' + i + '"><img src="' + img + '" alt=""><b data-text="' + w + '">' + letters + '</b>' +
+        '<span class="op-tc mono">00:00:0' + i + ':' + pad(i * 8) + '</span></div>';
+    }).join('') + finale() + '<div class="op-hud mono"><span><i></i>Rec</span><span>Yunsan · showreel</span></div><div class="op-flash"></div>';
+    document.body.appendChild(el);
+    if (YS.sfx) WORDS.forEach(function (w, i) { setTimeout(function () { YS.sfx('tick'); }, 120 + i * 312); });
+    // the finale lands at 2.49 s: a shockwave rolls out, the screen splits open on the site, and the last frame flies into the tiles
+    if (YS.sfx) setTimeout(function () { YS.sfx('land'); YS.sfx('whoosh', { dir: 1 }); }, 2490);
+    var fig = document.querySelector('.hero-reels');
+    if (fig) { fig.classList.add('hr-wait'); setTimeout(function () { handoff(fig); }, 2490); }
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3700);
+  }
+  /* the handoff: at the impact the last card (our showreel) splits into the first screen's five slots. A copy of
+     each slot starts as that card, in the middle of the screen in the opener's grade, and flies out to the exact
+     place, tilt and size its real tile has, colour coming back on the way; the real tiles take over the moment
+     the copies land, with a hit of their own (.hr-landed in styles.css). */
+  function handoff(fig) {
+    var tiles = Array.prototype.slice.call(fig.querySelectorAll('.hr-slot'));
+    var done = function () { fig.classList.remove('hr-wait'); };
+    if (!tiles.length || !document.body.animate) return done();
+    var fr = fig.getBoundingClientRect(), ch = Math.min(innerHeight * .74, 760, innerWidth * 1.5), cw = ch * 9 / 16;
+    var cx = innerWidth / 2, cy = innerHeight / 2, GRADE = 'grayscale(1) sepia(.5) contrast(1.15) brightness(.7)';
+    // the reels first (middle slot out), then the empty frames, each 45 ms behind the one before
+    var order = tiles.slice().sort(function (a, b) { return (a.classList.contains('is-empty') - b.classList.contains('is-empty')) || (Math.abs(+a.style.getPropertyValue('--s') - 2) - Math.abs(+b.style.getPropertyValue('--s') - 2)); });
+    var last = 0, ghosts = [];
+    order.forEach(function (t, i) {
+      var w = t.offsetWidth, h = t.offsetHeight, x = fr.left + t.offsetLeft, y = fr.top + t.offsetTop;
+      var end = getComputedStyle(t).transform; if (!end || end === 'none') end = 'matrix(1,0,0,1,0,0)';
+      var g = t.cloneNode(true), v = g.querySelector('video');
+      if (v) { v.removeAttribute('src'); v.preload = 'none'; }
+      g.classList.add('hr-flying'); g.classList.remove('is-gone');
+      g.removeAttribute('data-slot'); g.setAttribute('aria-hidden', 'true');
+      g.style.cssText += ';position:fixed;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;z-index:' + (240 - i) + ';margin:0;pointer-events:none';
+      document.body.appendChild(g);
+      var start = 'translate(' + (cx - (x + w / 2)) + 'px,' + (cy - (y + h / 2)) + 'px) scale(' + (cw / w) + ')';
+      var delay = i * 45, dur = 640;
+      g.animate([
+        { transform: start, filter: GRADE, opacity: i ? 0 : 1 },
+        { opacity: 1, offset: .12 },
+        { transform: end, filter: t.classList.contains('is-empty') ? 'none' : getComputedStyle(t).filter, opacity: 1 }
+      ], { duration: dur, delay: delay, easing: 'cubic-bezier(.2,.95,.25,1.08)', fill: 'both' });
+      last = Math.max(last, delay + dur);
+      ghosts.push(g);
+    });
+    setTimeout(function () {
+      done();
+      ghosts.forEach(function (g) { g.remove(); });
+      fig.classList.add('hr-landed');
+      if (YS.sfx) { YS.sfx('land'); YS.sfx('sting'); }
+      setTimeout(function () { fig.classList.remove('hr-landed'); }, 1600);
+    }, last);
+  }
+  /* the finale's pieces: two doors that hold the opener's backdrop and slide apart, a shockwave ring, light
+     streaks, and the last word punching through the camera (the last frame itself goes into the tiles, handoff()). All CSS keyframes; this only builds them. */
+  function finale() {
+    var streaks = '';
+    for (var k = 0; k < 14; k++) streaks += '<i style="--a:' + Math.round(k * 360 / 14 + Math.random() * 12) + 'deg;--l:' + Math.round(30 + Math.random() * 30) + 'vmax"></i>';
+    return '<div class="op-door l"></div><div class="op-door r"></div>' +
+      '<div class="op-ring"></div><div class="op-ring two"></div><div class="op-streaks">' + streaks + '</div>' +
+      '<b class="op-thru">watching.</b>';
+  }
+  if (root.classList.contains('ready')) opener(); else document.addEventListener('ys:ready', opener, { once: true });
   var t0 = performance.now();
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   if (hero) {
-    var gx = window.innerWidth * 0.62, gy = window.innerHeight * 0.4, lastTc = 0;
+    var gx = vw * 0.62, gy = vh * 0.4, lastTc = 0, tcY = -1, lastMx = '', lastMy = '';
+    // the drift is set on the headline itself, not the whole first screen: only its two lines restyle as the cursor moves
+    var heroTitle = hero.querySelector('.hero-title') || hero;
     (function loop(now) {
-      var r = hero.getBoundingClientRect();
-      if (r.bottom > 0) {
+      if (heroShown()) {
         if (glow) {
-          var tx = finePointer && !reduced ? pointer.x : window.innerWidth * 0.62;
-          var ty = finePointer && !reduced ? pointer.y - r.top : window.innerHeight * 0.4;
-          gx += (tx - gx) * 0.04; gy += (ty - gy) * 0.04;
-          glow.style.setProperty('--gx', gx + 'px');
-          glow.style.setProperty('--gy', gy + 'px');
+          var tx = finePointer && !reduced ? pointer.x : vw * 0.62;
+          // the hero is pinned (sticky at --stick), so its top is known without reading layout
+          var ty = finePointer && !reduced ? pointer.y - Math.max(-sy, parseFloat(hero.style.getPropertyValue('--stick')) || 0) : vh * 0.4;
+          if (Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5) {
+            gx += (tx - gx) * 0.04; gy += (ty - gy) * 0.04;
+            glow.style.setProperty('--gx', gx.toFixed(1) + 'px');
+            glow.style.setProperty('--gy', gy.toFixed(1) + 'px');
+          }
         }
         if (finePointer && !reduced) {      // the two title lines drift apart slightly with the cursor
-          var mx = (pointer.x / innerWidth - 0.5), my = (pointer.y / innerHeight - 0.5);
-          hero.style.setProperty('--mx', mx.toFixed(3));
-          hero.style.setProperty('--my', my.toFixed(3));
+          var mx = (pointer.x / vw - 0.5).toFixed(3), my = (pointer.y / vh - 0.5).toFixed(3);
+          if (mx !== lastMx) { lastMx = mx; heroTitle.style.setProperty('--mx', mx); }
+          if (my !== lastMy) { lastMy = my; heroTitle.style.setProperty('--my', my); }
         }
-        if (tc && now - lastTc > 40) {
-          lastTc = now;
+        if (tc && now - lastTc > 40 && sy !== tcY) {      // only when the page has moved
+          lastTc = now; tcY = sy;
           // the page is a 60-second reel: scrolling moves the playhead
           var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-          var f = Math.round(Math.min(1, Math.max(0, scrollY / max)) * 60 * 24);
+          var f = Math.round(Math.min(1, Math.max(0, sy / max)) * 60 * 24);
           tc.textContent = pad(Math.floor(f / 86400)) + ':' + pad(Math.floor(f / 1440) % 60) + ':' + pad(Math.floor(f / 24) % 60) + ':' + pad(f % 24);
         }
       }
@@ -150,31 +258,9 @@
     })(performance.now());
   }
 
-  /* ---------- custom cursor ---------- */
-  var ring = document.querySelector('.cursor');
-  var dot = document.querySelector('.cursor-dot');
-  if (finePointer && ring && dot) {
-    root.classList.add('has-cursor');
-    var cx = pointer.x, cy = pointer.y;
-    (function loop() {
-      cx += (pointer.x - cx) * (reduced ? 1 : 0.18);
-      cy += (pointer.y - cy) * (reduced ? 1 : 0.18);
-      ring.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)';
-      dot.style.transform = 'translate3d(' + pointer.x + 'px,' + pointer.y + 'px,0)';
-      requestAnimationFrame(loop);
-    })();
-    document.addEventListener('pointerover', function (e) {
-      var t = e.target;
-      var onTrack = !!t.closest('.track, .compare');
-      ring.classList.toggle('drag', onTrack);
-      ring.classList.toggle('big', onTrack || !!t.closest('a, button, label, [data-wave], canvas'));
-      var typing = !!t.closest('input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select');
-      ring.classList.toggle('hide', typing);
-      dot.classList.toggle('hide', typing);
-    });
-    document.addEventListener('pointerleave', function () { ring.classList.add('hide'); dot.classList.add('hide'); });
-    document.addEventListener('pointerenter', function () { ring.classList.remove('hide'); dot.classList.remove('hide'); });
-  }
+  /* ---------- cursor ----------
+     The custom follower cursor (a ring and dot chasing the pointer every frame) is gone: it lagged on slower
+     machines and fought some browsers. Everyone gets the normal system cursor, which is never wrong. */
 
   /* ---------- magnetic buttons ---------- */
   YS.magnetic = function (el) {
@@ -314,31 +400,41 @@
   }
   if (document.readyState === 'complete') startLenis(); else window.addEventListener('load', startLenis);
 
-  /* ---------- the cat ---------- */
-  var canvas = document.getElementById('cat');
-  var hudRot = document.getElementById('hud-rot');
-  if (canvas && window.YunsanCat) {
-    var lastHud = 0;
-    YS.cat = window.YunsanCat.mount(canvas, {
-      onFrame: function (s) {
-        var now = performance.now();
-        if (hudRot && now - lastHud > 120) {
-          lastHud = now;
-          hudRot.textContent = 'Yaw ' + (s.yaw * 57.3).toFixed(1) + '° / Pitch ' + (s.pitch * 57.3).toFixed(1) + '°';
-        }
-      }
+  /* ---------- the crew: the hero frame's Cat / Panda / Rabbit / Fox switch ----------
+     The framed mascot (bg3d.js) swaps on ys:mascot, and every peek and avatar on the page follows. */
+  var mascots = document.querySelector('.mascots');
+  if (mascots && window.YunsanCat) {
+    var heroFile = document.getElementById('hero-file');
+    try { if (localStorage.getItem('ys-crew-seen')) mascots.classList.add('seen'); } catch (e) {}
+    mascots.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mascot]'); if (!b) return;
+      var name = b.getAttribute('data-mascot');
+      if (b.querySelector('.mz-new')) { mascots.classList.add('seen'); try { localStorage.setItem('ys-crew-seen', '1'); } catch (e) {} }
+      Array.prototype.forEach.call(mascots.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      if (heroFile) heroFile.textContent = 'yunsan_' + name;
+      window.YunsanCat.setLead(name);
+      if (YS.sfx) YS.sfx('pop');
     });
   }
 
-  /* ---------- copy email ---------- */
-  var copyMail = document.getElementById('copy-mail');
-  if (copyMail) {
-    copyMail.addEventListener('click', function () {
-      var done = function (ok) { copyMail.textContent = ok ? 'Copied' : 'Select it above'; setTimeout(function () { copyMail.textContent = 'Copy'; }, 1800); };
-      if (navigator.clipboard) navigator.clipboard.writeText('studio.yunsan@gmail.com').then(function () { done(true); }, function () { done(false); });
-      else done(false);
-    });
+  /* ---------- copy email: the default way to email us (opening a mail app is slow, or missing) ---------- */
+  var MAIL = 'studio.yunsan@gmail.com';
+  var mailbox = document.querySelector('.mailbox'), mailTag = mailbox && mailbox.querySelector('.mbx-tag');
+  function copyMail(btn) {
+    var lab = btn.querySelector('span:not(.mbx-mail)') || btn, was = lab.textContent;
+    var done = function (ok) {
+      lab.textContent = ok ? 'Copied ✓' : 'Hold to select';
+      if (mailTag && lab !== mailTag) mailTag.textContent = ok ? 'Copied ✓' : 'Hold to select';
+      if (mailbox && ok) { mailbox.classList.remove('copied'); void mailbox.offsetWidth; mailbox.classList.add('copied'); }
+      if (YS.sfx && ok) YS.sfx('land');
+      setTimeout(function () { lab.textContent = was; if (mailTag && lab !== mailTag) mailTag.textContent = 'Tap to copy'; if (mailbox) mailbox.classList.remove('copied'); }, 1900);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MAIL).then(function () { done(true); }, function () { done(false); });
+    else done(false);
   }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy-mail]'), function (b) {
+    b.addEventListener('click', function () { copyMail(b); });
+  });
 
   /* ---------- copy link ---------- */
   var copyBtn = document.getElementById('copy-link');
@@ -376,21 +472,22 @@
     var heroEl = hud.closest('.hero');
     if (histo) for (var hb = 0; hb < 16; hb++) histo.appendChild(document.createElement('b'));
     var hbars = histo ? histo.children : [];
-    var recStart = performance.now(), lvL = 0.2, lvR = 0.2, energy = 0, lastPX = null, lastPY = null, lastSY = scrollY, hT = 0;
-    var afX = 0, afY = 0, afW = 120, afH = 80, afReady = false;
+    var histoHid = window.matchMedia('(max-width: 720px)');   // styles.css hides the histogram there
+    var recStart = performance.now(), lvL = 0.2, lvR = 0.2, energy = 0, lastPX = null, lastPY = null, lastSY = scrollY, hT = 0, recS = -1;
+    var afX = 0, afY = 0, afW = 120, afH = 80, afReady = false, afAt = 0, afHit = null, afRect = null, afHitRect = null;
     document.addEventListener('ys:ready', function () { recStart = performance.now(); }, { once: true });
     function p2(n) { return (n < 10 ? '0' : '') + n; }
     function hudFrame(now) {
       requestAnimationFrame(hudFrame);
-      if (document.hidden || scrollY > innerHeight * 1.1) return;
+      if (!heroShown()) return;
       var s = Math.floor((now - recStart) / 1000);
-      if (recEl) recEl.textContent = p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60);
+      if (recEl && s !== recS) { recS = s; recEl.textContent = p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60); }
       // "audio": movement and scrolling make the meters jump
       if (finePointer && pointer.x != null) {
         if (lastPX !== null) energy += Math.min(1, Math.hypot(pointer.x - lastPX, pointer.y - lastPY) / 60) * 0.5;
         lastPX = pointer.x; lastPY = pointer.y;
       }
-      energy += Math.min(1, Math.abs(scrollY - lastSY) / 40) * 0.6; lastSY = scrollY;
+      energy += Math.min(1, Math.abs(sy - lastSY) / 40) * 0.6; lastSY = sy;
       if (YS.audioLevel) energy += YS.audioLevel() * 0.35;     // with the sound on, the meters follow the real music
       energy *= 0.9;
       if (!reduced) {
@@ -399,22 +496,28 @@
         lvR += ((base + energy * 0.65 + Math.random() * 0.12) - lvR) * 0.35;
         if (mL) mL.style.transform = 'scaleY(' + Math.min(1, lvL).toFixed(3) + ')';
         if (mR) mR.style.transform = 'scaleY(' + Math.min(1, lvR).toFixed(3) + ')';
-        if (now - hT > 140) {
+        // (the bars are hidden on phones and in light mode: then nothing is touched)
+        if (now - hT > 140 && histo && !histoHid.matches && !root.classList.contains('lite')) {
           hT = now;
           for (var k = 0; k < hbars.length; k++) {
             var x = k / (hbars.length - 1);
             var hgt = 3 + 13 * Math.exp(-Math.pow((x - 0.38 - Math.sin(now / 2300) * 0.08) / 0.22, 2)) * (0.75 + Math.random() * 0.25);
-            hbars[k].style.height = hgt.toFixed(1) + 'px';
+            hbars[k].style.transform = 'scaleY(' + (hgt / 16).toFixed(3) + ')';   // scaled, not resized: no page layout on every frame of the ease
           }
         }
       }
       // autofocus: follows the cursor, locks onto whatever you hover in the hero
       if (af && finePointer && !reduced) {
-        var hr = hud.getBoundingClientRect(), tx, ty, tw = 120, th = 80, lock = false;
-        var under = pointer.x != null ? document.elementFromPoint(pointer.x, pointer.y) : null;
-        var hit = under && under.closest && heroEl && heroEl.contains(under) ? under.closest('.hero-title .line, .hero-line, .hero-foot p, a, button') : null;
+        var tx, ty, tw = 120, th = 80, lock = false;
+        if (now - afAt > 80 || !afRect) {
+          afAt = now;
+          var under = pointer.x != null ? document.elementFromPoint(pointer.x, pointer.y) : null;
+          afHit = under && under.closest && heroEl && heroEl.contains(under) ? under.closest('.hero-title .line, .hero-line, .hero-foot p, a, button') : null;
+          afRect = hud.getBoundingClientRect(); afHitRect = afHit ? afHit.getBoundingClientRect() : null;
+        }
+        var hr = afRect, hit = afHit;
         if (hit) {
-          var r = hit.getBoundingClientRect();
+          var r = afHitRect;
           tx = r.left - hr.left - 10; ty = r.top - hr.top - 10; tw = r.width + 20; th = r.height + 20; lock = true;
         } else if (pointer.x != null && pointer.y > hr.top && pointer.y < hr.bottom) {
           tx = pointer.x - hr.left - tw / 2; ty = pointer.y - hr.top - th / 2;
@@ -431,26 +534,53 @@
     requestAnimationFrame(hudFrame);
   }
 
-  /* ---------- light mode by measurement: if frames are slow after the intro, lighten the page ---------- */
+  /* ---------- light mode by measurement: if frames are slow after the intro, lighten the page ----------
+     Checks ~1.5s of frames shortly after the intro, then again on every move to another section (the heavy
+     parts are spread around the page), and switches to light mode for the rest of the visit when it stutters. */
   (function probe() {
     if (root.classList.contains('lite') || reduced) return;
+    var busy = false, checks = 0, strikes = 0;
     function run() {
+      if (busy || document.hidden || root.classList.contains('lite') || checks >= 12) return;
+      busy = true; checks++;
       var times = [], last = 0, n = 0;
       (function f(now) {
         if (last) times.push(now - last);
         last = now;
-        if (++n < 100 && !document.hidden) { requestAnimationFrame(f); return; }
+        if (++n < 90 && !document.hidden) { requestAnimationFrame(f); return; }
+        busy = false;
         if (times.length < 60) return;
         times.sort(function (a, b) { return a - b; });
         var median = times[Math.floor(times.length / 2)], slow = times.filter(function (t) { return t > 34; }).length / times.length;
-        if (median > 24 || slow > 0.25) {
-          root.classList.add('lite');
-          try { sessionStorage.setItem('ys-lite', '1'); } catch (e) {}
-          document.dispatchEvent(new Event('ys:lite'));
-        } else { try { sessionStorage.setItem('ys-lite', ''); } catch (e) {} }
+        // clearly slow → light now; borderline twice → light too
+        if (median > 24 || slow > 0.25 || (slow > 0.12 && ++strikes >= 2)) YS.goLite();
+        else if (checks === 1) { try { sessionStorage.setItem('ys-lite', ''); } catch (e) {} }
       })(performance.now());
     }
-    var go = function () { setTimeout(run, 2500); };
+    var go = function () {
+      setTimeout(run, 2500);
+      // after each move to a new section, once the glide has settled
+      document.addEventListener('ys:tile', function (e) { if (e.detail && e.detail.changed) setTimeout(run, 1200); });
+    };
     if (root.classList.contains('ready')) go(); else document.addEventListener('ys:ready', go, { once: true });
   })();
+  YS.goLite = function () {
+    if (root.classList.contains('lite')) return;
+    root.classList.add('lite');
+    try { sessionStorage.setItem('ys-lite', '1'); sessionStorage.setItem('ys-lite-why', 'frames were dropping'); } catch (e) {}
+    document.dispatchEvent(new Event('ys:lite'));
+  };
+
+  /* ---------- light mode: looping CSS animations (glows, bobbing icons, blinking dots) hold still ---------- */
+  function stillLoops() {
+    if (!root.classList.contains('lite') || !document.getAnimations) return;
+    document.getAnimations().forEach(function (a) {
+      if (a.playState === 'running' && a.animationName && a.effect && a.effect.getTiming().iterations === Infinity) a.pause();
+    });
+  }
+  document.addEventListener('ys:lite', stillLoops);
+  // (it walks every animation on the page, so it waits until a section change has finished gliding)
+  document.addEventListener('ys:tile', function () { setTimeout(stillLoops, 1300); });
+  if (root.classList.contains('ready')) setTimeout(stillLoops, 600); else document.addEventListener('ys:ready', function () { setTimeout(stillLoops, 600); }, { once: true });
+  setInterval(function () { if (!document.hidden && !YS.gliding) stillLoops(); }, 4000);
 })();

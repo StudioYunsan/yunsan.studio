@@ -32,7 +32,7 @@ On the same row, fill `before_url` and `after_url` with two images or two `.mp4`
 Optional `before_label` / `after_label` change the corner labels (default *Raw* / *Final*).
 Upload files to **Storage → `media`** (public bucket) and paste their public URLs.
 
-## Bios (the Yuna and Insaan pop-ups in Studio)
+## Bios (the Valkyrie and Insaan pop-ups in Studio)
 
 The pop-ups are deliberately short: role, name, one line, three **Work** slots, a **Worked with** row,
 tools and social icons. Empty slots shimmer and read "soon" until you fill them.
@@ -52,6 +52,10 @@ A live row without `line`, `work` or `ties` borrows them from `data.js` by name.
 Instagram, YouTube, X, LinkedIn, GitHub and Linktree cards get their brand colour and icon automatically from the link
 (`people.js`, `decorate`). Any new `<a class="soc">` or link inside `.socials` is picked up the same way.
 
+The first screen also has its own socials (`nav.hero-socials` in the hero of `index.html`): a slim rail on the left
+edge on desktop and a row under the intro text on screens under 1000px. To add YTJobs later, copy one of the `<a class="hs ...">` lines, point it at the profile,
+and give it the class `hs yj` (its tint is already in styles.css).
+
 ## Project briefs from the contact form
 
 Table **`inquiries`**. Every brief is saved here and also emailed to studio.yunsan@gmail.com via Web3Forms.
@@ -66,7 +70,9 @@ Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front vie
 
 `sound.js` runs the site's audio. First-time visitors choose "Enter with sound" or "Enter quietly" on the loading screen, and the choice is remembered.
 
-* **Music:** `assets/audio/music.mp3` if it's there, otherwise `assets/audio/theme.mp3` (loops). `music.mp3` is now an original 40-second "magical forest" loop (D major, 96 BPM, music box, flute, soft drums) made for the site, so there is no licence to worry about. To swap it, save a loopable track over `music.mp3`; to go back to the old darker loop, delete `music.mp3`.
+* **Music:** `assets/audio/music.mp3`, the only track (loops). It is "Daylight", an original 62-second seamless loop (F major, 124 BPM, electric piano, bouncy bass, plucky hook) made for the site with `tools/music` (`python3 tools/music/render.py daylight out.wav`), so there is no licence to worry about. Pitched sound effects follow `KEY_HZ` in sound.js, so set that to the new home note too. To swap it, save a loopable track over `music.mp3` and bump the `?v=` number on `MUSIC` in sound.js so browsers drop their cached copy.
+* **Volume slider:** the slider in the dock's sound pill (the bars beside it turn sound on and off) sets the music volume, 0 to 100, remembered per browser (`ys-vol`). Moving it up also turns the sound on. 60 is the level the music was mixed at (`VOL_DEFAULT` in `sound.js`).
+* **Waves in time with the music:** the background waves (`flow.js`) follow the music's bass, mids and highs and pulse on each beat. The beat comes from the track's tempo in `MUSIC_BPM` (`sound.js`); if you swap `music.mp3` for a track with a different tempo, update that number.
 * **Tempo and tone per section:** edit `SCORE` at the top of `sound.js`. `rate` is speed (it also bends the pitch), `cutoff` is brightness in Hz, and `level` is loudness. Contact is a touch slower and softer on purpose.
 * **Effects:** save real files in `assets/audio/` as `sting.mp3` (entering with sound), `land.mp3` (page lands), `whoosh.mp3` (tile moves), `tick.mp3` (small clicks) and `chime.mp3` (a tour quest is done). Any that are missing are synthesised in the browser instead. Each one's loudness is in `LEVEL` in `sound.js`.
 * **Licences:** only ship music and effects your plan allows on a business website (for Epidemic Sound that means Pro, Business or Enterprise, not Creator).
@@ -89,16 +95,35 @@ video popup all read from it, and each tells the others which project it is show
 project in one moves the other to the same project (the Playground only when that project has raw
 footage).
 
-## Work: Screen, Wall, Surf and Raw → Final
+## Work: Wall, Screen and Raw → Final
+
+Work opens on **Wall**, and every tile plays by itself while Work is on screen: real work loops its
+`preview_url`, and a channel without real work runs its live demo inside the tile (the same demo the Screen
+shows). Everything stops when Work scrolls away or the player opens; slow phones and data-saver get stills.
+Real work opens straight in the player; demo channels open on the Screen. On phones the "Your video here"
+tile is hidden so the Wall fits above the dock. The separate Autoplay view is gone (old code asking for it
+gets the Wall).
+
+**Artwork slots for the Wall:** a project's `preview_url` can be an mp4/webm loop or a GIF. A channel without
+real work can show artwork instead of the striped pattern: put the file in `assets/wall/` and add
+`art: './assets/wall/<name>.gif'` (or .webp/.mp4) to that category in `data.js`; it replaces that channel's demo
+on the Wall. A missing file falls back to the pattern.
 
 Every channel shows on the same 16:9 screen with one line under it. **Raw → Final** swaps the screen for
 the raw-vs-final slider (the old Playground section, now merged into Work; old `#playground` links open it).
-A project with raw footage also gets a "Raw vs final" button under the screen. **Screen** shows one channel,
-**Wall** shows all of them as equal tiles (plus a "Your video here" tile), and **Surf** flips through
-them every 6.5 seconds until someone touches the screen.
+A project with raw footage also gets a "Raw vs final" button under the screen. **Screen** shows one channel at a time.
 
 "How we cut it" is on every channel. A project with an `analysis` opens the measured breakdown;
 anything else shows the short recipe in `RECIPE` (portfolio.js), one per channel.
+
+## The player
+
+Every video with a `video_url` opens in the same player, from the Wall, the Screen and Raw → Final
+(`watchProject` → `openLightbox` → `player()` in portfolio.js). It has its own controls: the seek bar is the
+edit's pace from `analysis.pace_bins` (a plain bar without one), a live "beats" counter, ½× and ¼× slow-mo,
+mute and full screen, an ambient glow sampled from the picture (off on slow phones), and an end card with
+"Want one like this?", Replay and "See the raw footage". Keys: space or K, ← → or J L (5 s), M, F, 0–9.
+YouTube-only projects still use YouTube's own player.
 
 ## Video volume
 
@@ -112,9 +137,42 @@ sides play in sync right on the page. With only `raw_youtube_id`, "Watch raw" op
 (embedded YouTube player), and the slider tries to play YouTube silently beside the final; if the browser or YouTube blocks that, a "Play raw + final" button appears
 and starts both on a tap.
 
-## Process: the playable "Brief to final cut"
+## Bonus level: the playable "Brief to final cut"
 
-The Process section is a 10–20 second game (`process-game.js`): six one-tap levels (say hi, pick a
+The game now sits after the contact form as a "Bonus level" (footer link, `#process`), out of the main nav. It is a 10–20 second game (`process-game.js`): six one-tap levels (say hi, pick a
 vibe, hold to sign, grab a slot, cut the dead air, mash to render) against a clock. The best time is
 kept in the visitor's browser, finishing completes the "Speedrun brief to final cut" tour quest, and
 the win card links to the brief form. Level wording lives in `LEVELS` at the top of the file.
+
+## The crew: cat, panda, rabbit, fox
+
+A Cat / Panda / Rabbit / Fox switch sits at the top of the Studio viewport. Picking one swaps the 3D model
+(`assets/<name>.glb` through `cat-glb.js`, or the drawn version when WebGL is off) and makes it the lead:
+every peek (over the Work screen, the Raw to final slider, the brief form, the Bonus level) ducks and pops
+back up as that one, and the small studio avatars switch to it. Left alone, each peek starts as a different
+member of the crew and swaps to the next one every time it ducks. The hero cat stays the cat.
+
+The panda, rabbit and fox are Blender models like the cat, in `assets/src/yunsan_<name>.blend`. They are
+built by `tools/build_mascots.py` (shapes, facet colours, ears and eyes are all in that file), then exported
+by `tools/mascots_to_web.py` to `assets/<name>.glb` and `mascot-meshes.js`. You can also open a .blend,
+edit it by hand and only run the export. The panda is also Coach Panda next to the Bonus level game (its
+lines are in `CHEER` in `process-game.js`), and the whole crew floats by as flat logos (`flow.js`).
+
+## Payments
+
+The "We take it all" block under the contact form (`#pay` in index.html), with the cat piggy bank, lists PayPal, Wise, card, bank
+transfer, UPI and crypto. Edit the `li.pm` items to add or drop a method; `--pm` sets each card's colour.
+
+## Contact, mini games and the blog teaser
+
+- **Let's talk** opens straight on the brief form, with the 3D mascot peeking over it. The form is a
+  free-scroll zone (`data-free` on `.contact2`): inside it the page scrolls normally instead of in tile
+  steps. Any other block can opt in the same way.
+- **Email** sits in the side column (`.mailbox`). Copying the address is the main action
+  (`data-copy-mail`), with "Open email app" and Instagram as smaller links.
+- **What happens next** is three steps that light up in turn (CSS only, `.next-steps`).
+- **Idea machine** (`#spin`, logic in `quest.js`) is at the bottom of the Bonus level, hosted by the 3D fox.
+  Each pull gets one to three stars; three stars is a jackpot. Lines are in `LINES`.
+- **Blog** is a "coming soon" card at the end of Studio (`.blog-soon`) and a "Blog soon" tag in the footer.
+- **Background waves** follow the beat: `flow.js` compares the bass against its own recent level, so a
+  kick shows at any volume, with the track's tempo (`MUSIC_BPM`) as a backup.

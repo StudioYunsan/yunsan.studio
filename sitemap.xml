@@ -4,17 +4,20 @@
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://yunsan.studio/</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-03</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og-image.jpg</image:loc></image:image>
-    <image:image><image:loc>https://yunsan.studio/assets/cat-front.webp</image:loc></image:image>
     <video:video>
       <video:thumbnail_loc>https://yunsan.studio/assets/reel/showreel-poster.webp</video:thumbnail_loc>
-      <video:title>Gaming creator showreel · Yunsan Studio</video:title>
-      <video:description>A gaming showreel cut by Yunsan Studio: fast pacing, captions, sound design and colour.</video:description>
+      <video:title>Minecraft plush unboxing · Yunsan Studio</video:title>
+      <video:description>A 34-second Minecraft blind-box unboxing reel cut by Yunsan Studio: a mystery-box intro, all seven Series 2 clip-on plushies, then one opened on camera.</video:description>
       <video:content_loc>https://yunsan.studio/assets/reel/showreel-1080.mp4</video:content_loc>
       <video:duration>34</video:duration>
       <video:publication_date>2026-10-23</video:publication_date>
     </video:video>
   </url>
-  <url><loc>https://yunsan.studio/legal</loc><lastmod>2026-10-24</lastmod></url>
+  <url><loc>https://yunsan.studio/legal</loc><lastmod>2026-11-03</lastmod></url>
+  <url><loc>https://yunsan.studio/blog</loc><lastmod>2026-11-03</lastmod></url>
+  <url><loc>https://yunsan.studio/shorts</loc><lastmod>2026-11-03</lastmod></url>
+  <url><loc>https://yunsan.studio/blog/hello</loc><lastmod>2026-10-29</lastmod></url>
+  <url><loc>https://yunsan.studio/blog/types-of-cuts</loc><lastmod>2026-10-29</lastmod></url>
 </urlset>

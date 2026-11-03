@@ -1,4 +1,7 @@
 {
+  "installCommand": "npm install --no-save --no-package-lock --no-audit --no-fund esbuild@0.24.0 three@0.160.0",
+  "buildCommand": "node tools/build.mjs",
+  "outputDirectory": "dist",
   "cleanUrls": true,
   "headers": [
     {
@@ -15,7 +18,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=604800, stale-while-revalidate=86400"
+          "value": "public, max-age=3600, must-revalidate"
         }
       ]
     },

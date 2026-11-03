@@ -17,6 +17,15 @@
   var vibe = null, t0 = 0, raf = 0, at = -1, hintT = 0, running = false;
 
   function sfx(n) { if (YS.sfx) YS.sfx(n); }
+  // Coach Panda (the Blender panda, drawn by cat3d.js) bounces and cheers at each level
+  var coachCv = document.querySelector('.pg-coach canvas'), coachSay = document.querySelector('.pg-coach .pg-say');
+  var coachLive = coachCv && window.YunsanCat ? window.YunsanCat.mount(coachCv, { mascot: coachCv.getAttribute('data-mascot') || 'panda' }) : null;
+  var CHEER = ['Say hi!', 'Pick a vibe, quick!', 'Hold it… hold it…', 'Grab a free day!', 'Snip the dead air!', 'Mash it! Render!', 'Shipped! Nice cut.'];
+  function coach(i) {
+    document.dispatchEvent(new CustomEvent('ys:pg', { detail: { level: i } }));
+    if (coachLive) coachLive.poke();
+    if (coachSay) { coachSay.textContent = CHEER[Math.min(i, CHEER.length - 1)]; coachSay.classList.remove('pop'); void coachSay.offsetWidth; coachSay.classList.add('pop'); }
+  }
   function quest(id) { document.dispatchEvent(new CustomEvent('ys:quest', { detail: id })); }
   function fmt(ms) { var s = ms / 1000; return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0'); }
   function best() { try { return Number(localStorage.getItem('ys-pg-best')) || 0; } catch (e) { return 0; } }
@@ -43,6 +52,7 @@
     setTimeout(function () { b.remove(); }, 900);
   }
   function burstAt(node, emoji) {
+    sfx('pop');
     var r = node.getBoundingClientRect(), p = play.getBoundingClientRect();
     burst(r.left - p.left + r.width / 2, r.top - p.top + r.height / 2, emoji);
   }
@@ -190,6 +200,7 @@
     play.innerHTML = '';
     setMap(i);
     if (i >= LEVELS.length) { finish(); return; }
+    coach(i);
     var L = LEVELS[i];
     lvlEl.textContent = 'Level ' + (i + 1) + ' / ' + LEVELS.length + ' · ' + L.name;
     var task = el('p', 'pg-task', L.task);
@@ -211,6 +222,7 @@
     timeEl.textContent = fmt(ms); showBest();
     game.classList.remove('playing'); game.classList.add('won');
     lvlEl.textContent = 'Shipped 🎉';
+    coach(LEVELS.length);
     var rank = ms < 9000 ? 'Speedrunner' : ms < 16000 ? 'Pro editor' : 'Steady hands';
     var card = el('div', 'pg-win',
       '<p class="mono pg-rank">' + rank + (record && prev ? ' · new best!' : '') + '</p>' +
@@ -228,14 +240,15 @@
     running = false; cancelAnimationFrame(raf);
     game.classList.remove('playing', 'won');
     setMap(-1);
-    lvlEl.textContent = 'Speedrun';
+    lvlEl.textContent = 'P1 · Speedrun';
     timeEl.textContent = '0:00.0';
     showBest();
     play.innerHTML = '';
     var card = el('div', 'pg-intro',
-      '<p class="mono">6 levels · 1 tap each</p>' +
+      '<p class="mono"><span class="game-chip">Mini game</span>1 player · 6 levels · 1 tap each</p>' +
       '<h3>Ship a video in <em>20 seconds.</em></h3>' +
-      '<button type="button" class="pg-start"><span class="pg-go" aria-hidden="true">▶</span>Start</button>');
+      '<button type="button" class="pg-start"><span class="pg-go" aria-hidden="true">▶</span>Press start</button>' +
+      '<p class="pg-blink mono" aria-hidden="true">Insert coin · free play</p>');
     play.appendChild(card);
     card.querySelector('.pg-start').addEventListener('click', function () { sfx('tick'); start(); });
   }

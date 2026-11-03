@@ -2,10 +2,13 @@
 package.json
 package-lock.json
 node_modules
-tools
+tools/*
+!tools/build.mjs
+!tools/legacy-css.mjs
 supabase
 design
 assets/src
 borg
 CONTENT.md
 README.md
+docs

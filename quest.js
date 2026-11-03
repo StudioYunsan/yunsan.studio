@@ -15,8 +15,8 @@
     { id: 'watch', label: 'Watch one of our edits', xp: 20 },
     { id: 'breakdown', label: 'Open an edit breakdown', xp: 20 },
     { id: 'slider', label: 'Drag the Raw to final slider', xp: 20 },
-    { id: 'spin', label: 'Spin up a video idea', xp: 20 },
-    { id: 'process', label: 'Speedrun brief to final cut', xp: 20 },
+    { id: 'spin', label: 'Spin up a video idea', xp: 20, href: './blog#games' },   // the games live on the blog
+    { id: 'process', label: 'Speedrun brief to final cut', xp: 20, href: './blog#games' },
     { id: 'team', label: 'Meet the studio', xp: 20 },
     { id: 'hello', label: 'Say hi', xp: 100, boss: true }
   ];
@@ -72,10 +72,10 @@
         '<div><b>Yunsan Studio here</b><p>Have a look around. When you’re ready, the last level is the fun one.</p></div>' +
         '<button type="button" class="qp-x" data-qclose aria-label="Close">✕</button></div>' +
       '<ol class="qp-list">' + QUESTS.map(function (q) {
-        return '<li class="' + (state.done[q.id] ? 'done' : '') + (q.boss ? ' boss' : '') + '"><i aria-hidden="true">' + (state.done[q.id] ? '✓' : '') + '</i><span>' + (q.boss ? '<em class="mono">Final level</em>' : '') + esc(q.label) + '</span><small class="mono">+' + q.xp + ' XP</small></li>';
+        return '<li class="' + (state.done[q.id] ? 'done' : '') + (q.boss ? ' boss' : '') + '"><i aria-hidden="true">' + (state.done[q.id] ? '✓' : '') + '</i><span>' + (q.boss ? '<em class="mono">Final level</em>' : '') + (q.href && !state.done[q.id] ? '<a href="' + q.href + '">' + esc(q.label) + '</a>' : esc(q.label)) + '</span><small class="mono">+' + q.xp + ' XP</small></li>';
       }).join('') + '</ol>' +
       '<div class="qp-go">' +
-        '<a class="send" href="#contact" data-path="brief">Send a brief <span class="arrow" aria-hidden="true">→</span></a>' +
+        '<a class="send" href="#contact" data-path="brief">Tell us your idea <span class="arrow" aria-hidden="true">→</span></a>' +
         '<a class="qp-alt" href="' + IG + '" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a>' +
         '<a class="qp-alt" href="' + MAIL + '" data-hello>Email us</a>' +
       '</div>';
@@ -114,7 +114,7 @@
     try { if (sessionStorage.getItem('ys-nudged')) return; sessionStorage.setItem('ys-nudged', '1'); } catch (e) {}
     toast('<span class="studio-av" aria-hidden="true"><canvas class="cat-av"></canvas></span>' +
       '<div class="qt-body"><b>You’ve seen how we work.</b><p>Last level: say hi. Tell us what you’re making, we’d love to hear it.</p>' +
-      '<div class="qt-go"><a class="send" href="#contact" data-path="brief">Send a brief <span class="arrow" aria-hidden="true">→</span></a>' +
+      '<div class="qt-go"><a class="send" href="#contact" data-path="brief">Tell us your idea <span class="arrow" aria-hidden="true">→</span></a>' +
       '<a class="qp-alt" href="' + IG + '" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a></div></div>' +
       '<button type="button" class="qp-x" data-qclose aria-label="Dismiss">✕</button>', { big: true });
   }
@@ -244,12 +244,30 @@
     var cols = Array.prototype.slice.call(spin.querySelectorAll('.spin-col'));
     var go = spin.querySelector('.spin-go'), use = spin.querySelector('.spin-use');
     var pick = { vibe: 'Hype', format: REELS.format[0], length: '60 seconds' }, busy = false;
+    // it's a game: Fox hosts, every pull is rated out of three stars, three stars is a jackpot
+    var buddyCv = spin.querySelector('.spin-buddy'), sayEl = spin.querySelector('.spin-say span');
+    var buddy = buddyCv && window.YunsanCat ? window.YunsanCat.mount(buddyCv, { mascot: buddyCv.getAttribute('data-mascot') || 'fox' }) : null;
+    var nEl = spin.querySelector('.ss-n'), jEl = spin.querySelector('.ss-j'), starEl = spin.querySelector('.ss-stars');
+    var spins = 0, jackpots = 0;
+    var LINES = {
+      pull: ['Here we go…', 'Reels are rolling!', 'Come on, big idea…', 'Spinning!'],
+      1: ['Hmm. Bold. Spin again?', 'A cult classic, maybe.', 'Weird. We could make it work.'],
+      2: ['Ooh, that could pop.', 'Nice combo! Brief it?', 'I would watch that.'],
+      3: ['JACKPOT! That’s a banger.', 'Three stars! Send it to us now.', 'JACKPOT! The algorithm will love this.']
+    };
+    function say(t) { if (!sayEl) return; sayEl.textContent = t; sayEl.parentNode.classList.remove('pop'); void sayEl.parentNode.offsetWidth; sayEl.parentNode.classList.add('pop'); }
+    function any(a) { return a[Math.floor(Math.random() * a.length)]; }
     function label(k, v) { return k === 'format' ? v[1] : v; }
     function rand(list, not) { var v; do { v = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && v === not); return v; }
     go.addEventListener('click', function () {
       if (busy) return;
       busy = true;
+      spin.classList.remove('jackpot');
       spin.classList.add('spinning');
+      spins++; if (nEl) nEl.textContent = spins;
+      if (starEl) starEl.textContent = '☆☆☆';
+      if (buddy) buddy.poke();
+      say(any(LINES.pull));
       go.classList.remove('pulled'); void go.offsetWidth; go.classList.add('pulled');
       var left = cols.length;
       cols.forEach(function (col, i) {
@@ -275,21 +293,38 @@
             spin.classList.remove('spinning');
             go.lastChild.textContent = 'Spin again';
             use.hidden = false;
+            var stars = Math.random() < 0.22 ? 3 : Math.random() < 0.6 ? 2 : 1;
+            if (starEl) starEl.textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(stars);
+            if (stars === 3) { jackpots++; if (jEl) jEl.textContent = jackpots; spin.classList.add('jackpot'); if (YS.sfx) { YS.sfx('chime'); YS.sfx('coin'); } }
+            if (buddy) buddy.poke();
+            say(any(LINES[stars]));
             complete('spin');
           }
         })();
       });
     });
     use.addEventListener('click', function () {
-      if (!form) return;
-      var sel = form.querySelector('#f-type');
-      if (sel && sel.querySelector('option[value="' + pick.format[0] + '"]')) sel.value = pick.format[0];
-      var msg = form.querySelector('#f-message');
       var line = 'Idea from the machine: a ' + pick.vibe.toLowerCase() + ' ' + pick.format[1].charAt(0).toLowerCase() + pick.format[1].slice(1) + ', ' + pick.length + '. ';
-      if (msg) msg.value = msg.value.trim() && msg.value.indexOf('Idea from the machine:') !== 0 ? msg.value : line;
-      form.dispatchEvent(new Event('input'));
-      focusBrief();
+      // on the blog there's no brief: the link opens the home page's, and the idea goes along
+      if (!form) { try { sessionStorage.setItem('ys-idea', JSON.stringify({ type: pick.format[0], line: line })); } catch (e) {} return; }
+      briefIdea(pick.format[0], line);
     });
+  }
+  function briefIdea(type, line) {
+    var sel = form.querySelector('#f-type');
+    if (sel && sel.querySelector('option[value="' + type + '"]')) sel.value = type;
+    var msg = form.querySelector('#f-message');
+    if (msg) msg.value = msg.value.trim() && msg.value.indexOf('Idea from the machine:') !== 0 ? msg.value : line;
+    form.dispatchEvent(new Event('input'));
+    focusBrief();
+  }
+  // an idea spun on the blog arrives with the visitor
+  if (form) {
+    try {
+      var carried = JSON.parse(sessionStorage.getItem('ys-idea') || 'null');
+      sessionStorage.removeItem('ys-idea');
+      if (carried && carried.line) briefIdea(carried.type, carried.line);
+    } catch (e) {}
   }
 
   if (document.getElementById('work')) buildHud();

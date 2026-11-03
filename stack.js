@@ -7,7 +7,7 @@
  *   • When you stop scrolling near a section's start (or a tall section's end), the page
  *     glides onto it. Touch scrolling is left alone.
  *   • Links to #sections scroll to the right place even though sections are pinned.
- *   • Also: accent tone per section, hero feelings rotation, services ticker, process
+ *   • Also: accent tone per section, hero feelings rotation, process
  *     playhead, stat counters and the paragraph that lights up word by word.
  */
 (function () {
@@ -19,14 +19,18 @@
   if (!main) return;
   var secs = Array.prototype.filter.call(main.children, function (el) { return el.tagName === 'SECTION'; });
   var tops = [], heights = [];
-  var vh = innerHeight;
+  var vh = innerHeight, vw = innerWidth;
+  // scroll position as of the last scroll event: the per-frame code (and the other scripts asking
+  // currentIndex() every frame) reads this instead of scrollY, which makes the browser redo layout first
+  var cy = scrollY;
+  window.addEventListener('scroll', function () { cy = scrollY; }, { passive: true });
   var tiled = main.hasAttribute('data-tiles');
   if (tiled) root.classList.add('tiled');
 
   /* ---------- layout: static positions of pinned sections ---------- */
   function layout() {
-    vh = innerHeight;
-    var y = main.getBoundingClientRect().top + scrollY;
+    vh = innerHeight; vw = innerWidth; cy = scrollY;
+    var y = main.getBoundingClientRect().top + cy;
     secs.forEach(function (s, i) {
       var h = s.offsetHeight;
       heights[i] = h; tops[i] = y; y += h;
@@ -42,7 +46,7 @@
   window.addEventListener('resize', queueLayout);
 
   function currentIndex() {
-    var idx = 0, y = scrollY + vh * 0.4;
+    var idx = 0, y = cy + vh * 0.4;
     for (var i = 0; i < secs.length; i++) if (tops[i] <= y) idx = i;
     return idx;
   }
@@ -51,7 +55,7 @@
   YS.sectionRect = function (el) {
     var i = secs.indexOf(el);
     if (i < 0) return el.getBoundingClientRect();
-    return { top: tops[i] - scrollY, height: heights[i], bottom: tops[i] - scrollY + heights[i] };
+    return { top: tops[i] - cy, height: heights[i], bottom: tops[i] - cy + heights[i] };
   };
 
   /* ---------- go to a section / element ---------- */
@@ -118,7 +122,7 @@
         var prev = tops[i];
         pts.forEach(function (y, k) {
           if (y - prev < vh * 0.55 && k < pts.length - 1) return;
-          var n = Math.ceil((y - prev) / (vh * 0.9));      // never jump more than about a screen
+          var n = Math.ceil((y - prev) / (vh * 1.05));     // never jump more than about a screen (one whole screen is one step)
           for (var k = 1; k <= n; k++) { stops.push(Math.round(prev + (y - prev) * k / n)); stopSec.push(i); }
           prev = y;
         });
@@ -136,12 +140,15 @@
     for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - y) < Math.abs(stops[best] - y)) best = i;
     return best;
   }
-  var cut = null;
+  var cut = null, cutCv = null, cutG = null, cutRaf = 0, tris = [];
   /* the section change: a sheet of low-poly facets, like the Blender cat's, flips across the screen
      and the next title shows through it. Built once: a jittered grid split into triangles, each one
-     shaded by which way it "faces" and timed by where it sits, so the wave sweeps down (or up). */
+     shaded by which way it "faces" and timed by where it sits, so the wave sweeps down (or up).
+     Drawn on one small canvas (not an SVG of 170 animated shapes, which the browser had to repaint
+     whole, full screen, every frame of every section change). */
   function facets() {
-    var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [], polys = '';
+    var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [];
+    tris = [];
     for (var r = 0; r <= R; r++) for (var c = 0; c <= C; c++) {
       var edge = r === 0 || c === 0 || r === R || c === C;
       pts.push([c / C * 100 + (edge ? 0 : (Math.random() - 0.5) * 60 / C), r / R * 100 + (edge ? 0 : (Math.random() - 0.5) * 60 / R)]);
@@ -150,28 +157,87 @@
     function tri(a, b, d, lit) {
       var cx = (a[0] + b[0] + d[0]) / 3, cy = (a[1] + b[1] + d[1]) / 3;
       var shade = Math.max(0, Math.min(4, Math.round(lit * 2 + (1 - cy / 100) * 1.4 + Math.random() * 1.6)));
-      polys += '<polygon class="f s' + shade + '" points="' + [a, b, d].map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ') +
-        '" style="--d:' + ((cy * 4 + cx * 1.2) | 0) + 'ms;--u:' + (((100 - cy) * 4 + cx * 1.2) | 0) + 'ms"/>';
+      // spin about the middle of its bounding box (what transform-box: fill-box did)
+      var bx = (Math.min(a[0], b[0], d[0]) + Math.max(a[0], b[0], d[0])) / 2, by = (Math.min(a[1], b[1], d[1]) + Math.max(a[1], b[1], d[1])) / 2;
+      tris.push({ p: [a, b, d], s: shade, bx: bx, by: by, d: (cy * 4 + cx * 1.2) | 0, u: ((100 - cy) * 4 + cx * 1.2) | 0 });
     }
     for (var r2 = 0; r2 < R; r2++) for (var c2 = 0; c2 < C; c2++) {
       var a = P(c2, r2), b = P(c2 + 1, r2), d = P(c2 + 1, r2 + 1), e = P(c2, r2 + 1);
       if ((r2 + c2) % 2) { tri(a, b, d, 1); tri(a, d, e, 0); } else { tri(a, b, e, 1); tri(b, d, e, 0); }
     }
-    return '<svg class="tc-facets" viewBox="0 0 100 100" preserveAspectRatio="none">' + polys + '</svg>';
+    // five hidden shapes only to read the theme's facet colours from styles.css
+    return '<svg class="tc-facets tc-swatch" viewBox="0 0 1 1" width="0" height="0" style="position:absolute;width:0;height:0">' +
+      [0, 1, 2, 3, 4].map(function (k) { return '<polygon class="f s' + k + '" points="0,0 1,0 0,1"/>'; }).join('') + '</svg>' +
+      '<canvas class="tc-canvas" style="position:absolute;inset:0;width:100%;height:100%"></canvas>';
   }
+  // cubic-bezier(.6, 0, .3, 1), applied to each keyframe stretch like CSS does
+  function bez(x) {
+    var t = x;
+    for (var i = 0; i < 6; i++) {
+      var cx = 3 * (1 - t) * (1 - t) * t * 0.6 + 3 * (1 - t) * t * t * 0.3 + t * t * t - x;
+      var dx = 3 * (1 - t) * (1 - t) * 0.6 + 6 * (1 - t) * t * (0.3 - 0.6) + 3 * t * t * (1 - 0.3);
+      if (Math.abs(dx) < 1e-6) break;
+      t = Math.max(0, Math.min(1, t - cx / dx));
+    }
+    return 3 * (1 - t) * t * t + t * t * t;
+  }
+  // the facet keyframes: 0% hidden, scale 0, -40° · 28% shown, 1.04 · 52% shown, 1.04 · 100% hidden, scale 0, 30°
+  function facetAt(k) {
+    if (k <= 0 || k >= 1) return null;
+    var f;
+    if (k < 0.28) { f = bez(k / 0.28); return [f, 1.04 * f, -40 * (1 - f)]; }
+    if (k < 0.52) return [1, 1.04, 0];
+    f = bez((k - 0.52) / 0.48); return [1 - f, 1.04 * (1 - f), 30 * f];
+  }
+  function runFacets(up) {
+    cancelAnimationFrame(cutRaf);
+    var dpr = root.classList.contains('lite') ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25), W = innerWidth, H = innerHeight;   // weak phones: a softer, cheaper sheet
+    cutCv.width = Math.round(W * dpr); cutCv.height = Math.round(H * dpr);
+    var sw = cutCv.parentNode.querySelectorAll('.tc-swatch polygon'), fills = [], stroke = '', n = 0;
+    // the colours follow the accent as it changes to the next section's mid-move (as the SVG's did)
+    function colours() { fills = []; for (var i = 0; i < sw.length; i++) { var cs = getComputedStyle(sw[i]); fills.push(cs.fill); if (!i) stroke = cs.stroke; } }
+    var t0 = performance.now();
+    (function frame(now) {
+      if (n++ % 6 === 0) colours();
+      var el = now - t0, any = false;
+      cutG.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cutG.clearRect(0, 0, W, H);
+      cutG.lineWidth = 0.5; cutG.strokeStyle = stroke; cutG.lineJoin = 'round';
+      for (var j = 0; j < tris.length; j++) {
+        var q = tris[j], st = facetAt((el - (up ? q.u : q.d)) / 1000);
+        if (el < (up ? q.u : q.d) + 1000) any = true;
+        if (!st || st[0] <= 0.003 || st[1] <= 0.003) continue;
+        var cx = q.bx / 100 * W, cy = q.by / 100 * H, rad = st[2] * Math.PI / 180, co = Math.cos(rad) * st[1], si = Math.sin(rad) * st[1];
+        cutG.globalAlpha = st[0];
+        cutG.beginPath();
+        for (var v = 0; v < 3; v++) {
+          var x = q.p[v][0] / 100 * W - cx, y = q.p[v][1] / 100 * H - cy;
+          var X = cx + x * co - y * si, Y = cy + x * si + y * co;
+          if (v) cutG.lineTo(X, Y); else cutG.moveTo(X, Y);
+        }
+        cutG.closePath(); cutG.fillStyle = fills[q.s] || stroke; cutG.fill(); cutG.stroke();
+      }
+      cutG.globalAlpha = 1;
+      if (any) cutRaf = requestAnimationFrame(frame); else { cutG.clearRect(0, 0, W, H); cutRaf = 0; }
+    })(t0);
+  }
+  var calmT = 0;
   function showCut(secIdx, dir) {
-    if (reduced) return;
     if (!cut) {
       cut = document.createElement('div'); cut.className = 'tile-cut'; cut.setAttribute('aria-hidden', 'true');
       cut.innerHTML = facets() + '<span class="tc-label mono"><b></b><em></em></span>';
       document.body.appendChild(cut);
+      cutCv = cut.querySelector('.tc-canvas'); cutG = cutCv.getContext('2d');
     }
     var s = secs[secIdx];
     cut.querySelector('b').textContent = String(secIdx + 1).padStart(2, '0') + ' / ' + String(secs.length).padStart(2, '0');
     cut.querySelector('em').textContent = s.getAttribute('data-title') || s.id;
+    // reduced motion: no sweep and no flying facets, just the section's name fading in and out where it lands
+    if (reduced) { cut.classList.add('calm', 'show'); clearTimeout(calmT); calmT = setTimeout(function () { cut.classList.remove('show'); }, 900); return; }
     cut.classList.remove('run', 'up'); void cut.offsetWidth;
     cut.classList.toggle('up', dir < 0);
     cut.classList.add('run');
+    runFacets(dir < 0);
   }
   function tileTo(i, dur) {
     i = Math.max(0, Math.min(stops.length - 1, i));
@@ -182,23 +248,36 @@
     lastTileSec = stopSec[i];
     document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: i, id: secs[stopSec[i]].id, dir: dir, changed: changed } }));
     cancelAnimationFrame(glideRaf);
-    if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; return; }
+    if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; YS.gliding = false; return; }
     var ms = (dur ? dur * 1000 : (changed ? 1050 : 750)) * Math.min(1.6, Math.max(0.8, Math.abs(to - from) / vh));
     var t0 = performance.now();
-    gliding = true;
+    gliding = true; YS.gliding = true;     // the mascots and floating logos hold still while the page moves
     (function step(now) {
       var k = Math.min(1, (now - t0) / ms);
       var e = k < 0.5 ? 8 * k * k * k * k : 1 - Math.pow(-2 * k + 2, 4) / 2;
       window.scrollTo(0, from + (to - from) * e);
       if (k < 1) glideRaf = requestAnimationFrame(step);
-      else { gliding = false; settleAt = performance.now(); }
+      else { gliding = false; YS.gliding = false; settleAt = performance.now(); }
     })(t0);
+  }
+  // The first screen always hands over to Work: a scroll, swipe or key from the intro lands on Work's
+  // first screen, however hard the flick, and Work holds for a moment so the momentum can't carry past it
+  var workSec = document.getElementById('work'), holdUntil = 0;
+  function workFirst() { var w = secs.indexOf(workSec); return w > 0 ? stopSec.indexOf(w) : -1; }
+  function gestureStep(d) {
+    var i = nextStop(d), w = workFirst(), now = performance.now();
+    if (d > 0 && w > 0) {
+      if (stopSec[tileAt] === 0 && scrollY < stops[w] - 3) i = w;     // even past the intro's own last few pixels
+      else if (tileAt === w && now < holdUntil) return;
+    }
+    if (d > 0 && w > 0 && i === w && stopSec[tileAt] === 0) holdUntil = now + 1700;
+    tileTo(i);
   }
   YS.tileTo = function (i) { tileTo(i); };
   YS.tileStep = function (d) { tileTo(tileAt + d); };
   YS.tileInfo = function () { return { at: tileAt, stops: stops.slice(), stopSec: stopSec.slice() }; };
   function blocked(t) {
-    return root.classList.contains('modal-open') || root.classList.contains('menu-open') ||
+    return root.classList.contains('modal-open') || root.classList.contains('menu-open') || root.classList.contains('loading') ||
       !!(t && t.closest && t.closest('dialog, .qpanel, .mobile-menu'));
   }
   function scrollableInside(t, dy) {     // let real scroll areas (text boxes, side panels) scroll themselves
@@ -212,6 +291,25 @@
     }
     return false;
   }
+  // free-scroll zones ([data-free], e.g. the brief form): inside one the page scrolls normally until
+  // its edge, so a long form can be read and filled top to bottom instead of in fixed steps
+  var frees = Array.prototype.slice.call(document.querySelectorAll('[data-free]'));
+  function freeZone(t, dy) {
+    var z = t && t.closest ? t.closest('[data-free]') : null;
+    if (!z) return false;
+    var r = z.getBoundingClientRect();
+    return dy > 0 ? r.bottom > innerHeight - 12 : r.top < 84;
+  }
+  function inFreeView() {
+    for (var i = 0; i < frees.length; i++) { var r = frees[i].getBoundingClientRect(); if (r.top < vh * 0.6 && r.bottom > vh * 0.4) return true; }
+    return false;
+  }
+  function nextStop(d) {      // one step on from where the page really is (it may sit between stops after free scrolling)
+    if (Math.abs(stops[tileAt] - scrollY) <= 3) return tileAt + d;
+    if (d > 0) { for (var i = 0; i < stops.length; i++) if (stops[i] > scrollY + 3) return i; return stops.length - 1; }
+    for (var j = stops.length - 1; j >= 0; j--) if (stops[j] < scrollY - 3) return j;
+    return 0;
+  }
   var settleAt = 0;
   if (tiled) {
     // One gesture = one move. A trackpad keeps firing smaller and smaller "momentum" events for a
@@ -223,6 +321,7 @@
       var dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * vh : e.deltaY;
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;          // sideways: carousels
       if (scrollableInside(e.target, dy)) return;
+      if (!gliding && freeZone(e.target, dy)) { locked = false; wheelAcc = 0; return; }
       e.preventDefault();
       var now = performance.now(), mag = Math.abs(dy);
       var quiet = now - lastWheel > 220;
@@ -235,7 +334,7 @@
       wheelAcc += dy;
       if (Math.abs(wheelAcc) < 14) return;
       locked = true;
-      tileTo(tileAt + (wheelAcc > 0 ? 1 : -1));
+      gestureStep(wheelAcc > 0 ? 1 : -1);
       wheelAcc = 0;
     }, { passive: false });
 
@@ -248,7 +347,7 @@
       if (tY === null) return;
       var dy = tY - e.touches[0].clientY, dx = tX - e.touches[0].clientX;
       if (Math.abs(dx) > Math.abs(dy)) return;                // sideways swipes stay native
-      if (tScroll || scrollableInside(e.target, dy)) { tScroll = true; return; }
+      if (tScroll || scrollableInside(e.target, dy) || (!gliding && freeZone(e.target, dy))) { tScroll = true; return; }
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
     window.addEventListener('touchend', function (e) {
@@ -257,7 +356,7 @@
       tY = null;
       if (Math.abs(dy) < Math.abs(dx) || (Math.abs(dy) < 40 && !(Math.abs(dy) > 16 && dt < 180))) return;
       if (gliding) return;
-      tileTo(tileAt + (dy > 0 ? 1 : -1));
+      gestureStep(dy > 0 ? 1 : -1);
     }, { passive: true });
 
     window.addEventListener('keydown', function (e) {
@@ -271,7 +370,7 @@
       else if (e.key === 'End') { e.preventDefault(); tileTo(stops.length - 1); return; }
       if (!d) return;
       e.preventDefault();
-      if (!gliding) tileTo(tileAt + d);
+      if (!gliding) gestureStep(d);
     });
 
     // anything else that moved the page (scrollbar, find in page, tabbing to a field): settle on the nearest stop
@@ -283,6 +382,7 @@
         if (gliding || blocked(document.activeElement)) return;
         var a = document.activeElement;
         if (a && a.closest && a.closest('input, textarea, select')) { tileAt = nearestStop(scrollY); return; }   // typing: never yank the page
+        if (inFreeView()) { tileAt = nearestStop(scrollY); lastTileSec = stopSec[tileAt]; return; }   // free-scroll zone: stay put
         var n = nearestStop(scrollY);
         if (a && a !== document.body && main.contains(a)) {      // tabbing: settle where the focused thing is in view
           var r = a.getBoundingClientRect(), ay = r.top + scrollY, best = -1;
@@ -316,11 +416,11 @@
   function progressIn(el) {   // 0 when the section's top is at the bottom of the screen, 1 when it reaches the top
     var host = el.closest('main > section'); var i = secs.indexOf(host);
     if (i < 0) return 1;
-    return Math.max(0, Math.min(1, (scrollY + vh - tops[i]) / (vh * 0.85)));
+    return Math.max(0, Math.min(1, (cy + vh - tops[i]) / (vh * 0.85)));
   }
 
   function update() {
-    var y = scrollY;
+    var y = cy;
     for (var i = 0; i < secs.length; i++) {
       var p = i < secs.length - 1 ? Math.max(0, Math.min(1, (y + vh - tops[i + 1]) / vh)) : 0;
       p = Math.round(p * 1000) / 1000;
@@ -334,6 +434,12 @@
         if (!sec_._dim) { sec_._dim = document.createElement('div'); sec_._dim.className = 'sec-dim'; sec_._dim.setAttribute('aria-hidden', 'true'); sec_.appendChild(sec_._dim); }
         sec_._dim.style.opacity = (p * (root.getAttribute('data-theme') === 'corporate' ? 0.18 : 0.55)).toFixed(3);
       }
+      // fully under the next section (which fills the screen): stop painting it, its videos and its canvases
+      var buried = p >= 1 && heights[i + 1] >= vh - 1;
+      if (buried !== !!secs[i]._buried) { secs[i]._buried = buried; secs[i].classList.toggle('buried', buried); }
+      // not reached yet (wholly below the screen): its looping CSS animations wait too
+      var below = tops[i] - y >= vh;
+      if (below !== !!secs[i]._below) { secs[i]._below = below; secs[i].classList.toggle('below', below); }
     }
     var idx = currentIndex();
     var sec = secs[idx];
@@ -347,11 +453,11 @@
     if (steps && !oneProc) {      // the rail fills to the line at 65% of the screen; each step lights as it reaches it
       var sHost = steps.closest('main > section'), si = secs.indexOf(sHost);
       var sTop = (si > -1 ? tops[si] : 0) + steps.offsetTop, sH = steps.offsetHeight || 1;
-      var line = scrollY + vh * 0.65 - sTop;
+      var line = cy + vh * 0.65 - sTop;
       var sp = reduced ? 1 : Math.max(0, Math.min(1, line / sH));
       steps.style.setProperty('--p', sp.toFixed(3));
       // the screen plays the step whose middle has passed 60% of the screen
-      var act = 0, mid = scrollY + vh * (innerWidth < 900 ? 0.95 : 0.6) - sTop;   // on phones the screen sits on top, so read lower
+      var act = 0, mid = cy + vh * (vw < 900 ? 0.95 : 0.6) - sTop;   // on phones the screen sits on top, so read lower
       for (var k = 0; k < stepItems.length; k++) {
         var it = stepItems[k];
         stepItems[k].classList.toggle('lit', reduced || line >= it.offsetTop + 30);
@@ -478,12 +584,13 @@
     }
     var startFeel = function () { setTimeout(cycle, 2900); };
     function cycle() {
+      if (YS.heroShown && !YS.heroShown()) { setTimeout(cycle, 1000); return; }   // covered: wait, no point animating unseen
       var cur = words[at], next = words[(at + 1) % words.length];
       cur.classList.remove('on'); cur.classList.add('out');
       next.classList.remove('out'); next.classList.add('on');
       feel.classList.remove('cut'); void feel.offsetWidth; feel.classList.add('cut');
-      if (next.classList.contains('fx-scramble')) {
-        scramble(next);
+      if (next.classList.contains('fx-scramble') || next.classList.contains('fx-slam')) {
+        if (next.classList.contains('fx-scramble')) scramble(next);
         var title = feel.closest('.hero-title');
         if (title && !reduced) { title.classList.remove('shake'); void title.offsetWidth; title.classList.add('shake'); setTimeout(function () { title.classList.remove('shake'); }, 500); }
       }
@@ -503,7 +610,7 @@
     var keepChars = function () { return feel.parentNode.querySelectorAll('.line:not(.rot) .ch'); };
     function flicker() {
       var list = keepChars();
-      if (list.length && !document.hidden) {
+      if (list.length && !document.hidden && (!YS.heroShown || YS.heroShown())) {
         var k = 1 + (Math.random() < 0.4 ? 1 : 0);
         for (var j = 0; j < k; j++) {
           (function (ch) {
@@ -517,37 +624,6 @@
     }
     document.addEventListener('ys:ready', function () { setTimeout(flicker, 3200); }, { once: true });
     if (root.classList.contains('ready')) setTimeout(flicker, 3200);
-  }
-
-  /* ---------- services ticker (speeds up with scrolling) ---------- */
-  var ticker = document.getElementById('ticker');
-  if (ticker) {
-    var items = ['Gaming edits', 'Documentaries', '2D animation', '3D in Blender', 'Shorts & Reels', 'Colour grading', 'Sound design', 'Thumbnails', 'Motion graphics'];
-    var html = items.map(function (t) { return '<span>' + t + '</span><span class="dot">✦</span>'; }).join('');
-    // one "lap" is a single run of the services; enough laps are laid out to cover the screen
-    // twice over, so the strip never runs out and shows a blank gap on wide screens or narrow fonts
-    var lap = 0;
-    function fill() {
-      ticker.innerHTML = '<div class="ticker-lap">' + html + '</div>';
-      lap = ticker.firstChild.getBoundingClientRect().width || 1;
-      var n = Math.max(2, Math.ceil(innerWidth / lap) + 1);
-      ticker.innerHTML = new Array(n + 1).join('<div class="ticker-lap">' + html + '</div>');
-    }
-    fill();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fill);
-    var fillT; addEventListener('resize', function () { clearTimeout(fillT); fillT = setTimeout(fill, 150); });
-    var tx = 0, last = performance.now(), lastY = scrollY, vel = 0;
-    (function loop(now) {
-      var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      var dy = scrollY - lastY; lastY = scrollY;
-      vel += ((dt > 0 ? dy / dt : 0) - vel) * 0.1;
-      if (!reduced) {
-        tx -= (38 + Math.min(900, Math.abs(vel)) * 0.35) * dt * (vel < -30 ? -1 : 1);
-        tx = ((tx % lap) - lap) % lap;
-        ticker.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
-      }
-      requestAnimationFrame(loop);
-    })(last);
   }
 
   /* ---------- counters ---------- */

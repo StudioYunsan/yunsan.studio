@@ -21,30 +21,28 @@
     { id: 'shorts', label: 'Shorts', tone: 'sand', desc: 'Vertical cuts with hooks and captions.' }
   ];
 
-  // Shown only if Supabase can't be reached. Mirrors the sample rows seeded in the database.
+  // Shown only if Supabase can't be reached. Real work only, the same rows the database publishes.
   var FALLBACK_PROJECTS = [
-    { title: 'Gaming creator showreel', category: 'gaming', year: 2026, runtime: '00:34', summary: 'A fast, high-energy cut for a gaming and collectibles creator: punch-in reactions, pop-up graphics and on-screen captions timed to every beat.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: 'SB5terJo-0M', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
-      analysis: { runtime: '00:34', fps: 60, resolution: '1920×1080', aspect: '16:9', beats: 31, beat_every_s: 1.1, hard_cuts: 12, first_change_s: 0.97,
-        loudness_lufs: -15.8, lra_lu: 1.7, true_peak_db: -3.9, bin_seconds: 2, pace_bins: [2, 1, 1, 0, 0, 2, 2, 3, 3, 3, 1, 2, 2, 2, 3, 2, 2],
-        palette: ['#977361', '#d0b8a4', '#456b3b', '#393428', '#654334', '#58b064'],
-        techniques: ['Hook under 1 s', 'Captions', 'Pop-up graphics', 'Face-tracked overlay', 'Punch-in zooms', 'Picture-in-picture', 'Meme inserts', 'Glitch transition', 'Animated product showcase'],
-        method: 'Measured from the final export: scene detection for visual beats and cuts, EBU R128 for loudness.' } },
-    { title: 'Sample — Let’s Play series', category: 'gaming', client: 'Your client here', year: 2026, runtime: '18:40', summary: 'Long-form gameplay cut for retention: dead air removed, punch-ins on reactions, meme SFX on beats.', services: ['Editing', 'Sound design', 'Thumbnails'], result: 'e.g. +32% average view duration', is_sample: true },
-    { title: 'Sample — Speedrun highlights', category: 'gaming', client: 'Your client here', year: 2025, runtime: '12:05', summary: 'Fast-paced highlight reel with on-screen timers and splits.', services: ['Editing', 'Motion graphics'], is_sample: true },
-    { title: 'Sample — Esports recap', category: 'gaming', client: 'Your client here', year: 2025, runtime: '09:30', summary: 'Tournament recap with commentary sync and stat overlays.', services: ['Editing', 'Graphics'], is_sample: true },
-    { title: 'Sample — Faceless history doc', category: 'documentary', client: 'Your client here', year: 2026, runtime: '24:10', summary: 'Scripted documentary with archival footage, map animations and a paced voiceover edit.', services: ['Editing', 'Research', 'Colour'], result: 'e.g. 1.2M views in 30 days', is_sample: true },
-    { title: 'Sample — True story explainer', category: 'documentary', client: 'Your client here', year: 2025, runtime: '16:55', summary: 'Narrative explainer built around one interview.', services: ['Editing', 'Sound design'], is_sample: true },
-    { title: 'Sample — Animated intro', category: 'animation', client: 'Your client here', year: 2026, runtime: '00:45', summary: 'Hand-built 2D character intro for a channel rebrand.', services: ['2D animation', 'Illustration'], is_sample: true },
-    { title: 'Sample — Explainer short', category: 'animation', client: 'Your client here', year: 2025, runtime: '01:30', summary: 'Motion-graphic explainer with kinetic type.', services: ['Motion design', 'Voice sync'], is_sample: true },
-    { title: 'Sample — Product turntable', category: '3d', client: 'Your client here', year: 2026, runtime: '00:20', summary: 'Blender product render and turntable loop.', services: ['Blender', 'Lighting', 'Render'], is_sample: true },
-    { title: 'Sample — Shorts pack', category: 'shorts', client: 'Your client here', year: 2026, runtime: '60s × 12', summary: 'Twelve vertical cuts from one long-form video, captioned and hooked in the first second.', services: ['Shorts', 'Captions'], is_sample: true }
+    { title: 'Minecraft plush unboxing', category: 'gaming', client: '', year: 2026, runtime: '00:34', summary: 'A 34-second Minecraft blind-box unboxing reel, made for our portfolio: a mystery-box intro, a slide-by-slide look at all seven Series 2 clip-on plushies, then one opened on camera to reveal the fox.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: '9CmDnpDmmQI', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
+      analysis: { runtime: '00:34', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 32, beat_every_s: 1.1, hard_cuts: 10, first_change_s: 0.97,
+        loudness_lufs: -15.8, lra_lu: 1.7, true_peak_db: -3.9, bin_seconds: 2, pace_bins: [3, 2, 3, 2, 3, 2, 2, 3, 1, 2, 2, 1, 1, 1, 1, 1, 2],
+        palette: ['#574c3f', '#1c1912', '#9d7b6a', '#d4c3b3', '#258b0e', '#62b99d'],
+        techniques: ['Hook under 1 s', '3D title', 'Mystery-box reveal', 'Product carousel', 'Face-tracked pixel shades', 'Captions', 'Picture-in-picture', 'Punch-in zooms', 'Glitch transitions', 'Meme inserts', 'Pop-up arrows and props'],
+        method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
+    { title: 'Daisy Sue: 24-hour food challenge', category: 'animation', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and punchy pop-up captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: '53bkHcvB6Co', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false,
+      analysis: { runtime: '00:16', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 24, beat_every_s: 0.7, hard_cuts: 2, first_change_s: 0.07,
+        loudness_lufs: -9.5, lra_lu: 3.2, true_peak_db: 0.3, bin_seconds: 2, pace_bins: [5, 3, 3, 3, 3, 2, 4, 1],
+        palette: ['#221b1f', '#6c4641', '#fbfaf8', '#b8898d', '#738694', '#d3c6c0'],
+        techniques: ['Hook under 1 s', 'Neon title pop-in', 'Illustrated 2D scene', 'Food props popping in', 'Kinetic type', 'Paint-stroke wipe', 'Colour flashes', 'Pop-up stickers', '3D title', 'Animated subscribe button', 'Pop-up captions'],
+        method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
-  /* Bios stay short on purpose: one line, then slots. Fill `work` with { title, url, thumb } and
-     `ties` with client or collaborator names; empty slots show as "soon". */
+  /* Bios stay short on purpose: one line, then cards. Fill `work` with { title, url, thumb } and
+     `ties` with client or collaborator names. Until a person has their own, the card shows the
+     studio's real projects and posts instead (people.js), never empty frames. */
   var FALLBACK_TEAM = [
-    { name: 'Yuna', role: 'Co-founder · Lead editor', photo_url: './assets/yuna.webp', skills: TOOLS, links: {},
+    { name: 'Valkyrie', role: 'Co-founder · Lead editor', photo_url: './assets/valkyrie.webp', skills: TOOLS, links: {},
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.', work: [], ties: [] },
     { name: 'Insaan', role: 'Co-founder · Studio & tech', photo_url: './assets/insaan.webp', skills: TOOLS, links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' },
       line: 'Runs the studio, the tech and the plan from brief to delivery.', work: [], ties: [] }
@@ -69,6 +67,28 @@
   window.YS = window.YS || {};
   window.YS.config = CONFIG;
   window.YS.categories = CATEGORIES;
+  /* The clips cut tall from our videos: seven moments from each, every one a 360x640, 30 fps, silent loop with a
+     still from the same frame. The Work wall's Shorts row, the Shorts page and the opener all read these.
+     Each moment is [start in the source (s), length (s), what it shows, file number]; clip = clip + N + '.mp4',
+     still = still + N + '.webp'. A moment's own video plays on from its start in the Shorts player, so keep
+     each set in time order. */
+  window.YS.clipSets = [
+    { from: 'Minecraft unboxing', yt: '9CmDnpDmmQI', video: './assets/reel/showreel-1080.mp4', clip: './assets/shorts/s', still: './assets/reel/tall/t',
+      moments: [[0.3, 1.9, 'Hook in 1 s', 1], [2.2, 3, 'Mystery box', 2], [6.2, 3, 'Product carousel', 3], [10.3, 1.9, 'Pixel shades', 4],
+        [12.2, 2, 'Pop-up count', 5], [27.2, 2, 'Punch-in zoom', 8], [29.2, 3, 'Arrows and props', 9]] },
+    { from: 'Daisy Sue', yt: '53bkHcvB6Co', video: './assets/work/daisy-sue-1080.mp4', clip: './assets/shorts/d', still: './assets/shorts/tall/d',
+      moments: [[0, 1.3, 'Neon hello', 1], [1.5, 1.9, 'Type-on title', 2], [3.4, 1, 'Food props pop', 3], [4.4, 1.6, 'Paint-stroke wipe', 4],
+        [7.8, 3.2, 'Subscribe pop-up', 5], [12.3, 1.5, 'Pop-up captions', 6], [13.8, 1, 'Colour flash', 7]] }
+  ];
+  /* Our vertical portfolio showreels, newest first. The first screen stands them up as its tiles (the middle one
+     first), and a tile with no showreel yet runs the shorts above. Add a reel here and it takes the next slot.
+     src is the small loop for tiles; full (optional) is the sharper file the player opens; line is one honest sentence. */
+  window.YS.showreels = [
+    { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
+      full: './assets/hero/daisy-showreel-1080.mp4', line: 'A vertical showreel cut from our Daisy Sue video.' }
+  ];
+  // the showreel's moments on their own (the opener cuts between their stills)
+  window.YS.reelMoments = window.YS.clipSets[0].moments;
   window.YS.fallbackTeam = FALLBACK_TEAM;
   window.YS.getProjects = function () {
     return getJSON('projects?select=*&published=eq.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
@@ -77,13 +97,41 @@
      slider and the video popup all read the same projects from here, and when one of them shows
      a project it says so with select(), so the others can follow along instead of drifting. */
   function WorkStore() { this.all = []; this.real = []; this.feat = null; this.current = null; this.subs = []; }
+  /* Portfolio pieces aren't client work: a name listed here never shows as a client (the database rows still
+     carry it), and the summary drops the "for …" that names it */
+  var NOT_CLIENTS = /^(your client here|brenttv)$/i;
+  function portfolioOnly(p) {
+    if (!p || !p.client || !NOT_CLIENTS.test(p.client)) return p;
+    var name = p.client;
+    return Object.assign({}, p, { client: '', summary: String(p.summary || '').replace(new RegExp(' for ' + name + ', one of his regular reels', 'i'), ' reel, made for our portfolio').replace(new RegExp(' for ' + name, 'gi'), '') });
+  }
   WorkStore.prototype.load = function (rows) {
-    this.all = rows || [];
+    this.all = (rows || []).map(portfolioOnly);
     this.real = this.all.filter(function (p) { return !p.is_sample; });   // samples never reach the page
     this.feat = this.real.filter(function (p) { return p.video_url || p.youtube_id; })[0] || null;
     return this;
   };
   WorkStore.prototype.inCategory = function (id) { return this.real.filter(function (p) { return p.category === id; }); };
+  /* Every short, in one list for the Work wall and the Shorts page alike: the clips cut tall from our videos
+     (YS.clipSets), then any real project in the Shorts category (a new row in the data shows up in both places). */
+  WorkStore.prototype.shorts = function () {
+    var real = this.real, out = [], used = [];
+    // every clip set, in order, each tied to the project whose video it was cut from
+    window.YS.clipSets.forEach(function (set, si) {
+      var src = real.filter(function (p) { return p.video_url === set.video; })[0] || (si === 0 ? this.feat : null);
+      if (src) used.push(src);
+      set.moments.forEach(function (m) {
+        out.push({ p: src, video: set.video, at: m[0], len: m[1], label: m[2], from: set.from, moment: true, clip: set.clip + m[3] + '.mp4', poster: set.still + m[3] + '.webp' });
+      });
+    }, this);
+    real.forEach(function (p) {
+      if (p.category !== 'shorts' || used.indexOf(p) > -1 || !(p.video_url || p.preview_url)) return;
+      out.push({ p: p, video: p.video_url || p.preview_url, at: 0, len: 0, label: String(p.title || ''), clip: p.preview_url || '', poster: p.thumbnail_url || '' });
+    });
+    out.source = used[0] || null;
+    out.sources = used;
+    return out;
+  };
   WorkStore.prototype.on = function (fn) { this.subs.push(fn); };
   WorkStore.prototype.select = function (p, from) {
     if (!p || p === this.current) return;
