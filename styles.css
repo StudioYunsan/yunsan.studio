@@ -4370,3 +4370,73 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
   .room-wrap { max-width: 520px; width: 100%; }
   .crew-frame { right: 8px; top: -30px; width: 150px; }
 }
+
+/* ===== PALETTE: ink & amber (2026-11) =====
+   The site used ~10 oranges at once: amber accents, copper/rust/honey section tints, orange auras and glows.
+   Now it follows a 60-30-10 split: neutral graphite (Dark) or clean paper (Corporate) for surfaces,
+   one UI colour (cream on Dark, ink on Corporate) for buttons and hovers, and the cat's amber kept
+   for the brand only: logo, the main call to action, small labels and live dots. A cool slate is the
+   quiet second colour in the background auras, so amber reads as a highlight, not a wash. */
+:root {
+  --ys-amber: #f0a53a;            /* the cat's amber: logo, main CTA, labels */
+  --ys-amber-ink: #f0a53a;        /* amber used as text */
+  --slate: #7f9cc0;            /* the cool counterweight */
+  --ui: #ece7df;               /* buttons, pills, hovers */
+  --bg: #0e0f11; --surface: #15171a; --surface-2: #1c1f23; --line: #2a2d32;
+  --line-soft: rgba(236, 232, 225, .1); --grid: rgba(236, 232, 225, .03);
+  --ink: #f2eee8; --muted: #9a9fa6; --faint: rgba(242, 238, 232, .34); --on-accent: #0e0f11;
+  --tone-amber: var(--ys-amber); --tone-ember: var(--ys-amber); --tone-gold: var(--ys-amber); --tone-coral: var(--ys-amber);
+  --tone-sand: var(--ys-amber); --tone-copper: var(--ys-amber); --tone-rose: var(--ys-amber);
+}
+:root[data-theme="corporate"] {
+  --ys-amber: #e39a33; --ys-amber-ink: #a2570a; --slate: #3d5f86; --ui: #16181c;
+  --bg: #f7f6f3; --surface: #ffffff; --surface-2: #efeeea; --line: #e2e0db;
+  --line-soft: rgba(21, 23, 26, .1); --grid: rgba(21, 23, 26, .04);
+  --ink: #15171a; --muted: #5a5f66; --faint: rgba(21, 23, 26, .42); --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgba(21, 23, 26, .05), 0 22px 48px -22px rgba(21, 23, 26, .22);
+  --tone-amber: var(--ys-amber-ink); --tone-ember: var(--ys-amber-ink); --tone-gold: var(--ys-amber-ink); --tone-coral: var(--ys-amber-ink);
+  --tone-sand: var(--ys-amber-ink); --tone-copper: var(--ys-amber-ink); --tone-rose: var(--ys-amber-ink);
+}
+/* one UI colour everywhere, whatever the section or scroll tone says */
+:root, :root[data-tone], [data-scheme] { --accent: var(--ui); --accent-2: var(--slate); --hue-1: var(--slate); --hue-2: var(--ys-amber); }
+/* sections: the same neutral, a hair apart, no brown or rust tints */
+[data-scheme] { --bg: #0e0f11; --surface: #15171a; --surface-2: #1c1f23; --line: #2a2d32; --muted: #9a9fa6; --grid: rgba(236, 232, 225, .03); }
+[data-scheme="copper"], [data-scheme="honey"] { --bg: #0f1012; }
+:root[data-theme="corporate"] [data-scheme] { --bg: #f7f6f3; --surface: #ffffff; --surface-2: #efeeea; --line: #e2e0db; --muted: #5a5f66; --grid: rgba(21, 23, 26, .04); }
+:root[data-theme="corporate"] [data-scheme="copper"], :root[data-theme="corporate"] [data-scheme="honey"] { --bg: #f5f4f1; }
+:root[data-theme="corporate"].loading .loader { background: #f7f6f3; }
+main > section[data-scheme]::before { opacity: .45; }
+:root[data-theme="corporate"] main > section[data-scheme]::before { opacity: .3; }
+.sec-title em { color: color-mix(in srgb, var(--ys-amber-ink) 70%, var(--ink)); }
+
+/* amber is the brand: logo, main call to action, labels, live dots */
+.logo-mark { fill: var(--ys-amber); }
+.logo-mark .ears path { stroke: var(--ys-amber); }
+.logo-word b, .accent, .label, .hero-line b, .nav a.is-current { color: var(--ys-amber-ink); }
+.send { background: var(--ys-amber); color: #0e0f11; }
+:root[data-theme="corporate"] .send { background: var(--ui); color: #fff; }
+:root[data-theme="corporate"] .send i { color: var(--ys-amber); }
+.live::before, .bb-dot { background: var(--ys-amber); }
+:root[data-theme="corporate"] .ld-cat { fill: var(--ys-amber); }
+:root[data-theme="corporate"] .ld-cat .ears path { stroke: var(--ys-amber); }
+:root[data-theme="corporate"] .ld-bar i, :root[data-theme="corporate"] .ld-head, :root[data-theme="corporate"] .ld-enter { background: var(--ui); }
+:root[data-theme="corporate"] .ld-head::before { border-top-color: var(--ui); }
+
+/* the landing footage was graded amber; calm it toward neutral (re-bake hero-blend.mp4 if this palette is approved) */
+:root .hero .hero-media video.blend { filter: saturate(.25) brightness(.85); }
+:root[data-theme="corporate"] .hero .hero-media video.blend { filter: invert(1) hue-rotate(180deg) saturate(.2); opacity: .45; }
+.hero-glow { opacity: .35; }
+
+/* the Work player and wall: neutral chrome (cream on Dark, ink on Corporate) so the videos carry the colour */
+.work-grid, .wk, .ws-card, .yp { --tone: var(--ui); }
+.wk-arrow::after { opacity: .5; }
+.wk-arrow { box-shadow: 0 0 0 6px color-mix(in srgb, var(--tone) 12%, transparent), 0 14px 40px rgba(0, 0, 0, .35); }
+:root[data-theme="corporate"] .ch-watch, :root[data-theme="corporate"] .wk-arrow, :root[data-theme="corporate"] .ws-f[aria-pressed="true"],
+:root[data-theme="corporate"] .pick-chips .chip[aria-checked="true"] { color: #fff; }
+/* the labels on video tiles sit on dark footage in both themes: keep them the light amber */
+.hr-tag b, .hr-snd em { color: #f0a53a; }
+/* on desktop the Work buttons sit on the footage itself, so they stay light in both themes */
+@media (min-width: 901px) {
+  #work .wk .ch-info { --tone: #ece7df; }
+  :root[data-theme="corporate"] #work .wk .ch-info .ch-watch { color: #0e0f11; }
+}
