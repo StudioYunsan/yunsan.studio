@@ -42,25 +42,17 @@
   var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function announce(id, on) { document.dispatchEvent(new CustomEvent('ys:media-sound', { detail: { id: id, on: on } })); }
 
-  // "Watch the reel" on the first screen opens the showreel in the player
+  // "Watch the reel" on the first screen takes the visitor to Work, where the showreel plays in place on the big screen
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-watch-reel]');
     if (!btn) return;
-    // a tile that names its video (data-watch-yt, the first screen's video wall) opens that one, else the showreel
+    // a tile that names its video (data-watch-yt) plays that one, else the showreel; data-t starts it at a moment
     var yt = btn.getAttribute('data-watch-yt');
     var p = (yt && flat.filter(function (x) { return x.youtube_id === yt; })[0]) || YS.work.feat || flat[0], work = document.getElementById('work');
-    if (!p) { if (YS.goto) YS.goto(work); return; }
-    watchProject(p);
-    // a moment from the showreel strip starts the reel at that moment
-    var at = parseFloat(btn.getAttribute('data-t')), v = lb && lb.querySelector('.yp video');
-    if (at > 0 && v) {
-      var seek = function () { v.currentTime = at; };
-      if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
-    }
-    // closing the reel from the first screen carries on to the Work wall (unless a link in it already went somewhere)
-    if (lb && YS.goto && YS.currentIndex && YS.currentIndex() === 0) lb.addEventListener('close', function () {
-      setTimeout(function () { if (!YS.gliding && YS.currentIndex() === 0) YS.goto(work); }, 80);
-    }, { once: true });
+    if (YS.goto) YS.goto(work);
+    if (!p) return;
+    var at = parseFloat(btn.getAttribute('data-t'));
+    document.dispatchEvent(new CustomEvent('ys:work-play', { detail: { p: p, t: at > 0 ? at : 0 } }));
   });
   // the first screen and the shelves ask Work to play a showreel; one asked for before Work is built waits for it
   var pendingPlay = null;
@@ -233,7 +225,12 @@
       }
       acts.querySelector('.ch-how:not(.ch-rawbtn)').addEventListener('click', howWeCut);
     }
-    function watch(p) { try { localStorage.setItem('ys-watched', '1'); } catch (x) {} watchProject(p); }
+    function watch(p) {
+      try { localStorage.setItem('ys-watched', '1'); } catch (x) {}
+      if (!canInline(p)) return watchProject(p);
+      if (YS.goto && YS.currentIndex && YS.sections && YS.sections[YS.currentIndex()] !== workSec) YS.goto(workSec);
+      guest({ p: p });
+    }
     function howWeCut() {
       var it = items[front]; if (!it || it.more) return;
       if (shown && shown.analysis) { var i = flat.indexOf(shown); openLightbox(i > -1 ? i : shown, i > -1 ? { breakdown: true } : { single: true }); return; }
@@ -248,7 +245,7 @@
 
     var ring = YS.ring(wk.querySelector('.wk-ring'), {
       cards: cards, gap: 28, flat: true,
-      onFront: function (i) { front = i; stopLive(); caption(i); sync(); if (YS.sfx) YS.sfx('tick'); },
+      onFront: function (i) { front = i; stopLive(); caption(i); sync(); if (YS.sfx) YS.sfx('tick'); if (pendingGuest) { var pg = pendingGuest; pendingGuest = null; if (pg.p === (items[i] && items[i].p)) guest(pg); } },
       onPick: function (i) { var it = items[i]; if (it.p) watch(it.p); else if (!it.more) howWeCut(); }
     });
     front = 0; caption(0);
@@ -283,59 +280,89 @@
         if (e.key === 'Escape' && mode === 'raw' && !document.documentElement.classList.contains('modal-open')) setMode('ring');
       });
     }
-    /* a showreel asked for from the first screen or the shelves (ys:work-play) plays here, on the big screen, tall in
-       the middle of the front card with its poster blurred behind it, and with sound (the visitor just asked for it).
-       It stays until the ring turns or the page moves off Work, then the card goes back to its own video. */
+    /* Every video plays right here on the big screen, in place, never in a pop-up: a showreel (from the first screen
+       or the shelves, via ys:work-play) stands tall in the middle of the front card with its poster blurred behind it;
+       a project fills the card. It starts with sound (the visitor just asked for it). Tap the picture to pause, the
+       speaker to mute, the thin bar along the bottom to jump. It stays until the ring turns or the page moves off
+       Work, then the card goes back to its own loop. A project with only a YouTube link still opens the pop-up. */
+    var pendingGuest = null;
+    function canInline(p) { return !!(p && isVideo(p.video_url)); }
     function guest(d) {
       if (YS.gliding) return setTimeout(function () { guest(d); }, 100);
-      if (d.yt) {   // a named project: turn to it and let it play
-        for (var k = 0; k < items.length; k++) if (items[k].p && items[k].p.youtube_id === d.yt) { if (k !== ring.front()) ring.go(k); break; }
-        return;
+      if (d.yt && !d.p) {   // a named project (from the first screen): find it
+        for (var y = 0; y < items.length; y++) if (items[y].p && items[y].p.youtube_id === d.yt) { d = { p: items[y].p, t: d.t }; break; }
+        if (!d.p) return;
       }
-      var r = d.reel, c = ring.cards[ring.front()], el = c && c.firstChild;
-      if (!r || !el) return;
+      var r = d.reel, p = d.p;
+      if (p) {
+        var k = -1;
+        for (var j = 0; j < items.length; j++) if (items[j].p === p) { k = j; break; }
+        if (k < 0 || !canInline(p)) return watchProject(p);
+        if (k !== front) { pendingGuest = d; ring.go(k); return; }   // turn to it first; onFront plays it
+        if (liveEl && liveEl.classList.contains('has-guest') && liveEl.querySelector('.wk-guest[data-for="p' + k + '"]')) return;   // already playing
+      }
+      var c = ring.cards[ring.front()], el = c && c.firstChild;
+      if (!(r || p) || !el) return;
       if (mode !== 'ring') setMode('ring');
       stopLive();
+      var tall = !!r, src = tall ? (r.full || r.src) : p.video_url, poster = tall ? r.poster : thumbUrl(p);
+      var title = tall ? r.title : cleanTitle(p), len = tall ? r.len : p.runtime;
       var g = document.createElement('div');
-      g.className = 'wk-guest'; g.setAttribute('data-ring-skip', '');
-      g.innerHTML = '<img class="wk-g-bg" src="' + esc(r.poster) + '" alt="">' +
-        '<video class="wk-g-v" playsinline loop poster="' + esc(r.poster) + '" src="' + esc(r.src) + '"></video>' +
-        '<span class="wk-g-tag mono"><b>Showreel</b>' + esc(r.title) + '</span>' +
+      g.className = 'wk-guest' + (tall ? '' : ' is-wide'); g.setAttribute('data-ring-skip', '');
+      if (p) g.setAttribute('data-for', 'p' + front);
+      g.innerHTML = (tall ? '<img class="wk-g-bg" src="' + esc(poster) + '" alt="">' : '') +
+        '<video class="wk-g-v" playsinline loop' + (poster ? ' poster="' + esc(poster) + '"' : '') + ' src="' + esc(src) + '"></video>' +
+        (tall ? '<span class="wk-g-tag mono"><b>Showreel</b>' + esc(title) + '</span>' : '') +
         '<button type="button" class="wk-g-pp" aria-label="Pause"><span aria-hidden="true"></span></button>' +
-        '<button type="button" class="wk-g-open mono" aria-label="Open in the player"><i>Open player </i><span aria-hidden="true">⤢</span></button>' +
-        '<button type="button" class="wk-g-snd mono" aria-pressed="true">Sound <em>on</em></button>' +
-        '<button type="button" class="wk-g-x" aria-label="Back to our work">&#10005;</button>';
+        '<button type="button" class="wk-g-snd mono" aria-pressed="true" aria-label="Sound">' + SPEAKER + '<span>Sound <em>on</em></span></button>' +
+        '<button type="button" class="wk-g-x" aria-label="Stop the video">&#10005;</button>' +
+        '<div class="wk-g-bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>';
       el.appendChild(g);
-      var v = g.querySelector('video'), snd = g.querySelector('.wk-g-snd');
+      var v = g.querySelector('video'), snd = g.querySelector('.wk-g-snd'), bar = g.querySelector('.wk-g-bar'), fill = bar.firstChild;
       function loud(on) {
         v.muted = !on; snd.setAttribute('aria-pressed', String(on)); snd.querySelector('em').textContent = on ? 'on' : 'off';
+        g.classList.toggle('is-loud', on);
         announce('wk-guest', on);
       }
       v.volume = VIDEO_VOL;
       try { if (d.t) v.currentTime = d.t; } catch (x) {}
       v.play().then(function () { loud(true); }).catch(function () { v.muted = true; loud(false); v.play().catch(function () {}); });
       snd.addEventListener('click', function (e) { e.stopPropagation(); loud(v.muted); });
-      // tap the picture (or the button in the middle) to pause and carry on; Open player takes it to the full player
+      // tap the picture (or the badge in the middle) to pause and carry on
       var pp = g.querySelector('.wk-g-pp');
       function paused() { var on = v.paused; g.classList.toggle('is-paused', on); pp.setAttribute('aria-label', on ? 'Play' : 'Pause'); }
       v.addEventListener('play', paused); v.addEventListener('pause', paused); paused();
+      // the thin bar along the bottom shows where it is and jumps on a click or drag
+      v.addEventListener('timeupdate', function () {
+        var f = v.duration ? v.currentTime / v.duration : 0;
+        fill.style.transform = 'scaleX(' + f.toFixed(4) + ')'; bar.setAttribute('aria-valuenow', Math.round(f * 100));
+      });
+      function seekTo(e) { var b = bar.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); if (v.duration) v.currentTime = f * v.duration; }
+      var dragging = false;
+      bar.addEventListener('pointerdown', function (e) { dragging = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} seekTo(e); });
+      bar.addEventListener('pointermove', function (e) { if (dragging) seekTo(e); });
+      bar.addEventListener('pointerup', function () { dragging = false; });
+      bar.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); v.currentTime = Math.max(0, v.currentTime + (e.key === 'ArrowRight' ? 5 : -5)); }
+      });
       g.addEventListener('click', function (e) {
         e.stopPropagation();
         if (e.target.closest('.wk-g-x')) return stopLive();
-        if (e.target.closest('.wk-g-open')) { var t = v.currentTime; stopLive(); return watchReel(r, t); }
         if (e.target === v || e.target.closest('.wk-g-pp')) { if (v.paused) v.play().catch(function () {}); else v.pause(); }
       });
       g.addEventListener('pointerdown', function (e) { e.stopPropagation(); });   // (no ring drag from inside the player)
-      wk.querySelector('.ch-desc').innerHTML = '<b>' + esc(r.title) + '</b>' + (r.len ? ' <span class="mono">' + esc(r.len) + '</span>' : '');
-      var acts = wk.querySelector('.ch-acts');   // the buttons belong to the card underneath, so they step aside for one way back
-      acts.innerHTML = '<button class="ch-brief" type="button">Back to our work <span aria-hidden="true">→</span></button>';
-      acts.firstChild.addEventListener('click', stopLive);
+      if (tall) {   // the caption and buttons belong to the card underneath, so they step aside for one way back
+        wk.querySelector('.ch-desc').innerHTML = '<b>' + esc(title) + '</b>' + (len ? ' <span class="mono">' + esc(len) + '</span>' : '');
+        var acts = wk.querySelector('.ch-acts');
+        acts.innerHTML = '<button class="ch-brief" type="button">Back to our work <span aria-hidden="true">→</span></button>';
+        acts.firstChild.addEventListener('click', stopLive);
+      }
       el.classList.add('has-guest');
       liveEl = el;
       live = function () {
         v.pause(); if (!v.muted) announce('wk-guest', false);
         v.removeAttribute('src'); v.load(); g.remove(); el.classList.remove('has-guest');
-        setTimeout(function () { if (!liveEl || !liveEl.classList.contains('has-guest')) { caption(ring.front()); sync(); } }, 0);
+        setTimeout(function () { if (!liveEl || !liveEl.classList.contains('has-guest')) { if (tall) caption(ring.front()); sync(); } }, 0);
       };
     }
     YS.workPlay = guest;
@@ -523,13 +550,17 @@
     var wall = fWall;
     el.addEventListener('click', function (e) {
       var rb = e.target.closest('.wsh-reel');
-      if (rb) { off(); watchReel(reels[+rb.getAttribute('data-reel')]); return; }
+      if (rb) {
+        off();
+        if (YS.goto) YS.goto(document.getElementById('work'));
+        document.dispatchEvent(new CustomEvent('ys:work-play', { detail: { reel: reels[+rb.getAttribute('data-reel')] } }));
+        return;
+      }
       var c = e.target.closest('.ws-card[data-k]');
       if (!c) return;
       var k = +c.getAttribute('data-k'), it = items[k];
-      goTo(k);
-      if (it.p) play(it.p);
-      else if (YS.goto) YS.goto(document.getElementById('work'));
+      if (it.p) { off(); if (YS.goto) YS.goto(document.getElementById('work')); play(it.p); }   // plays in place on the big screen
+      else { goTo(k); if (YS.goto) YS.goto(document.getElementById('work')); }
     });
     var cur = null;
     function on(c) {
@@ -611,19 +642,6 @@
      opts.breakdown spotlights the numbers (and scrolls to them on narrow screens). */
   // one way to watch a project, wherever the button is: Screen, Raw → Final, anywhere else
   function watchProject(p) { var i = flat.indexOf(p); openLightbox(i < 0 ? p : i, i < 0 ? { single: true } : undefined); }
-  /* our vertical showreels (YS.showreels) open in the same player as every other video, tall: pause, seek, volume,
-     slow-mo and full screen. Only what we know goes on it (the reel's own title, length and line, no client). */
-  function reelProject(r) {
-    return { title: r.title, video_url: r.full || r.src, thumbnail_url: r.poster, category: 'shorts', kicker: 'Showreel',
-      runtime: r.len || '', summary: r.line || '', services: ['Vertical 9:16'] };
-  }
-  function watchReel(r, t) {
-    if (!r) return;
-    watchProject(reelProject(r));
-    var v = lb && lb.querySelector('.yp video');
-    if (v && t > 0) { var seek = function () { try { v.currentTime = t; } catch (x) {} }; if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true }); }
-  }
-  YS.watchReel = watchReel;
   function openLightbox(i, opts) {
     if (!lb || typeof lb.showModal !== 'function') return;
     opts = opts || {};
