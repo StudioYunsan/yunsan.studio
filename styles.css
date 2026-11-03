@@ -4292,17 +4292,17 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 /* ===== The first screen: our vertical showreels in five slots on a fixed scatter (hero-reels.js) =====
    (slots are placed in % of the frame, which is exactly what cqw/cqh gave here, but also works in browsers without container units)
    every slot has its own place, tilt and depth, the same on every visit; the spotlight straightens one at a time */
-.hero-reels.hero-frame { background: none; border: 0; box-shadow: none; overflow: visible; aspect-ratio: 1.08; width: 100%; max-width: 640px; min-width: 0; container-type: size; }
+.hero-reels.hero-frame { background: none; border: 0; box-shadow: none; overflow: visible; aspect-ratio: 1.08; width: 100%; max-width: 760px; min-width: 0; container-type: size; }
 :root[data-theme="corporate"] .hero-reels.hero-frame { background: none; border: 0; box-shadow: none; }
 .hr-tile { position: absolute; display: block; margin: 0; padding: 0; overflow: hidden; border-radius: 12px; background: #0c0a09; color: #f6f1e9; text-decoration: none;
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 30px 60px -24px rgba(0, 0, 0, .75); cursor: pointer;
   font: inherit; text-align: left; transition: transform .7s cubic-bezier(.2, .9, .25, 1.15), border-color .3s, box-shadow .4s, filter .4s; }
-.hr-slot { height: 64%; aspect-ratio: 9 / 16; left: var(--x); top: var(--y); z-index: var(--z); transform: rotate(var(--rot)); }
-.hr-slot:nth-child(1) { --x: 0%;    --y: 27%; --rot: -7deg; --z: 1; }
-.hr-slot:nth-child(2) { --x: 16.6%; --y: 6%;  --rot: 4deg;  --z: 3; }
-.hr-slot:nth-child(3) { --x: 33.3%; --y: 17%; --rot: -2deg; --z: 5; }
-.hr-slot:nth-child(4) { --x: 50%;   --y: 31%; --rot: 6deg;  --z: 4; }
-.hr-slot:nth-child(5) { --x: 66.6%; --y: 3%;  --rot: -5deg; --z: 2; }
+.hr-slot { height: 76%; aspect-ratio: 9 / 16; left: var(--x); top: var(--y); z-index: var(--z); transform: rotate(var(--rot)); }
+.hr-slot:nth-child(1) { --x: 0%;    --y: 20%; --rot: -7deg; --z: 1; }
+.hr-slot:nth-child(2) { --x: 15.2%; --y: 3%;  --rot: 4deg;  --z: 3; }
+.hr-slot:nth-child(3) { --x: 30.4%; --y: 12%; --rot: -2deg; --z: 5; }
+.hr-slot:nth-child(4) { --x: 45.6%; --y: 23%; --rot: 6deg;  --z: 4; }
+.hr-slot:nth-child(5) { --x: 60.8%; --y: 1%;  --rot: -5deg; --z: 2; }
 .hr-slot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hr-slot:not(.is-empty) { filter: brightness(.72) saturate(.85); }
 .hr-slot.is-spot { z-index: 10; transform: rotate(0deg) scale(1.1); filter: none; border-color: var(--accent);
@@ -4337,8 +4337,8 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
   .hero-reels.hero-frame { width: 100%; align-self: center; }
 }
 @media (max-width: 1000px) {
-  .hero-reels.hero-frame { aspect-ratio: auto; width: 100%; max-width: 460px; margin-inline: auto; height: clamp(240px, 40svh, 440px); max-height: none; }
-  .hr-slot { height: 70%; }
+  .hero-reels.hero-frame { aspect-ratio: auto; width: 100%; max-width: 460px; margin-inline: auto; height: clamp(270px, 46svh, 500px); max-height: none; }
+  .hr-slot { height: 78%; }
   .hr-tag { padding: 7px 8px 16px; font-size: 8px; }
   .hr-tag span { display: none; }
   .hr-go { bottom: 8px; padding: 6px 9px; font-size: 8px; gap: 5px; }
