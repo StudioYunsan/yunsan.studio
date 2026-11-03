@@ -81,9 +81,11 @@
         [7.8, 3.2, 'Subscribe pop-up', 5], [12.3, 1.5, 'Pop-up captions', 6], [13.8, 1, 'Colour flash', 7]] }
   ];
   /* Our vertical portfolio showreels, newest first. The first screen stands them up as its tiles (the middle one
-     first), and a tile with no showreel yet runs the shorts above. Add a reel here and it takes the next slot. */
+     first), and a tile with no showreel yet runs the shorts above. Add a reel here and it takes the next slot.
+     src is the small loop for tiles; full (optional) is the sharper file the player opens; line is one honest sentence. */
   window.YS.showreels = [
-    { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18' }
+    { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
+      full: './assets/hero/daisy-showreel-1080.mp4', line: 'A vertical showreel cut from our Daisy Sue video.' }
   ];
   // the showreel's moments on their own (the opener cuts between their stills)
   window.YS.reelMoments = window.YS.clipSets[0].moments;

@@ -301,6 +301,8 @@
       g.innerHTML = '<img class="wk-g-bg" src="' + esc(r.poster) + '" alt="">' +
         '<video class="wk-g-v" playsinline loop poster="' + esc(r.poster) + '" src="' + esc(r.src) + '"></video>' +
         '<span class="wk-g-tag mono"><b>Showreel</b>' + esc(r.title) + '</span>' +
+        '<button type="button" class="wk-g-pp" aria-label="Pause"><span aria-hidden="true"></span></button>' +
+        '<button type="button" class="wk-g-open mono" aria-label="Open in the player"><i>Open player </i><span aria-hidden="true">⤢</span></button>' +
         '<button type="button" class="wk-g-snd mono" aria-pressed="true">Sound <em>on</em></button>' +
         '<button type="button" class="wk-g-x" aria-label="Back to our work">&#10005;</button>';
       el.appendChild(g);
@@ -313,7 +315,16 @@
       try { if (d.t) v.currentTime = d.t; } catch (x) {}
       v.play().then(function () { loud(true); }).catch(function () { v.muted = true; loud(false); v.play().catch(function () {}); });
       snd.addEventListener('click', function (e) { e.stopPropagation(); loud(v.muted); });
-      g.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.wk-g-x')) stopLive(); });
+      // tap the picture (or the button in the middle) to pause and carry on; Open player takes it to the full player
+      var pp = g.querySelector('.wk-g-pp');
+      function paused() { var on = v.paused; g.classList.toggle('is-paused', on); pp.setAttribute('aria-label', on ? 'Play' : 'Pause'); }
+      v.addEventListener('play', paused); v.addEventListener('pause', paused); paused();
+      g.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (e.target.closest('.wk-g-x')) return stopLive();
+        if (e.target.closest('.wk-g-open')) { var t = v.currentTime; stopLive(); return watchReel(r, t); }
+        if (e.target === v || e.target.closest('.wk-g-pp')) { if (v.paused) v.play().catch(function () {}); else v.pause(); }
+      });
       g.addEventListener('pointerdown', function (e) { e.stopPropagation(); });   // (no ring drag from inside the player)
       wk.querySelector('.ch-desc').innerHTML = '<b>' + esc(r.title) + '</b>' + (r.len ? ' <span class="mono">' + esc(r.len) + '</span>' : '');
       var acts = wk.querySelector('.ch-acts');   // the buttons belong to the card underneath, so they step aside for one way back
@@ -512,11 +523,7 @@
     var wall = fWall;
     el.addEventListener('click', function (e) {
       var rb = e.target.closest('.wsh-reel');
-      if (rb) {
-        if (YS.goto) YS.goto(document.getElementById('work'));
-        document.dispatchEvent(new CustomEvent('ys:work-play', { detail: { reel: reels[+rb.getAttribute('data-reel')] } }));
-        return;
-      }
+      if (rb) { off(); watchReel(reels[+rb.getAttribute('data-reel')]); return; }
       var c = e.target.closest('.ws-card[data-k]');
       if (!c) return;
       var k = +c.getAttribute('data-k'), it = items[k];
@@ -604,6 +611,19 @@
      opts.breakdown spotlights the numbers (and scrolls to them on narrow screens). */
   // one way to watch a project, wherever the button is: Screen, Raw → Final, anywhere else
   function watchProject(p) { var i = flat.indexOf(p); openLightbox(i < 0 ? p : i, i < 0 ? { single: true } : undefined); }
+  /* our vertical showreels (YS.showreels) open in the same player as every other video, tall: pause, seek, volume,
+     slow-mo and full screen. Only what we know goes on it (the reel's own title, length and line, no client). */
+  function reelProject(r) {
+    return { title: r.title, video_url: r.full || r.src, thumbnail_url: r.poster, category: 'shorts', kicker: 'Showreel',
+      runtime: r.len || '', summary: r.line || '', services: ['Vertical 9:16'] };
+  }
+  function watchReel(r, t) {
+    if (!r) return;
+    watchProject(reelProject(r));
+    var v = lb && lb.querySelector('.yp video');
+    if (v && t > 0) { var seek = function () { try { v.currentTime = t; } catch (x) {} }; if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true }); }
+  }
+  YS.watchReel = watchReel;
   function openLightbox(i, opts) {
     if (!lb || typeof lb.showModal !== 'function') return;
     opts = opts || {};
