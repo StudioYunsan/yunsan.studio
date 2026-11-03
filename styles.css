@@ -4422,7 +4422,7 @@ main > section[data-scheme]::before { opacity: .45; }
 :root[data-theme="corporate"] .ld-bar i, :root[data-theme="corporate"] .ld-head, :root[data-theme="corporate"] .ld-enter { background: var(--ui); }
 :root[data-theme="corporate"] .ld-head::before { border-top-color: var(--ui); }
 
-/* the landing footage (assets/hero-blend.mp4) is baked at 25% saturation, so it needs no live filter on Dark */
+/* the landing footage (assets/hero-city-lights.mp4) is graded in the render, so it needs no live filter on Dark */
 :root[data-theme="corporate"] .hero .hero-media video.blend { opacity: .45; }
 .hero-glow { opacity: .35; }
 
@@ -4559,3 +4559,9 @@ main > section[data-scheme]::before { opacity: .45; }
 @keyframes fx-half-a { from { opacity: 0; transform: translateX(-30%); } to { opacity: 1; transform: none; } }
 @keyframes fx-half-b { from { opacity: 0; transform: translateX(30%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fx-slam.on, .fx-flip.on .fc, .fx-neon.on, .fx-wave.on .fc, .fx-split.on::before, .fx-split.on::after { animation: none; } }
+/* the floating mascot logos (flow.js) keep their own colours: cat amber, fox orange, rabbit pink, panda blue */
+:root { --crew-cat: #f0a53a; --crew-fox: #e8773a; --crew-rabbit: #ef8fa0; --crew-panda: #8fb0d6; }
+:root[data-theme="corporate"] { --crew-cat: #d48a1e; --crew-fox: #c8571c; --crew-rabbit: #d4637a; --crew-panda: #4d77a8; }
+/* social icons and the mascot picker keep their brand colours on the neutral palette */
+.hs { color: color-mix(in oklab, var(--brand) 85%, var(--ink)); background: color-mix(in oklab, var(--brand) 16%, color-mix(in srgb, var(--bg) 78%, transparent)); }
+.mascots button[aria-pressed="true"] { background: var(--ys-amber); color: #0e0f11; --mz-ink: var(--ys-amber); }

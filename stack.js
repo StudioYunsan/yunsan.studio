@@ -221,8 +221,8 @@
       if (any) cutRaf = requestAnimationFrame(frame); else { cutG.clearRect(0, 0, W, H); cutRaf = 0; }
     })(t0);
   }
+  var calmT = 0;
   function showCut(secIdx, dir) {
-    if (reduced) return;
     if (!cut) {
       cut = document.createElement('div'); cut.className = 'tile-cut'; cut.setAttribute('aria-hidden', 'true');
       cut.innerHTML = facets() + '<span class="tc-label mono"><b></b><em></em></span>';
@@ -232,6 +232,8 @@
     var s = secs[secIdx];
     cut.querySelector('b').textContent = String(secIdx + 1).padStart(2, '0') + ' / ' + String(secs.length).padStart(2, '0');
     cut.querySelector('em').textContent = s.getAttribute('data-title') || s.id;
+    // reduced motion: no sweep and no flying facets, just the section's name fading in and out where it lands
+    if (reduced) { cut.classList.add('calm', 'show'); clearTimeout(calmT); calmT = setTimeout(function () { cut.classList.remove('show'); }, 900); return; }
     cut.classList.remove('run', 'up'); void cut.offsetWidth;
     cut.classList.toggle('up', dir < 0);
     cut.classList.add('run');
