@@ -4395,7 +4395,7 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 .wk-g-bar::before, .wk-g-bar i { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(246, 241, 233, .22); transition: height .15s; }
 .wk-g-bar i { background: #f0a53a; transform: scaleX(0); transform-origin: left; }
 .wk-g-bar:hover::before, .wk-g-bar:hover i, .wk-g-bar:focus-visible::before, .wk-g-bar:focus-visible i { height: 6px; }
-@media (max-width: 720px) { .wk-card.has-guest .wall-play { opacity: 0; }
+.wk-card.has-guest .wall-play { opacity: 0; }
 @media (max-width: 720px) { .wk-g-tag { left: 10px; top: 10px; font-size: 9px; } .wk-g-snd, .wk-g-x { top: 8px; height: 30px; } .wk-g-snd { right: 46px; padding: 0 10px; font-size: 9px; } .wk-g-x { right: 8px; width: 30px; } }
 /* the Work wall's tall row: showreels, and frames for the ones on the way */
 .wsh-reel { padding: 0; border: 0; font: inherit; text-align: left; cursor: pointer; }
@@ -4681,3 +4681,18 @@ main > section[data-scheme]::before { opacity: .7; }
 .hero-title .rot > .fx-wave { color: var(--ys-violet); }
 .hero-title .rot > .fx-neon { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--ys-violet), 0 0 .4em var(--ys-violet-deep), 0 0 .9em color-mix(in srgb, var(--ys-violet-deep) 60%, transparent); }
 .hero-glow { opacity: .5; }
+
+/* ===== big screens (1440p and up): the hero takes more of the width, and the showreel tiles grow with the
+   screen's height instead of stopping at the content column ===== */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  .hero, .site-header { --gutter: max(4vw, calc((100vw - 2000px) / 2)); }
+  .hero { grid-template-columns: minmax(0, 1fr) auto; }
+  .hero-reels.hero-frame { width: min(calc(64svh * 1.08), 48vw); max-width: none; justify-self: end; }
+}
+
+/* ===== Dark, a shade darker: deeper greys under everything, and the city behind the first screen dimmed ===== */
+:root:not([data-theme="corporate"]), :root:not([data-theme="corporate"]) [data-scheme] {
+  --bg: #090a0c; --surface: #111316; --surface-2: #171a1d; --line: #24272b;
+}
+:root:not([data-theme="corporate"]) [data-scheme="copper"], :root:not([data-theme="corporate"]) [data-scheme="honey"] { --bg: #0a0b0d; }
+:root:not([data-theme="corporate"]) .hero-media video.city { filter: saturate(.9) contrast(1.05) brightness(.7); }
