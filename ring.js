@@ -62,7 +62,7 @@
     el.addEventListener('click', function (e) {
       if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }
       var c = e.target.closest && e.target.closest('.ring-card');
-      if (!c) return;
+      if (!c || e.target.closest('[data-ring-skip]')) return;   // (a player sitting on a card handles its own clicks)
       var i = +c.getAttribute('data-i');
       if (i === front) { if (opts.onPick) opts.onPick(i, e); }
       else { e.preventDefault(); e.stopPropagation(); go(i); }

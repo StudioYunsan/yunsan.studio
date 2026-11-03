@@ -4286,60 +4286,84 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 .wsh-cap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wsh-cap small { display: block; white-space: normal; line-height: 1.35; margin-bottom: 3px; font-size: 9px; letter-spacing: .1em; color: color-mix(in srgb, #fff 70%, var(--accent)); }
 
-/* ===== TEST: video-first first screen — our real videos where the 3D mascot was (hero-reels.js) =====
-   a wide screen cutting between our edits, the vertical showreel, and the shorts cut from our videos, layered */
+/* ===== The first screen: our vertical showreels in five slots on a fixed scatter (hero-reels.js) =====
+   every slot has its own place, tilt and depth, the same on every visit; the spotlight straightens one at a time */
 .hero-reels.hero-frame { background: none; border: 0; box-shadow: none; overflow: visible; aspect-ratio: 1.08; width: 100%; max-width: 640px; min-width: 0; container-type: size; }
 :root[data-theme="corporate"] .hero-reels.hero-frame { background: none; border: 0; box-shadow: none; }
-.hr-tile { position: absolute; display: block; margin: 0; padding: 0; overflow: hidden; border-radius: 10px; background: #0c0a09; color: #f6f1e9; text-decoration: none;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 30px 60px -24px rgba(0, 0, 0, .7); cursor: pointer;
-  transition: transform .5s var(--ease), border-color .3s; font: inherit; text-align: left; }
-.hr-tile:hover, .hr-tile:focus-visible { transform: translateY(-4px); border-color: var(--accent); z-index: 6; }
-.hr-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-.hr-tile video.on { opacity: 1; }
-.hr-wide { left: 0; top: 4cqh; width: 76cqw; aspect-ratio: 16 / 9; z-index: 1; }
-.hr-reel { right: 0; top: 20cqh; height: 76cqh; aspect-ratio: 9 / 16; z-index: 4; border-radius: 14px; }
-.hr-shorts { left: 32cqw; top: 46cqh; height: 52cqh; aspect-ratio: 9 / 16; z-index: 3; border-radius: 12px; }
-.hr-mini { left: 0; top: 58cqh; width: 36cqw; aspect-ratio: 16 / 9; z-index: 2; border-radius: 8px; }
-.hr-mini .hr-tag { padding: 7px 9px 14px; font-size: 9px; gap: 6px; }
+.hr-tile { position: absolute; display: block; margin: 0; padding: 0; overflow: hidden; border-radius: 12px; background: #0c0a09; color: #f6f1e9; text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 30px 60px -24px rgba(0, 0, 0, .75); cursor: pointer;
+  font: inherit; text-align: left; transition: transform .7s cubic-bezier(.2, .9, .25, 1.15), border-color .3s, box-shadow .4s, filter .4s; }
+.hr-slot { height: 64cqh; aspect-ratio: 9 / 16; left: var(--x); top: var(--y); z-index: var(--z); transform: rotate(var(--rot)); }
+.hr-slot:nth-child(1) { --x: 0cqw;    --y: 27cqh; --rot: -7deg; --z: 1; }
+.hr-slot:nth-child(2) { --x: 16.6cqw; --y: 6cqh;  --rot: 4deg;  --z: 3; }
+.hr-slot:nth-child(3) { --x: 33.3cqw; --y: 17cqh; --rot: -2deg; --z: 5; }
+.hr-slot:nth-child(4) { --x: 50cqw;   --y: 31cqh; --rot: 6deg;  --z: 4; }
+.hr-slot:nth-child(5) { --x: 66.6cqw; --y: 3cqh;  --rot: -5deg; --z: 2; }
+.hr-slot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hr-slot:not(.is-empty) { filter: brightness(.72) saturate(.85); }
+.hr-slot.is-spot { z-index: 10; transform: rotate(0deg) scale(1.1); filter: none; border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 50px -8px color-mix(in srgb, var(--accent) 60%, transparent), 0 40px 80px -28px rgba(0, 0, 0, .9); }
+.hr-slot.is-gone { opacity: 0; transition: none; }
+.hr-num { position: absolute; z-index: 2; right: 9px; top: 7px; font-size: 11px; letter-spacing: .1em; color: #f6f1e9; opacity: .75; text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+.hr-slot.is-spot .hr-num { color: #f0a53a; opacity: 1; }
 /* labels sit on a soft dark fade so they read on any frame */
-.hr-tag { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px 22px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+.hr-tag { position: absolute; z-index: 1; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 24px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
   background: linear-gradient(rgba(8, 6, 5, .72), transparent); pointer-events: none; white-space: nowrap; overflow: hidden; }
-.hr-tag b { color: #f2a33a; font-weight: 600; }
-.hr-tag span:not(.rec-dot) { overflow: hidden; text-overflow: ellipsis; opacity: .85; }
-.hr-tag .rec-dot { width: 7px; height: 7px; flex: none; }
-.hr-tall .hr-tag { flex-direction: column; align-items: flex-start; gap: 3px; }
-.hr-play { position: absolute; right: 12px; bottom: 12px; padding: 7px 12px; border-radius: 999px; background: var(--accent); color: #0c0a09; font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
-  opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .4s var(--ease); }
-.hr-wide:hover .hr-play, .hr-wide:focus-visible .hr-play { opacity: 1; transform: none; }
-.hr-snd { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: inline-flex; gap: 6px; padding: 7px 12px; border: 1px solid rgba(246, 241, 233, .35); border-radius: 999px;
-  background: rgba(8, 6, 5, .6); color: #f6f1e9; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px); }
-.hr-snd em { font-style: normal; color: #f2a33a; }
-.hr-snd[aria-pressed="true"] { background: var(--accent); color: #0c0a09; border-color: var(--accent); }
-.hr-snd[aria-pressed="true"] em { color: #0c0a09; }
-/* the cut: a one-frame flash and the timeline playhead bar, like the headline's cut bar */
-.hr-flash { position: absolute; inset: 0; background: #f6f1e9; opacity: 0; pointer-events: none; z-index: 1; }
-.hr-wide.cut .hr-flash { animation: hr-flash .28s ease-out; }
-@keyframes hr-flash { 0% { opacity: .55; } 100% { opacity: 0; } }
-.intro.ready .hero-reels .hr-tile { animation: fade-up 1.1s var(--ease) both; }
-.intro.ready .hero-reels .hr-wide { animation-delay: calc(var(--intro-delay) + .35s); }
-.intro.ready .hero-reels .hr-shorts { animation-delay: calc(var(--intro-delay) + .55s); }
-.intro.ready .hero-reels .hr-reel { animation-delay: calc(var(--intro-delay) + .75s); }
-.intro.ready .hero-reels .hr-mini { animation-delay: calc(var(--intro-delay) + .65s); }
+.hr-tag b { color: #f0a53a; font-weight: 600; }
+.hr-tag span { overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.hr-go { position: absolute; z-index: 2; left: 50%; bottom: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; white-space: nowrap;
+  background: var(--accent); color: #0c0a09; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .6);
+  opacity: 0; transform: translate(-50%, 8px); transition: opacity .3s, transform .45s var(--ease); pointer-events: none; }
+.hr-go i { font-style: normal; font-size: 9px; }
+.hr-slot.is-spot .hr-go { opacity: 1; transform: translate(-50%, 0); }
+/* a slot with no reel yet: an empty, numbered frame */
+.hr-slot.is-empty { cursor: default; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, #0c0a09 70%), color-mix(in srgb, #0c0a09 75%, transparent)); border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: none; backdrop-filter: blur(3px); }
+.hr-soon { position: absolute; inset: auto 10px 12px; display: grid; gap: 4px; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: rgba(246, 241, 233, .6); }
+.hr-soon b { color: #f0a53a; font-weight: 600; font-size: 10px; }
+.hr-rail { position: absolute; left: 0; top: -2cqh; font-size: 10px; letter-spacing: .16em; color: var(--muted, #aaa); }
+.hr-rail i { font-style: normal; color: var(--accent); }
+/* the copy of a tile that flies down to the Work screen */
+.hr-ghost { position: fixed; z-index: 3000; border-radius: 12px; overflow: hidden; background: #0c0a09 center / cover no-repeat; transform-origin: 0 0; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--accent), 0 40px 90px -20px rgba(0, 0, 0, .9); will-change: transform; }
+.hr-ghost canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro.ready .hero-reels .hr-slot { animation: hr-deal .9s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(var(--intro-delay) + .3s + var(--s) * .12s); }
+@keyframes hr-deal { from { opacity: 0; transform: translateY(40px) rotate(calc(var(--rot) * 3)) scale(.9); } }
 .intro.ready .hero-reels { animation: none; }
 @media (min-width: 1001px) {
   .hero-reels.hero-frame { width: 100%; align-self: center; }
 }
 @media (max-width: 1000px) {
-  .hero-reels.hero-frame { aspect-ratio: auto; width: 100%; max-width: none; height: clamp(220px, 38svh, 440px); max-height: none; }
-  .hr-wide { top: 0; width: 66cqw; }
-  .hr-reel { top: 0; height: 100cqh; }
-  .hr-shorts { left: 8cqw; top: auto; bottom: 0; height: 56cqh; }
-  .hr-mini { display: none; }
-  .hr-tag { padding: 8px 9px 16px; font-size: 9px; gap: 6px; }
-  .hr-wide .hr-title { display: none; }
-  .hr-snd { bottom: 8px; padding: 5px 9px; font-size: 9px; }
+  .hero-reels.hero-frame { aspect-ratio: auto; width: 100%; max-width: 460px; margin-inline: auto; height: clamp(240px, 40svh, 440px); max-height: none; }
+  .hr-slot { height: 70cqh; }
+  .hr-tag { padding: 7px 8px 16px; font-size: 8px; }
+  .hr-tag span { display: none; }
+  .hr-go { bottom: 8px; padding: 6px 9px; font-size: 8px; gap: 5px; }
+  .hr-soon { inset: auto 6px 8px; font-size: 7px; }
+  .hr-soon b { font-size: 8px; }
+  .hr-num { font-size: 9px; right: 6px; top: 5px; }
 }
-@media (prefers-reduced-motion: reduce) { .hr-tile { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hr-tile { transition: none; } .intro.ready .hero-reels .hr-slot { animation: none; } }
+
+/* Work: a showreel asked for from the first screen plays on the big screen, tall, its poster blurred behind it */
+.wk-guest { position: absolute; inset: 0; z-index: 6; overflow: hidden; border-radius: inherit; background: #0c0a09; cursor: default; }
+.wk-g-bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(30px) brightness(.45) saturate(1.2); }
+.wk-g-v { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 9 / 16; transform: translateX(-50%); object-fit: cover; box-shadow: 0 0 80px rgba(0, 0, 0, .6); }
+.wk-g-tag { position: absolute; left: 18px; top: 16px; display: grid; gap: 4px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #f6f1e9; }
+.wk-g-tag b { color: #f0a53a; font-weight: 600; }
+.wk-g-snd, .wk-g-x { position: absolute; top: 14px; height: 36px; border-radius: 999px; border: 1px solid rgba(246, 241, 233, .35); background: rgba(8, 6, 5, .6); color: #f6f1e9; cursor: pointer; backdrop-filter: blur(6px); }
+.wk-g-snd { right: 60px; padding: 0 14px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.wk-g-snd em { font-style: normal; color: #f0a53a; }
+.wk-g-x { right: 14px; width: 36px; font-size: 14px; }
+.wk-g-snd:hover, .wk-g-x:hover { border-color: var(--accent); }
+.wk-card.has-guest .wall-play { opacity: 0; }
+@media (max-width: 720px) { .wk-g-tag { left: 10px; top: 10px; font-size: 9px; } .wk-g-snd, .wk-g-x { top: 8px; height: 30px; } .wk-g-snd { right: 46px; padding: 0 10px; font-size: 9px; } .wk-g-x { right: 8px; width: 30px; } }
+/* the Work wall's tall row: showreels, and frames for the ones on the way */
+.wsh-reel { padding: 0; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.wsh-reel .ws-play { position: absolute; left: 50%; top: 50%; margin: -24px 0 0 -24px; --tone: var(--accent); }
+.wsh-reel:hover .ws-play, .wsh-reel:focus-visible .ws-play { opacity: 1; transform: none; }
+.wsh-soon { display: grid; place-content: center; gap: 8px; padding: 12px; text-align: center; border: 1px dashed color-mix(in srgb, var(--accent) 50%, var(--line)); background: color-mix(in srgb, var(--accent) 5%, transparent); color: var(--ink); }
+.wsh-soon b { font-family: var(--f-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; font-size: 1.05rem; line-height: 1.05; }
+.wsh-soon small { color: var(--accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
 
 /* Work: the play badge sits dead centre of the card (its label hangs below it), and the card in front says
    when it is playing with sound */
@@ -4433,7 +4457,7 @@ main > section[data-scheme]::before { opacity: .45; }
 :root[data-theme="corporate"] .ch-watch, :root[data-theme="corporate"] .wk-arrow, :root[data-theme="corporate"] .ws-f[aria-pressed="true"],
 :root[data-theme="corporate"] .pick-chips .chip[aria-checked="true"] { color: #fff; }
 /* the labels on video tiles sit on dark footage in both themes: keep them the light amber */
-.hr-tag b, .hr-snd em { color: #f0a53a; }
+.hr-tag b { color: #f0a53a; }
 /* on desktop the Work buttons sit on the footage itself, so they stay light in both themes */
 @media (min-width: 901px) {
   #work .wk .ch-info { --tone: #ece7df; }
