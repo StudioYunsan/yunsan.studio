@@ -4488,3 +4488,74 @@ main > section[data-scheme]::before { opacity: .45; }
 .op-door, .op-shards { animation-fill-mode: forwards; }
 :root[data-theme="corporate"] .op-thru { -webkit-text-stroke: .04em var(--ink); paint-order: stroke fill; }
 .lite .op-shards i:nth-child(2n) { display: none; }
+
+/* ===== entry text: every opener word lands in its own style (main.js opener(), classes s0-s6). Each cut lasts
+   312 ms, so every move fits inside it; --t is the moment the cut starts ===== */
+.op-cut { --t: calc(.12s + var(--k) * .312s); }
+.op-cut b .l { display: inline-block; animation-fill-mode: both; animation-delay: calc(var(--t) + var(--i) * 30ms); }
+/* We: slams in from the lens */
+.op-cut.s0 b { animation: ops-slam .3s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: var(--t); }
+@keyframes ops-slam { from { opacity: 0; transform: translate(-50%, -50%) scale(3); filter: blur(8px); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); } }
+/* cut: sliced in half, the halves slide in from either side and meet on a blade of light */
+.op-cut.s1 b .l { color: transparent; }
+.op-cut.s1 b::before, .op-cut.s1 b::after { content: attr(data-text); position: absolute; left: 0; top: 0; color: #fff; animation: ops-half-a .28s cubic-bezier(.2, .9, .3, 1) both; animation-delay: var(--t); }
+.op-cut.s1 b::before { clip-path: inset(0 0 52% 0); }
+.op-cut.s1 b::after { clip-path: inset(48% 0 0 0); animation-name: ops-half-b; box-shadow: none; }
+@keyframes ops-half-a { from { transform: translateX(-40%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ops-half-b { from { transform: translateX(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+.op-cut.s1::after { box-shadow: 0 0 0 0 transparent; }
+/* videos: RGB-split glitch */
+.op-cut.s2 b { animation: ops-glitch .3s steps(1) both; animation-delay: var(--t); }
+@keyframes ops-glitch {
+  0% { text-shadow: -12px 0 #ff2bd6, 12px 0 #2bf0ff; clip-path: inset(10% 0 55% 0); }
+  20% { text-shadow: 8px 0 #ff2bd6, -8px 0 #2bf0ff; clip-path: inset(50% 0 10% 0); }
+  40% { text-shadow: -5px 0 #ff2bd6, 5px 0 #2bf0ff; clip-path: inset(0 0 0 0); }
+  60% { text-shadow: 3px 0 #ff2bd6, -3px 0 #2bf0ff; }
+  100% { text-shadow: 0 6px 30px rgba(0, 0, 0, .6); clip-path: inset(0); } }
+/* that: typed, letter by letter, with a caret */
+.op-cut.s3 b .l { animation-name: ops-type; animation-duration: 1ms; animation-delay: calc(var(--t) + var(--i) * 55ms); }
+@keyframes ops-type { from { opacity: 0; } to { opacity: 1; } }
+.op-cut.s3 b::after { content: ''; display: inline-block; width: .08em; height: .8em; margin-left: .06em; background: var(--accent); vertical-align: -.02em; animation: op-rec .2s steps(2) infinite; }
+/* keep: letters drop in and bounce */
+.op-cut.s4 b .l { animation-name: ops-drop; animation-duration: .26s; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ops-drop { from { opacity: 0; transform: translateY(-1.1em); } to { opacity: 1; transform: none; } }
+/* them: split-flap flip */
+.op-cut.s5 b .l { animation-name: ops-flip; animation-duration: .24s; animation-timing-function: cubic-bezier(.3, 1.3, .5, 1); transform-origin: 50% 50%; }
+@keyframes ops-flip { from { opacity: 0; transform: perspective(500px) rotateX(-100deg); } to { opacity: 1; transform: none; } }
+/* watching.: outline first, then it fills and the letters pull in tight */
+.op-cut.s6 b { animation: ops-fill .45s cubic-bezier(.2, .8, .3, 1) both; animation-delay: var(--t); }
+@keyframes ops-fill { from { color: transparent; -webkit-text-stroke: .025em var(--accent); letter-spacing: .35em; } 55% { color: transparent; -webkit-text-stroke: .025em var(--accent); } to { -webkit-text-stroke: 0 transparent; letter-spacing: -.01em; } }
+
+/* ===== the headline's rotating word: five more styles (stack.js runs them; letters are .fc with --i/--r) ===== */
+/* glued.: slams down with a jolt (the title shakes, as for the glitch) */
+.hero-title .rot > .fx-slam { color: var(--accent); }
+.fx-slam.on { animation: fx-slam .5s cubic-bezier(.2, 1.4, .4, 1) both; transform-origin: 20% 60%; }
+@keyframes fx-slam { from { opacity: 0; transform: scale(2.6); filter: blur(10px); } 55% { opacity: 1; filter: blur(0); transform: scale(.95); } to { transform: none; } }
+/* binging.: split-flap letters, like a departures board */
+.hero-title .rot > .fx-flip { font-family: var(--f-mono); font-weight: 700; font-stretch: normal; font-size: .82em; top: .1em; letter-spacing: 0; text-transform: uppercase; color: var(--ink); }
+.fx-flip .fc { margin-right: .05em; padding: 0 .06em; border-radius: .08em; background: linear-gradient(color-mix(in srgb, var(--surface) 92%, var(--ink)) 49%, color-mix(in srgb, var(--accent) 50%, transparent) 49% 51%, color-mix(in srgb, var(--surface) 80%, var(--ink)) 51%); }
+.fx-flip .fc:last-child { background: none; }
+.fx-flip.on .fc { animation: fx-flip .55s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--i) * 55ms); }
+@keyframes fx-flip { from { opacity: 0; transform: perspective(400px) rotateX(-100deg); } to { opacity: 1; transform: none; } }
+/* hyped.: a neon sign buzzing on */
+.hero-title .rot > .fx-neon { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-stretch: normal; text-transform: lowercase; font-size: 1.12em; top: -.1em; color: #fff4e0;
+  text-shadow: 0 0 .04em #fff, 0 0 .14em var(--accent), 0 0 .4em var(--accent), 0 0 .9em color-mix(in srgb, var(--accent) 60%, transparent); }
+.fx-neon.on { animation: fx-neon 1.1s steps(1) both; }
+@keyframes fx-neon { 0% { opacity: 0; } 8% { opacity: 1; } 14% { opacity: .15; } 22% { opacity: 1; } 30% { opacity: .3; } 36%, 100% { opacity: 1; } }
+:root[data-theme="corporate"] .hero-title .rot > .fx-neon { color: var(--ink); text-shadow: 0 0 .3em color-mix(in srgb, var(--accent) 70%, transparent); }
+/* replaying.: letters bounce in, then keep a gentle wave going */
+.hero-title .rot > .fx-wave { font-family: 'Bricolage Grotesque', var(--f-display), sans-serif; font-weight: 800; font-stretch: normal; text-transform: lowercase; letter-spacing: -.04em; color: var(--ink); }
+.fx-wave.on .fc { animation: fx-wave-in .6s cubic-bezier(.3, 1.6, .5, 1) both, fx-wave 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * 40ms), calc(.7s + var(--i) * 80ms); }
+@keyframes fx-wave-in { from { opacity: 0; transform: translateY(-.9em); } to { opacity: 1; transform: none; } }
+@keyframes fx-wave { 0%, 100% { transform: none; } 50% { transform: translateY(-.1em); } }
+/* sharing.: cut in half, the halves slide in from either side on a blade of light */
+.hero-title .rot > .fx-split { color: var(--ink); }
+.fx-split .fc { color: transparent; }
+.hero-title .rot > .fx-split::before, .hero-title .rot > .fx-split::after { content: attr(data-text); position: absolute; left: 0; top: 0; color: var(--ink); pointer-events: none; }
+.hero-title .rot > .fx-split::before { clip-path: inset(0 0 52% 0); }
+.hero-title .rot > .fx-split::after { clip-path: inset(48% 0 0 0); color: var(--accent); }
+.fx-split.on::before { animation: fx-half-a .6s cubic-bezier(.2, .9, .3, 1) both; }
+.fx-split.on::after { animation: fx-half-b .6s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes fx-half-a { from { opacity: 0; transform: translateX(-30%); } to { opacity: 1; transform: none; } }
+@keyframes fx-half-b { from { opacity: 0; transform: translateX(30%); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fx-slam.on, .fx-flip.on .fc, .fx-neon.on, .fx-wave.on .fc, .fx-split.on::before, .fx-split.on::after { animation: none; } }
