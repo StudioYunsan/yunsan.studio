@@ -15,7 +15,7 @@
 * **Scrolling:** `stack.js` — full-screen sections stack like slides; a small scroll settles on the next one. The film-reel badge bottom-right jumps to the next section
 * **Video:** the featured reel and Raw to Final read `projects` rows: `video_url` (self-hosted, plays everywhere), `youtube_id`, `preview_url` (silent loop), `raw_youtube_id` / `raw_runtime` (raw footage for Raw to Final)
 * **Typography:** Borg (wordmark — add `Borg.ttf` at the repo root; falls back to JetBrains Mono), Archivo (display), Inter (body), JetBrains Mono (HUD)
-* **SEO / sharing:** canonical + Open Graph tags, `assets/og-image.jpg`, favicons, `robots.txt`, `sitemap.xml`, Organization JSON-LD. Base URL is `https://yunsanstudio.vercel.app` — change it in the `<head>` of each page, `robots.txt` and `sitemap.xml` when a custom domain is added
+* **SEO / sharing:** canonical + Open Graph tags, `assets/og-image.jpg`, favicons, `robots.txt`, `sitemap.xml`, Organization/ProfessionalService, WebSite and showreel VideoObject JSON-LD. Base URL is `https://yunsan.studio`; `vercel.json` 301-redirects `yunsanstudio.vercel.app` there. Add a sitemap `<url>` for any new page
 * **Form:** saved to Supabase `inquiries` and emailed via Web3Forms
 * **Deployment Target:** Vercel
 
@@ -39,7 +39,7 @@ This repository deploys on [Vercel](https://vercel.com) with one small build ste
 * Speed rules for new code: in anything that runs every frame, don't read `scrollY`, `innerWidth`/`innerHeight`, `getBoundingClientRect()` or `offset*` (they make the browser lay out the page again); keep the value from the last scroll/resize event, a ResizeObserver or an IntersectionObserver instead. Run loops only while their section is on screen, and cap phones at ~24–30 frames a second.
 * Entrypoint: `index.html`
 * Header / Caching Rules: `vercel.json`
-* The Vercel project `yunsan.studio` is linked to `github.com/StudioYunsan/yunsan.studio` → every push to `main` deploys to https://yunsanstudio.vercel.app; other branches get a preview URL (login-protected).
+* The Vercel project `yunsan.studio` is linked to `github.com/StudioYunsan/yunsan.studio` → every push to `main` deploys to https://yunsan.studio; other branches get a preview URL (login-protected).
 
 ## Enquiry emails
 * Every form submission is saved to Supabase `inquiries` with a reference like `YS-261024-K7Q2` (shown to the client after sending).

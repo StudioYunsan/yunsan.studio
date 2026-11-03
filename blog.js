@@ -88,7 +88,7 @@
       el.innerHTML = face(a, 'ab-img') + '<div><p class="mono ac-role">Written by</p><h3>' + who(a) + '</h3><p class="ac-line">' + esc(a.line) + '</p>' +
         '<div class="b-socs">' + socials(a.links || STUDIO_LINKS) + '</div></div>';
     });
-    var url = 'https://yunsanstudio.vercel.app/blog/' + post.slug, text = post.title + ' — Yunsan Studio';
+    var url = 'https://yunsan.studio/blog/' + post.slug, text = post.title + ' — Yunsan Studio';
     document.querySelectorAll('[data-share]').forEach(function (el) {
       el.innerHTML = '<span class="mono">Share</span>' +
         '<a href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url) + '" target="_blank" rel="noopener noreferrer">X</a>' +

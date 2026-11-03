@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://yunsanstudio.vercel.app"><b>Visit the site →</b></a>
+  <a href="https://yunsan.studio"><b>Visit the site →</b></a>
 </p>
 
 ---
@@ -58,7 +58,7 @@ More detail, including the Blender pipeline and email setup, is in [docs/DEVELOP
 
 [GitHub](https://github.com/StudioYunsan) · [Instagram](https://instagram.com/Yunsan_Studio) · [YouTube](https://youtube.com/@Yunsan_Studio) · [X](https://x.com/Yunsan_Studio) · [LinkedIn](https://www.linkedin.com/company/yunsan)
 
-Have a project in mind? Send a brief on the [site](https://yunsanstudio.vercel.app) or email **studio.yunsan@gmail.com**.
+Have a project in mind? Send a brief on the [site](https://yunsan.studio) or email **studio.yunsan@gmail.com**.
 
 ## Credits
 

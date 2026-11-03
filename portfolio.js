@@ -633,7 +633,7 @@
         '?autoplay=1&rel=0&modestbranding=1" title="' + esc(p.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
     }
     var t = thumbUrl(p);
-    return (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">' : posterHTML(p)) +
+    return (t ? '<img src="' + esc(t) + '" alt="' + esc(p.title || '') + '" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">' : posterHTML(p)) +
       '<span class="lb-soon mono">Video coming soon</span>';
   }
 
