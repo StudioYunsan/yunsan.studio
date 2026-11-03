@@ -73,12 +73,17 @@
      still = still + N + '.webp'. A moment's own video plays on from its start in the Shorts player, so keep
      each set in time order. */
   window.YS.clipSets = [
-    { from: 'Minecraft unboxing', video: './assets/reel/showreel-1080.mp4', clip: './assets/shorts/s', still: './assets/reel/tall/t',
+    { from: 'Minecraft unboxing', yt: '9CmDnpDmmQI', video: './assets/reel/showreel-1080.mp4', clip: './assets/shorts/s', still: './assets/reel/tall/t',
       moments: [[0.3, 1.9, 'Hook in 1 s', 1], [2.2, 3, 'Mystery box', 2], [6.2, 3, 'Product carousel', 3], [10.3, 1.9, 'Pixel shades', 4],
         [12.2, 2, 'Pop-up count', 5], [27.2, 2, 'Punch-in zoom', 8], [29.2, 3, 'Arrows and props', 9]] },
-    { from: 'Daisy Sue', video: './assets/work/daisy-sue-1080.mp4', clip: './assets/shorts/d', still: './assets/shorts/tall/d',
+    { from: 'Daisy Sue', yt: '53bkHcvB6Co', video: './assets/work/daisy-sue-1080.mp4', clip: './assets/shorts/d', still: './assets/shorts/tall/d',
       moments: [[0, 1.3, 'Neon hello', 1], [1.5, 1.9, 'Type-on title', 2], [3.4, 1, 'Food props pop', 3], [4.4, 1.6, 'Paint-stroke wipe', 4],
         [7.8, 3.2, 'Subscribe pop-up', 5], [12.3, 1.5, 'Pop-up captions', 6], [13.8, 1, 'Colour flash', 7]] }
+  ];
+  /* Our vertical portfolio showreels, newest first. The first screen stands them up as its tiles (the middle one
+     first), and a tile with no showreel yet runs the shorts above. Add a reel here and it takes the next slot. */
+  window.YS.showreels = [
+    { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18' }
   ];
   // the showreel's moments on their own (the opener cuts between their stills)
   window.YS.reelMoments = window.YS.clipSets[0].moments;

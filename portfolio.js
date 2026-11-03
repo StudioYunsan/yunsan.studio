@@ -62,6 +62,9 @@
       setTimeout(function () { if (!YS.gliding && YS.currentIndex() === 0) YS.goto(work); }, 80);
     }, { once: true });
   });
+  // the first screen and the shelves ask Work to play a showreel; one asked for before Work is built waits for it
+  var pendingPlay = null;
+  document.addEventListener('ys:work-play', function (e) { if (YS.workPlay) YS.workPlay(e.detail || {}); else pendingPlay = e.detail || {}; });
   YS.getProjects().then(function (res) {
     var projects = res.rows || [];
     renderWork(projects);
@@ -278,6 +281,52 @@
         if (e.key === 'Escape' && mode === 'raw' && !document.documentElement.classList.contains('modal-open')) setMode('ring');
       });
     }
+    /* a showreel asked for from the first screen or the shelves (ys:work-play) plays here, on the big screen, tall in
+       the middle of the front card with its poster blurred behind it, and with sound (the visitor just asked for it).
+       It stays until the ring turns or the page moves off Work, then the card goes back to its own video. */
+    function guest(d) {
+      if (YS.gliding) return setTimeout(function () { guest(d); }, 100);
+      if (d.yt) {   // a named project: turn to it and let it play
+        for (var k = 0; k < items.length; k++) if (items[k].p && items[k].p.youtube_id === d.yt) { if (k !== ring.front()) ring.go(k); break; }
+        return;
+      }
+      var r = d.reel, c = ring.cards[ring.front()], el = c && c.firstChild;
+      if (!r || !el) return;
+      if (mode !== 'ring') setMode('ring');
+      stopLive();
+      var g = document.createElement('div');
+      g.className = 'wk-guest'; g.setAttribute('data-ring-skip', '');
+      g.innerHTML = '<img class="wk-g-bg" src="' + esc(r.poster) + '" alt="">' +
+        '<video class="wk-g-v" playsinline loop poster="' + esc(r.poster) + '" src="' + esc(r.src) + '"></video>' +
+        '<span class="wk-g-tag mono"><b>Showreel</b>' + esc(r.title) + '</span>' +
+        '<button type="button" class="wk-g-snd mono" aria-pressed="true">Sound <em>on</em></button>' +
+        '<button type="button" class="wk-g-x" aria-label="Back to our work">&#10005;</button>';
+      el.appendChild(g);
+      var v = g.querySelector('video'), snd = g.querySelector('.wk-g-snd');
+      function loud(on) {
+        v.muted = !on; snd.setAttribute('aria-pressed', String(on)); snd.querySelector('em').textContent = on ? 'on' : 'off';
+        announce('wk-guest', on);
+      }
+      v.volume = VIDEO_VOL;
+      try { if (d.t) v.currentTime = d.t; } catch (x) {}
+      v.play().then(function () { loud(true); }).catch(function () { v.muted = true; loud(false); v.play().catch(function () {}); });
+      snd.addEventListener('click', function (e) { e.stopPropagation(); loud(v.muted); });
+      g.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.wk-g-x')) stopLive(); });
+      g.addEventListener('pointerdown', function (e) { e.stopPropagation(); });   // (no ring drag from inside the player)
+      wk.querySelector('.ch-desc').innerHTML = '<b>' + esc(r.title) + '</b>' + (r.len ? ' <span class="mono">' + esc(r.len) + '</span>' : '');
+      var acts = wk.querySelector('.ch-acts');   // the buttons belong to the card underneath, so they step aside for one way back
+      acts.innerHTML = '<button class="ch-brief" type="button">Back to our work <span aria-hidden="true">→</span></button>';
+      acts.firstChild.addEventListener('click', stopLive);
+      el.classList.add('has-guest');
+      liveEl = el;
+      live = function () {
+        v.pause(); if (!v.muted) announce('wk-guest', false);
+        v.removeAttribute('src'); v.load(); g.remove(); el.classList.remove('has-guest');
+        setTimeout(function () { if (!liveEl || !liveEl.classList.contains('has-guest')) { caption(ring.front()); sync(); } }, 0);
+      };
+    }
+    YS.workPlay = guest;
+    if (pendingPlay) { guest(pendingPlay); pendingPlay = null; }
     var startAt = feat ? items.map(function (it) { return it.p; }).indexOf(feat) : 0;
     if (startAt > 0) ring.go(startAt);
     var rawHash = /^#(playground|raw)$/.test(location.hash);   // old Playground links open Work on Raw to Final
@@ -410,33 +459,32 @@
     /* open slots fill the wall out to four rows: each is plainly an empty frame waiting for a video (never a fake
        one), tagged with a video type, the empty types first, so every filter has somewhere to point */
     vids = vids.filter(function (v, k) { return v && !items[k].more; });
-    var sh = YS.work.shorts(), nVids = vids.length;
-    var empties = YS.categories.filter(function (cat) { return !(cat.id === 'shorts' && sh.length) && !real.some(function (it) { return it.cat.id === cat.id; }); });
-    var order = empties.concat(YS.categories.filter(function (cat) { return empties.indexOf(cat) < 0 && !(cat.id === 'shorts' && sh.length); }));
+    var reels = YS.showreels || [], nVids = vids.length;
+    var empties = YS.categories.filter(function (cat) { return !(cat.id === 'shorts' && reels.length) && !real.some(function (it) { return it.cat.id === cat.id; }); });
+    var order = empties.concat(YS.categories.filter(function (cat) { return empties.indexOf(cat) < 0 && !(cat.id === 'shorts' && reels.length); }));
     for (var n = 0; vids.length < 12; n++) {
       var cat = order[n % order.length];
       vids.push('<a class="ws-card ws-tile is-more ws-slot" href="#contact" data-goto-contact="" role="listitem" data-cat="' + esc(cat.id) + '">' +
         '<span class="ws-pic"><b>Your video here</b></span><span class="ws-txt"><small class="mono">' + esc(cat.label) + ' · open slot</small><b>Tell us your idea →</b></span></a>');
     }
-    /* the shorts row: the same list as the Shorts page (YS.work.shorts), tall stills that play on hover, and a way
-       through to the full page; a tile opens that short there */
-    if (sh.length) {
-      var nClips = sh.filter(function (x) { return x.moment; }).length, nReal = sh.length - nClips;
-      var what = (nReal ? nReal + (nReal === 1 ? ' short' : ' shorts') + (nClips ? ' + ' : '') : '') + (nClips ? nClips + ' clips cut tall from ' + ((sh.sources || []).length > 1 ? sh.sources.length + ' of our videos' : 'our ' + esc(cleanTitle(sh.source || {}) || 'showreel')) : '');
-      var row = sh.map(function (x, i) {
-        return '<a class="wsh-tile" href="./shorts#s' + (i + 1) + '"' + (x.clip ? ' data-clip="' + esc(x.clip) + '"' : '') + '><span class="ws-pic">' +
-          (x.poster ? '<img src="' + esc(x.poster) + '" alt="" loading="lazy" decoding="async" width="360" height="640">' : '<i class="wall-art" aria-hidden="true"></i>') +
-          '</span><span class="wsh-cap mono">' + (x.from ? '<small>Clip · from ' + esc(x.from) + '</small>' : '') + esc(x.label) + '</span></a>';
-      }).join('') + '<a class="wsh-tile wsh-more" href="./shorts"><b>See all shorts</b><small class="mono">Open the Shorts page →</small></a>';
+    /* the tall row: our vertical showreels (YS.showreels, the same ones as the first screen), playing on hover;
+       a tile plays that reel on the big screen above. Up to five slots, the ones without a reel yet plainly empty. */
+    if (reels.length) {
+      var row = reels.map(function (r, i) {
+        return '<button type="button" class="wsh-tile wsh-reel" data-reel="' + i + '" data-clip="' + esc(r.src) + '"><span class="ws-pic">' +
+          '<img src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async" width="360" height="640"><span class="ws-play" aria-hidden="true">▶</span>' +
+          '</span><span class="wsh-cap mono"><small>Showreel ' + String(i + 1).padStart(2, '0') + (r.len ? ' · ' + esc(r.len) : '') + '</small>' + esc(r.title) + '</span></button>';
+      }).join('');
+      for (var e2 = reels.length; e2 < 5; e2++) row += '<span class="wsh-tile wsh-soon" aria-hidden="true"><b>Showreel ' + String(e2 + 1).padStart(2, '0') + '</b><small class="mono">Dropping soon</small></span>';
       vids.splice(nVids, 0, '<div class="ws-shorts" role="listitem" data-cat="shorts">' +
-        '<div class="wsh-head"><h4>Shorts<small class="mono">' + what + '</small></h4><a class="wsh-all mono" href="./shorts">See all shorts →</a></div>' +
+        '<div class="wsh-head"><h4>Showreels<small class="mono">' + reels.length + (reels.length === 1 ? ' vertical reel' : ' vertical reels') + ' · more on the way</small></h4></div>' +
         '<div class="wsh-row">' + row + '</div></div>');
     }
     var count = real.length + (real.length === 1 ? ' video' : ' videos');
     // the video types sit here as filters on the wall; one with nothing yet says so instead of showing filler
     var filters = '<button type="button" class="ws-f" data-f="*" aria-pressed="true">All <i class="mono">' + real.length + '</i></button>' +
       YS.categories.map(function (cat) {
-        var n = cat.id === 'shorts' && sh.length ? sh.length : real.filter(function (it) { return it.cat.id === cat.id; }).length;
+        var n = cat.id === 'shorts' && reels.length ? reels.length : real.filter(function (it) { return it.cat.id === cat.id; }).length;
         return '<button type="button" class="ws-f" data-f="' + esc(cat.id) + '" aria-pressed="false">' + esc(cat.label) + ' <i class="mono">' + n + '</i></button>';
       }).join('');
     el.innerHTML =
@@ -461,6 +509,12 @@
     var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData) || reduced;
     var wall = fWall;
     el.addEventListener('click', function (e) {
+      var rb = e.target.closest('.wsh-reel');
+      if (rb) {
+        if (YS.goto) YS.goto(document.getElementById('work'));
+        document.dispatchEvent(new CustomEvent('ys:work-play', { detail: { reel: reels[+rb.getAttribute('data-reel')] } }));
+        return;
+      }
       var c = e.target.closest('.ws-card[data-k]');
       if (!c) return;
       var k = +c.getAttribute('data-k'), it = items[k];
