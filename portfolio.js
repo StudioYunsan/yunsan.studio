@@ -164,7 +164,8 @@
       return true;
     }
     function isLive() { return mode === 'ring' && onScreen() && !document.hidden && !document.documentElement.classList.contains('modal-open'); }
-    var lowEnd = document.documentElement.classList.contains('lite') || (navigator.connection && navigator.connection.saveData);
+    // light mode (read each time: it can switch on mid-visit) and data saver keep the card's poster
+    function lowEndNow() { return document.documentElement.classList.contains('lite') || !!(navigator.connection && navigator.connection.saveData); }
 
     // only the card in front plays: real work loops its preview, a channel without any runs its live demo
     function stopLive() {
@@ -179,6 +180,7 @@
       if (liveEl === el) return;
       stopLive(); liveEl = el;
       var v = el.querySelector('video.wk-loop'), st = el.querySelector('.wk-stage');
+      var lowEnd = lowEndNow();
       if (v && !lowEnd) {
         // visitors rarely click a card, so the one in front plays the whole edit right there. When they turned
         // the site's sound on (and have touched the page, so the browser allows it) it plays with sound on desktop.

@@ -85,3 +85,24 @@ main > section.below *, main > section.below *::before, main > section.below *::
 /* <dialog> in browsers without it (main.js gives it showModal/close): hidden until opened, then over the page */
 dialog:not([open]) { display: none; }
 dialog.dlg-poly[open] { display: block; position: fixed; inset: 0; margin: auto; z-index: 2147483000; }
+
+/* ---------- the first screen's empty reel slots: a frosted blur behind each one had to be redrawn on every frame
+   of the city video playing under them (four full-height blur passes, most of the first screen's drawing cost on
+   computers without a fast graphics chip). The frame's own gradient, a little more solid, looks the same. ---------- */
+.hr-slot.is-empty { -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, #0c0a09 78%), color-mix(in srgb, #0c0a09 86%, transparent)); }
+
+/* ---------- the section colour (--accent) switches at once for everyone now, not only in light mode. It is inherited
+   by the whole page, so each frame of the old 0.9 s fade restyled all ~1,200 elements (about 22 ms a frame on a fast
+   laptop, several times that on a weak one), right while the section change was animating. The facet wall
+   covers the switch anyway. ---------- */
+:root { transition: none; }
+
+/* ---------- browsers without container units (iOS 15 and older iPhones that stopped updating, Chrome before 105,
+   Firefox before 110): the Work screen's size (--cw) was built from cqw and came out invalid, so the player had no
+   width. They get the same size from the screen width instead. ---------- */
+@supports not (width: 1cqw) {
+  .wk { --cw: min(calc((100vw - 2 * var(--gutter)) * .86), calc((100vh - 290px) * 16 / 9)); }
+  @media (max-width: 1099px), (max-height: 639px) { .wk { --cw: min(calc((100vw - 2 * var(--gutter)) * .74), calc((100vh - 350px) * 16 / 9)); } }
+  @media (max-width: 900px) { .wk { --cw: calc((100vw - 2 * var(--gutter)) * .88); } }
+}

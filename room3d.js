@@ -61,7 +61,7 @@ if (canvasEl && !slowNet && (posterMode || !lite())) {
 }
 
 async function build() {
-  const THREE = await import('three');
+  const THREE = await import('./room3d-three.js');
   const gl = canvasEl;
   const frameEl = gl.closest('.room-frame');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: !coarse, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: posterMode });
@@ -748,8 +748,9 @@ async function build() {
     place(t); hud(); placeSpots();
     renderer.render(scene, camera);
   }
+  let gone = false;     // handed back to the poster for good (light mode, below)
   function wake() {
-    if (running || !onScreen()) return;
+    if (gone || running || !onScreen()) return;
     running = true; last = performance.now();
     renderer.setAnimationLoop(frame);
   }
@@ -763,6 +764,29 @@ async function build() {
   setHour(hour, 10, 0); animateCat(); place(0); hud(); placeSpots(); renderer.render(scene, camera);
   gl.classList.add('is-live');
   if (frameEl) frameEl.classList.add('is-live');
+  // the graphics driver can take the 3D away (a GPU reset, too many WebGL pages open, a laptop switching
+  // graphics chips): the canvas would go black, so the poster comes back instead, and the room returns if the
+  // browser hands the context back
+  gl.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    running = false; renderer.setAnimationLoop(null);
+    gl.classList.remove('is-live'); if (frameEl) frameEl.classList.remove('is-live');
+  });
+  // light mode switching on mid-visit means main.js saw frames dropping: the poster takes over from the live room
+  // (the same picture, held still), and the GPU memory goes back to the browser
+  document.addEventListener('ys:lite', () => {
+    if (posterMode) return;
+    running = false; renderer.setAnimationLoop(null);
+    gl.classList.remove('is-live'); if (frameEl) frameEl.classList.remove('is-live');
+    if (timeEl) timeEl.textContent = corp() ? '14:00' : '21:30';     // what the poster shows
+    if (phaseEl) phaseEl.textContent = corp() ? 'Afternoon' : 'Late night';
+    gone = true; renderer.dispose(); renderer.forceContextLoss();
+  }, { once: true });
+  gl.addEventListener('webglcontextrestored', () => {
+    if (gone) return;
+    gl.classList.add('is-live'); if (frameEl) frameEl.classList.add('is-live');
+    renderer.render(scene, camera); wake();
+  });
   if (!posterMode) wake();
   // switching theme while the room is up runs the clock to that theme's hour
   document.addEventListener('ys:theme', () => { if (seen) sweepTo(corp() ? 16.5 : 21.5, 3); });

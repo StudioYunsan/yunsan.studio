@@ -38,9 +38,11 @@
   function spot(t) {
     tiles.forEach(function (x) { x.classList.toggle('is-spot', x === t); });
     if (rail && t) rail.textContent = t.querySelector('.hr-num').textContent + ' / ' + String(SLOTS).padStart(2, '0');
-    tiles.forEach(function (x) {   // phones play only the tile in the spotlight
+    // phones and light mode (weak or software-drawn graphics) play only the tile in the spotlight; the rest hold their poster
+    var one = phone || document.documentElement.classList.contains('lite');
+    tiles.forEach(function (x) {
       var v = x.querySelector('video');
-      if (!phone || x === t) { if (!v.getAttribute('src') && !slow) v.src = v.dataset.src; if (heroOn()) play(v); }
+      if (!one || x === t) { if (!v.getAttribute('src') && !slow) v.src = v.dataset.src; if (heroOn()) play(v); }
       else v.pause();
     });
   }
@@ -53,6 +55,8 @@
     t.addEventListener('click', function () { fly(t); });
   });
   step();
+  // light mode can switch on later (main.js sees frames dropping): from then on only the spotlit tile plays
+  document.addEventListener('ys:lite', function () { if (tiles[at]) spot(tiles[at]); });
   if (tiles.length > 1 && !reduce) setInterval(function () { if (!document.hidden && heroOn()) step(); }, SPOT * 1000);
 
   /* ---- the link down: the tile lifts off, the page goes to Work, and it lands on the big screen there ---- */
@@ -107,6 +111,6 @@
   function heroOn() { return !hero || !hero.classList.contains('buried'); }
   if (hero && window.MutationObserver) new MutationObserver(function () {
     var on = heroOn();
-    tiles.forEach(function (x) { var v = x.querySelector('video'); if (on && v.getAttribute('src') && (!phone || x.classList.contains('is-spot'))) play(v); else v.pause(); });
+    tiles.forEach(function (x) { var v = x.querySelector('video'); if (on && v.getAttribute('src') && (!(phone || document.documentElement.classList.contains('lite')) || x.classList.contains('is-spot'))) play(v); else v.pause(); });
   }).observe(hero, { attributes: true, attributeFilter: ['class'] });
 })();

@@ -142,6 +142,9 @@
   }
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
   document.addEventListener('visibilitychange', heroVideoCheck);
+  // the glide onto Work ends before stack.js marks the first screen covered (.buried), so no scroll event follows:
+  // without this the full-screen city kept decoding under every other section
+  if (hero && window.MutationObserver) new MutationObserver(heroVideoCheck).observe(hero, { attributes: true, attributeFilter: ['class'] });
 
   var TALL_DIR = './assets/reel/tall/t';
   var MOMENTS = YS.reelMoments || [];   // [start in the showreel, length, what it shows] (data.js)
@@ -189,6 +192,8 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   if (hero) {
     var gx = vw * 0.62, gy = vh * 0.4, lastTc = 0, tcY = -1, lastMx = '', lastMy = '';
+    // the drift is set on the headline itself, not the whole first screen: only its two lines restyle as the cursor moves
+    var heroTitle = hero.querySelector('.hero-title') || hero;
     (function loop(now) {
       if (heroShown()) {
         if (glow) {
@@ -203,8 +208,8 @@
         }
         if (finePointer && !reduced) {      // the two title lines drift apart slightly with the cursor
           var mx = (pointer.x / vw - 0.5).toFixed(3), my = (pointer.y / vh - 0.5).toFixed(3);
-          if (mx !== lastMx) { lastMx = mx; hero.style.setProperty('--mx', mx); }
-          if (my !== lastMy) { lastMy = my; hero.style.setProperty('--my', my); }
+          if (mx !== lastMx) { lastMx = mx; heroTitle.style.setProperty('--mx', mx); }
+          if (my !== lastMy) { lastMy = my; heroTitle.style.setProperty('--my', my); }
         }
         if (tc && now - lastTc > 40 && sy !== tcY) {      // only when the page has moved
           lastTc = now; tcY = sy;
@@ -432,6 +437,7 @@
     var heroEl = hud.closest('.hero');
     if (histo) for (var hb = 0; hb < 16; hb++) histo.appendChild(document.createElement('b'));
     var hbars = histo ? histo.children : [];
+    var histoHid = window.matchMedia('(max-width: 720px)');   // styles.css hides the histogram there
     var recStart = performance.now(), lvL = 0.2, lvR = 0.2, energy = 0, lastPX = null, lastPY = null, lastSY = scrollY, hT = 0, recS = -1;
     var afX = 0, afY = 0, afW = 120, afH = 80, afReady = false, afAt = 0, afHit = null, afRect = null, afHitRect = null;
     document.addEventListener('ys:ready', function () { recStart = performance.now(); }, { once: true });
@@ -455,12 +461,13 @@
         lvR += ((base + energy * 0.65 + Math.random() * 0.12) - lvR) * 0.35;
         if (mL) mL.style.transform = 'scaleY(' + Math.min(1, lvL).toFixed(3) + ')';
         if (mR) mR.style.transform = 'scaleY(' + Math.min(1, lvR).toFixed(3) + ')';
-        if (now - hT > 140) {
+        // (the bars are hidden on phones and in light mode: then nothing is touched)
+        if (now - hT > 140 && histo && !histoHid.matches && !root.classList.contains('lite')) {
           hT = now;
           for (var k = 0; k < hbars.length; k++) {
             var x = k / (hbars.length - 1);
             var hgt = 3 + 13 * Math.exp(-Math.pow((x - 0.38 - Math.sin(now / 2300) * 0.08) / 0.22, 2)) * (0.75 + Math.random() * 0.25);
-            hbars[k].style.height = hgt.toFixed(1) + 'px';
+            hbars[k].style.transform = 'scaleY(' + (hgt / 16).toFixed(3) + ')';   // scaled, not resized: no page layout on every frame of the ease
           }
         }
       }
