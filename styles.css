@@ -4369,6 +4369,7 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 @media (max-width: 960px) {
   .room-wrap { max-width: 520px; width: 100%; }
   .crew-frame { right: 8px; top: -30px; width: 150px; }
+}
 
 /* ===== PALETTE: ink & amber (2026-11) =====
    The site used ~10 oranges at once: amber accents, copper/rust/honey section tints, orange auras and glows.
