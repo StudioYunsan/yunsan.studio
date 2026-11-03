@@ -4624,19 +4624,19 @@ main > section[data-scheme]::before { opacity: .45; }
 .hero-reels.hr-landed .hr-slot.is-spot { box-shadow: 0 0 0 3px var(--accent), 0 0 90px 4px color-mix(in srgb, var(--accent) 75%, transparent), 0 40px 80px -28px rgba(0, 0, 0, .9); }
 @media (prefers-reduced-motion: reduce) { .hero-reels.hr-landed, .hero-reels.hr-landed::before, .hero-reels.hr-landed::after, .hero-reels.hr-landed .hr-slot, .hero-reels.hr-landed .hr-slot::after { animation: none; } }
 
-/* ===== PALETTE: ink, amber + three accents (2026-11) =====
+/* ===== PALETTE: ink, amber + four accents (2026-11) =====
    Ink & amber felt too limited, so each screen now has its own accent from one small professional set: the cat's
-   amber stays the brand, and three cool colours carry the rest (no extra oranges): teal on the Studio, azure on
-   Work, rose on Contact. Surfaces stay neutral graphite / paper, so colour still reads as a highlight. The landing
+   amber stays the brand, and four cool colours carry the rest (no extra oranges): teal on the Studio, azure on
+   Work, violet (from Yunsan's reference image: deep violet, lavender eyes) on Contact, rose as its partner. Surfaces stay neutral graphite / paper, so colour still reads as a highlight. The landing
    footage (assets/hero-city-lights.mp4 v3) is graded to the same four colours. */
-:root { --ys-teal: #3ccdbe; --ys-azure: #5b9bff; --ys-rose: #ff6f93; }
-:root[data-theme="corporate"] { --ys-teal: #0d8a7e; --ys-azure: #2a63c7; --ys-rose: #c73b62; }
+:root { --ys-teal: #3ccdbe; --ys-azure: #5b9bff; --ys-rose: #ff6f93; --ys-violet: #b07ee6; --ys-violet-deep: #7d3cbf; }
+:root[data-theme="corporate"] { --ys-teal: #0d8a7e; --ys-azure: #2a63c7; --ys-rose: #c73b62; --ys-violet: #6e2fb3; --ys-violet-deep: #5a2496; }
 :root[data-theme="corporate"] { --ys-amber-ink: #a2570a; }
 /* each screen: --sec is its accent, --sec-2 the one it pairs with in glows and gradients */
 #top, :root[data-tone="amber"]       { --sec: var(--ys-amber-ink); --sec-2: var(--ys-teal); }
 #work, :root[data-tone="copper"]     { --sec: var(--ys-azure); --sec-2: var(--ys-rose); }
 #about, :root[data-tone="ember"]     { --sec: var(--ys-teal); --sec-2: var(--ys-azure); }
-#contact                             { --sec: var(--ys-rose); --sec-2: var(--ys-amber); }
+#contact, :root[data-tone="violet"]   { --sec: var(--ys-violet); --sec-2: var(--ys-rose); }
 .site-footer                         { --sec: var(--ys-amber-ink); --sec-2: var(--ys-teal); }
 #top, #work, #about, #contact, .site-footer, :root[data-tone] { --accent: var(--sec); --accent-2: var(--sec-2); --hue-1: var(--sec); --hue-2: var(--sec-2); }
 :root[data-theme="corporate"] #top, :root[data-theme="corporate"]:root[data-tone="amber"], :root[data-theme="corporate"] .site-footer { --sec: var(--ys-amber-ink); }
@@ -4652,5 +4652,6 @@ main > section[data-scheme]::before { opacity: .7; }
 .hero-title .rot > * { color: var(--ys-teal); }
 .hero-title .rot > .fx-slam { color: var(--ys-amber); }
 .hero-title .rot > .fx-split::after { color: var(--ys-rose); }
-.hero-title .rot > .fx-neon { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--ys-rose), 0 0 .4em var(--ys-rose), 0 0 .9em color-mix(in srgb, var(--ys-rose) 60%, transparent); }
+.hero-title .rot > .fx-wave { color: var(--ys-violet); }
+.hero-title .rot > .fx-neon { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--ys-violet), 0 0 .4em var(--ys-violet-deep), 0 0 .9em color-mix(in srgb, var(--ys-violet-deep) 60%, transparent); }
 .hero-glow { opacity: .5; }
