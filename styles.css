@@ -4488,3 +4488,10 @@ main > section[data-scheme]::before { opacity: .45; }
 .op-door, .op-shards { animation-fill-mode: forwards; }
 :root[data-theme="corporate"] .op-thru { -webkit-text-stroke: .04em var(--ink); paint-order: stroke fill; }
 .lite .op-shards i:nth-child(2n) { display: none; }
+
+/* the floating mascot logos (flow.js) keep their own colours: cat amber, fox orange, rabbit pink, panda blue */
+:root { --crew-cat: #f0a53a; --crew-fox: #e8773a; --crew-rabbit: #ef8fa0; --crew-panda: #8fb0d6; }
+:root[data-theme="corporate"] { --crew-cat: #d48a1e; --crew-fox: #c8571c; --crew-rabbit: #d4637a; --crew-panda: #4d77a8; }
+/* social icons and the mascot picker keep their brand colours on the neutral palette */
+.hs { color: color-mix(in oklab, var(--brand) 85%, var(--ink)); background: color-mix(in oklab, var(--brand) 16%, color-mix(in srgb, var(--bg) 78%, transparent)); }
+.mascots button[aria-pressed="true"] { background: var(--ys-amber); color: #0e0f11; --mz-ink: var(--ys-amber); }

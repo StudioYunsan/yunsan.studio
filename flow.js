@@ -57,7 +57,15 @@
 
   /* colours: the section's accent plus its two extra hues */
   var col = ['#f0a53a', '#e8553d', '#f2c35c'];
+  // each mascot keeps its own colour (--crew-cat/-fox/-rabbit/-panda in styles.css), whatever the UI palette does
+  var crew = { solid: '#f0a53a', outline: '#f0a53a', ears: '#f0a53a', fox: '#e8773a', rabbit: '#ef8fa0', panda: '#8fb0d6' };
   function readColours() {
+    var r0 = getComputedStyle(root);
+    ['cat', 'fox', 'rabbit', 'panda'].forEach(function (k) {
+      var v = r0.getPropertyValue('--crew-' + k).trim();
+      if (!v) return;
+      if (k === 'cat') crew.solid = crew.outline = crew.ears = v; else crew[k] = v;
+    });
     var sec = (YS.sections && YS.currentIndex) ? YS.sections[YS.currentIndex()] : document.body;
     var cs = getComputedStyle(sec || root), rs = getComputedStyle(root);
     col = [rs.getPropertyValue('--accent').trim() || col[0], cs.getPropertyValue('--hue-1').trim() || col[1], cs.getPropertyValue('--hue-2').trim() || col[2]];
@@ -109,7 +117,7 @@
     if (p.style === 'panda' || p.style === 'rabbit' || p.style === 'fox') {
       var kp = p.s / 64 * 1.4;
       g.scale(kp, kp); g.translate(-32, -34);
-      g.fillStyle = col[p.c]; g.strokeStyle = col[p.c]; g.lineWidth = 2.6; g.lineJoin = 'round';
+      g.fillStyle = crew[p.style]; g.strokeStyle = crew[p.style]; g.lineWidth = 2.6; g.lineJoin = 'round';
       if (p.style === 'panda') drawPanda(); else if (p.style === 'rabbit') drawRabbit(); else drawFox();
     } else if (images.length) {
       var im = images[p.img % images.length];
@@ -119,7 +127,7 @@
       var k2 = p.s / 64 * 1.4;
       g.scale(k2, k2);
       g.translate(-32, -34);
-      g.fillStyle = col[p.c]; g.strokeStyle = col[p.c]; g.lineWidth = 2.6; g.lineJoin = 'round';
+      g.fillStyle = crew[p.style] || crew.solid; g.strokeStyle = g.fillStyle; g.lineWidth = 2.6; g.lineJoin = 'round';
       if (p.style === 'solid') { g.fill(EARS); g.fill(FACE, 'evenodd'); }
       else if (p.style === 'outline') { g.stroke(EARS); g.stroke(FACE); }
       else { g.fill(EARS); g.stroke(FACE); }
