@@ -152,6 +152,7 @@
      Seven moments, 312 ms apart (the old theme's 96 BPM eighths; the opener isn't tied to the music's clock), a word on each. The last cut is
      the ring's first front card, so as the reel fades the same moment is waiting in the ring,
      dealt in around it. All CSS keyframes on delays; this only builds it and clears it. */
+  var REEL = (YS.showreels || [])[0];   // the last cut is our showreel, and it becomes the first screen's tiles
   function opener() {
     if (!root.classList.contains('opener') || reduced) { root.classList.remove('opener'); return; }
     var WORDS = ['We', 'cut', 'videos', 'that', 'keep', 'them', 'watching.'];
@@ -160,30 +161,64 @@
     el.innerHTML = WORDS.map(function (w, i) {
       // every word lands in its own style (s0-s6 in styles.css): slam, cut in half, glitch, typed, dropped, flipped, outline-to-fill
       var letters = Array.from(w).map(function (c, j) { return '<span class="l" style="--i:' + j + '">' + c + '</span>'; }).join('');
-      return '<div class="op-cut s' + i + '" style="--k:' + i + '"><img src="' + TALL_DIR + ([2, 4, 8, 3, 5, 9, 1][i]) + '.webp" alt=""><b data-text="' + w + '">' + letters + '</b>' +
+      var img = i === 6 && REEL ? REEL.poster : TALL_DIR + ([2, 4, 8, 3, 5, 9, 1][i]) + '.webp';
+      return '<div class="op-cut s' + i + '" style="--k:' + i + '"><img src="' + img + '" alt=""><b data-text="' + w + '">' + letters + '</b>' +
         '<span class="op-tc mono">00:00:0' + i + ':' + pad(i * 8) + '</span></div>';
-    }).join('') + finale(TALL_DIR + '1.webp') + '<div class="op-hud mono"><span><i></i>Rec</span><span>Yunsan · showreel</span></div><div class="op-flash"></div>';
+    }).join('') + finale() + '<div class="op-hud mono"><span><i></i>Rec</span><span>Yunsan · showreel</span></div><div class="op-flash"></div>';
     document.body.appendChild(el);
     if (YS.sfx) WORDS.forEach(function (w, i) { setTimeout(function () { YS.sfx('tick'); }, 120 + i * 312); });
-    // the finale lands at 2.49 s: the last frame shatters, a shockwave rolls out, the screen splits open on the site
+    // the finale lands at 2.49 s: a shockwave rolls out, the screen splits open on the site, and the last frame flies into the tiles
     if (YS.sfx) setTimeout(function () { YS.sfx('land'); YS.sfx('whoosh', { dir: 1 }); }, 2490);
+    var fig = document.querySelector('.hero-reels');
+    if (fig) { fig.classList.add('hr-wait'); setTimeout(function () { handoff(fig); }, 2490); }
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3700);
   }
-  /* the finale's pieces: two doors that hold the opener's backdrop and slide apart, the last frame cut into a
-     5x8 grid of shards that fly out (each one shows its own piece of the still), a shockwave ring, light
-     streaks, and the last word punching through the camera. All CSS keyframes; this only builds them. */
-  function finale(still) {
-    var C = 5, R = 8, shards = '';
-    for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
-      var x = (c + .5) / C - .5, y = (r + .5) / R - .5, d = Math.hypot(x, y) + .08, rnd = Math.random();
-      shards += '<i style="left:' + (c * 100 / C) + '%;top:' + (r * 100 / R) + '%;background-position:' + (c * 100 / (C - 1)) + '% ' + (r * 100 / (R - 1)) + '%;' +
-        '--dx:' + Math.round(x / d * (60 + rnd * 50)) + 'vw;--dy:' + Math.round(y / d * (55 + rnd * 45)) + 'vh;--r:' + Math.round((rnd - .5) * 540) + 'deg;' +
-        '--z:' + (0.6 + rnd * 1.1).toFixed(2) + ';--w:' + Math.round(d * 90) + 'ms"></i>';
-    }
+  /* the handoff: at the impact the last card (our showreel) splits into the first screen's five slots. A copy of
+     each slot starts as that card, in the middle of the screen in the opener's grade, and flies out to the exact
+     place, tilt and size its real tile has, colour coming back on the way; the real tiles take over the moment
+     the copies land, with a hit of their own (.hr-landed in styles.css). */
+  function handoff(fig) {
+    var tiles = Array.prototype.slice.call(fig.querySelectorAll('.hr-slot'));
+    var done = function () { fig.classList.remove('hr-wait'); };
+    if (!tiles.length || !document.body.animate) return done();
+    var fr = fig.getBoundingClientRect(), ch = Math.min(innerHeight * .74, 760, innerWidth * 1.5), cw = ch * 9 / 16;
+    var cx = innerWidth / 2, cy = innerHeight / 2, GRADE = 'grayscale(1) sepia(.5) contrast(1.15) brightness(.7)';
+    // the reels first (middle slot out), then the empty frames, each 45 ms behind the one before
+    var order = tiles.slice().sort(function (a, b) { return (a.classList.contains('is-empty') - b.classList.contains('is-empty')) || (Math.abs(+a.style.getPropertyValue('--s') - 2) - Math.abs(+b.style.getPropertyValue('--s') - 2)); });
+    var last = 0, ghosts = [];
+    order.forEach(function (t, i) {
+      var w = t.offsetWidth, h = t.offsetHeight, x = fr.left + t.offsetLeft, y = fr.top + t.offsetTop;
+      var end = getComputedStyle(t).transform; if (!end || end === 'none') end = 'matrix(1,0,0,1,0,0)';
+      var g = t.cloneNode(true), v = g.querySelector('video');
+      if (v) { v.removeAttribute('src'); v.preload = 'none'; }
+      g.classList.add('hr-flying'); g.classList.remove('is-gone');
+      g.removeAttribute('data-slot'); g.setAttribute('aria-hidden', 'true');
+      g.style.cssText += ';position:fixed;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;z-index:' + (240 - i) + ';margin:0;pointer-events:none';
+      document.body.appendChild(g);
+      var start = 'translate(' + (cx - (x + w / 2)) + 'px,' + (cy - (y + h / 2)) + 'px) scale(' + (cw / w) + ')';
+      var delay = i * 45, dur = 640;
+      g.animate([
+        { transform: start, filter: GRADE, opacity: i ? 0 : 1 },
+        { opacity: 1, offset: .12 },
+        { transform: end, filter: t.classList.contains('is-empty') ? 'none' : getComputedStyle(t).filter, opacity: 1 }
+      ], { duration: dur, delay: delay, easing: 'cubic-bezier(.2,.95,.25,1.08)', fill: 'both' });
+      last = Math.max(last, delay + dur);
+      ghosts.push(g);
+    });
+    setTimeout(function () {
+      done();
+      ghosts.forEach(function (g) { g.remove(); });
+      fig.classList.add('hr-landed');
+      if (YS.sfx) { YS.sfx('land'); YS.sfx('sting'); }
+      setTimeout(function () { fig.classList.remove('hr-landed'); }, 1600);
+    }, last);
+  }
+  /* the finale's pieces: two doors that hold the opener's backdrop and slide apart, a shockwave ring, light
+     streaks, and the last word punching through the camera (the last frame itself goes into the tiles, handoff()). All CSS keyframes; this only builds them. */
+  function finale() {
     var streaks = '';
     for (var k = 0; k < 14; k++) streaks += '<i style="--a:' + Math.round(k * 360 / 14 + Math.random() * 12) + 'deg;--l:' + Math.round(30 + Math.random() * 30) + 'vmax"></i>';
     return '<div class="op-door l"></div><div class="op-door r"></div>' +
-      '<div class="op-shards" style="--still:url(' + still + ')">' + shards + '</div>' +
       '<div class="op-ring"></div><div class="op-ring two"></div><div class="op-streaks">' + streaks + '</div>' +
       '<b class="op-thru">watching.</b>';
   }
