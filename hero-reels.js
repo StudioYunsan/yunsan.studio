@@ -13,7 +13,7 @@
   function play(v) { if (slow) return; var r = v.play(); if (r && r.catch) r.catch(function () {}); }
 
   /* ---- wide: a hard cut between our videos every CUT seconds ---- */
-  var wide = fig.querySelector('.hr-wide'), wv = wide.querySelectorAll('video'), wi = 0, CUT = 8;
+  var wide = fig.querySelector('.hr-wide'), wv = wide.querySelectorAll('video'), wi = 0, CUT = 6;
   var wTitle = wide.querySelector('.hr-title');
   Array.prototype.forEach.call(wv, function (v) { load(v, (phone && v.dataset.phone) || v.dataset.src); });
   function cutTo(n) {
@@ -23,10 +23,25 @@
     b.classList.add('on'); a.classList.remove('on');
     setTimeout(function () { a.pause(); }, 400);
     wide.setAttribute('data-watch-yt', b.dataset.yt);
+    if (b.dataset.t) wide.setAttribute('data-t', b.dataset.t); else wide.removeAttribute('data-t');
+    if (mini) showMini((n + 1) % wv.length);
     wide.setAttribute('aria-label', 'Watch ' + b.dataset.title);
     wTitle.textContent = b.dataset.title;
     if (!reduce) { wide.classList.remove('cut'); void wide.offsetWidth; wide.classList.add('cut'); }
   }
+  /* the small screen under it plays the next video in the list, so two of our edits are always on screen */
+  var mini = fig.querySelector('.hr-mini'), mv = mini && mini.querySelector('video'), mTitle = mini && mini.querySelector('.hr-title');
+  function showMini(n) {
+    var src = wv[n];
+    if (!mv || !src) return;
+    mv.loop = true; mv.poster = src.poster || '';
+    load(mv, (phone && src.dataset.phone) || src.dataset.src); play(mv);
+    mini.setAttribute('data-watch-yt', src.dataset.yt);
+    if (src.dataset.t) mini.setAttribute('data-t', src.dataset.t); else mini.removeAttribute('data-t');
+    mini.setAttribute('aria-label', 'Watch ' + src.dataset.title);
+    mTitle.textContent = src.dataset.title.split(':')[0];
+  }
+  showMini(1);
   play(wv[0]);
   if (wv.length > 1 && !reduce) setInterval(function () { if (!document.hidden && heroOn()) cutTo((wi + 1) % wv.length); }, CUT * 1000);
   Array.prototype.forEach.call(wv, function (v) { v.loop = true; });
@@ -73,7 +88,7 @@
   function heroOn() { return !hero || !hero.classList.contains('buried'); }
   if (hero && window.MutationObserver) new MutationObserver(function () {
     var on = heroOn();
-    [wv[wi], rv, sv].forEach(function (v) { if (on) play(v); else v.pause(); });
+    [wv[wi], rv, sv, mv].forEach(function (v) { if (on) play(v); else v.pause(); });
     if (!on && !rv.muted) setSound(false);
   }).observe(hero, { attributes: true, attributeFilter: ['class'] });
 })();
