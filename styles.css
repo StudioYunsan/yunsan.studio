@@ -4293,12 +4293,14 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 .hr-tile { position: absolute; display: block; margin: 0; padding: 0; overflow: hidden; border-radius: 10px; background: #0c0a09; color: #f6f1e9; text-decoration: none;
   border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 30px 60px -24px rgba(0, 0, 0, .7); cursor: pointer;
   transition: transform .5s var(--ease), border-color .3s; font: inherit; text-align: left; }
-.hr-tile:hover, .hr-tile:focus-visible { transform: translateY(-4px); border-color: var(--accent); z-index: 4; }
+.hr-tile:hover, .hr-tile:focus-visible { transform: translateY(-4px); border-color: var(--accent); z-index: 6; }
 .hr-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .hr-tile video.on { opacity: 1; }
 .hr-wide { left: 0; top: 4cqh; width: 76cqw; aspect-ratio: 16 / 9; z-index: 1; }
-.hr-reel { right: 0; top: 20cqh; height: 76cqh; aspect-ratio: 9 / 16; z-index: 3; border-radius: 14px; }
-.hr-shorts { left: 30cqw; top: 46cqh; height: 52cqh; aspect-ratio: 9 / 16; z-index: 2; border-radius: 12px; }
+.hr-reel { right: 0; top: 20cqh; height: 76cqh; aspect-ratio: 9 / 16; z-index: 4; border-radius: 14px; }
+.hr-shorts { left: 32cqw; top: 46cqh; height: 52cqh; aspect-ratio: 9 / 16; z-index: 3; border-radius: 12px; }
+.hr-mini { left: 0; top: 58cqh; width: 36cqw; aspect-ratio: 16 / 9; z-index: 2; border-radius: 8px; }
+.hr-mini .hr-tag { padding: 7px 9px 14px; font-size: 9px; gap: 6px; }
 /* labels sit on a soft dark fade so they read on any frame */
 .hr-tag { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px 22px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
   background: linear-gradient(rgba(8, 6, 5, .72), transparent); pointer-events: none; white-space: nowrap; overflow: hidden; }
@@ -4322,6 +4324,7 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 .intro.ready .hero-reels .hr-wide { animation-delay: calc(var(--intro-delay) + .35s); }
 .intro.ready .hero-reels .hr-shorts { animation-delay: calc(var(--intro-delay) + .55s); }
 .intro.ready .hero-reels .hr-reel { animation-delay: calc(var(--intro-delay) + .75s); }
+.intro.ready .hero-reels .hr-mini { animation-delay: calc(var(--intro-delay) + .65s); }
 .intro.ready .hero-reels { animation: none; }
 @media (min-width: 1001px) {
   .hero-reels.hero-frame { width: 100%; align-self: center; }
@@ -4331,8 +4334,18 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
   .hr-wide { top: 0; width: 66cqw; }
   .hr-reel { top: 0; height: 100cqh; }
   .hr-shorts { left: 8cqw; top: auto; bottom: 0; height: 56cqh; }
+  .hr-mini { display: none; }
   .hr-tag { padding: 8px 9px 16px; font-size: 9px; gap: 6px; }
   .hr-wide .hr-title { display: none; }
   .hr-snd { bottom: 8px; padding: 5px 9px; font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .hr-tile { transition: none; } }
+
+/* Work: the play badge sits dead centre of the card (its label hangs below it), and the card in front says
+   when it is playing with sound */
+.wk-card .wall-play { top: 50%; }
+.wk-card .wall-play > .mono { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.wk-card.is-real:hover .wall-play { transform: translate(-50%, -50%) scale(1.08); }
+.wk-card.loud .wall-play .rp-logo { opacity: .55; }
+.wk-card.loud::after { content: 'Playing with sound'; position: absolute; left: 16px; top: 14px; z-index: 3; padding: 5px 10px; border-radius: 999px; background: rgba(12, 10, 9, .72); color: #f5efe6;
+  font: 600 10px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }

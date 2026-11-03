@@ -177,9 +177,17 @@
       stopLive(); liveEl = el;
       var v = el.querySelector('video.wk-loop'), st = el.querySelector('.wk-stage');
       if (v && !lowEnd) {
-        if (!v.src) v.src = v.dataset.src;
-        v.play().then(function () { if (liveEl === el) el.classList.add('live'); }).catch(function () {});
-        live = function () { v.pause(); };
+        // visitors rarely click a card, so the one in front plays the whole edit right there. When they turned
+        // the site's sound on (and have touched the page, so the browser allows it) it plays with sound on desktop.
+        var fp = items[front] && items[front].p, full = !smallScreen && fp && isVideo(fp.video_url) ? fp.video_url : '';
+        var loud = full && YS.soundChoice && YS.soundChoice() && (!navigator.userActivation || navigator.userActivation.hasBeenActive);
+        var src = loud ? full : v.dataset.src;
+        if (v.getAttribute('src') !== src) v.src = src;
+        v.loop = true; v.muted = !loud;
+        if (loud) { v.volume = VIDEO_VOL; try { v.currentTime = 0; } catch (x) {} }
+        var started = function () { if (liveEl !== el) return; el.classList.add('live'); el.classList.toggle('loud', !v.muted); if (!v.muted) announce('wk-card', true); };
+        v.play().then(started).catch(function () { v.muted = true; v.play().then(started).catch(function () {}); });
+        live = function () { v.pause(); if (!v.muted) { v.muted = true; announce('wk-card', false); } el.classList.remove('loud'); };
       } else if (st && !lowEnd) {
         var it = items[front], stop = (DEMOS[it.cat.id] || DEMOS.generic)(st, reel, it.cat);
         el.classList.add('live');
