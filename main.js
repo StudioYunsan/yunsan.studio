@@ -157,11 +157,30 @@
     el.innerHTML = WORDS.map(function (w, i) {
       return '<div class="op-cut" style="--k:' + i + '"><img src="' + TALL_DIR + ([2, 4, 8, 3, 5, 9, 1][i]) + '.webp" alt=""><b>' + w + '</b>' +
         '<span class="op-tc mono">00:00:0' + i + ':' + pad(i * 8) + '</span></div>';
-    }).join('') + '<div class="op-hud mono"><span><i></i>Rec</span><span>Yunsan · showreel</span></div><div class="op-flash"></div>';
+    }).join('') + finale(TALL_DIR + '1.webp') + '<div class="op-hud mono"><span><i></i>Rec</span><span>Yunsan · showreel</span></div><div class="op-flash"></div>';
     document.body.appendChild(el);
     if (YS.sfx) WORDS.forEach(function (w, i) { setTimeout(function () { YS.sfx('tick'); }, 120 + i * 312); });
-    if (YS.sfx) setTimeout(function () { YS.sfx('whoosh', { dir: 1 }); }, 120 + WORDS.length * 312);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3600);
+    // the finale lands at 2.49 s: the last frame shatters, a shockwave rolls out, the screen splits open on the site
+    if (YS.sfx) setTimeout(function () { YS.sfx('land'); YS.sfx('whoosh', { dir: 1 }); }, 2490);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3700);
+  }
+  /* the finale's pieces: two doors that hold the opener's backdrop and slide apart, the last frame cut into a
+     5x8 grid of shards that fly out (each one shows its own piece of the still), a shockwave ring, light
+     streaks, and the last word punching through the camera. All CSS keyframes; this only builds them. */
+  function finale(still) {
+    var C = 5, R = 8, shards = '';
+    for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+      var x = (c + .5) / C - .5, y = (r + .5) / R - .5, d = Math.hypot(x, y) + .08, rnd = Math.random();
+      shards += '<i style="left:' + (c * 100 / C) + '%;top:' + (r * 100 / R) + '%;background-position:' + (c * 100 / (C - 1)) + '% ' + (r * 100 / (R - 1)) + '%;' +
+        '--dx:' + Math.round(x / d * (60 + rnd * 50)) + 'vw;--dy:' + Math.round(y / d * (55 + rnd * 45)) + 'vh;--r:' + Math.round((rnd - .5) * 540) + 'deg;' +
+        '--z:' + (0.6 + rnd * 1.1).toFixed(2) + ';--w:' + Math.round(d * 90) + 'ms"></i>';
+    }
+    var streaks = '';
+    for (var k = 0; k < 14; k++) streaks += '<i style="--a:' + Math.round(k * 360 / 14 + Math.random() * 12) + 'deg;--l:' + Math.round(30 + Math.random() * 30) + 'vmax"></i>';
+    return '<div class="op-door l"></div><div class="op-door r"></div>' +
+      '<div class="op-shards" style="--still:url(' + still + ')">' + shards + '</div>' +
+      '<div class="op-ring"></div><div class="op-ring two"></div><div class="op-streaks">' + streaks + '</div>' +
+      '<b class="op-thru">watching.</b>';
   }
   if (root.classList.contains('ready')) opener(); else document.addEventListener('ys:ready', opener, { once: true });
   var t0 = performance.now();
