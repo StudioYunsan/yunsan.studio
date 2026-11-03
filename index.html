@@ -51,6 +51,9 @@
           var why = lite ? 'gpu ' + (gpu || 'none') : '';
           // very low-end phones and data saver get the lighter page from the start
           var nav = navigator, mem = nav.deviceMemory, cores = nav.hardwareConcurrency;
+          // Brave makes these up on purpose (a random number of cores from 2 up, a random amount of memory) to stop
+          // fingerprinting, so on Brave they say nothing about the device: the frame check in main.js decides instead
+          if (nav.brave) { mem = 0; cores = 0; }
           if ((mem && mem <= 2) || (cores && cores <= 2) || (nav.connection && nav.connection.saveData)) { lite = '1'; why = why || 'low memory/cores or data saver'; }
           // older and mid-range phones too: 4 GB of memory or less, or an Android phone with 4 cores or fewer
           // (iPhones don't report memory and under-report cores, so they are judged by the frame check in main.js)
