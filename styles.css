@@ -4422,7 +4422,7 @@ main > section[data-scheme]::before { opacity: .45; }
 :root[data-theme="corporate"] .ld-bar i, :root[data-theme="corporate"] .ld-head, :root[data-theme="corporate"] .ld-enter { background: var(--ui); }
 :root[data-theme="corporate"] .ld-head::before { border-top-color: var(--ui); }
 
-/* the landing footage (assets/hero-blend.mp4) is baked at 25% saturation, so it needs no live filter on Dark */
+/* the landing footage (assets/hero-city-lights.mp4) is graded in the render, so it needs no live filter on Dark */
 :root[data-theme="corporate"] .hero .hero-media video.blend { opacity: .45; }
 .hero-glow { opacity: .35; }
 
