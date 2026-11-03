@@ -3,7 +3,11 @@
    swell with the beat of the music. The cats drift up, sway and spin slowly, get swept along when
    the page moves to a new tile, and bob a little with the music.
    They never draw over videos, the Raw to final slider or the Process screen.
-   Colours follow the section on screen. Skipped for reduced motion and on slow computers.
+   Colours follow the section on screen.
+   Every visitor sees the waves, in one of three weights:
+   - full: all ribbons, the crew and the beat;
+   - light mode (slow computers, software graphics): two lines per ribbon, fewer cats, 20 fps, no blending;
+   - reduced motion (the system setting): the waves hold still, as a picture, with no crew.
 
    Your own logo versions: put the files (SVG or PNG, transparent background) in assets/logos/
    and list them in LOGO_FILES. With the list empty, the built-in cat is drawn in a few styles. */
@@ -11,8 +15,9 @@
   'use strict';
   var YS = window.YS = window.YS || {};
   var root = document.documentElement;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!document.querySelector('main[data-tiles]')) return;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function lite() { return root.classList.contains('lite'); }
 
   var LOGO_FILES = [
     // './assets/logos/cat-01.svg',
@@ -24,7 +29,10 @@
   cv.className = 'flow';
   cv.setAttribute('aria-hidden', 'true');
   document.body.appendChild(cv);
-  var g = cv.getContext('2d');
+  var g = null;
+  try { g = cv.getContext('2d'); } catch (e) {}
+  if (!g) { cv.remove(); return; }     // no 2D canvas at all (a locked-down browser): the page simply has no waves
+  if (still) cv.classList.add('still');
   var W = 0, H = 0, dpr = 1;
   function size() {
     dpr = 1;      // faint thin lines look the same at 1x, and on hi-dpi screens it is a half or a quarter of the pixels
@@ -123,27 +131,30 @@
   /* places the cats must stay off */
   var KEEP_OFF = '.reel-media, .compare, .stage, .lb-stage, .ch-screen, .ch-wall';
   var holes = [], holesAt = 0;
-  function readHoles(now) {
-    if (now - holesAt < 250) return;
+  function readHoles(now, every) {
+    if (now - holesAt < every) return;
     holesAt = now;
     holes = Array.prototype.map.call(document.querySelectorAll(KEEP_OFF), function (el) { return el.getBoundingClientRect(); })
       .filter(function (r) { return r.width > 0 && r.bottom > 0 && r.top < H; });
   }
 
-  var last = performance.now(), t = 0, frameGap = 1000 / (coarse ? 24 : 30), acc = 0, blank = false;
+  var last = performance.now(), t = still ? 7 : 0, acc = 0, blank = false;
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     acc += dt * 1000;
-    if (acc < frameGap) return;
-    var step = acc / 1000; acc = 0;
-    if (document.hidden || root.classList.contains('modal-open') || root.classList.contains('lite')) { if (!blank) { g.clearRect(0, 0, W, H); blank = true; } return; }
+    var light = lite();
+    // still waves only redraw to follow the colours and keep off the videos, a few times a second
+    if (acc < (still ? 250 : 1000 / (light ? 20 : coarse ? 24 : 30))) return;
+    var step = still ? 0 : acc / 1000; acc = 0;
+    if (document.hidden || root.classList.contains('modal-open')) { if (!blank) { g.clearRect(0, 0, W, H); blank = true; } return; }
     blank = false;
     t += step;
     kick *= Math.pow(0.12, step); swell *= Math.pow(0.25, step);
     var lvl = YS.audioLevel ? YS.audioLevel() : 0;
     // in time with the music: bass lifts the waves, mids push them along, highs add ripple, and each beat pulses
-    var bands = YS.audioBands ? YS.audioBands() : null, k = 1 - Math.pow(0.02, step);
+    if (still) { lvl = 0; kick = 0; swell = 0; }
+    var bands = !still && YS.audioBands ? YS.audioBands() : null, k = 1 - Math.pow(0.02, step);
     var nb = 0, nm = 0, nh = 0;
     if (bands) {
       var fall = Math.pow(0.55, step);
@@ -164,11 +175,11 @@
     for (var b = 0; b < 3; b++) {
       var baseY = H * (0.22 + b * 0.3) + Math.sin(t * 0.13 + b * 2) * H * 0.06 - kick * H * 0.08 - pulse * H * 0.02 * (b - 1);
       g.strokeStyle = col[b];
-      for (var l = 0; l < 6; l++) {
+      for (var l = light ? 1 : 0; l < (light ? 3 : 6); l++) {
         g.globalAlpha = Math.min(0.6, 0.06 + (l === 2 ? 0.06 : 0) + lvl * 0.06 + pulse * (l === 2 ? 0.3 : 0.14));
         g.lineWidth = l === 2 ? 1.6 + pulse * 2.6 : 1 + pulse * 0.6;
         g.beginPath();
-        for (var x = -20; x <= W + 20; x += 18) {
+        for (var x = -20; x <= W + 20 + (light ? 18 : 0); x += light ? 36 : 18) {
           var u = x / W;
           var y = baseY + Math.sin(u * 5.2 + t * (0.5 + b * 0.12) + l * 0.32) * amp * (0.6 + l * 0.12) +
             Math.sin(u * 13 - t * 0.8 + b) * amp * (0.14 + mHigh * 0.22);
@@ -178,7 +189,7 @@
       }
     }
     g.globalAlpha = 1;
-    for (var i = 0; i < cats.length; i++) {
+    for (var i = 0; i < (still ? 0 : light ? 4 : cats.length); i++) {
       var p = cats[i];
       p.y -= (p.vy + kick * 0.45) * step;
       p.x += Math.sin(t * 0.35 + p.sway) * 0.0035 * step * 10;
@@ -187,7 +198,7 @@
       if (p.y > 1.1) { p.y = -0.1; p.x = Math.random(); }
       drawCat(p, Math.sin(t * 3 + i) * lvl * 8);
     }
-    readHoles(now);
+    readHoles(now, light ? 500 : 250);
     for (var h = 0; h < holes.length; h++) { var r = holes[h]; g.clearRect(r.left - 6, r.top - 6, r.width + 12, r.height + 12); }
   }
   requestAnimationFrame(frame);

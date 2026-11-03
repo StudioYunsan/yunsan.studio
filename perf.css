@@ -50,6 +50,14 @@ main > section.below *, main > section.below *::before, main > section.below *::
 .lite .tile-cut.run .tc-label { animation-name: tc-label-lite; }
 @keyframes tc-label-lite { 0% { opacity: 0; transform: translateY(30px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
 
+/* the background waves (flow.js) stay on in light mode as a thinner version; a full-screen blend layer is the
+   costly part on software graphics, so there they are simply drawn a little fainter */
+.lite .flow { mix-blend-mode: normal; opacity: 0.6; }
+/* reduced motion: the waves are a still picture, and a section change only fades the section's name in and out */
+.flow.still { opacity: 0.7; }
+.tile-cut.calm .tc-label { opacity: 0; transition: opacity 0.12s; }
+.tile-cut.calm.show .tc-label { opacity: 1; }
+
 /* the section-change facets are drawn on a canvas now (stack.js) */
 :root[data-theme="corporate"] .tc-canvas { opacity: .85; }
 
