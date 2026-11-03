@@ -46,7 +46,9 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-watch-reel]');
     if (!btn) return;
-    var p = YS.work.feat || flat[0], work = document.getElementById('work');
+    // a tile that names its video (data-watch-yt, the first screen's video wall) opens that one, else the showreel
+    var yt = btn.getAttribute('data-watch-yt');
+    var p = (yt && flat.filter(function (x) { return x.youtube_id === yt; })[0]) || YS.work.feat || flat[0], work = document.getElementById('work');
     if (!p) { if (YS.goto) YS.goto(work); return; }
     watchProject(p);
     // a moment from the showreel strip starts the reel at that moment
