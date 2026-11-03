@@ -4493,15 +4493,6 @@ main > section[data-scheme]::before { opacity: .45; }
 @keyframes op-door-r { 0% { transform: none; } 12% { transform: translateX(-1.5%); } 100% { transform: translateX(101%); } }
 .op-cut { z-index: 2; }
 .op-hud { z-index: 6; animation: op-out .2s linear 2.5s forwards; }
-/* the shards: the same size and grade as the last cut, so the frame seems to break apart in place */
-.op-shards { position: absolute; z-index: 3; height: min(74svh, 760px, 150vw); aspect-ratio: 9 / 16; pointer-events: none; }
-.op-shards i { position: absolute; width: 20%; height: 12.5%; opacity: 0; background-image: var(--still); background-size: 500% 800%;
-  filter: grayscale(1) sepia(.5) contrast(1.15) brightness(.85); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent);
-  animation: op-shard 1s cubic-bezier(.12, .7, .25, 1) forwards; animation-delay: calc(2.49s + var(--w)); }
-@keyframes op-shard {
-  0% { opacity: 1; transform: none; }
-  8% { opacity: 1; transform: scale(1.04); }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(var(--z)); } }
 /* the shockwave: two rings and a burst of light from the centre */
 .op-ring { position: absolute; z-index: 4; left: 50%; top: 50%; width: 40vmax; height: 40vmax; margin: -20vmax 0 0 -20vmax; border-radius: 50%; opacity: 0;
   border: 3px solid var(--accent); box-shadow: 0 0 40px var(--accent), inset 0 0 40px color-mix(in srgb, var(--accent) 60%, transparent);
@@ -4523,9 +4514,8 @@ main > section[data-scheme]::before { opacity: .45; }
 @keyframes op-boom { 0% { opacity: 0; } 15% { opacity: .95; } 100% { opacity: 0; } }
 /* a short jolt on impact */
 .op-cut:nth-child(7) { animation-duration: .5s; }
-.op-door, .op-shards { animation-fill-mode: forwards; }
+.op-door { animation-fill-mode: forwards; }
 :root[data-theme="corporate"] .op-thru { -webkit-text-stroke: .04em var(--ink); paint-order: stroke fill; }
-.lite .op-shards i:nth-child(2n) { display: none; }
 
 /* ===== entry text: every opener word lands in its own style (main.js opener(), classes s0-s6). Each cut lasts
    312 ms, so every move fits inside it; --t is the moment the cut starts ===== */
@@ -4603,3 +4593,33 @@ main > section[data-scheme]::before { opacity: .45; }
 /* social icons and the mascot picker keep their brand colours on the neutral palette */
 .hs { color: color-mix(in oklab, var(--brand) 85%, var(--ink)); background: color-mix(in oklab, var(--brand) 16%, color-mix(in srgb, var(--bg) 78%, transparent)); }
 .mascots button[aria-pressed="true"] { background: var(--ys-amber); color: #0e0f11; --mz-ink: var(--ys-amber); }
+
+/* ===== the opener hands off to the first screen (main.js handoff()): the last cut is our showreel, and at the
+   impact it splits into the five slots. The real tiles wait hidden while copies fly out to them, then land with a
+   hit: a jolt, a flash on every tile, a starburst and two shockwaves from the spotlit one, the empty frames flicker on ===== */
+.opener .intro.ready .hero-reels .hr-slot { animation: none; }
+.hero-reels.hr-wait .hr-slot { visibility: hidden; }
+.hr-flying { transition: none !important; animation: none !important; transform-origin: 50% 50%; will-change: transform, filter; }
+.hr-slot::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 45%, #fff, color-mix(in srgb, var(--accent) 80%, transparent) 45%, transparent 85%); mix-blend-mode: screen; }
+.hero-reels.hr-landed { animation: hr-jolt .38s steps(1) both; }
+@keyframes hr-jolt { 0% { translate: 0 6px; } 20% { translate: -5px -3px; } 40% { translate: 4px 2px; } 60% { translate: -2px -1px; } 80% { translate: 1px 0; } 100% { translate: 0 0; } }
+.opener .intro.ready .hero-reels.hr-landed .hr-slot { animation: hr-thump .6s cubic-bezier(.2, 1.5, .4, 1) both; }
+.hero-reels.hr-landed .hr-slot::after { animation: hr-hit .55s ease-out both; }
+.hero-reels.hr-landed .hr-slot.is-empty { animation: hr-thump .6s cubic-bezier(.2, 1.5, .4, 1) both, hr-flicker .5s steps(1) .1s both; }
+@keyframes hr-thump { from { scale: 1.14; } to { scale: 1; } }
+@keyframes hr-hit { 0% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes hr-flicker { 0% { opacity: .2; } 20% { opacity: 1; } 35% { opacity: .35; } 55% { opacity: 1; } 70% { opacity: .6; } 100% { opacity: 1; } }
+/* the starburst and the two rings, from the middle (spotlit) slot */
+.hero-reels::before, .hero-reels::after { content: ''; position: absolute; z-index: 0; left: 50%; top: 49%; width: 60cqw; height: 60cqw; margin: -30cqw 0 0 -30cqw; border-radius: 50%; pointer-events: none; opacity: 0; }
+.hero-reels::before { width: 150cqw; height: 150cqw; margin: -75cqw 0 0 -75cqw;
+  background: repeating-conic-gradient(from 4deg, #fff 0 .8deg, color-mix(in srgb, var(--accent) 90%, #fff) .8deg 2.6deg, transparent 2.6deg 11deg);
+  -webkit-mask: radial-gradient(circle, transparent 9%, #000 15%, rgba(0,0,0,.6) 40%, transparent 66%); mask: radial-gradient(circle, transparent 9%, #000 15%, rgba(0,0,0,.6) 40%, transparent 66%); filter: drop-shadow(0 0 12px var(--accent)); }
+.hero-reels::after { border: 3px solid var(--accent); box-shadow: 0 0 50px var(--accent), inset 0 0 40px color-mix(in srgb, var(--accent) 50%, transparent); }
+.hero-reels.hr-landed::before { animation: hr-burst .9s cubic-bezier(.1, .7, .3, 1) both; }
+.hero-reels.hr-landed::after { animation: hr-ring 1s cubic-bezier(.1, .6, .3, 1) both; }
+@keyframes hr-burst { 0% { opacity: 0; transform: scale(.2) rotate(0deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35) rotate(34deg); } }
+@keyframes hr-ring { 0% { opacity: 1; transform: scale(.15); } 100% { opacity: 0; transform: scale(2.6); } }
+/* the landed showreel keeps a slow pulse of light for a moment, so the eye stays on it */
+.hero-reels.hr-landed .hr-slot.is-spot { box-shadow: 0 0 0 3px var(--accent), 0 0 90px 4px color-mix(in srgb, var(--accent) 75%, transparent), 0 40px 80px -28px rgba(0, 0, 0, .9); }
+@media (prefers-reduced-motion: reduce) { .hero-reels.hr-landed, .hero-reels.hr-landed::before, .hero-reels.hr-landed::after, .hero-reels.hr-landed .hr-slot, .hero-reels.hr-landed .hr-slot::after { animation: none; } }
