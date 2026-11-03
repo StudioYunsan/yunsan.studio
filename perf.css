@@ -53,7 +53,7 @@ main > section.below *, main > section.below *::before, main > section.below *::
 /* the section-change facets are drawn on a canvas now (stack.js) */
 :root[data-theme="corporate"] .tc-canvas { opacity: .85; }
 
-/* ---------- the hero footage: hero-blend.mp4 is hero-city + hero-ink (screen) + their filters + the amber
+/* ---------- the hero footage: now hero-city-lights.mp4 (drawn in code, tools/hero_city/city.js). Before that, hero-blend.mp4 was hero-city + hero-ink (screen) + their filters + the amber
    colour grade, baked into one file. Live, that was two full-screen videos, two filter passes and two blend
    layers on every frame, the slowest thing on the page in Chrome. Corporate re-grades it with one filter. ---------- */
 .hero-media video.blend { opacity: 1; filter: none; animation-duration: 30s; }

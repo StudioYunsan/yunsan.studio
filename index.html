@@ -255,8 +255,11 @@
     <!-- HERO -->
     <section class="hero" id="top" data-scheme="warm" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.5 1.0 -0.35">
       <div class="hero-media baked" aria-hidden="true">
-        <!-- city + ink + the amber grade, baked into one file (tools/bake_hero.py), as before #43 -->
-        <video class="blend" autoplay muted loop playsinline preload="auto" src="./assets/hero-blend.mp4?v=2"></video>
+        <!-- night city drawn in code (tools/hero_city/city.js), a seamless 24 s loop; phones get the 540p file -->
+        <video class="blend" autoplay muted loop playsinline preload="auto">
+          <source media="(max-width: 700px)" src="./assets/hero-city-lights-540.mp4?v=1" type="video/mp4">
+          <source src="./assets/hero-city-lights.mp4?v=1" type="video/mp4">
+        </video>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-hud mono" aria-hidden="true">
