@@ -4422,9 +4422,8 @@ main > section[data-scheme]::before { opacity: .45; }
 :root[data-theme="corporate"] .ld-bar i, :root[data-theme="corporate"] .ld-head, :root[data-theme="corporate"] .ld-enter { background: var(--ui); }
 :root[data-theme="corporate"] .ld-head::before { border-top-color: var(--ui); }
 
-/* the landing footage was graded amber; calm it toward neutral (re-bake hero-blend.mp4 if this palette is approved) */
-:root .hero .hero-media video.blend { filter: saturate(.25) brightness(.85); }
-:root[data-theme="corporate"] .hero .hero-media video.blend { filter: invert(1) hue-rotate(180deg) saturate(.2); opacity: .45; }
+/* the landing footage (assets/hero-blend.mp4) is baked at 25% saturation, so it needs no live filter on Dark */
+:root[data-theme="corporate"] .hero .hero-media video.blend { opacity: .45; }
 .hero-glow { opacity: .35; }
 
 /* the Work player and wall: neutral chrome (cream on Dark, ink on Corporate) so the videos carry the colour */
