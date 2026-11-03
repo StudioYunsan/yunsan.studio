@@ -15,8 +15,10 @@ const R = (a, b) => a + (b - a) * rnd();
 const pick = a => a[Math.floor(rnd() * a.length)];
 const mk = (w, h) => { const c = createCanvas(Math.ceil(w), Math.ceil(h)); return [c, c.getContext('2d')]; };
 
-// ink & amber, kept low in saturation
+// ink & amber, plus three cool accents (teal, azure, rose) so the city reads in more than one colour
 const AMBER = [240, 165, 58], CREAM = [236, 231, 223], SLATE = [126, 142, 163], WARM = [255, 196, 120], RED = [226, 92, 62];
+const TEAL = [52, 205, 190], AZURE = [84, 150, 255], ROSE = [255, 98, 140];
+const NEON = [AMBER, TEAL, AZURE, ROSE];
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
 // soft glow sprite
@@ -35,14 +37,15 @@ function disc(c, size = 128) {
   gr.addColorStop(0.97, rgba(c, 0.15)); gr.addColorStop(1, rgba(c, 0));
   g.fillStyle = gr; g.beginPath(); g.arc(r, r, r, 0, TAU); g.fill(); return cv;
 }
-const G = { amber: glow(AMBER), cream: glow(CREAM), slate: glow(SLATE), warm: glow(WARM), red: glow(RED) };
-const D = { amber: disc(AMBER), cream: disc(CREAM), slate: disc(SLATE), warm: disc(WARM) };
+const G = { amber: glow(AMBER), cream: glow(CREAM), slate: glow(SLATE), warm: glow(WARM), red: glow(RED), teal: glow(TEAL), azure: glow(AZURE), rose: glow(ROSE) };
+const D = { amber: disc(AMBER), cream: disc(CREAM), slate: disc(SLATE), warm: disc(WARM), teal: disc(TEAL), azure: disc(AZURE), rose: disc(ROSE) };
+const NK = ['amber', 'teal', 'azure', 'rose'];
 
 // ---------- sky ----------
 const [sky, sg] = mk(W, H);
 {
   const gr = sg.createLinearGradient(0, 0, 0, H);
-  gr.addColorStop(0, '#08090b'); gr.addColorStop(0.42, '#101115'); gr.addColorStop(0.62, '#1d1914'); gr.addColorStop(0.72, '#2a2017'); gr.addColorStop(1, '#0e0d0c');
+  gr.addColorStop(0, '#050b14'); gr.addColorStop(0.3, '#0a1624'); gr.addColorStop(0.5, '#141a2c'); gr.addColorStop(0.62, '#2a1b2a'); gr.addColorStop(0.72, '#3a2418'); gr.addColorStop(1, '#0d0c10');
   sg.fillStyle = gr; sg.fillRect(0, 0, W, H);
   // a few faint stars / far haze specks
   for (let i = 0; i < 160; i++) { sg.fillStyle = rgba(CREAM, R(0.04, 0.18)); sg.fillRect(R(0, W), R(0, H * 0.4), s * R(0.8, 1.6), s * R(0.8, 1.6)); }
@@ -54,7 +57,8 @@ for (let i = 0; i < 70; i++) {
   const x = R(0, CW), y = R(H * 0.12, H * 0.5), rx = R(120, 420) * s, ry = rx * R(0.12, 0.3);
   for (const dx of [-CW, 0, CW]) {
     const gr = cg.createRadialGradient(x + dx, y, 0, x + dx, y, rx);
-    gr.addColorStop(0, rgba([70, 58, 48], R(0.05, 0.12))); gr.addColorStop(1, 'rgba(70,58,48,0)');
+    const cc = y > H * 0.36 ? (rnd() < 0.5 ? [96, 52, 78] : [92, 64, 46]) : (rnd() < 0.6 ? [40, 66, 96] : [44, 84, 90]);
+    gr.addColorStop(0, rgba(cc, R(0.06, 0.14))); gr.addColorStop(1, rgba(cc, 0));
     cg.save(); cg.translate(x + dx, y); cg.scale(1, ry / rx); cg.translate(-(x + dx), -y);
     cg.fillStyle = gr; cg.fillRect(x + dx - rx, y - rx, rx * 2, rx * 2); cg.restore();
   }
@@ -87,7 +91,7 @@ function layer({ base, top, minW, maxW, cell, lit, haze, fill, depth, crownP, be
       for (let c = 0; c < cols; c++) {
         const wx = x + gap + c * cw, wy = y0 + gap * 2 + r * ch;
         let on = floorOn ? rnd() < 0.9 : rnd() < dens;
-        const col = tone < 0.55 ? (rnd() < 0.8 ? WARM : CREAM) : tone < 0.8 ? (rnd() < 0.6 ? CREAM : SLATE) : (rnd() < 0.5 ? AMBER : SLATE);
+        const col = tone < 0.42 ? (rnd() < 0.8 ? WARM : CREAM) : tone < 0.6 ? (rnd() < 0.6 ? CREAM : AZURE) : tone < 0.78 ? (rnd() < 0.55 ? TEAL : CREAM) : tone < 0.9 ? (rnd() < 0.5 ? AMBER : SLATE) : (rnd() < 0.5 ? ROSE : CREAM);
         const a = R(0.35, 0.95) * (1 - haze * 0.55);
         const flick = rnd() < 0.13;
         if (flick) { L.flick.push({ x: wx, y: wy, w: cw - gap, h: ch - gap, col, a, ph: rnd(), n: 1 + Math.floor(rnd() * 6), duty: R(0.3, 0.8) }); continue; }
@@ -95,14 +99,14 @@ function layer({ base, top, minW, maxW, cell, lit, haze, fill, depth, crownP, be
         else if (rnd() < 0.25) { g.fillStyle = rgba(SLATE, 0.05); g.fillRect(wx, wy, cw - gap, ch - gap); }
       }
     }
-    if (rnd() < crownP) crowns.push({ L, x: x, y: y0, w: bw, ph: rnd() });
+    if (rnd() < crownP) crowns.push({ L, x: x, y: y0, w: bw, ph: rnd(), c: pick(NEON) });
     if (rnd() < beaconP) L.beacons = (L.beacons || []).concat({ x: x + bw / 2, y: y0 - 6 * s, ph: rnd() });
     if (rnd() < screenP && bw > 70 * s && bh > 200 * s) (L.screens = L.screens || []).push({ x: x + bw * 0.12, y: y0 + bh * 0.22, w: bw * 0.76, h: bw * 0.76 * 0.5625, ph: Math.floor(rnd() * 12) });
     x += bw + R(0, 14) * s;
   }
   // haze (city glow from below) over the layer
   const hz = g.createLinearGradient(0, H * (base - 0.35), 0, H * base);
-  hz.addColorStop(0, rgba([40, 32, 26], 0)); hz.addColorStop(1, rgba([92, 66, 40], 0.35 * haze + 0.08));
+  hz.addColorStop(0, rgba([40, 32, 48], 0)); hz.addColorStop(1, rgba([96, 62, 58], 0.35 * haze + 0.08));
   g.globalCompositeOperation = 'source-atop'; g.fillStyle = hz; g.fillRect(0, 0, LW, H); g.globalCompositeOperation = 'source-over';
   return L;
 }
@@ -128,7 +132,7 @@ soften(far, 1.6 * s); soften(mid, 0.7 * s);
 const [street, stg] = mk(W + 220 * s, H);
 for (let i = 0; i < 2600; i++) {
   const y = R(0.72, 1.0) * H, d = (y / H - 0.72) / 0.28;
-  stg.fillStyle = rgba(pick([WARM, WARM, AMBER, CREAM, SLATE]), R(0.15, 0.6) * (0.4 + d));
+  stg.fillStyle = rgba(pick([WARM, WARM, AMBER, CREAM, SLATE, TEAL, AZURE, ROSE]), R(0.15, 0.6) * (0.4 + d));
   const z = (0.8 + d * 2.2) * s; stg.fillRect(R(0, street.width), y, z, z);
 }
 for (let i = 0; i < 26; i++) { // street-lamp rows (perspective lines of dots)
@@ -149,16 +153,16 @@ const lanes = [
 for (const l of lanes) l.cars = Array.from({ length: l.n }, () => ({ u: rnd(), lap: l.laps * (rnd() < 0.3 ? 2 : 1), b: R(0.6, 1) }));
 
 // ---------- bokeh (out-of-focus lights in front of the lens) ----------
-const bokeh = Array.from({ length: 46 }, () => ({ x: rnd(), y: R(0.25, 1.05), r: R(18, 90), k: pick(['amber', 'warm', 'cream', 'slate', 'amber']), a: R(0.07, 0.24), ph: rnd(), dx: pick([-1, 0, 0, 1]) }));
+const bokeh = Array.from({ length: 46 }, () => ({ x: rnd(), y: R(0.25, 1.05), r: R(18, 90), k: pick(['amber', 'warm', 'teal', 'azure', 'rose', 'teal', 'cream']), a: R(0.07, 0.24), ph: rnd(), dx: pick([-1, 0, 0, 1]) }));
 
 // ---------- elevators: lit cabins sliding up and down glass shafts ----------
 const lifts = [];
 for (const L of [mid, near]) for (let i = 0; i < (L === mid ? 14 : 6); i++) {
   const x = R(0, L.cv.width); if (L === near && x > L.cv.width * 0.22 && x < L.cv.width * 0.78) continue;
-  lifts.push({ L, x, top: R(0.3, 0.55) * H, bot: (L === mid ? 0.74 : 0.8) * H, n: 1 + Math.floor(rnd() * 3), ph: rnd(), w: (L === mid ? 4 : 7) * s });
+  lifts.push({ L, x, top: R(0.3, 0.55) * H, bot: (L === mid ? 0.74 : 0.8) * H, n: 1 + Math.floor(rnd() * 3), ph: rnd(), w: (L === mid ? 4 : 7) * s, k: pick(['warm', 'teal', 'azure', 'warm']) });
 }
 // ---------- searchlights sweeping the clouds ----------
-const beams = [{ x: 0.22, ph: 0, n: 1 }, { x: 0.71, ph: 0.4, n: 2 }, { x: 0.48, ph: 0.75, n: 1 }];
+const beams = [{ x: 0.22, ph: 0, n: 1, c: TEAL }, { x: 0.71, ph: 0.4, n: 2, c: ROSE }, { x: 0.48, ph: 0.75, n: 1, c: AZURE }];
 // ---------- planes crossing once per loop ----------
 const planes = [{ y: 0.16, t0: 0.05, t1: 0.95, d: 1 }, { y: 0.09, t0: 0.3, t1: 0.9, d: -1 }];
 
@@ -199,7 +203,7 @@ function draw(t) {
   for (const bm of beams) {
     const ang = -Math.PI / 2 + Math.sin(TAU * (p * bm.n + bm.ph)) * 0.5, bx = bm.x * W + cam * 0.3, by = H * 0.72, len = H * 0.95;
     g.save(); g.filter = `blur(${12 * s}px)`; g.translate(bx, by); g.rotate(ang + Math.PI / 2);
-    const gr = g.createLinearGradient(0, 0, 0, -len); gr.addColorStop(0, rgba(WARM, 0.09)); gr.addColorStop(0.6, rgba(WARM, 0.04)); gr.addColorStop(1, rgba(WARM, 0));
+    const gr = g.createLinearGradient(0, 0, 0, -len); gr.addColorStop(0, rgba(bm.c, 0.13)); gr.addColorStop(0.6, rgba(bm.c, 0.05)); gr.addColorStop(1, rgba(bm.c, 0));
     g.fillStyle = gr; g.beginPath(); g.moveTo(-6 * s, 0); g.lineTo(-70 * s, -len); g.lineTo(70 * s, -len); g.lineTo(6 * s, 0); g.fill(); g.filter = 'none'; g.restore();
   }
   g.globalCompositeOperation = 'source-over';
@@ -225,7 +229,7 @@ function draw(t) {
     for (const e of lifts) if (e.L === L) {
       const u = 0.5 - 0.5 * Math.cos(TAU * (p * e.n + e.ph)), y = e.bot - (e.bot - e.top) * u;
       g.fillStyle = rgba(CREAM, 0.08); g.fillRect(e.x + ox, e.top + oy, e.w, e.bot - e.top);
-      g.globalAlpha = 0.9; g.drawImage(G.warm, e.x + ox - e.w * 1.5, y + oy - e.w * 2, e.w * 4, e.w * 4); g.globalAlpha = 1;
+      g.globalAlpha = 0.9; g.drawImage(G[e.k], e.x + ox - e.w * 1.5, y + oy - e.w * 2, e.w * 4, e.w * 4); g.globalAlpha = 1;
     }
     g.globalCompositeOperation = 'source-over';
     // a big LED screen on a building, playing abstract cuts (a video studio's city)
@@ -234,7 +238,7 @@ function draw(t) {
     g.globalCompositeOperation = 'lighter';
     for (const c of crowns) if (c.L === L) {
       const a = 0.25 + 0.25 * Math.sin(TAU * (p * 6 + c.ph));
-      g.fillStyle = rgba(AMBER, a * (L.depth + 0.3)); g.fillRect(c.x + ox, c.y + oy, c.w, 2 * s * (0.5 + L.depth));
+      g.fillStyle = rgba(c.c, a * (L.depth + 0.3) * 1.4); g.fillRect(c.x + ox, c.y + oy, c.w, 2.4 * s * (0.5 + L.depth));
     }
     for (const b of L.beacons || []) if (blink(t, b.ph, 12, 0.18)) { const z = (8 + 10 * L.depth) * s; g.drawImage(G.red, b.x + ox - z / 2, b.y + oy - z / 2, z, z); }
     g.globalCompositeOperation = 'source-over';
@@ -243,8 +247,16 @@ function draw(t) {
   drawTraffic(t, 'near', cam, camY);
   // warm haze over the bottom
   let gr = g.createLinearGradient(0, H * 0.6, 0, H);
-  gr.addColorStop(0, 'rgba(60,44,30,0)'); gr.addColorStop(1, 'rgba(60,44,30,0.35)');
+  gr.addColorStop(0, 'rgba(60,40,44,0)'); gr.addColorStop(1, 'rgba(60,40,44,0.32)');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // colour washes: a teal glow on one side of the skyline and a rose one on the other, trading strength twice a loop
+  g.globalCompositeOperation = 'lighter';
+  for (const [c, cx0, ph] of [[TEAL, 0.18, 0], [ROSE, 0.82, 0.5], [AZURE, 0.5, 0.25]]) {
+    const k = 0.5 + 0.5 * Math.sin(TAU * (p * 2 + ph)), gx = cx0 * W + cam * 0.4, gy = H * 0.6, rr = H * 0.75;
+    const wg = g.createRadialGradient(gx, gy, 0, gx, gy, rr);
+    wg.addColorStop(0, rgba(c, 0.07 + 0.07 * k)); wg.addColorStop(1, rgba(c, 0));
+    g.fillStyle = wg; g.fillRect(0, 0, W, H);
+  }
   // bokeh
   g.globalCompositeOperation = 'lighter';
   for (const b of bokeh) {
@@ -271,7 +283,7 @@ function drawTraffic(t, z, cam, camY) {
     const ys = lanes.filter(l => l.z === z).map(l => l.y);
     const y0 = Math.min(...ys) * H - 8 * s * depth, y1 = Math.max(...ys) * H + 10 * s * depth;
     g.fillStyle = '#0b0a0a'; g.fillRect(0, y0 + camY * depth, W, y1 - y0 + 30 * s * depth);
-    g.fillStyle = rgba(AMBER, 0.12); g.fillRect(0, y0 + camY * depth, W, 1.5 * s * depth);
+    g.fillStyle = rgba(z === 'near' ? TEAL : AMBER, 0.16); g.fillRect(0, y0 + camY * depth, W, 1.5 * s * depth);
     g.globalCompositeOperation = 'lighter';
     for (let x = ((cam * depth) % (60 * s * depth)); x < W; x += 60 * s * depth) g.drawImage(G.amber, x - 5 * s * depth, y0 - 14 * s * depth + camY * depth, 10 * s * depth, 10 * s * depth);
     g.globalCompositeOperation = 'source-over';
@@ -292,7 +304,7 @@ function drawTraffic(t, z, cam, camY) {
 
 function drawScreen(sc, ox, oy, t, depth) {
   const p = t / LOOP, shot = (Math.floor(p * 24) + sc.ph) % 12; // a cut every second
-  const pal = [[AMBER, SLATE], [CREAM, AMBER], [SLATE, CREAM], [WARM, [70, 60, 50]]][shot % 4];
+  const pal = [[AMBER, AZURE], [TEAL, CREAM], [ROSE, AMBER], [AZURE, TEAL], [CREAM, ROSE], [WARM, [40, 60, 90]]][shot % 6];
   const x = sc.x + ox, y = sc.y + oy, k = (p * 24) % 1;
   const gr = g.createLinearGradient(x, y, x + sc.w, y + sc.h);
   gr.addColorStop(0, rgba(pal[0], 0.55)); gr.addColorStop(1, rgba(pal[1], 0.35));
@@ -303,7 +315,7 @@ function drawScreen(sc, ox, oy, t, depth) {
   g.beginPath(); g.arc(x + sc.w * (0.2 + 0.6 * k), y + sc.h * (0.55 - 0.1 * ((shot % 3) - 1)), r, 0, TAU); g.fill();
   g.fillStyle = 'rgba(10,10,12,0.5)'; for (let q = 0; q < sc.h; q += 3 * s) g.fillRect(x, y + q, sc.w, 1);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25;
-  g.drawImage(G[shot % 2 ? 'amber' : 'cream'], x - sc.w * 0.3, y - sc.h * 0.5, sc.w * 1.6, sc.h * 2);
+  g.drawImage(G[NK[shot % 4]], x - sc.w * 0.3, y - sc.h * 0.5, sc.w * 1.6, sc.h * 2);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 
