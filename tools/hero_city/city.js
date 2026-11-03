@@ -89,8 +89,8 @@ function layer({ base, top, minW, maxW, cell, lit, haze, fill, depth, crownP, be
         let on = floorOn ? rnd() < 0.9 : rnd() < dens;
         const col = tone < 0.55 ? (rnd() < 0.8 ? WARM : CREAM) : tone < 0.8 ? (rnd() < 0.6 ? CREAM : SLATE) : (rnd() < 0.5 ? AMBER : SLATE);
         const a = R(0.35, 0.95) * (1 - haze * 0.55);
-        const flick = rnd() < 0.05;
-        if (flick) { L.flick.push({ x: wx, y: wy, w: cw - gap, h: ch - gap, col, a, ph: rnd(), n: 1 + Math.floor(rnd() * 3), duty: R(0.3, 0.8) }); continue; }
+        const flick = rnd() < 0.13;
+        if (flick) { L.flick.push({ x: wx, y: wy, w: cw - gap, h: ch - gap, col, a, ph: rnd(), n: 1 + Math.floor(rnd() * 6), duty: R(0.3, 0.8) }); continue; }
         if (on) { g.fillStyle = rgba(col, a); g.fillRect(wx, wy, cw - gap, ch - gap); if (rnd() < 0.3) { g.fillStyle = 'rgba(12,11,12,0.55)'; g.fillRect(wx, wy, cw - gap, (ch - gap) * R(0.2, 0.7)); } }
         else if (rnd() < 0.25) { g.fillStyle = rgba(SLATE, 0.05); g.fillRect(wx, wy, cw - gap, ch - gap); }
       }
@@ -139,20 +139,28 @@ stg.globalCompositeOperation = 'source-over';
 
 // ---------- traffic: elevated road + two streets, cars loop a whole number of times per LOOP ----------
 const lanes = [
-  { y: 0.795, dir: 1, size: 7, n: 22, laps: 2, col: 'warm', z: 'mid' },
-  { y: 0.803, dir: -1, size: 7, n: 26, laps: 2, col: 'red', z: 'mid' },
-  { y: 0.870, dir: 1, size: 12, n: 14, laps: 3, col: 'cream', z: 'near' },
-  { y: 0.882, dir: -1, size: 12, n: 16, laps: 3, col: 'red', z: 'near' },
-  { y: 0.742, dir: 1, size: 4, n: 30, laps: 1, col: 'warm', z: 'far' },
-  { y: 0.746, dir: -1, size: 4, n: 30, laps: 1, col: 'red', z: 'far' },
+  { y: 0.795, dir: 1, size: 7, n: 34, laps: 3, col: 'warm', z: 'mid' },
+  { y: 0.803, dir: -1, size: 7, n: 38, laps: 3, col: 'red', z: 'mid' },
+  { y: 0.870, dir: 1, size: 12, n: 24, laps: 5, col: 'cream', z: 'near' },
+  { y: 0.882, dir: -1, size: 12, n: 26, laps: 5, col: 'red', z: 'near' },
+  { y: 0.742, dir: 1, size: 4, n: 50, laps: 2, col: 'warm', z: 'far' },
+  { y: 0.746, dir: -1, size: 4, n: 50, laps: 2, col: 'red', z: 'far' },
 ];
 for (const l of lanes) l.cars = Array.from({ length: l.n }, () => ({ u: rnd(), lap: l.laps * (rnd() < 0.3 ? 2 : 1), b: R(0.6, 1) }));
 
 // ---------- bokeh (out-of-focus lights in front of the lens) ----------
-const bokeh = Array.from({ length: 46 }, () => ({ x: rnd(), y: R(0.25, 1.05), r: R(18, 90), k: pick(['amber', 'warm', 'cream', 'slate', 'amber']), a: R(0.07, 0.24), ph: rnd(), dx: R(-1, 1) }));
+const bokeh = Array.from({ length: 46 }, () => ({ x: rnd(), y: R(0.25, 1.05), r: R(18, 90), k: pick(['amber', 'warm', 'cream', 'slate', 'amber']), a: R(0.07, 0.24), ph: rnd(), dx: pick([-1, 0, 0, 1]) }));
 
-// ---------- a plane crossing once per loop ----------
-const plane = { y: 0.16, t0: 0.05, t1: 0.95 };
+// ---------- elevators: lit cabins sliding up and down glass shafts ----------
+const lifts = [];
+for (const L of [mid, near]) for (let i = 0; i < (L === mid ? 14 : 6); i++) {
+  const x = R(0, L.cv.width); if (L === near && x > L.cv.width * 0.22 && x < L.cv.width * 0.78) continue;
+  lifts.push({ L, x, top: R(0.3, 0.55) * H, bot: (L === mid ? 0.74 : 0.8) * H, n: 1 + Math.floor(rnd() * 3), ph: rnd(), w: (L === mid ? 4 : 7) * s });
+}
+// ---------- searchlights sweeping the clouds ----------
+const beams = [{ x: 0.22, ph: 0, n: 1 }, { x: 0.71, ph: 0.4, n: 2 }, { x: 0.48, ph: 0.75, n: 1 }];
+// ---------- planes crossing once per loop ----------
+const planes = [{ y: 0.16, t0: 0.05, t1: 0.95, d: 1 }, { y: 0.09, t0: 0.3, t1: 0.9, d: -1 }];
 
 // ---------- glass reflection: a timeline from the edit desk behind the camera ----------
 const TL = (() => {
@@ -180,16 +188,26 @@ const [b4, bg4] = mk(W / 4, H / 4), [b16, bg16] = mk(W / 12, H / 12);
 const blink = (t, ph, rate, on) => ((t / LOOP * rate + ph) % 1) < on;
 
 function draw(t) {
-  const p = t / LOOP, cam = Math.sin(TAU * p) * 90 * s, camY = Math.sin(TAU * p * 2) * 6 * s;
+  const p = t / LOOP, cam = Math.sin(TAU * p) * 130 * s, camY = Math.sin(TAU * p * 2) * 10 * s;
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.drawImage(sky, 0, 0);
   // clouds scroll one tile per loop
   const cx = -((p * CW) % CW);
   g.globalAlpha = 1; g.drawImage(cloud, cx, H * 0.05); g.drawImage(cloud, cx + CW, H * 0.05);
-  // plane
-  const pp = (p - plane.t0) / (plane.t1 - plane.t0);
-  if (pp > 0 && pp < 1) {
-    const px = W * (1.05 - pp * 1.1), py = H * plane.y + Math.sin(pp * 3) * 8 * s;
+  // searchlights
+  g.globalCompositeOperation = 'lighter';
+  for (const bm of beams) {
+    const ang = -Math.PI / 2 + Math.sin(TAU * (p * bm.n + bm.ph)) * 0.5, bx = bm.x * W + cam * 0.3, by = H * 0.72, len = H * 0.95;
+    g.save(); g.filter = `blur(${12 * s}px)`; g.translate(bx, by); g.rotate(ang + Math.PI / 2);
+    const gr = g.createLinearGradient(0, 0, 0, -len); gr.addColorStop(0, rgba(WARM, 0.09)); gr.addColorStop(0.6, rgba(WARM, 0.04)); gr.addColorStop(1, rgba(WARM, 0));
+    g.fillStyle = gr; g.beginPath(); g.moveTo(-6 * s, 0); g.lineTo(-70 * s, -len); g.lineTo(70 * s, -len); g.lineTo(6 * s, 0); g.fill(); g.filter = 'none'; g.restore();
+  }
+  g.globalCompositeOperation = 'source-over';
+  // planes
+  for (const pl of planes) {
+    const pp = (p - pl.t0) / (pl.t1 - pl.t0);
+    if (pp <= 0 || pp >= 1) continue;
+    const q = pl.d > 0 ? pp : 1 - pp, px = W * (1.05 - q * 1.1), py = H * pl.y + Math.sin(pp * 3) * 8 * s;
     g.globalCompositeOperation = 'lighter';
     if (blink(t, 0, LOOP, 0.15)) g.drawImage(G.red, px - 8 * s, py - 8 * s, 16 * s, 16 * s);
     if (blink(t, 0.5, LOOP * 0.7, 0.12)) g.drawImage(G.cream, px + 14 * s, py - 6 * s, 12 * s, 12 * s);
@@ -202,12 +220,20 @@ function draw(t) {
     g.drawImage(L.cv, ox, oy);
     // flickering windows
     for (const f of L.flick) if (blink(t, f.ph, f.n, f.duty)) { g.fillStyle = rgba(f.col, f.a); g.fillRect(f.x + ox, f.y + oy, f.w, f.h); }
+    // elevators
+    g.globalCompositeOperation = 'lighter';
+    for (const e of lifts) if (e.L === L) {
+      const u = 0.5 - 0.5 * Math.cos(TAU * (p * e.n + e.ph)), y = e.bot - (e.bot - e.top) * u;
+      g.fillStyle = rgba(CREAM, 0.08); g.fillRect(e.x + ox, e.top + oy, e.w, e.bot - e.top);
+      g.globalAlpha = 0.9; g.drawImage(G.warm, e.x + ox - e.w * 1.5, y + oy - e.w * 2, e.w * 4, e.w * 4); g.globalAlpha = 1;
+    }
+    g.globalCompositeOperation = 'source-over';
     // a big LED screen on a building, playing abstract cuts (a video studio's city)
     for (const sc of L.screens || []) drawScreen(sc, ox, oy, t, L.depth);
     // crowns: LED strips along the roof line that pulse
     g.globalCompositeOperation = 'lighter';
     for (const c of crowns) if (c.L === L) {
-      const a = 0.25 + 0.25 * Math.sin(TAU * (p * 2 + c.ph));
+      const a = 0.25 + 0.25 * Math.sin(TAU * (p * 6 + c.ph));
       g.fillStyle = rgba(AMBER, a * (L.depth + 0.3)); g.fillRect(c.x + ox, c.y + oy, c.w, 2 * s * (0.5 + L.depth));
     }
     for (const b of L.beacons || []) if (blink(t, b.ph, 12, 0.18)) { const z = (8 + 10 * L.depth) * s; g.drawImage(G.red, b.x + ox - z / 2, b.y + oy - z / 2, z, z); }
@@ -222,8 +248,8 @@ function draw(t) {
   // bokeh
   g.globalCompositeOperation = 'lighter';
   for (const b of bokeh) {
-    const x = ((b.x + p * b.dx * 0.15 + 2) % 1) * (W + 200 * s) - 100 * s + cam * 1.6, y = b.y * H + Math.sin(TAU * (p + b.ph)) * 12 * s;
-    const a = b.a * (0.6 + 0.4 * Math.sin(TAU * (p * 2 + b.ph))), r = b.r * s;
+    const x = ((b.x + p * b.dx + 2) % 1) * (W + 200 * s) - 100 * s + cam * 1.6, y = b.y * H + Math.sin(TAU * (p * 2 + b.ph)) * 22 * s;
+    const a = b.a * (0.55 + 0.45 * Math.sin(TAU * (p * 4 + b.ph))), r = b.r * s;
     g.globalAlpha = a; g.drawImage(D[b.k], x - r, y - r, r * 2, r * 2);
   }
   g.globalAlpha = 1;
@@ -255,7 +281,7 @@ function drawTraffic(t, z, cam, camY) {
     const span = W + 400 * s;
     for (const c of l.cars) {
       const u = (c.u + l.dir * p * c.lap + 10) % 1, x = u * span - 200 * s + cam * depth * 0.6, y = l.y * H + camY * depth;
-      const sz = l.size * s * c.b, len = sz * (z === 'far' ? 3 : 7);
+      const sz = l.size * s * c.b, len = sz * (z === 'far' ? 5 : 11);
       g.globalAlpha = 0.85 * c.b;
       g.drawImage(G[l.col], x - len / 2, y - sz / 2, len, sz);
       g.globalAlpha = 0.9; g.drawImage(G[l.col], x + (l.dir > 0 ? len * 0.3 : -len * 0.3) - sz * 0.6, y - sz * 0.6, sz * 1.2, sz * 1.2);
@@ -265,9 +291,9 @@ function drawTraffic(t, z, cam, camY) {
 }
 
 function drawScreen(sc, ox, oy, t, depth) {
-  const p = t / LOOP, shot = (Math.floor(p * 12) + sc.ph) % 12; // a cut every 2 s
+  const p = t / LOOP, shot = (Math.floor(p * 24) + sc.ph) % 12; // a cut every second
   const pal = [[AMBER, SLATE], [CREAM, AMBER], [SLATE, CREAM], [WARM, [70, 60, 50]]][shot % 4];
-  const x = sc.x + ox, y = sc.y + oy, k = (p * 12) % 1;
+  const x = sc.x + ox, y = sc.y + oy, k = (p * 24) % 1;
   const gr = g.createLinearGradient(x, y, x + sc.w, y + sc.h);
   gr.addColorStop(0, rgba(pal[0], 0.55)); gr.addColorStop(1, rgba(pal[1], 0.35));
   g.fillStyle = gr; g.fillRect(x, y, sc.w, sc.h);
