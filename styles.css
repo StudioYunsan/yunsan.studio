@@ -4350,6 +4350,26 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 .wk-card.loud::after { content: 'Playing with sound'; position: absolute; left: 16px; top: 14px; z-index: 3; padding: 5px 10px; border-radius: 999px; background: rgba(12, 10, 9, .72); color: #f5efe6;
   font: 600 10px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }
 
+/* Studio: the mascot crew in a small frame over the room's top corner (they used to be on the first screen) */
+.room-wrap { position: relative; min-width: 0; }
+.room-wrap .room-frame { width: 100%; }
+.crew-frame { position: absolute; z-index: 5; right: -28px; top: -44px; width: clamp(180px, 15vw, 250px); aspect-ratio: 1; margin: 0; overflow: visible;
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%), color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 12px; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .7); backdrop-filter: blur(8px); }
+.crew-frame canvas.cat-hero { position: absolute; left: -12%; top: -14%; width: 124%; height: 124%; cursor: pointer; }
+.crew-frame .hud { inset: 8px; padding: 6px 8px; font-size: 9px; }
+.crew-frame .mascots { position: absolute; left: 50%; bottom: -18px; top: auto; transform: translateX(-50%); padding: 3px; z-index: 2; flex-wrap: nowrap; width: max-content; max-width: none; gap: 2px; }
+.crew-frame .mascots button { padding: 5px 7px; }
+.crew-frame .mascots button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.crew-frame .mascots button svg { width: 18px; height: 18px; }
+.crew-frame .mz-new { display: none; }
+.crew-frame .hud > div:last-child { visibility: hidden; }
+:root[data-theme="corporate"] .crew-frame { background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%), color-mix(in srgb, var(--surface) 92%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: var(--shadow); }
+@media (max-width: 960px) {
+  .room-wrap { max-width: 520px; width: 100%; }
+  .crew-frame { right: 8px; top: -30px; width: 150px; }
+
 /* ===== PALETTE: ink & amber (2026-11) =====
    The site used ~10 oranges at once: amber accents, copper/rust/honey section tints, orange auras and glows.
    Now it follows a 60-30-10 split: neutral graphite (Dark) or clean paper (Corporate) for surfaces,

@@ -208,7 +208,7 @@
     if (!inView) new IntersectionObserver(function (en) { inView = en[en.length - 1].isIntersecting; if (inView) start(); }).observe(box());
     function onScreen() {
       if (!inView || document.hidden) return false;
-      if (mode === 'hero') return (!window.YS || !YS.heroShown || YS.heroShown()) && !(host && host.classList.contains('buried'));
+      if (mode === 'hero') return opts.inSection ? sectionIsCurrent(host) : (!window.YS || !YS.heroShown || YS.heroShown()) && !(host && host.classList.contains('buried'));
       return sectionIsCurrent(host) || S.peek > 0.01;
     }
     function frame(now) {
@@ -270,7 +270,7 @@
 
   window.YS = window.YS || {};
   YS.catStage = stage;
-  Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-hero'), function (c) { YS.heroMascot = stage(c, { mode: 'hero', mascot: c.getAttribute('data-mascot') }); });
+  Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-hero'), function (c) { YS.heroMascot = stage(c, { mode: 'hero', mascot: c.getAttribute('data-mascot'), inSection: !c.closest('#top') }); });
   // cameos: <canvas class="cat-peek" data-auto data-watch="#selector"> peeks over (or, flipped in CSS, under) its spot
   Array.prototype.forEach.call(document.querySelectorAll('canvas.cat-peek[data-auto]'), function (c) {
     stage(c, { mode: 'peek', host: c.closest('main > section'), watch: c.dataset.watch ? document.querySelector(c.dataset.watch) : null });
