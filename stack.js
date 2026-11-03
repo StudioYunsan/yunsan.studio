@@ -589,8 +589,8 @@
       cur.classList.remove('on'); cur.classList.add('out');
       next.classList.remove('out'); next.classList.add('on');
       feel.classList.remove('cut'); void feel.offsetWidth; feel.classList.add('cut');
-      if (next.classList.contains('fx-scramble')) {
-        scramble(next);
+      if (next.classList.contains('fx-scramble') || next.classList.contains('fx-slam')) {
+        if (next.classList.contains('fx-scramble')) scramble(next);
         var title = feel.closest('.hero-title');
         if (title && !reduced) { title.classList.remove('shake'); void title.offsetWidth; title.classList.add('shake'); setTimeout(function () { title.classList.remove('shake'); }, 500); }
       }
