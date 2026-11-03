@@ -354,8 +354,10 @@
       if (tall) {   // the caption and buttons belong to the card underneath, so they step aside for one way back
         wk.querySelector('.ch-desc').innerHTML = '<b>' + esc(title) + '</b>' + (len ? ' <span class="mono">' + esc(len) + '</span>' : '');
         var acts = wk.querySelector('.ch-acts');
-        acts.innerHTML = '<button class="ch-brief" type="button">Back to our work <span aria-hidden="true">→</span></button>';
-        acts.firstChild.addEventListener('click', stopLive);
+        acts.innerHTML = (r.yt ? '<a class="ch-brief" href="https://www.youtube.com/shorts/' + encodeURIComponent(r.yt) + '" target="_blank" rel="noopener noreferrer">Watch on YouTube <span aria-hidden="true">↗</span></a>' : '') +
+          '<button class="ch-brief" type="button">Back to our work <span aria-hidden="true">→</span></button>';
+        acts.querySelector('button').addEventListener('click', stopLive);
+        if (r.yt) acts.firstChild.addEventListener('click', function () { v.pause(); });   // off to YouTube: don't keep playing here
       }
       el.classList.add('has-guest');
       liveEl = el;
