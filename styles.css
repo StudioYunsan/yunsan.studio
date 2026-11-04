@@ -4654,7 +4654,7 @@ main > section[data-scheme]::before { opacity: .45; }
    Ink & amber felt too limited, so each screen now has its own accent from one small professional set: the cat's
    amber stays the brand, and four cool colours carry the rest (no extra oranges): teal on the Studio, azure on
    Work, violet (from Yunsan's reference image: deep violet, lavender eyes) on Contact, rose as its partner. Surfaces stay neutral graphite / paper, so colour still reads as a highlight. The landing
-   footage (assets/hero-city-lights.mp4 ?v=3) is drawn in the same colours. */
+   footage (assets/hero-city-lights.mp4 ?v=4, tools/hero_city/neon.js) keeps gold city lights with these colours as neon accents. */
 :root { --ys-teal: #3ccdbe; --ys-azure: #5b9bff; --ys-rose: #ff6f93; --ys-violet: #b07ee6; --ys-violet-deep: #7d3cbf; }
 :root[data-theme="corporate"] { --ys-teal: #0d8a7e; --ys-azure: #2a63c7; --ys-rose: #c73b62; --ys-violet: #6e2fb3; --ys-violet-deep: #5a2496; }
 :root[data-theme="corporate"] { --ys-amber-ink: #a2570a; }
