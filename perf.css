@@ -66,7 +66,7 @@ main > section.below *, main > section.below *::before, main > section.below *::
    layers on every frame, the slowest thing on the page in Chrome. Corporate re-grades it with one filter. ---------- */
 .hero-media video.blend { opacity: 1; filter: none; animation-duration: 30s; }
 .hero-media.baked::before { display: none; }
-:root[data-theme="corporate"] .hero-media video.blend { opacity: 0.55; filter: invert(1) hue-rotate(180deg); }   /* the dark footage, inverted: cream with warm bokeh */
+:root[data-theme="corporate"] .hero-media video.blend { opacity: 1; filter: none; }   /* Corporate plays its own bake (assets/hero-city-lights-corp*.mp4: inverted, faded to paper, calmer rain), so no live filter */
 :root[data-theme="corporate"] .hero-media.baked::before { display: none; }
 .lite .hero-media video.blend { display: block; animation: none; transform: none; }
 

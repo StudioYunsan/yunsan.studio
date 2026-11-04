@@ -1,8 +1,4 @@
-// Yunsan landing background v4 "Neon Rain": the gold city lights, rebuilt as a rainy cyberpunk night (replaces city.js on the site).
-// needs @napi-rs/canvas (npm i --no-save @napi-rs/canvas) and flow-paths.txt (the cat logo paths) beside it. The site files were made with:
-//   node tools/hero_city/neon.js 1920 1080 24 0 24 > master (crf 16), then scale=1600:900 crf 29 -> assets/hero-city-lights.mp4,
-//   scale=960:540 crf 27 -> assets/hero-city-lights-540.mp4 (libx264 veryslow, yuv420p, +faststart, both scaled from the master).
-//   Poster: STILL=6 OUT=poster.png node tools/hero_city/neon.js 1920 1080 24 0 1, then 1600 wide webp q72.
+// Yunsan landing background v4 "Neon Rain": the gold city lights, rebuilt as a rainy cyberpunk night.
 // Drawn in code (original, no stock). usage: node neon.js <W> <H> <fps> <startSec> <durSec> -> raw RGBA on stdout
 // Every motion runs a whole number of cycles per LOOP seconds, so the clip loops seamlessly.
 const { createCanvas, Path2D } = require('@napi-rs/canvas');
@@ -16,6 +12,7 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 const mk = (w, h) => { const c = createCanvas(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h))); return [c, c.getContext('2d')]; };
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const frac = x => ((x % 1) + 1) % 1;
+const CALM = !!process.env.CALM; // Corporate bake: a third of the rain, no drops on the glass, no lightning
 
 // gold first (the lights Valkyrie liked), neon from the site palette as accents
 const AMBER = [240, 165, 58], WARM = [255, 196, 120], CREAM = [236, 231, 223], GOLD = [255, 214, 150];
@@ -237,7 +234,7 @@ const runners = Array.from({ length: 9 }, () => ({ x: rnd(), r: R(9, 16), ph: rn
 const splashes = Array.from({ length: 90 }, () => ({ x: rnd(), y: pick([0.742, 0.776, 0.793]) + R(-0.004, 0.006), ph: rnd(), n: pick([6, 8, 12]) }));
 // ---------- lightning: one strike per loop, far behind the towers ----------
 const bolt = (() => { const pts = [[0, 0]]; let x = 0; for (let y = 0.02; y <= 0.42; y += 0.02) { x += R(-0.012, 0.012); pts.push([x, y]); } return pts; })();
-const STRIKE = 15.2 / LOOP, flash = p => { const d = (p - STRIKE) * LOOP; if (d < 0 || d > 0.9) return 0; return Math.max(Math.exp(-d * 14), d > 0.18 ? 0.7 * Math.exp(-(d - 0.18) * 9) : 0); };
+const STRIKE = 15.2 / LOOP, flash = p => { if (CALM) return 0; const d = (p - STRIKE) * LOOP; if (d < 0 || d > 0.9) return 0; return Math.max(Math.exp(-d * 14), d > 0.18 ? 0.7 * Math.exp(-(d - 0.18) * 9) : 0); };
 
 // ---------- bokeh ----------
 const bokeh = Array.from({ length: 44 }, () => ({ x: rnd(), y: R(0.2, 1.05), r: R(18, 90), k: pick(['amber', 'warm', 'gold', 'cream', 'amber', 'warm', 'teal', 'rose']), a: R(0.06, 0.2), ph: rnd(), dx: pick([-1, 1]) }));
@@ -348,7 +345,8 @@ function draw(t) {
   const slant = 0.18;
   for (const [drops, len, laps, lw] of [[rainFar, 16, 24, 0.8], [rainNear, 46, 36, 1.3]]) {
     g.lineWidth = lw * s;
-    for (const r of drops) {
+    for (let ri = 0; ri < drops.length; ri++) {
+      const r = drops[ri]; if (CALM && ri % 3) continue;
       const y = frac(r.y + p * laps) * (H + len * s * 2) - len * s, x = frac(r.x + p * Math.round(laps * slant * (H / W))) * W;
       g.strokeStyle = rgba([210, 214, 230], r.a);
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - len * s * slant, y - len * s); g.stroke();
@@ -426,6 +424,7 @@ function lens(x, y, r) {
   g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * 1.08, 0, 0, TAU); g.fill();
 }
 function drawDrops(t) {
+  if (CALM) return;
   const p = t / LOOP;
   snapg.globalCompositeOperation = 'copy'; snapg.drawImage(cv, 0, 0);
   for (const d of drops) {
