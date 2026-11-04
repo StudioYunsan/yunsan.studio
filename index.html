@@ -277,7 +277,7 @@
     <!-- HERO -->
     <section class="hero" id="top" data-scheme="warm" data-title="Intro" data-tone="amber" data-figure="cat 0.77 0.5 1.0 -0.35">
       <div class="hero-media baked" aria-hidden="true">
-        <!-- "Neon Rain" night city drawn in code (tools/hero_city/neon.js), a seamless 24 s loop; phones get the 540p file -->
+        <!-- "Neon Rain" night city drawn in code (tools/hero_city/neon.js), a seamless 24 s loop; phones get the 540p file; Corporate gets the -corp bake (script below) -->
         <video class="blend" autoplay muted loop playsinline preload="auto" poster="./assets/hero-city-lights-poster.webp?v=4">
           <source media="(max-width: 700px)" src="./assets/hero-city-lights-540.mp4?v=4" type="video/mp4">
           <source src="./assets/hero-city-lights.mp4?v=4" type="video/mp4">
@@ -289,6 +289,17 @@
             if (!calm && !(c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '')))) return;
             var v = document.currentScript.previousElementSibling; v.removeAttribute('autoplay'); v.preload = 'none';
             while (v.firstElementChild) v.removeChild(v.firstElementChild); v.load(); })();
+          // Corporate gets its own pre-inverted, calmer bake (-corp files) instead of a live invert filter on a
+          // full-screen playing video, which stuttered. Swapped again whenever the theme changes.
+          (function () { var v = document.currentScript.previousElementSibling, d = document.documentElement, last;
+            function set() { var corp = d.getAttribute('data-theme') === 'corporate'; if (corp === last) return; last = corp;
+              var k = corp ? '-corp' : '', srcs = v.querySelectorAll('source');
+              v.poster = './assets/hero-city-lights' + k + '-poster.webp?v=4';
+              if (!srcs.length) return;
+              srcs[0].src = './assets/hero-city-lights' + k + '-540.mp4?v=4'; srcs[1].src = './assets/hero-city-lights' + k + '.mp4?v=4';
+              if (v.currentSrc || v.networkState !== 0) { v.load(); v.addEventListener('playing', function off() { v.removeEventListener('playing', off);
+                if (window.YS && YS.heroShown && !YS.heroShown()) v.pause(); }); } }
+            set(); if (window.MutationObserver) new MutationObserver(set).observe(d, { attributes: true, attributeFilter: ['data-theme'] }); })();
         </script>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
