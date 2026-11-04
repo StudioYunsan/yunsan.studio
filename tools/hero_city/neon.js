@@ -1,4 +1,11 @@
-// Yunsan landing background v4 "Neon Rain": the gold city lights, rebuilt as a rainy cyberpunk night.
+// Yunsan landing background v4 "Neon Rain": the gold city lights, rebuilt as a rainy cyberpunk night (replaces city.js on the site).
+// needs @napi-rs/canvas (npm i --no-save @napi-rs/canvas) and flow-paths.txt (the cat logo paths) beside it. The site files were made with:
+//   node tools/hero_city/neon.js 1920 1080 24 0 24 > master (crf 16), then scale=1600:900 crf 29 -> assets/hero-city-lights.mp4,
+//   scale=960:540 crf 27 -> assets/hero-city-lights-540.mp4 (libx264 veryslow, yuv420p, +faststart, both scaled from the master).
+//   Poster: STILL=6 OUT=poster.png node tools/hero_city/neon.js 1920 1080 24 0 1, then 1600 wide webp q72.
+// Corporate files (assets/hero-city-lights-corp*.mp4, -corp-poster.webp): CALM=1 (a third of the rain, no glass drops, no lightning),
+//   then ffmpeg format=rgb24,negate,colorchannelmixer=rr=-0.574:rg=1.43:rb=0.144:gr=0.426:gg=0.43:gb=0.144:br=0.426:bg=1.43:bb=-0.856
+//   (= CSS hue-rotate(180deg)),lutrgb=r=val*0.45+136:g=val*0.45+135:b=val*0.45+134 (= 45% over paper #f7f6f3); 1600 crf 28, 540 crf 27.
 // Drawn in code (original, no stock). usage: node neon.js <W> <H> <fps> <startSec> <durSec> -> raw RGBA on stdout
 // Every motion runs a whole number of cycles per LOOP seconds, so the clip loops seamlessly.
 const { createCanvas, Path2D } = require('@napi-rs/canvas');
