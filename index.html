@@ -164,6 +164,12 @@
           // browsers need this click before any audio can play. ?intro shows it again on demand.
           var seen = null;
           try { seen = sessionStorage.getItem('ys-gate'); } catch (e) {}
+          // visitors from a search engine go straight in (sound off, last look): a full-screen picker on arrival
+          // counts against the page in search rankings. The footer's "Sound & look" link (?intro) still opens it.
+          if (!seen && /^https?:\/\/([^/]+\.)?(google|bing|duckduckgo|yahoo|ecosia|yandex|baidu|brave)\.[^/]+/i.test(document.referrer)) {
+            seen = '1';
+            try { sessionStorage.setItem('ys-gate', '1'); } catch (e) {}
+          }
           if (!seen || /[?&]intro\b/.test(location.search)) gate(); else open_();
           return;
         }
