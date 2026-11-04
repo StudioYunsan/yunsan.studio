@@ -46,7 +46,6 @@
      failed to load, so a browser that hit a load error, or held a stale cached copy, quietly played a different song.)
      Bump ?v= whenever the file changes so no browser keeps an old copy. */
   var MUSIC = './assets/audio/music.mp3?v=3';
-  var MUSIC_BPM = 124;   // its tempo, so the background waves can pulse on the beat
   var KEY_HZ = 349.23;   // its home note (F4), so pitched effects play in the same key
   var MUSIC_LEVEL = 0.2, SFX_LEVEL = 0.45;   // music sits well under conversation level; it fades in over several seconds
 
@@ -319,16 +318,6 @@
     analyser.getByteFrequencyData(levels);
     var s = 0; for (var i = 2; i < 40; i++) s += levels[i];
     return Math.min(1, s / (38 * 190));
-  };
-
-  /* the background waves (flow.js) read this: bass / mid / high 0..1, and the beat count from the track's
-     own clock (null when the tempo is unknown), so they move with the music rather than just its loudness */
-  YS.audioBands = function () {
-    if (!playing || !analyser || audio.paused) return null;
-    analyser.getByteFrequencyData(levels);
-    function avg(a, b) { var t = 0; for (var i = a; i <= b; i++) t += levels[i]; return t / ((b - a + 1) * 255); }
-    var bpm = MUSIC_BPM;
-    return { bass: avg(1, 3), mid: avg(4, 20), high: avg(21, 64), beat: bpm ? audio.currentTime * bpm / 60 : null };
   };
 
   /* ---------- ducking ---------- */
