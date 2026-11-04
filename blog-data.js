@@ -1,6 +1,7 @@
 /* Yunsan Studio — the blog's list of posts and authors (read by blog.js).
    To publish a post: copy blog/types-of-cuts.html to blog/<slug>.html, write it, then add a row to POSTS
-   (newest first). `author` is a key of AUTHORS. `thumb` is an image in assets/ (16:9 looks best). */
+   (newest first). `author` is a key of AUTHORS. `thumb` is an image in assets/ (16:9 looks best).
+   For search: see "Search and sharing" in README.md (share card, BlogPosting data, sitemap). */
 (function () {
   'use strict';
 

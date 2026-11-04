@@ -23,6 +23,13 @@
 - **Contact game.** "Brief to final cut" turns our process into six tiny levels, and a light studio tour leads to sending a brief.
 - **Two looks.** Dark and Corporate (warm paper) themes, remembered per visitor.
 
+## Search and sharing
+
+- Every page has a canonical URL on `https://yunsan.studio`, a share card in `assets/og/`, and JSON-LD (studio, founders, videos, blog posts, breadcrumbs). `yunsanstudio.vercel.app` 301-redirects to the domain (vercel.json).
+- Icons: `favicon.ico` at the root, `assets/favicon.svg`, `assets/icons/` (PNG sizes, Apple touch icon, maskable) and `manifest.webmanifest`. The logo Google shows is `assets/brand/yunsan-logo-512.png`.
+- `node tools/make-seo-images.mjs` redraws all of these from the cute cat (`assets/brand/yunsan-cat-cute.svg`).
+- New blog post: add its share card to `CARDS` in that script and run it, give the post a BlogPosting block like the other posts, and add it to `sitemap.xml`, `blog.html`'s Blog block and `llms.txt`.
+
 ## Built with
 
 Plain HTML, CSS and JavaScript with no build step · [three.js](https://threejs.org) · Blender · Web Audio · [Supabase](https://supabase.com) for content and briefs · [Vercel](https://vercel.com) for hosting
