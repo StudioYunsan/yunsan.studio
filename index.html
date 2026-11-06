@@ -279,8 +279,8 @@
       <div class="hero-media baked" aria-hidden="true">
         <!-- city bokeh + ink + the amber grade, baked into one file (tools/bake_hero.py), back by request after the Neon Rain city (PRs #98-#114);
              Corporate gets the -corp bake (script below). The neon city files and tools/hero_city stay in the repo to switch back. -->
-        <video class="blend" autoplay muted loop playsinline preload="auto" poster="./assets/hero-blend-poster.webp?v=3">
-          <source src="./assets/hero-blend.mp4?v=3" type="video/mp4">
+        <video class="blend" autoplay muted loop playsinline preload="auto" poster="./assets/hero-blend-poster.webp?v=4">
+          <source src="./assets/hero-blend.mp4?v=4" type="video/mp4">
         </video>
         <script>
           // data saver, a 2G/3G connection or reduced motion (main.js keeps it paused then anyway): the still city
@@ -294,9 +294,9 @@
           (function () { var v = document.currentScript.previousElementSibling, d = document.documentElement, last;
             function set() { var corp = d.getAttribute('data-theme') === 'corporate'; if (corp === last) return; last = corp;
               var k = corp ? '-corp' : '', src = v.querySelector('source');
-              v.poster = './assets/hero-blend' + k + '-poster.webp?v=3';
+              v.poster = './assets/hero-blend' + k + '-poster.webp?v=4';
               if (!src) return;
-              src.src = './assets/hero-blend' + k + '.mp4?v=3';
+              src.src = './assets/hero-blend' + k + '.mp4?v=4';
               if (v.currentSrc || v.networkState !== 0) { v.load(); v.addEventListener('playing', function off() { v.removeEventListener('playing', off);
                 if (window.YS && YS.heroShown && !YS.heroShown()) v.pause(); }); } }
             set(); if (window.MutationObserver) new MutationObserver(set).observe(d, { attributes: true, attributeFilter: ['data-theme'] }); })();
