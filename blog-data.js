@@ -8,10 +8,10 @@
   var AUTHORS = {
     studio: { name: 'Yunsan Studio', role: 'The whole studio', photo: './assets/apple-touch-icon.png',
       line: 'A small video editing studio for creators and brands.' },
-    insaan: { name: 'Insaan', role: 'Co-founder · Studio & tech', photo: './assets/insaan-face.webp', profile: 'Insaan',
-      line: 'Runs the studio, the tech and the plan from brief to delivery.',
+    insaan: { name: 'Insaan', role: 'Co-founder', photo: './assets/insaan-face.webp', profile: 'Insaan',
+      line: 'Edits, and keeps every project on plan from brief to delivery.',
       links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' } },
-    yuna: { name: 'Yuna', role: 'Co-founder · Lead editor', photo: './assets/valkyrie-face.webp', profile: 'Yuna',
+    yuna: { name: 'Yuna', role: 'Co-founder', photo: './assets/valkyrie-face.webp', profile: 'Yuna',
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.' }
   };
 
