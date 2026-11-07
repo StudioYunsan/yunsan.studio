@@ -1,7 +1,7 @@
 // Supabase Edge Function: a database trigger calls it with { id } whenever a new enquiry is saved.
 // It reads that enquiry itself (service role), emails it once through Resend, and marks it notified,
 // so calls can't be spoofed or repeated. Secrets: RESEND_API_KEY (you add it in the dashboard);
-// optional TO_EMAIL (default studio.yunsan@gmail.com), FROM_EMAIL (default Resend's onboarding sender),
+// optional TO_EMAIL (default contact@yunsan.studio), FROM_EMAIL (default Resend's onboarding sender),
 // AUTO_REPLY=on to also email the client (needs a verified sending domain in Resend).
 // template.js is a copy of assets/email/template.js (keep them in sync; the site copy is used for previews).
 import { studioEmail, clientEmail } from './template.js';
@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   const key = Deno.env.get('RESEND_API_KEY');
   if (!key) return out(202, { skipped: 'RESEND_API_KEY not set yet' });
   const from = Deno.env.get('FROM_EMAIL') || 'Yunsan Studio <onboarding@resend.dev>';
-  const to = (Deno.env.get('TO_EMAIL') || 'studio.yunsan@gmail.com').split(',').map((s) => s.trim());
+  const to = (Deno.env.get('TO_EMAIL') || 'contact@yunsan.studio').split(',').map((s) => s.trim());
   const project = url.match(/https:\/\/([a-z0-9]+)\./)?.[1];
   const send = (msg: Record<string, unknown>) => fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(msg),
