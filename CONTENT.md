@@ -32,7 +32,7 @@ On the same row, fill `before_url` and `after_url` with two images or two `.mp4`
 Optional `before_label` / `after_label` change the corner labels (default *Raw* / *Final*).
 Upload files to **Storage → `media`** (public bucket) and paste their public URLs.
 
-## Bios (the Valkyrie and Insaan pop-ups in Studio)
+## Bios (the Yuna and Insaan pop-ups in Studio)
 
 The pop-ups are deliberately short: role, name, one line, three **Work** slots, a **Worked with** row,
 tools and social icons. Empty slots shimmer and read "soon" until you fill them.
