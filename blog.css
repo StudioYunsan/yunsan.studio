@@ -151,6 +151,10 @@ html.lite .cr-head-mark { animation: none; left: 38%; }
 .cr-site .sub-note { color: var(--cr-amber) !important; }
 .cr-later { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px !important; font-size: 10px; letter-spacing: .08em; color: var(--muted) !important; }
 .cr-later b { padding: 3px 8px; border-radius: 99px; border: 1px dashed color-mix(in srgb, var(--cr-red) 70%, transparent); color: var(--cr-red); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; font-size: 9px; }
+.cr-community { margin: 10px 0 0 !important; font-size: 10px; letter-spacing: .08em; }
+.cr-community a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); transition: color .3s; }
+.cr-community a:hover { color: var(--ink); }
+.cr-community b { padding: 3px 8px; border-radius: 99px; background: color-mix(in oklab, #6c74d8 44%, var(--surface)); color: #fff; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; font-size: 9px; }
 .cr-site .send { background: var(--cr-amber-fill); color: #100e0b; }
 :root.cr-site[data-theme="corporate"] .send { background: var(--ink); color: var(--bg); }
 :root.cr-site[data-theme="corporate"] .send .arrow { color: var(--cr-amber-fill); }

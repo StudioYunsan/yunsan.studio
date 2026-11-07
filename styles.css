@@ -3001,12 +3001,17 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
   .ch-no, .ch-count { font-size: 8.5px; }
 }
 
-/* Studio socials: brand cards that read in Corporate, and on phones all five in one row above the dock */
+/* Studio socials: brand cards that read in Corporate, and on phones all six in one row above the dock */
 :root[data-theme="corporate"] .soc.x, :root[data-theme="corporate"] .soc.k-x { --brand: #2d2723; --soc-bg: #2d2723; }
 :root[data-theme="corporate"] .soc.gh, :root[data-theme="corporate"] .soc.k-github { --brand: #4f3d30; --soc-bg: #4f3d30; }
 :root[data-theme="corporate"] .soc small { color: rgba(255, 255, 255, .92); }
+/* Discord (the editors' community): its blurple, muted like the other brand colours */
+.soc.dc, .soc.k-discord { --brand: #6c74d8; --soc-bg: color-mix(in oklab, #6c74d8 44%, var(--surface)); }
+.socials a.k-discord { background: color-mix(in oklab, #6c74d8 44%, var(--surface)); }
+:root[data-theme="corporate"] .socials a.k-discord { background: color-mix(in oklab, #6c74d8 55%, #2a1d15); }
+.hs.dc { --brand: #6c74d8; }
 @media (max-width: 520px) {
-  .about .sb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .about .sb-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
   .about .sb-grid .soc { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; row-gap: 5px; padding: 10px 2px 9px; border-radius: 12px; }
   .about .sb-grid .soc .soc-i { grid-row: auto; width: 32px; height: 32px; padding: 7px; }
   .about .sb-grid .soc b { font-size: clamp(.5rem, 2.35vw, .68rem); letter-spacing: -0.02em; max-width: 100%; }

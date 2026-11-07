@@ -65,7 +65,7 @@ More detail, including the Blender pipeline and email setup, is in [docs/DEVELOP
 
 ## Find us
 
-[GitHub](https://github.com/StudioYunsan) · [Instagram](https://instagram.com/Yunsan_Studio) · [YouTube](https://youtube.com/@Yunsan_Studio) · [X](https://x.com/Yunsan_Studio) · [LinkedIn](https://www.linkedin.com/company/yunsan)
+[GitHub](https://github.com/StudioYunsan) · [Instagram](https://instagram.com/Yunsan_Studio) · [YouTube](https://youtube.com/@Yunsan_Studio) · [X](https://x.com/Yunsan_Studio) · [Discord](https://discord.gg/VDtrAVNE) · [LinkedIn](https://www.linkedin.com/company/yunsan)
 
 Have a project in mind? Send a brief on the [site](https://yunsan.studio) or email **contact@yunsan.studio**.
 
