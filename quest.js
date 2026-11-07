@@ -9,7 +9,7 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var esc = YS.escape || function (s) { return String(s); };
   var IG = 'https://ig.me/m/Yunsan_Studio';
-  var MAIL = 'mailto:studio.yunsan@gmail.com?subject=Hello%20Yunsan';
+  var MAIL = 'mailto:contact@yunsan.studio?subject=Hello%20Yunsan';
 
   var QUESTS = [
     { id: 'watch', label: 'Watch one of our edits', xp: 20 },

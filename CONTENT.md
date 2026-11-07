@@ -58,7 +58,7 @@ and give it the class `hs yj` (its tint is already in styles.css).
 
 ## Project briefs from the contact form
 
-Table **`inquiries`**. Every brief is saved here and also emailed to studio.yunsan@gmail.com via Web3Forms.
+Table **`inquiries`**. Every brief is saved here and also emailed to contact@yunsan.studio via Web3Forms.
 Visitors can only add rows; nobody can read them through the website. Change `status` to track progress.
 
 ## The 3D cat

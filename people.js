@@ -14,7 +14,7 @@
     { k: 'x', label: 'X', sub: '@Yunsan_Studio', act: 'Follow', href: 'https://x.com/Yunsan_Studio' },
     { k: 'linkedin', label: 'LinkedIn', sub: 'Yunsan Studio', act: 'Connect', href: 'https://www.linkedin.com/company/yunsan' },
     { k: 'github', label: 'GitHub', sub: 'StudioYunsan', act: 'Follow', href: 'https://github.com/StudioYunsan' },
-    { k: 'email', label: 'Email', sub: 'studio.yunsan@gmail.com', act: 'Write', href: 'mailto:studio.yunsan@gmail.com?subject=Hello%20Yunsan', hello: true }
+    { k: 'email', label: 'Email', sub: 'contact@yunsan.studio', act: 'Write', href: 'mailto:contact@yunsan.studio?subject=Hello%20Yunsan', hello: true }
   ];
   var BLOG = { k: 'blog', label: 'Blog', sub: 'Notes and games', act: 'Read', href: './blog' };   // on every profile
   var LABELS = { linktree: 'Linktree', github: 'GitHub', youtube: 'YouTube', instagram: 'Instagram', x: 'X', twitter: 'X', linkedin: 'LinkedIn', website: 'Website', email: 'Email', tiktok: 'TikTok', behance: 'Behance' };

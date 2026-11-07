@@ -1,6 +1,6 @@
 /* Yunsan Studio — contact form
    1. Saves the enquiry to Supabase (table: inquiries; consent is required by the database too).
-   2. Also sends it through Web3Forms so it lands in studio.yunsan@gmail.com.
+   2. Also sends it through Web3Forms so it lands in contact@yunsan.studio.
    Succeeds if either one works. */
 (function () {
   'use strict';
@@ -140,7 +140,7 @@
       var ok = results.some(function (r) { return r.status === 'fulfilled'; });
       btn.disabled = false;
       if (!ok) {
-        say('Sorry, that didn’t go through. Could you email us at studio.yunsan@gmail.com instead?', 'err');
+        say('Sorry, that didn’t go through. Could you email us at contact@yunsan.studio instead?', 'err');
         return;
       }
       form.hidden = true;

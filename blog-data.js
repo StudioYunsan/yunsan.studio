@@ -16,13 +16,13 @@
   };
 
   var POSTS = [
-    { slug: 'youtube-editor-cost', title: 'How much does a YouTube video editor cost?', date: '2026-11-07', author: 'studio', minutes: 4,
+    { slug: 'youtube-editor-cost', title: 'How much does a YouTube video editor cost?', date: '2026-11-07', author: 'yuna', minutes: 3,
       tags: ['Pricing'], thumb: './assets/og/blog-youtube-editor-cost.jpg',
-      summary: 'The five things that change the price of an edit, the ranges we work in, and how to get more video for your budget.' },
-    { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', date: '2026-10-29', author: 'yuna', minutes: 7,
+      summary: 'What moves the price of an edit, the ranges we work in, and how to stretch your budget.' },
+    { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', date: '2026-10-29', author: 'yuna', minutes: 3,
       tags: ['Editing basics', 'With clips'], thumb: './assets/blog/montage.webp',
-      summary: 'Jump cuts, J-cuts, smash cuts and more, with clips from our own work and what we really think of each one.' },
-    { slug: 'hello', title: 'Hello from Yunsan Studio', date: '2026-10-29', author: 'studio', minutes: 1,
+      summary: 'Ten cuts editors use every day, with clips from our work, a tip and our take on each.' },
+    { slug: 'hello', title: 'Hello from Yunsan Studio', date: '2026-10-29', author: 'yuna', minutes: 1,
       tags: ['Studio'], thumb: './assets/reel/showreel-poster.webp',
       summary: 'Why we started a blog, and what you’ll find here.' }
   ];
