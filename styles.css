@@ -3098,6 +3098,12 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 .bs-more { justify-self: start; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
 .bs-more:hover { text-decoration: underline; }
 @media (max-width: 520px) { .blog-soon .bs-ghost { display: none; } .blog-soon { padding: 13px 14px; gap: 8px; } }
+/* The Cutting Room (the blog, blog.css) as it shows up on studio pages: its serif name, in the About card and the
+   header's Blog menu */
+.bs-k.cr-mark { font: 400 1.45rem / 1 'Instrument Serif', Georgia, serif; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
+.bs-k.cr-mark i { font-style: italic; color: var(--ys-amber-ink); }
+.bs-k.cr-mark small { margin-left: 10px; font: 400 9.5px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.nav .nav-dd-panel a[href="./blog"] b { font: 400 1.2rem / 1.05 'Instrument Serif', Georgia, serif; letter-spacing: -0.01em; }
 
 /* mini games read as games: a chip, a host, a score */
 .game-chip { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; padding: 3px 9px 3px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; vertical-align: middle; box-shadow: 0 6px 14px -8px var(--accent); }

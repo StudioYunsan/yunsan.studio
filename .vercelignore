@@ -5,6 +5,7 @@ node_modules
 tools/*
 !tools/build.mjs
 !tools/legacy-css.mjs
+!tools/blog-sync.mjs
 supabase
 design
 assets/src

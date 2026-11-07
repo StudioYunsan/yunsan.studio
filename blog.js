@@ -41,20 +41,57 @@
     return fetch(c.url + '/rest/v1/' + path, init);
   }
 
-  /* ---------- post cards (blog index and "More from the blog") ---------- */
+  /* ---------- post cards (blog index and "More from the Cutting Room") ---------- */
+  var TOPICS = B.topics || {};
+  function num(p) { var n = B.posts.length - B.posts.indexOf(p); return 'No. ' + (n < 10 ? '0' : '') + n; }   // oldest post is No. 01
   function card(p, big) {
-    var a = author(p);
-    return '<a class="post-card' + (big ? ' featured' : '') + '" href="./blog/' + esc(p.slug) + '">' +
+    var a = author(p), t = TOPICS[p.topic];
+    return '<a class="post-card' + (big ? ' featured' : '') + '" href="./blog/' + esc(p.slug) + '" data-topic="' + esc(p.topic || '') + '">' +
       (p.thumb ? '<span class="pc-thumb"><img src="' + esc(p.thumb) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
       '<span class="pc-body">' +
-        '<span class="mono post-meta">' + (p.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>' +
+        '<span class="mono post-meta"><b class="pc-no">' + num(p) + '</b>' + (t ? '<span>' + esc(t.name) + '</span>' : '') + (p.tags || []).filter(function (x) { return !t || x !== t.name; }).slice(0, 1).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</span>' +
         '<h2>' + esc(p.title) + '</h2>' +
         '<p>' + esc(p.summary) + '</p>' +
         '<span class="pc-by mono">' + face(a) + '<span>' + esc(a.name) + ' · <time datetime="' + esc(p.date) + '">' + day(p.date) + '</time> · ' + p.minutes + ' min read</span></span>' +
       '</span></a>';
   }
   document.querySelectorAll('[data-post-list]').forEach(function (el) {
-    el.innerHTML = B.posts.map(function (p, i) { return card(p, i === 0); }).join('');
+    function show(topic) {
+      var list = B.posts.filter(function (p) { return !topic || p.topic === topic; });
+      el.innerHTML = list.map(function (p, i) { return card(p, i === 0); }).join('');
+    }
+    show('');
+    // topic filter: one chip per topic that has posts, with its count
+    var bar = document.querySelector('[data-topics]');
+    if (!bar) return;
+    var keys = Object.keys(TOPICS).filter(function (k) { return B.posts.some(function (p) { return p.topic === k; }); });
+    if (keys.length < 2) { bar.hidden = true; return; }
+    var count = function (k) { return B.posts.filter(function (p) { return !k || p.topic === k; }).length; };
+    bar.innerHTML = [''].concat(keys).map(function (k) {
+      return '<button type="button" class="cr-topic" data-t="' + k + '" aria-pressed="' + (k ? 'false' : 'true') + '"' + (k ? ' title="' + esc(TOPICS[k].line) + '"' : '') + '>' +
+        esc(k ? TOPICS[k].name : 'All') + '<small>' + count(k) + '</small></button>';
+    }).join('');
+    var h = document.querySelector('.cr-h');
+    function pick(b) {
+      var k = b.getAttribute('data-t');
+      bar.querySelectorAll('.cr-topic').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      if (h) h.textContent = k ? TOPICS[k].name : 'All posts';
+      show(k);
+    }
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('.cr-topic');
+      if (!b) return;
+      pick(b);
+      if (YS.sfx) YS.sfx('tick');
+    });
+    var want = (location.search.match(/[?&]topic=([a-z-]+)/) || [])[1];
+    var wanted = want && bar.querySelector('.cr-topic[data-t="' + want + '"]');
+    if (wanted) pick(wanted);
+  });
+  // the hero's "3 posts · Updated 7 Nov 2026" line
+  document.querySelectorAll('[data-cr-stats]').forEach(function (el) {
+    var n = B.posts.length;
+    el.innerHTML = '<span>' + n + (n === 1 ? ' post' : ' posts') + '</span>' + (n ? '<span>Updated ' + day(B.posts[0].date) + '</span>' : '');
   });
   document.querySelectorAll('[data-more]').forEach(function (el) {
     var here = el.getAttribute('data-more');
@@ -102,6 +139,60 @@
         else prompt('Copy this link', url);
       });
     });
+  }
+
+  /* ---------- on a post: a side rail (contents, topic, number) and a reading line under the header ---------- */
+  if (post) {
+    var art = document.querySelector('article.post');
+    var heads = art ? art.querySelectorAll(':scope > h2') : [];
+    var t = (B.topics || {})[post.topic];
+    if (art && art.classList.contains('legal') && heads.length > 2) {
+      var used = {};
+      var items = Array.prototype.map.call(heads, function (h2) {
+        if (!h2.id) {
+          var id = h2.textContent.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'part';
+          while (used[id]) id += '-2';
+          h2.id = id;
+        }
+        used[h2.id] = 1;
+        return '<li><a href="#' + esc(h2.id) + '">' + esc(h2.textContent) + '</a></li>';
+      }).join('');
+      var wrap = document.createElement('div');
+      wrap.className = 'cr-read';
+      art.parentNode.insertBefore(wrap, art);
+      wrap.appendChild(art);
+      wrap.insertAdjacentHTML('beforeend', '<aside class="cr-rail mono" aria-label="In this post">' +
+        '<p class="cr-rail-k"><b>' + num(post) + '</b>' + (t ? '<a href="./blog?topic=' + esc(post.topic) + '">' + esc(t.name) + '</a>' : '') + '</p>' +
+        '<p class="cr-rail-h">In this post</p><ol class="cr-toc">' + items + '</ol>' +
+        '<a class="cr-rail-cta" href="./#contact">Work with us <span aria-hidden="true">→</span></a></aside>');
+      // the contents follow along: the part you're reading is marked
+      if ('IntersectionObserver' in window) {
+        var links = wrap.querySelectorAll('.cr-toc a');
+        var on = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+          });
+        }, { rootMargin: '-20% 0px -70% 0px' });
+        heads.forEach(function (h2) { on.observe(h2); });
+      }
+    }
+    // reading line: how far down the post you are (sizes cached, measured on resize only)
+    var bar = document.createElement('i');
+    bar.className = 'cr-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    var hdr = document.querySelector('.site-header');
+    if (hdr) {
+      hdr.appendChild(bar);
+      var room = 1;
+      var measure = function () { room = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); };
+      var paint = function () { bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, window.scrollY / room)).toFixed(4) + ')'; };
+      measure(); paint();
+      window.addEventListener('resize', function () { measure(); paint(); }, { passive: true });
+      window.addEventListener('load', function () { measure(); paint(); });
+      window.addEventListener('scroll', paint, { passive: true });
+      if ('ResizeObserver' in window) new ResizeObserver(function () { measure(); }).observe(document.body);
+    }
   }
 
   /* ---------- clips from our work: play only while on screen ---------- */

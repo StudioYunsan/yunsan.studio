@@ -11,6 +11,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFi
 import { join, relative } from 'node:path';
 import { buildSync, transformSync } from 'esbuild';
 import { legacyFallbacks } from './legacy-css.mjs';
+import { loadBlog, syncHtml } from './blog-sync.mjs';
 
 const ROOT = process.cwd(), OUT = join(ROOT, 'dist');
 const SKIP = new Set(['dist', 'node_modules', '.git', 'tools', 'package.json', 'package-lock.json', 'vercel.json', '.vercelignore', '.vercel']);
@@ -20,6 +21,8 @@ const MODULES = new Set(['cat-glb.js', 'room3d.js']);
 // live site never asks a CDN for three.js and needs no import map
 const BUNDLES = new Set(['room3d-three.js']);
 
+// every page's blog links (header menu, blog.html's list and Blog data) come from blog-data.js, so they can't drift
+const BLOG = loadBlog(ROOT);
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);
 let before = 0, after = 0, n = 0;
@@ -35,9 +38,11 @@ function walk(dir) {
       console.log(`bundled ${name}: ${(out.length / 1024).toFixed(0)} KB`);
       continue;
     }
-    if (dir === ROOT && name.endsWith('.html')) {
+    if (name.endsWith('.html')) {
+      let html = syncHtml(readFileSync(src, 'utf8'), BLOG);
       // the built pages load three.js from this site (BUNDLES), so their import map, which points at the CDN, goes
-      writeFileSync(dst, readFileSync(src, 'utf8').replace(/\s*<script type="importmap">[^<]*<\/script>/, ''));
+      if (dir === ROOT) html = html.replace(/\s*<script type="importmap">[^<]*<\/script>/, '');
+      writeFileSync(dst, html);
       continue;
     }
     if (/\.(js|mjs|css)$/.test(name)) {
