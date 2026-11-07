@@ -4720,6 +4720,146 @@ main > section[data-scheme]::before { opacity: .7; }
 .hero-title .rot > .fx-neon { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--ys-violet), 0 0 .4em var(--ys-violet-deep), 0 0 .9em color-mix(in srgb, var(--ys-violet-deep) 60%, transparent); }
 .hero-glow { opacity: .5; }
 
+/* ===== WORK, put together (2026-11-07) =====
+   Work was the one screen whose accent filled the big controls (arrows, buttons, filters, dock), so it read as a
+   blue page that didn't match the rest. It now follows the landing it continues from: amber is the one solid
+   colour (Watch, the play badge, the playing tile), the chrome is neutral (cream on Dark, ink on Corporate), and
+   azure stays only as a faint partner in the background light. Phones get one sliding row of filters, a tidy 2x2
+   set of buttons under the player, and a wall of real videos closed by a single invite. */
+#work, :root[data-tone="copper"] { --sec: var(--ys-amber-ink); --sec-2: var(--ys-azure); }
+#work { --hue-2: color-mix(in srgb, var(--ys-azure) 70%, transparent); }
+#work .work-grid, #work .wk, #work .ws-card:not([style]), #work .yp { --tone: var(--ui); }
+#work .ws-card[style] { --tone: var(--ys-amber); }
+
+/* the arrows: quiet glass discs on the card's edges; amber only under the pointer */
+#work .wk-arrow { width: 56px; height: 56px; margin-top: -28px; font-size: 22px; font-weight: 500; color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .55); transition: transform .35s var(--spring), background .25s, color .25s, border-color .25s; }
+#work .wk-arrow.prev { left: calc(50% - var(--cw) / 2 - 28px); }
+#work .wk-arrow.next { left: calc(50% + var(--cw) / 2 - 28px); }
+#work .wk-arrow::after { inset: -5px; border-width: 1px; border-color: color-mix(in srgb, var(--ink) 40%, transparent); opacity: .5; }
+#work .wk-arrow:hover, #work .wk-arrow:focus-visible { background: var(--ys-amber); border-color: var(--ys-amber); color: #0e0f11; transform: scale(1.06); }
+:root[data-theme="corporate"] #work .wk-arrow { color: var(--ink); box-shadow: 0 10px 26px -10px rgba(21, 23, 26, .35); }
+:root[data-theme="corporate"] #work .wk-arrow:hover, :root[data-theme="corporate"] #work .wk-arrow:focus-visible { color: #0e0f11; }
+
+/* the caption: a small amber line (type · length) over the title, then the buttons */
+#work .wk .ch-desc { display: grid; gap: 5px; align-content: end; white-space: nowrap; }
+#work .wk .ch-desc small.mono { margin: 0; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--ys-amber); }
+#work .wk .ch-desc b { font-size: clamp(1.05rem, 1.2vw, 1.25rem); overflow: hidden; text-overflow: ellipsis; }
+#work .wk .ch-acts { gap: 8px; }
+#work .wk .ch-info .ch-watch, #work .wk .ch-info .ch-how, #work .wk .ch-info .ch-brief {
+  height: 40px; padding: 0 16px; gap: 8px; border-radius: 999px; font-size: .88rem; font-weight: 500; line-height: 1; justify-content: center; }
+#work .wk .ch-info .ch-watch { background: var(--ys-amber); color: #0e0f11; font-weight: 600; }
+#work .wk .ch-info .ch-how::before { display: none; }
+#work .wk .ch-info .ch-how, #work .wk .ch-info .ch-brief { color: #f5efe6; background: rgba(10, 11, 13, .45); border: 1px solid rgba(245, 239, 230, .3); }
+#work .wk .ch-info .ch-how:hover, #work .wk .ch-info .ch-brief:hover { border-color: #f5efe6; background: rgba(10, 11, 13, .7); }
+:root[data-theme="corporate"] #work .wk .ch-info .ch-watch { color: #0e0f11; }
+#work .wk-count { letter-spacing: .14em; }
+
+/* the wall's heading: the count is a quiet label, not a second accent */
+#work .ws-head h3 small, #work .wsh-head h4 small { font: 500 11px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+#work .wsh-head h4 { font-size: clamp(1.15rem, 1.5vw, 1.5rem); }
+
+/* the filters: one segmented track. The picked type is filled with the UI colour; a type with nothing yet keeps its 0, dimmed */
+#work .ws-filters { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 75%, transparent); }
+#work .ws-f { height: 36px; padding: 0 14px; gap: 7px; border: 0; border-radius: 999px; background: none; color: var(--muted);
+  font: 500 .9rem/1 var(--f-sans); white-space: nowrap; }
+#work .ws-f i { font: 500 10.5px var(--f-mono); opacity: .8; }
+#work .ws-f i[data-n="0"] { opacity: .35; }
+#work .ws-f:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+#work .ws-f[aria-pressed="true"] { background: var(--ui); color: #0e0f11; }
+:root[data-theme="corporate"] #work .ws-f[aria-pressed="true"] { color: #fff; }
+#work .ws-f:focus-visible { outline: 2px solid var(--ys-amber); outline-offset: 2px; }
+
+/* the tiles: a hairline frame, lifted under the pointer; the one playing above wears amber */
+#work .ws-wall .ws-tile .ws-pic { border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+#work .ws-wall .ws-tile:hover .ws-pic, #work .ws-wall .ws-tile:focus-visible .ws-pic { transform: translateY(-3px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent), 0 20px 40px -20px rgba(0, 0, 0, .6); }
+#work .ws-wall .ws-card[aria-current="true"] .ws-pic { box-shadow: 0 0 0 2px var(--ys-amber), 0 0 0 6px color-mix(in srgb, var(--ys-amber) 18%, transparent); }
+#work .ws-tile .ws-txt small { color: var(--ys-amber); letter-spacing: .14em; }
+#work .ws-tile .ws-play { background: var(--ys-amber); color: #0e0f11; }
+
+/* the open slot: a plain dashed frame and an invite in the brand colour */
+#work .ws-slot .ws-pic { border: 1px dashed color-mix(in srgb, var(--ink) 26%, transparent); background: color-mix(in srgb, var(--surface) 55%, transparent); box-shadow: none; }
+#work .ws-slot .ws-pic b { color: var(--ink); opacity: .9; font-size: clamp(1.1rem, 1.5vw, 1.5rem); }
+#work .ws-slot .ws-txt small { color: var(--muted); }
+#work .ws-card.ws-tile.ws-slot .ws-txt b { color: var(--sec); }
+#work .ws-slot:hover .ws-pic, #work .ws-slot:focus-visible .ws-pic { border-color: var(--ys-amber); background: color-mix(in srgb, var(--ys-amber) 8%, var(--surface)); box-shadow: none; }
+
+/* the showreels row: the real reel, then quiet "soon" frames */
+#work .ws-shorts { border-top-color: var(--line); }
+#work .wsh-cap { font: 600 13px/1.25 var(--f-sans); letter-spacing: 0; text-transform: none; }
+#work .wsh-cap small { font: 500 9px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ys-amber); }
+#work .wsh-soon { border: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); background: color-mix(in srgb, var(--surface) 40%, transparent); }
+#work .wsh-soon b { font-size: .95rem; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+#work .wsh-soon small { color: var(--muted); font-size: 9px; }
+#work .wsh-reel .ws-play { background: var(--ys-amber); color: #0e0f11; }
+
+/* on tiled desktops the player and the wall are one clean screen each: the wall no longer peeks out behind the
+   dock, and it sits in the middle of its own screen, sized from the screen's height so the videos and the
+   showreels both fit without scrolling inside (a longer wall still scrolls inside itself) */
+@media (min-width: 901px) {
+  html.tiled #work .work-grid { min-height: 100svh; }
+  html.tiled #work .wk-shelves { min-height: 100svh; padding: 92px 0 64px; align-content: center; }
+  html.tiled #work .ws-wall { max-height: calc(100svh - 290px); }
+}
+@media (min-width: 1100px) {
+  #work .ws-wall { --wh: calc((100svh - 390px) / 2.1); grid-template-columns: repeat(3, minmax(0, calc(var(--wh) * 16 / 9))); justify-content: start; }
+  #work .wsh-row { grid-auto-columns: clamp(96px, calc(var(--wh) * 9 / 16), 190px); }
+  #work .ws-shorts { padding-top: 14px; }
+}
+
+/* two-column walls (tablets and phones): the open slot spans the row as a slim banner */
+@media (max-width: 1099px) {
+  #work .ws-wall .ws-card.ws-tile.ws-slot { grid-column: 1 / -1; padding: 0; height: 84px; }
+  #work .ws-slot .ws-pic { justify-items: start; padding: 0 20px; }
+  #work .ws-slot .ws-pic b { font-size: 1.15rem; }
+  #work .ws-tile.ws-slot .ws-txt { left: auto; right: 20px; top: 50%; bottom: auto; transform: translateY(-50%); text-align: right; text-shadow: none; }
+  #work .ws-tile.ws-slot .ws-txt small { display: block; }
+}
+
+/* phones and small tablets: the words and buttons sit under the card */
+@media (max-width: 900px) {
+  #work .wk-arrow { width: 42px; height: 42px; margin-top: -21px; font-size: 17px; }
+  #work .wk-arrow.prev { left: calc(50% - var(--cw) / 2 - 12px); }
+  #work .wk-arrow.next { left: calc(50% + var(--cw) / 2 - 30px); }
+  #work .wk-ring .ring-card.is-front .wall-cap { opacity: 0; }       /* (the caption under the card says it) */
+  #work .wk-card .wall-play > .mono { display: none; }
+  #work .wk .ch-info { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-top: 4px; }
+  #work .wk .ch-desc { white-space: normal; }
+  #work .wk .ch-desc small.mono { color: var(--sec); }
+  #work .wk .ch-desc b { font-size: 1.15rem; line-height: 1.2; white-space: normal; }
+  #work .wk-count { align-self: start; padding-top: 2px; }
+  #work .wk .ch-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: visible; }
+  #work .wk .ch-acts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #work .wk .ch-info .ch-watch, #work .wk .ch-info .ch-how, #work .wk .ch-info .ch-brief { height: 44px; padding: 0 12px; font-size: .9rem; }
+  #work .wk .ch-info .ch-how, #work .wk .ch-info .ch-brief { color: var(--ink); background: transparent; border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+  #work .wk .ch-info .ch-how:hover, #work .wk .ch-info .ch-brief:hover { border-color: var(--ink); background: transparent; }
+  /* the filters slide sideways in one row instead of wrapping into a block of pills */
+  #work .wk-shelves .ws-head { width: 100%; min-width: 0; gap: 12px; }
+  #work .ws-filters { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+  #work .ws-filters::-webkit-scrollbar { display: none; }
+  #work .ws-f { flex: none; height: 34px; padding: 0 13px; font-size: .86rem; scroll-snap-align: start; }
+  #work .ws-wall { gap: 10px; }
+  #work .ws-tile .ws-txt { left: 10px; right: 10px; bottom: 8px; }
+  #work .ws-tile .ws-time { top: 6px; right: 6px; font-size: 9px; }
+  #work .wsh-row { grid-auto-columns: clamp(104px, 30vw, 150px); gap: 8px; }
+  #work .wk-shelves { padding-bottom: 92px; }     /* the last row clears the dock */
+  #work .wsh-soon b { font-size: .8rem; }
+  #work .wsh-cap { left: 8px; right: 8px; bottom: 8px; font-size: 12px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  #work .wsh-cap small { letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 520px) {
+  /* narrow phones: the banner stacks its two lines, and long titles stop at two lines */
+  #work .ws-wall .ws-card.ws-tile.ws-slot { height: 92px; }
+  #work .ws-slot .ws-pic { align-content: start; padding: 18px 16px 0; }
+  #work .ws-slot .ws-pic b { font-size: 1.05rem; padding: 0; }
+  #work .ws-tile.ws-slot .ws-txt { left: 16px; right: 16px; top: auto; bottom: 16px; transform: none; text-align: left; }
+  #work .ws-tile.ws-slot .ws-txt small { display: none; }
+  #work .ws-tile.ws-slot .ws-txt b { font-size: .9rem; }
+  #work .ws-tile:not(.ws-slot) .ws-txt b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; font-size: .8rem; line-height: 1.2; }
+}
+
 /* ===== big screens (1440p and up): the hero takes more of the width, and the showreel tiles grow with the
    screen's height instead of stopping at the content column ===== */
 @media (min-width: 2200px) and (min-height: 1200px) {

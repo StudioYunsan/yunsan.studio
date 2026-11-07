@@ -197,13 +197,13 @@
     function caption(i) {
       var it = items[i], acts = wk.querySelector('.ch-acts'), desc = wk.querySelector('.ch-desc');
       wk.querySelector('.wk-count').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
-      thumbs.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      thumbs.forEach(function (b) { if (b.getAttribute('data-k') === String(i)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       recipeEl.hidden = true;
       shown = it.p || null;
       btns.forEach(function (b) { var me = !it.more && b.getAttribute('data-cat') === it.cat.id; b.setAttribute('aria-selected', String(me)); });
       if (it.more) {
         box.style.setProperty('--tone', 'var(--accent)');
-        desc.innerHTML = '<b>Your video could go here.</b> Tell us what you’re making.';
+        desc.innerHTML = '<small class="mono">Open slot</small><b>Your video could go here.</b>';
         acts.innerHTML = '<a class="ch-brief" href="#contact" data-goto-contact="">Tell us your idea <span aria-hidden="true">→</span></a>';
         return;
       }
@@ -213,7 +213,8 @@
       var brief = '<a class="ch-brief" href="#contact" data-goto-contact="' + esc(cat.id) + '" aria-label="Brief us on a ' + esc(kind) + ' video">Brief one like it <span aria-hidden="true">→</span></a>';
       if (p) {
         YS.work.select(p, 'work');
-        desc.innerHTML = '<b>' + esc(cleanTitle(p)) + '</b>' + (p.runtime ? ' <span class="mono">' + esc(p.runtime) + '</span>' : '');
+        // the type and length sit as a small line over the title (the card itself carries no caption)
+        desc.innerHTML = '<small class="mono">' + esc(cat.label) + (p.runtime ? ' · ' + esc(p.runtime) : '') + '</small><b>' + esc(cleanTitle(p)) + '</b>';
         var hasRaw = rawEl && ((p.before_url && p.after_url) || p.raw_url || p.raw_youtube_id);
         acts.innerHTML = '<button class="ch-watch" type="button">Watch <span aria-hidden="true">▶</span></button>' +
           (hasRaw ? '<button class="ch-how ch-rawbtn" type="button">Raw vs final</button>' : '') + how + brief;
@@ -498,17 +499,12 @@
     });
     // honest numbers: finished pieces only (no style demos, no moments cut out of a video)
     var real = items.filter(function (it) { return it.p; });
-    /* open slots fill the wall out to four rows: each is plainly an empty frame waiting for a video (never a fake
-       one), tagged with a video type, the empty types first, so every filter has somewhere to point */
+    /* one open slot closes the wall: plainly an empty frame and an invite, never a fake video. It stays under every
+       filter and takes the picked type's name, so a type with nothing yet still has somewhere to point. */
     vids = vids.filter(function (v, k) { return v && !items[k].more; });
     var reels = YS.showreels || [], nVids = vids.length;
-    var empties = YS.categories.filter(function (cat) { return !(cat.id === 'shorts' && reels.length) && !real.some(function (it) { return it.cat.id === cat.id; }); });
-    var order = empties.concat(YS.categories.filter(function (cat) { return empties.indexOf(cat) < 0 && !(cat.id === 'shorts' && reels.length); }));
-    for (var n = 0; vids.length < 12; n++) {
-      var cat = order[n % order.length];
-      vids.push('<a class="ws-card ws-tile is-more ws-slot" href="#contact" data-goto-contact="" role="listitem" data-cat="' + esc(cat.id) + '">' +
-        '<span class="ws-pic"><b>Your video here</b></span><span class="ws-txt"><small class="mono">' + esc(cat.label) + ' · open slot</small><b>Tell us your idea →</b></span></a>');
-    }
+    vids.push('<a class="ws-card ws-tile is-more ws-slot" href="#contact" data-goto-contact="" role="listitem" data-cat="*">' +
+      '<span class="ws-pic"><b>Your video here</b></span><span class="ws-txt"><small class="mono">Open slot</small><b>Tell us your idea →</b></span></a>');
     /* the tall row: our vertical showreels (YS.showreels, the same ones as the first screen), playing on hover;
        a tile plays that reel on the big screen above. Up to five slots, the ones without a reel yet plainly empty. */
     if (reels.length) {
@@ -527,7 +523,7 @@
     var filters = '<button type="button" class="ws-f" data-f="*" aria-pressed="true">All <i class="mono">' + real.length + '</i></button>' +
       YS.categories.map(function (cat) {
         var n = cat.id === 'shorts' && reels.length ? reels.length : real.filter(function (it) { return it.cat.id === cat.id; }).length;
-        return '<button type="button" class="ws-f" data-f="' + esc(cat.id) + '" aria-pressed="false">' + esc(cat.label) + ' <i class="mono">' + n + '</i></button>';
+        return '<button type="button" class="ws-f" data-f="' + esc(cat.id) + '" aria-pressed="false">' + esc(cat.label) + ' <i class="mono" data-n="' + n + '">' + n + '</i></button>';
       }).join('');
     el.innerHTML =
       '<div class="ws-shelf">' +
@@ -541,9 +537,14 @@
       var f = b.getAttribute('data-f'), shown = 0;
       Array.prototype.forEach.call(el.querySelectorAll('.ws-f'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       Array.prototype.forEach.call(fWall.querySelectorAll('.ws-tile, .ws-shorts'), function (t) {
-        var c = t.getAttribute('data-cat'), show = f === '*' || c === f;
+        var c = t.getAttribute('data-cat'), show = f === '*' || c === f || c === '*';
         t.hidden = !show; if (show) shown++;
       });
+      var slot = fWall.querySelector('.ws-slot'), cat = f !== '*' && YS.categories.filter(function (x) { return x.id === f; })[0];
+      if (slot) {
+        slot.setAttribute('data-goto-contact', cat ? cat.id : '');
+        slot.querySelector('small').textContent = cat ? cat.label + ' · open slot' : 'Open slot';
+      }
       empty.hidden = shown > 0;
       fWall.scrollTop = 0;
     });
