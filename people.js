@@ -122,7 +122,7 @@
           '<i class="pf-ring" aria-hidden="true"></i>' +
         '</span>' +
         '<div class="pf-id">' +
-          '<p class="label mono">' + esc(m.role || 'Co-founder') + '</p>' +
+          '<p class="label mono">Co-founder</p>' +
           '<h3 id="pf-title">' + esc(m.name) + '</h3>' +
           '<p class="pf-line">' + esc(shortLine(m)) + '</p>' +
         '</div>' +

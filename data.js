@@ -42,10 +42,10 @@
      `ties` with client or collaborator names. Until a person has their own, the card shows the
      studio's real projects and posts instead (people.js), never empty frames. */
   var FALLBACK_TEAM = [
-    { name: 'Yuna', role: 'Co-founder · Lead editor', photo_url: './assets/valkyrie.webp', skills: TOOLS, links: {},
+    { name: 'Yuna', role: 'Co-founder', photo_url: './assets/valkyrie.webp', skills: TOOLS, links: {},
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.', work: [], ties: [] },
-    { name: 'Insaan', role: 'Co-founder · Studio & tech', photo_url: './assets/insaan.webp', skills: TOOLS, links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' },
-      line: 'Runs the studio, the tech and the plan from brief to delivery.', work: [], ties: [] }
+    { name: 'Insaan', role: 'Co-founder', photo_url: './assets/insaan.webp', skills: TOOLS, links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' },
+      line: 'Edits, and keeps every project on plan from brief to delivery.', work: [], ties: [] }
   ];
 
   function rest(path, init) {
