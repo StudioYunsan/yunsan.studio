@@ -2,9 +2,9 @@
 -- Run once in Supabase → SQL editor. Every statement is safe to run again.
 -- (The site already corrects these on the fly in people.js / data.js; this makes the database itself match.)
 
--- 1. Founders: Yuna's row still says "Valkyrie", and both rows still carry role titles.
---    The site shows both as "Co-founder" only (PR #123) and Yuna by name (PR #118).
-update public.team_members set name = 'Yuna', role = 'Co-founder'
+-- 1. Founders: both rows still carry role titles. The site shows both as "Co-founder" only (PR #123),
+--    and her as Valkyrie.
+update public.team_members set name = 'Valkyrie', role = 'Co-founder'
  where id = '4b8da7ed-f56e-4644-95dd-7167d8d16eb0';
 update public.team_members set role = 'Co-founder',
        links = links || '{"instagram": "https://www.instagram.com/insaanhd/", "linktree": "https://linktr.ee/insaanHD"}'::jsonb

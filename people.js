@@ -1,4 +1,4 @@
-/* Yunsan Studio — people: profile previews for Yuna and Insaan.
+/* Yunsan Studio — people: profile previews for Valkyrie and Insaan.
    Clicking a face ([data-profile="Name"]) opens a preview like the video popup: portrait, one line,
    up to three work cards, a "worked with" row and the socials. Data comes from Supabase team_members
    (links JSON); line/work/ties fall back to data.js until those columns exist. */
@@ -117,8 +117,8 @@
     var own = (m.work || []).length > 0;
     var work = own ? m.work : studioWork();
     var ties = m.ties || [];
-    var photo = m.photo_url;
-    var pic = /^\.\/assets\/(yuna|insaan)\.webp$/i.test(photo || '') ? photo.replace(/\.webp$/i, '-face.webp') : photo;
+    var photo = m.photo_url === './assets/yuna.webp' ? './assets/valkyrie.webp' : m.photo_url;   // Supabase stores her earlier file name
+    var pic = /^\.\/assets\/(valkyrie|insaan)\.webp$/i.test(photo || '') ? photo.replace(/\.webp$/i, '-face.webp') : photo;
     return '<div class="pf">' +
       '<div class="pf-top">' +
         '<span class="pf-photo">' +
@@ -154,7 +154,7 @@
     /* live rows may not carry the short fields yet, so borrow them from the built-in copy by name */
     var base = YS.fallbackTeam || [];
     team = (res.rows || []).map(function (r) {
-      if (/^valkyrie$/i.test(r.name || '')) r = Object.assign({}, r, { name: 'Yuna' });   // older live row; she is shown as Yuna again
+      if (/^yuna$/i.test(r.name || '')) r = Object.assign({}, r, { name: 'Valkyrie' });   // a live row renamed to Yuna; she is shown as Valkyrie
       var f = base.filter(function (b) { return String(b.name).toLowerCase() === String(r.name).toLowerCase(); })[0] || {};
       return Object.assign({}, r, { line: r.line || f.line, work: r.work || f.work, ties: r.ties || f.ties, links: Object.assign({}, f.links || {}, r.links || {}) });
     });
