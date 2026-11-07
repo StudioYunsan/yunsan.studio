@@ -1,4 +1,4 @@
-/* Yunsan Studio — people: profile previews for Valkyrie and Insaan.
+/* Yunsan Studio — people: profile previews for Yuna and Insaan.
    Clicking a face ([data-profile="Name"]) opens a preview like the video popup: portrait, one line,
    up to three work cards, a "worked with" row and the socials. Data comes from Supabase team_members
    (links JSON); line/work/ties fall back to data.js until those columns exist. */
@@ -150,6 +150,7 @@
     /* live rows may not carry the short fields yet, so borrow them from the built-in copy by name */
     var base = YS.fallbackTeam || [];
     team = (res.rows || []).map(function (r) {
+      if (/^valkyrie$/i.test(r.name || '')) r = Object.assign({}, r, { name: 'Yuna' });   // older live row; she is shown as Yuna again
       var f = base.filter(function (b) { return String(b.name).toLowerCase() === String(r.name).toLowerCase(); })[0] || {};
       return Object.assign({}, r, { line: r.line || f.line, work: r.work || f.work, ties: r.ties || f.ties, links: Object.assign({}, f.links || {}, r.links || {}) });
     });

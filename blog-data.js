@@ -11,12 +11,12 @@
     insaan: { name: 'Insaan', role: 'Co-founder · Studio & tech', photo: './assets/insaan-face.webp', profile: 'Insaan',
       line: 'Runs the studio, the tech and the plan from brief to delivery.',
       links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' } },
-    valkyrie: { name: 'Valkyrie', role: 'Co-founder · Lead editor', photo: './assets/valkyrie-face.webp', profile: 'Valkyrie',
+    yuna: { name: 'Yuna', role: 'Co-founder · Lead editor', photo: './assets/valkyrie-face.webp', profile: 'Yuna',
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.' }
   };
 
   var POSTS = [
-    { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', date: '2026-10-29', author: 'valkyrie', minutes: 7,
+    { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', date: '2026-10-29', author: 'yuna', minutes: 7,
       tags: ['Editing basics', 'With clips'], thumb: './assets/blog/montage.webp',
       summary: 'Jump cuts, J-cuts, smash cuts and more, with clips from our own work and what we really think of each one.' },
     { slug: 'hello', title: 'Hello from Yunsan Studio', date: '2026-10-29', author: 'studio', minutes: 1,

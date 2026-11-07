@@ -67,7 +67,7 @@ const CARDS = [
   { out: 'og/blog.jpg', kicker: 'The Yunsan blog', title: 'Notes from the <em>edit bay.</em>', foot: 'Editing tips with clips from real work — yunsan.studio/blog' },
   { out: 'og/shorts.jpg', kicker: 'Shorts & Reels', title: 'Hooks in <em>three seconds.</em>', foot: 'Vertical cuts with captions and punch-ins — yunsan.studio/shorts' },
   { out: 'og/legal.jpg', kicker: 'Terms & privacy', title: 'The fine <em>print.</em>', foot: 'Yunsan Studio — yunsan.studio/legal' },
-  { out: 'og/blog-types-of-cuts.jpg', kicker: 'Editing basics · 7 min', title: 'Types of cuts, <em>explained simply.</em>', foot: 'By Valkyrie — yunsan.studio/blog', thumb: 'assets/blog/montage.webp' },
+  { out: 'og/blog-types-of-cuts.jpg', kicker: 'Editing basics · 7 min', title: 'Types of cuts, <em>explained simply.</em>', foot: 'By Yuna — yunsan.studio/blog', thumb: 'assets/blog/montage.webp' },
   { out: 'og/blog-hello.jpg', kicker: 'Studio · 1 min', title: 'Hello from <em>Yunsan Studio.</em>', foot: 'yunsan.studio/blog', thumb: 'assets/reel/showreel-poster.webp' },
 ];
 
