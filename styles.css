@@ -4720,144 +4720,175 @@ main > section[data-scheme]::before { opacity: .7; }
 .hero-title .rot > .fx-neon { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--ys-violet), 0 0 .4em var(--ys-violet-deep), 0 0 .9em color-mix(in srgb, var(--ys-violet-deep) 60%, transparent); }
 .hero-glow { opacity: .5; }
 
-/* ===== WORK, put together (2026-11-07) =====
-   Work was the one screen whose accent filled the big controls (arrows, buttons, filters, dock), so it read as a
-   blue page that didn't match the rest. It now follows the landing it continues from: amber is the one solid
-   colour (Watch, the play badge, the playing tile), the chrome is neutral (cream on Dark, ink on Corporate), and
-   azure stays only as a faint partner in the background light. Phones get one sliding row of filters, a tidy 2x2
-   set of buttons under the player, and a wall of real videos closed by a single invite. */
+/* ===== WORK, one screen (2026-11-07) =====
+   The player and the wall used to be two screens. Now Work is one: the big player on the left plays every video
+   in place, and "Up next" beside it lists everything to watch (filters, the videos, the showreels, one open slot).
+   Amber is the one solid colour (Watch, the play badge, the row on screen); the chrome stays neutral, cream on
+   Dark and ink on Corporate. Phones stack the player, its buttons and then the list. */
 #work, :root[data-tone="copper"] { --sec: var(--ys-amber-ink); --sec-2: var(--ys-azure); }
 #work { --hue-2: color-mix(in srgb, var(--ys-azure) 70%, transparent); }
-#work .work-grid, #work .wk, #work .ws-card:not([style]), #work .yp { --tone: var(--ui); }
-#work .ws-card[style] { --tone: var(--ys-amber); }
+#work .wt, #work .yp { --tone: var(--ui); }
+#work .wt { --wt-chrome: 340px; display: grid; gap: 16px; align-content: start; }
 
-/* the arrows: quiet glass discs on the card's edges; amber only under the pointer */
-#work .wk-arrow { width: 56px; height: 56px; margin-top: -28px; font-size: 22px; font-weight: 500; color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .55); transition: transform .35s var(--spring), background .25s, color .25s, border-color .25s; }
-#work .wk-arrow.prev { left: calc(50% - var(--cw) / 2 - 28px); }
-#work .wk-arrow.next { left: calc(50% + var(--cw) / 2 - 28px); }
-#work .wk-arrow::after { inset: -5px; border-width: 1px; border-color: color-mix(in srgb, var(--ink) 40%, transparent); opacity: .5; }
-#work .wk-arrow:hover, #work .wk-arrow:focus-visible { background: var(--ys-amber); border-color: var(--ys-amber); color: #0e0f11; transform: scale(1.06); }
-:root[data-theme="corporate"] #work .wk-arrow { color: var(--ink); box-shadow: 0 10px 26px -10px rgba(21, 23, 26, .35); }
-:root[data-theme="corporate"] #work .wk-arrow:hover, :root[data-theme="corporate"] #work .wk-arrow:focus-visible { color: #0e0f11; }
+/* the heading: "Work." on the left, the honest count on the right */
+#work .wt-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+#work .wt-title .label { margin: 0 0 6px; }
+#work .wt-title .sec-title { margin: 0; font-size: clamp(2.2rem, 3.4vw, 3.6rem); line-height: .9; }
+#work .wt-meta { margin: 0 0 4px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 
-/* the caption: a small amber line (type · length) over the title, then the buttons */
-#work .wk .ch-desc { display: grid; gap: 5px; align-content: end; white-space: nowrap; }
-#work .wk .ch-desc small.mono { margin: 0; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--ys-amber); }
-#work .wk .ch-desc b { font-size: clamp(1.05rem, 1.2vw, 1.25rem); overflow: hidden; text-overflow: ellipsis; }
-#work .wk .ch-acts { gap: 8px; }
-#work .wk .ch-info .ch-watch, #work .wk .ch-info .ch-how, #work .wk .ch-info .ch-brief {
-  height: 40px; padding: 0 16px; gap: 8px; border-radius: 999px; font-size: .88rem; font-weight: 500; line-height: 1; justify-content: center; }
-#work .wk .ch-info .ch-watch { background: var(--ys-amber); color: #0e0f11; font-weight: 600; }
-#work .wk .ch-info .ch-how::before { display: none; }
-#work .wk .ch-info .ch-how, #work .wk .ch-info .ch-brief { color: #f5efe6; background: rgba(10, 11, 13, .45); border: 1px solid rgba(245, 239, 230, .3); }
-#work .wk .ch-info .ch-how:hover, #work .wk .ch-info .ch-brief:hover { border-color: #f5efe6; background: rgba(10, 11, 13, .7); }
-:root[data-theme="corporate"] #work .wk .ch-info .ch-watch { color: #0e0f11; }
-#work .wk-count { letter-spacing: .14em; }
+/* the body: the player as big as the screen's height allows (never more than 72% of the width), the list beside it */
+#work .wt-body { display: grid; grid-template-columns: minmax(0, min(calc((100svh - var(--wt-chrome)) * 16 / 9), 72%)) minmax(300px, 1fr); gap: 24px; }
+#work .wt-main { min-width: 0; display: grid; align-content: start; }
+#work .wt-main .ch-raw { width: 100%; }
+#work .wt-main .ch-raw .compare-wrap, #work .wt-main .ch-raw .play-bar { width: 100%; }
 
-/* the wall's heading: the count is a quiet label, not a second accent */
-#work .ws-head h3 small, #work .wsh-head h4 small { font: 500 11px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-#work .wsh-head h4 { font-size: clamp(1.15rem, 1.5vw, 1.5rem); }
+/* ---- the player ---- */
+#work .wt-stage { display: grid; gap: 14px; min-width: 0; }
+#work .wt-stage[hidden] { display: none; }
+#work .wt-screen { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px rgba(0, 0, 0, .6); }
+#work .wt-screen.skel { box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
+#work .wt-poster, #work .wt-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+#work .wt-loop { opacity: 0; transition: opacity .5s; }
+#work .wt-screen.is-looping .wt-loop { opacity: 1; }
+#work .wt-screen.is-tall .wt-poster, #work .wt-screen.is-tall .wt-loop { object-fit: contain; }
+#work .wt-big { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; align-content: center; gap: 14px; border: 0; padding: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .35)); color: #f6f1e9; cursor: pointer; }
+#work .wt-badge { display: grid; place-items: center; width: clamp(66px, 5.6vw, 84px); aspect-ratio: 1; border-radius: 50%; background: var(--ys-amber); color: #0e0f11;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 0 0 12px color-mix(in srgb, var(--ys-amber) 30%, transparent), 0 20px 50px rgba(0, 0, 0, .5); transition: transform .35s var(--spring, ease); }
+#work .wt-badge svg { width: 42%; height: 42%; margin-left: 8%; }
+#work .wt-big-l { padding: 6px 12px; border-radius: 999px; background: rgba(8, 6, 5, .62); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; }
+#work .wt-big:hover .wt-badge, #work .wt-big:focus-visible .wt-badge { transform: scale(1.07); }
+#work .wt-big:hover .wt-big-l, #work .wt-big:focus-visible .wt-big-l { opacity: 1; transform: none; }
+#work .wt-big:focus-visible { outline: 2px solid var(--ys-amber); outline-offset: -4px; }
+#work .wt-screen.has-guest .wt-big { display: none; }
+#work .wt-screen .wk-guest { z-index: 4; }
+#work .wt-screen .wk-g-snd, #work .wt-screen .wk-g-x, #work .wt-screen .wk-g-pp { backdrop-filter: none; background: rgba(8, 6, 5, .72); }
+#work .wt .ch-recipe { --tone: var(--ys-amber); z-index: 5; backdrop-filter: none; background: rgba(12, 10, 9, .9); }
 
-/* the filters: one segmented track. The picked type is filled with the UI colour; a type with nothing yet keeps its 0, dimmed */
-#work .ws-filters { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 75%, transparent); }
-#work .ws-f { height: 36px; padding: 0 14px; gap: 7px; border: 0; border-radius: 999px; background: none; color: var(--muted);
-  font: 500 .9rem/1 var(--f-sans); white-space: nowrap; }
-#work .ws-f i { font: 500 10.5px var(--f-mono); opacity: .8; }
-#work .ws-f i[data-n="0"] { opacity: .35; }
-#work .ws-f:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
-#work .ws-f[aria-pressed="true"] { background: var(--ui); color: #0e0f11; }
-:root[data-theme="corporate"] #work .ws-f[aria-pressed="true"] { color: #fff; }
-#work .ws-f:focus-visible { outline: 2px solid var(--ys-amber); outline-offset: 2px; }
+/* the caption under it: type · length, the title, then the buttons */
+#work .wt-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; min-width: 0; }
+#work .wt-id { flex: 1 1 180px; display: grid; gap: 4px; min-width: 0; }
+#work .wt-id small { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--ys-amber-ink); }
+#work .wt-id h3 { margin: 0; font: 600 clamp(1.05rem, 1.25vw, 1.3rem)/1.2 var(--f-sans); letter-spacing: -.01em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#work .wt-acts { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 8px; }
+#work .wt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: none; color: var(--ink); font: 500 .9rem/1 var(--f-sans); white-space: nowrap; text-decoration: none; cursor: pointer; transition: border-color .25s, background .25s, transform .35s var(--spring, ease); }
+#work .wt-btn:hover { border-color: var(--ink); }
+#work .wt-btn.is-go { background: var(--ys-amber); border-color: var(--ys-amber); color: #0e0f11; font-weight: 600; }
+#work .wt-btn.is-go:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--ys-amber) 70%, transparent); }
+#work .wt-btn:focus-visible, #work .wt-chip:focus-visible, #work .wt-row:focus-visible { outline: 2px solid var(--ys-amber); outline-offset: 2px; }
 
-/* the tiles: a hairline frame, lifted under the pointer; the one playing above wears amber */
-#work .ws-wall .ws-tile .ws-pic { border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
-#work .ws-wall .ws-tile:hover .ws-pic, #work .ws-wall .ws-tile:focus-visible .ws-pic { transform: translateY(-3px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent), 0 20px 40px -20px rgba(0, 0, 0, .6); }
-#work .ws-wall .ws-card[aria-current="true"] .ws-pic { box-shadow: 0 0 0 2px var(--ys-amber), 0 0 0 6px color-mix(in srgb, var(--ys-amber) 18%, transparent); }
-#work .ws-tile .ws-txt small { color: var(--ys-amber); letter-spacing: .14em; }
-#work .ws-tile .ws-play { background: var(--ys-amber); color: #0e0f11; }
+/* ---- the list ---- */
+#work .wt-list { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; min-width: 0; padding: 14px; border-radius: 14px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 90%, transparent); }
+#work .wt-lhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 2px 0; }
+#work .wt-lhead h3 { margin: 0; font: 800 1.3rem/1 var(--f-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+#work .wt-lhead small { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+#work .wt-chips { display: flex; gap: 3px; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 40%, transparent);
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+#work .wt-chips::-webkit-scrollbar { display: none; }
+#work .wt-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 .85rem/1 var(--f-sans); white-space: nowrap; cursor: pointer; }
+#work .wt-chip i { font: 500 10px var(--f-mono); font-style: normal; opacity: .8; }
+#work .wt-chip i[data-n="0"] { opacity: .35; }
+#work .wt-chip:hover { color: var(--ink); }
+#work .wt-chip[aria-pressed="true"] { background: var(--ui); color: #0e0f11; }
+:root[data-theme="corporate"] #work .wt-chip[aria-pressed="true"] { color: #fff; }
+#work .wt-rows { display: grid; gap: 4px; align-content: start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -4px; padding: 0 4px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 25%, transparent) transparent; }
+#work .wt-row { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 6px; border: 0; border-radius: 10px; background: none; color: var(--ink); text-align: left; text-decoration: none; font: inherit; cursor: pointer; transition: background .25s; }
+#work .wt-row[hidden] { display: none; }
+#work .wt-row:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+#work .wt-row.is-on { background: color-mix(in srgb, var(--ys-amber) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ys-amber) 55%, transparent); }
+#work .wt-th { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden; background: #000; }
+#work .wt-th img, #work .wt-th video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+#work .wt-th video { opacity: 0; transition: opacity .3s; }
+#work .wt-row.is-hov .wt-th video { opacity: 1; }
+#work .wt-th small { position: absolute; z-index: 1; right: 5px; bottom: 5px; padding: 2px 5px; border-radius: 4px; background: rgba(0, 0, 0, .75); color: #fff; font-size: 9.5px; }
+#work .wt-th.is-tall { width: 54px; aspect-ratio: 9 / 16; justify-self: center; }
+#work .wt-tx { display: grid; gap: 3px; min-width: 0; }
+#work .wt-tx small { font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ys-amber-ink); }
+#work .wt-tx small em { font-style: normal; color: var(--muted); display: none; }
+#work .wt-row.is-on .wt-tx small em { display: inline; }
+#work .wt-tx b { font: 600 .95rem/1.3 var(--f-sans); }
+#work .wt-tx > span { font-size: .8rem; line-height: 1.35; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#work .wt-sub { margin: 8px 6px 2px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+#work .wt-sub[hidden] { display: none; }
+#work .wt-row.is-slot .wt-th { background: none; border: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent); }
+#work .wt-row.is-slot .wt-th b { font: 800 .85rem/1 var(--f-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); opacity: .9; }
+#work .wt-row.is-slot .wt-tx small { color: var(--muted); }
+#work .wt-row.is-slot .wt-tx b { color: var(--ys-amber-ink); }
+#work .wt-row.is-slot:hover .wt-th { border-color: var(--ys-amber); background: color-mix(in srgb, var(--ys-amber) 8%, transparent); }
+#work .wt-empty { margin: 4px 6px; font-size: .85rem; color: var(--muted); }
+#work .wt-empty[hidden] { display: none; }
 
-/* the open slot: a plain dashed frame and an invite in the brand colour */
-#work .ws-slot .ws-pic { border: 1px dashed color-mix(in srgb, var(--ink) 26%, transparent); background: color-mix(in srgb, var(--surface) 55%, transparent); box-shadow: none; }
-#work .ws-slot .ws-pic b { color: var(--ink); opacity: .9; font-size: clamp(1.1rem, 1.5vw, 1.5rem); }
-#work .ws-slot .ws-txt small { color: var(--muted); }
-#work .ws-card.ws-tile.ws-slot .ws-txt b { color: var(--sec); }
-#work .ws-slot:hover .ws-pic, #work .ws-slot:focus-visible .ws-pic { border-color: var(--ys-amber); background: color-mix(in srgb, var(--ys-amber) 8%, var(--surface)); box-shadow: none; }
-
-/* the showreels row: the real reel, then quiet "soon" frames */
-#work .ws-shorts { border-top-color: var(--line); }
-#work .wsh-cap { font: 600 13px/1.25 var(--f-sans); letter-spacing: 0; text-transform: none; }
-#work .wsh-cap small { font: 500 9px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ys-amber); }
-#work .wsh-soon { border: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); background: color-mix(in srgb, var(--surface) 40%, transparent); }
-#work .wsh-soon b { font-size: .95rem; color: color-mix(in srgb, var(--ink) 55%, transparent); }
-#work .wsh-soon small { color: var(--muted); font-size: 9px; }
-#work .wsh-reel .ws-play { background: var(--ys-amber); color: #0e0f11; }
-
-/* on tiled desktops the player and the wall are one clean screen each: the wall no longer peeks out behind the
-   dock, and it sits in the middle of its own screen, sized from the screen's height so the videos and the
-   showreels both fit without scrolling inside (a longer wall still scrolls inside itself) */
+/* desktops: Work is one screen. The list takes the player's height and scrolls inside if it ever runs longer. */
 @media (min-width: 901px) {
-  html.tiled #work .work-grid { min-height: 100svh; }
-  html.tiled #work .wk-shelves { min-height: 100svh; padding: 92px 0 64px; align-content: center; }
-  html.tiled #work .ws-wall { max-height: calc(100svh - 290px); }
+  html.tiled #work .wt { box-sizing: border-box; min-height: 100svh; padding: 92px 0 96px; align-content: center; }   /* (the bottom clears the dock and the tour badge) */
+  #work .wt-list { contain: size; }
+  #work .wt-chips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 }
-@media (min-width: 1100px) {
-  #work .ws-wall { --wh: calc((100svh - 390px) / 2.1); grid-template-columns: repeat(3, minmax(0, calc(var(--wh) * 16 / 9))); justify-content: start; }
-  #work .wsh-row { grid-auto-columns: clamp(96px, calc(var(--wh) * 9 / 16), 190px); }
-  #work .ws-shorts { padding-top: 14px; }
+/* smaller desktops: slimmer buttons, so the title and all four stay on one line under the player */
+@media (min-width: 901px) and (max-width: 1440px) {
+  #work .wt-btn { height: 40px; padding: 0 14px; font-size: .86rem; }
+  #work .wt-acts { gap: 6px; }
+}
+/* laptops: tighter rows so the whole list fits beside the smaller player */
+@media (min-width: 901px) and (max-height: 860px) {
+  #work .wt-row { grid-template-columns: 120px minmax(0, 1fr); padding: 5px; }
+  #work .wt-th.is-tall { width: 44px; }
+  #work .wt-tx > span { -webkit-line-clamp: 1; }
+  #work .wt-list { gap: 10px; padding: 12px; }
+}
+/* small laptops and tablets on their side: the list is narrow, so its thumbnails are smaller */
+@media (min-width: 901px) and (max-width: 1199px) {
+  #work .wt-row { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
+  #work .wt-th.is-tall { width: 40px; }
+  #work .wt-tx b { font-size: .88rem; }
+}
+/* taller screens: bigger thumbnails in the list, so it fills the space beside the player */
+@media (min-width: 1600px) and (min-height: 900px) {
+  #work .wt-row { grid-template-columns: 164px minmax(0, 1fr); gap: 14px; }
+  #work .wt-th.is-tall { width: 60px; }
+  #work .wt-tx b { font-size: 1rem; }
+  #work .wt-rows { gap: 6px; }
+}
+@media (min-width: 2200px) and (min-height: 1200px) {
+  #work .wt-row { grid-template-columns: 200px minmax(0, 1fr); }
+  #work .wt-th.is-tall { width: 70px; }
+  #work .wt-tx b { font-size: 1.08rem; }
+  #work .wt-tx > span { font-size: .88rem; }
+}
+/* 1440p and up: Work grows with the screen like the first screen does */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  #work { padding-inline: max(4vw, calc((100vw - 2000px) / 2)); }
 }
 
-/* two-column walls (tablets and phones): the open slot spans the row as a slim banner */
-@media (max-width: 1099px) {
-  #work .ws-wall .ws-card.ws-tile.ws-slot { grid-column: 1 / -1; padding: 0; height: 84px; }
-  #work .ws-slot .ws-pic { justify-items: start; padding: 0 20px; }
-  #work .ws-slot .ws-pic b { font-size: 1.15rem; }
-  #work .ws-tile.ws-slot .ws-txt { left: auto; right: 20px; top: 50%; bottom: auto; transform: translateY(-50%); text-align: right; text-shadow: none; }
-  #work .ws-tile.ws-slot .ws-txt small { display: block; }
-}
-
-/* phones and small tablets: the words and buttons sit under the card */
+/* phones and small tablets: the player, its buttons, then the list, all in one column */
 @media (max-width: 900px) {
-  #work .wk-arrow { width: 42px; height: 42px; margin-top: -21px; font-size: 17px; }
-  #work .wk-arrow.prev { left: calc(50% - var(--cw) / 2 - 12px); }
-  #work .wk-arrow.next { left: calc(50% + var(--cw) / 2 - 30px); }
-  #work .wk-ring .ring-card.is-front .wall-cap { opacity: 0; }       /* (the caption under the card says it) */
-  #work .wk-card .wall-play > .mono { display: none; }
-  #work .wk .ch-info { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-top: 4px; }
-  #work .wk .ch-desc { white-space: normal; }
-  #work .wk .ch-desc small.mono { color: var(--sec); }
-  #work .wk .ch-desc b { font-size: 1.15rem; line-height: 1.2; white-space: normal; }
-  #work .wk-count { align-self: start; padding-top: 2px; }
-  #work .wk .ch-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: visible; }
-  #work .wk .ch-acts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  #work .wk .ch-info .ch-watch, #work .wk .ch-info .ch-how, #work .wk .ch-info .ch-brief { height: 44px; padding: 0 12px; font-size: .9rem; }
-  #work .wk .ch-info .ch-how, #work .wk .ch-info .ch-brief { color: var(--ink); background: transparent; border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
-  #work .wk .ch-info .ch-how:hover, #work .wk .ch-info .ch-brief:hover { border-color: var(--ink); background: transparent; }
-  /* the filters slide sideways in one row instead of wrapping into a block of pills */
-  #work .wk-shelves .ws-head { width: 100%; min-width: 0; gap: 12px; }
-  #work .ws-filters { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
-  #work .ws-filters::-webkit-scrollbar { display: none; }
-  #work .ws-f { flex: none; height: 34px; padding: 0 13px; font-size: .86rem; scroll-snap-align: start; }
-  #work .ws-wall { gap: 10px; }
-  #work .ws-tile .ws-txt { left: 10px; right: 10px; bottom: 8px; }
-  #work .ws-tile .ws-time { top: 6px; right: 6px; font-size: 9px; }
-  #work .wsh-row { grid-auto-columns: clamp(104px, 30vw, 150px); gap: 8px; }
-  #work .wk-shelves { padding-bottom: 92px; }     /* the last row clears the dock */
-  #work .wsh-soon b { font-size: .8rem; }
-  #work .wsh-cap { left: 8px; right: 8px; bottom: 8px; font-size: 12px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-  #work .wsh-cap small { letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #work { padding-bottom: 96px; }      /* the list clears the dock */
+  #work .wt { gap: 14px; }
+  #work .wt-meta { display: none; }
+  #work .wt-body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  #work .wt-screen { border-radius: 12px; }
+  #work .wt-big-l { opacity: 1; transform: none; }
+  #work .wt-cap { display: grid; gap: 12px; justify-content: stretch; }
+  #work .wt-id h3 { white-space: normal; font-size: 1.15rem; }
+  #work .wt-btn { height: 44px; padding: 0 16px; }
+  #work .wt-list { padding: 12px; }
+  #work .wt-rows { overflow: visible; margin: 0; padding: 0; }
+  #work .wt-row { grid-template-columns: 132px minmax(0, 1fr); }
+  /* short rows, so the whole list fits on one phone screen under the menu bar */
+  #work .wt-tx b { font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #work .wt-tx > span { -webkit-line-clamp: 1; }
+  #work .wt-th.is-tall { width: 42px; }
+  #work .wt-sub { margin-top: 4px; }
 }
-@media (max-width: 520px) {
-  /* narrow phones: the banner stacks its two lines, and long titles stop at two lines */
-  #work .ws-wall .ws-card.ws-tile.ws-slot { height: 92px; }
-  #work .ws-slot .ws-pic { align-content: start; padding: 18px 16px 0; }
-  #work .ws-slot .ws-pic b { font-size: 1.05rem; padding: 0; }
-  #work .ws-tile.ws-slot .ws-txt { left: 16px; right: 16px; top: auto; bottom: 16px; transform: none; text-align: left; }
-  #work .ws-tile.ws-slot .ws-txt small { display: none; }
-  #work .ws-tile.ws-slot .ws-txt b { font-size: .9rem; }
-  #work .ws-tile:not(.ws-slot) .ws-txt b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; font-size: .8rem; line-height: 1.2; }
+@media (max-width: 720px) {
+  #work .wt-acts { display: grid; grid-template-columns: 1fr 1fr; }
+  #work .wt-acts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #work .wt-btn { padding: 0 10px; }
+}
+@media (max-width: 380px) {
+  #work .wt-row { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
+  #work .wt-btn { font-size: .85rem; }
 }
 
 /* ===== big screens (1440p and up): the hero takes more of the width, and the showreel tiles grow with the

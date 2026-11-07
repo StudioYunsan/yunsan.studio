@@ -107,7 +107,7 @@
       go();
       // the Work screen now holds the reel; the copy drops into the spot it plays in, then gets out of the way
       setTimeout(function () {
-        var target = document.querySelector('.wk-guest video') || document.querySelector('#work .wk-ring');
+        var target = document.querySelector('#work .wk-guest video') || document.querySelector('#work .wt-screen');
         var to = target ? target.getBoundingClientRect() : null;
         var k = to ? Math.min(to.height / from.height, (to.width || 1) / from.width) : 1;
         var tw = from.width * k, th = from.height * k;

@@ -342,44 +342,47 @@
 
     <!-- WORK -->
     <section class="section" id="work" data-scheme="copper" data-title="Work" data-tone="copper" data-figure="cat 0.86 0.3 0.8 -0.5">
-      <div class="work-grid">
-        <div class="work-side">
-          <p class="label mono" data-reveal>Our work</p>
-          <h2 class="sec-title" data-wave data-reveal>Work.</h2>
-          <div id="work-cats"></div>
-        </div>
-        <div class="work-main">
-          <canvas class="cat-peek work-cat" data-auto data-watch="#work .work-main" aria-hidden="true"></canvas>
-          <div class="reel" id="reel"><div class="skel skel-reel"></div></div>
-          <div id="ch-tv-host"></div>
-          <div class="ch-raw" id="ch-raw" hidden>
-            <div class="compare-wrap" data-reveal>
-            <canvas class="cat-peek cmp-cat" aria-hidden="true"></canvas>
-            <div class="compare" id="compare">
-              <div class="layer after" id="cmp-after"></div>
-              <div class="layer before" id="cmp-before"></div>
-              <span class="tag-l mono" id="cmp-l">Raw</span>
-              <span class="tag-r mono" id="cmp-r">Final</span>
-              <div class="handle" aria-hidden="true"></div>
-              <input type="range" min="0" max="100" value="50" id="cmp-range" aria-label="Compare raw and final">
-            </div>
-            </div>
-            <div class="play-bar">
-              <button type="button" class="ch-raw-back" aria-label="Back to the video"><span aria-hidden="true">←</span> Back to video</button>
-              <div class="ch-raw-id"><p class="label mono" style="margin:0" id="cmp-kicker"></p><h3 id="cmp-title"></h3><p class="mono muted play-stat" id="cmp-stat"></p></div>
-              <div class="play-actions" id="cmp-actions"></div>
-            </div>
-            <div class="arrows play-nav ch-raw-nav" id="play-nav" hidden>
-              <button class="arrow-btn" type="button" data-pstep="-1" aria-label="Previous transformation">←</button>
-              <span class="mono play-count" id="play-count">01 / 01</span>
-              <button class="arrow-btn" type="button" data-pstep="1" aria-label="Next transformation">→</button>
-            </div>
-            <div class="play-strip" id="play-tabs" role="list" aria-label="Choose a transformation"></div>
+      <!-- one screen: the big player (it plays every video in place) beside the list of everything to watch (portfolio.js) -->
+      <div class="wt">
+        <div class="wt-head">
+          <div class="wt-title">
+            <p class="label mono" data-reveal>Our work</p>
+            <h2 class="sec-title" data-wave data-reveal>Work.</h2>
           </div>
+          <p class="wt-meta mono" id="wt-meta" data-reveal></p>
+          <div id="work-cats" hidden></div>
+        </div>
+        <div class="wt-body">
+          <div class="wt-main">
+            <div id="ch-tv-host"><div class="wt-screen skel" aria-hidden="true"></div></div>
+            <div class="ch-raw" id="ch-raw" hidden>
+              <div class="compare-wrap" data-reveal>
+              <canvas class="cat-peek cmp-cat" aria-hidden="true"></canvas>
+              <div class="compare" id="compare">
+                <div class="layer after" id="cmp-after"></div>
+                <div class="layer before" id="cmp-before"></div>
+                <span class="tag-l mono" id="cmp-l">Raw</span>
+                <span class="tag-r mono" id="cmp-r">Final</span>
+                <div class="handle" aria-hidden="true"></div>
+                <input type="range" min="0" max="100" value="50" id="cmp-range" aria-label="Compare raw and final">
+              </div>
+              </div>
+              <div class="play-bar">
+                <button type="button" class="ch-raw-back" aria-label="Back to the video"><span aria-hidden="true">←</span> Back to video</button>
+                <div class="ch-raw-id"><p class="label mono" style="margin:0" id="cmp-kicker"></p><h3 id="cmp-title"></h3><p class="mono muted play-stat" id="cmp-stat"></p></div>
+                <div class="play-actions" id="cmp-actions"></div>
+              </div>
+              <div class="arrows play-nav ch-raw-nav" id="play-nav" hidden>
+                <button class="arrow-btn" type="button" data-pstep="-1" aria-label="Previous transformation">←</button>
+                <span class="mono play-count" id="play-count">01 / 01</span>
+                <button class="arrow-btn" type="button" data-pstep="1" aria-label="Next transformation">→</button>
+              </div>
+              <div class="play-strip" id="play-tabs" role="list" aria-label="Choose a transformation"></div>
+            </div>
+        </div>
+          <aside class="wt-list" id="wk-shelves" aria-label="Our videos" data-stop></aside>
         </div>
       </div>
-      <!-- a screen further down: every video big, and the shorts, on two shelves that scroll sideways (portfolio.js) -->
-      <div class="wk-shelves" id="wk-shelves"></div>
     </section>
 
     <!-- PROCESS -->
@@ -608,7 +611,6 @@
   <script src="./cat-mesh.js" defer></script>
   <script src="./mascot-meshes.js" defer></script>
   <script src="./cat3d.js" defer></script>
-  <script src="./ring.js" defer></script>
   <script src="./main.js" defer></script>
   <script src="./sound.js" defer></script>
   <script src="./stack.js" defer></script>
