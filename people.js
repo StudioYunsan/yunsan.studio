@@ -141,7 +141,7 @@
   if (homePosts && YS.blog) {
     homePosts.innerHTML = YS.blog.posts.slice(0, 2).map(function (b) {
       return '<li><a href="./blog/' + esc(b.slug) + '">' + (b.thumb ? '<img src="' + esc(b.thumb) + '" alt="" loading="lazy" decoding="async">' : '<span></span>') +
-        '<span><b>' + esc(b.title) + '</b><small class="mono">' + esc((b.tags || [])[0] || 'Blog') + (b.minutes ? ' · ' + b.minutes + ' min' : '') + '</small></span></a></li>';
+        '<span><b>' + esc(b.title) + '</b><small class="mono">' + esc(((YS.blog.topics || {})[b.topic] || {}).name || (b.tags || [])[0] || 'Blog') + (b.minutes ? ' · ' + b.minutes + ' min' : '') + '</small></span></a></li>';
     }).join('');
   }
 

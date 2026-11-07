@@ -29,7 +29,8 @@
 - Icons: `favicon.ico` at the root, `assets/favicon.svg`, `assets/icons/` (PNG sizes, Apple touch icon, maskable) and `manifest.webmanifest`. The logo Google shows is `assets/brand/yunsan-logo-512.png`.
 - `node tools/make-seo-images.mjs` redraws all of these from the cute cat (`assets/brand/yunsan-cat-cute.svg`).
 - Landing pages for search: `youtube-video-editing.html`, `gaming-video-editing.html` (services, prices, FAQ) and `work/<slug>.html` (one page per real video, with VideoObject data). A new real project gets its own `work/` page: copy one, swap the video, facts and JSON-LD, add a `CARDS` row and a sitemap entry. Copy only states facts that are on the site (no invented clients, counts or turnaround times).
-- New blog post: add its share card to `CARDS` in that script and run it, give the post a BlogPosting block like the other posts, and add it to `sitemap.xml`, `blog.html`'s Blog block and `llms.txt`.
+- New blog post: add a row to `blog-data.js` (with its `topic`), then run `node tools/blog-sync.mjs`, which writes the Blog menu on every page plus `blog.html`'s post list and Blog block (the deploy build runs it too). Add its share card to `CARDS` in that script and run it, give the post a BlogPosting block like the other posts, and add it to `sitemap.xml` and `llms.txt`.
+- The blog is **The Cutting Room**: its own look in `blog.css` (Night and Paper, Instrument Serif headlines, a red grease-pencil accent next to the amber), loaded only on `blog.html` and `blog/*.html`, which carry `class="cr-site"` on `<html>` and their own header. URLs stay `/blog` and `/blog/<slug>`.
 
 ## Built with
 
