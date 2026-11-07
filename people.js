@@ -113,8 +113,8 @@
     var own = (m.work || []).length > 0;
     var work = own ? m.work : studioWork();
     var ties = m.ties || [];
-    var photo = m.photo_url === './assets/yuna.webp' ? './assets/valkyrie.webp' : m.photo_url;   // Supabase still names her old file
-    var pic = /^\.\/assets\/(valkyrie|insaan)\.webp$/i.test(photo || '') ? photo.replace(/\.webp$/i, '-face.webp') : photo;
+    var photo = m.photo_url;
+    var pic = /^\.\/assets\/(yuna|insaan)\.webp$/i.test(photo || '') ? photo.replace(/\.webp$/i, '-face.webp') : photo;
     return '<div class="pf">' +
       '<div class="pf-top">' +
         '<span class="pf-photo">' +
