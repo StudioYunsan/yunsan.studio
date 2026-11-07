@@ -156,7 +156,8 @@
           h2.id = id;
         }
         used[h2.id] = 1;
-        return '<li><a href="#' + esc(h2.id) + '">' + esc(h2.textContent) + '</a></li>';
+        // posts set <base href="/">, so a bare "#part" link would open the home page; spell out the post's own path
+        return '<li><a href="./blog/' + esc(post.slug) + '#' + esc(h2.id) + '" data-part="' + esc(h2.id) + '">' + esc(h2.textContent) + '</a></li>';
       }).join('');
       var wrap = document.createElement('div');
       wrap.className = 'cr-read';
@@ -172,7 +173,7 @@
         var on = new IntersectionObserver(function (es) {
           es.forEach(function (e) {
             if (!e.isIntersecting) return;
-            links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+            links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-part') === e.target.id); });
           });
         }, { rootMargin: '-20% 0px -70% 0px' });
         heads.forEach(function (h2) { on.observe(h2); });
