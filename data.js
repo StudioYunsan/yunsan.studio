@@ -88,6 +88,11 @@
     { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
       full: './assets/hero/daisy-showreel-1080.mp4', yt: 'sGYkuRkoD5c', line: 'A vertical showreel cut from our Daisy Sue video.' }
   ];
+  /* Clients and creators we've actually worked with. The first screen lists them under its buttons ("Worked with").
+     Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
+  window.YS.clients = [
+    { name: 'InFocus Animations', href: 'https://www.instagram.com/infocus.animations/', via: 'Instagram' }
+  ];
   // the showreel's moments on their own (the opener cuts between their stills)
   window.YS.reelMoments = window.YS.clipSets[0].moments;
   window.YS.fallbackTeam = FALLBACK_TEAM;

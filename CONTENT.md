@@ -47,6 +47,12 @@ Fill them in `data.js` (`FALLBACK_TEAM`), or in Supabase table **`team_members`*
 
 A live row without `line`, `work` or `ties` borrows them from `data.js` by name. The long `bio` is no longer shown.
 
+## Clients ("Worked with")
+
+The first screen shows a quiet **Worked with** row under its buttons. The names come from `YS.clients` in `data.js`:
+`{ name: 'Client name', href: 'https://their page', via: 'Instagram' }`. Real clients only, in the order to show them.
+An Instagram link gets the Instagram icon. With the list empty, the row is hidden.
+
 ## Socials
 
 Instagram, YouTube, X, LinkedIn, GitHub and Linktree cards get their brand colour and icon automatically from the link

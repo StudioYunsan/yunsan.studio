@@ -3,6 +3,24 @@
    lands on, and that tile says where it goes: click any tile and it flies down onto the Work screen, which plays
    it there with sound (portfolio.js listens for ys:work-play). A slot with no showreel yet is an empty, numbered
    frame: more reels are coming, and nothing stands in for them. */
+/* "Worked with": the clients in YS.clients (data.js), as one quiet row under the hero's buttons.
+   Names only, linked to the client's own page; with nobody listed the row stays hidden. */
+(function () {
+  'use strict';
+  var row = document.getElementById('hero-clients'), list = (window.YS && YS.clients) || [];
+  if (!row || !list.length) return;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>';
+  row.innerHTML = '<span class="hc-k mono">Worked with</span>' + list.map(function (c) {
+    var ig = /instagram\.com/i.test(c.href || '');
+    var inner = (ig ? IG : '') + '<b>' + esc(c.name) + '</b>';
+    return c.href
+      ? '<a class="hc" href="' + esc(c.href) + '" target="_blank" rel="noopener noreferrer" title="' + esc(c.name + (c.via ? ' on ' + c.via : '')) + '">' + inner + '<i aria-hidden="true">↗</i></a>'
+      : '<span class="hc">' + inner + '</span>';
+  }).join('');
+  row.hidden = false;
+})();
+
 (function () {
   'use strict';
   var fig = document.querySelector('.hero-reels');
