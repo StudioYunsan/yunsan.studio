@@ -16,6 +16,9 @@
   };
 
   var POSTS = [
+    { slug: 'youtube-editor-cost', title: 'How much does a YouTube video editor cost?', date: '2026-11-07', author: 'studio', minutes: 4,
+      tags: ['Pricing'], thumb: './assets/og/blog-youtube-editor-cost.jpg',
+      summary: 'The five things that change the price of an edit, the ranges we work in, and how to get more video for your budget.' },
     { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', date: '2026-10-29', author: 'yuna', minutes: 7,
       tags: ['Editing basics', 'With clips'], thumb: './assets/blog/montage.webp',
       summary: 'Jump cuts, J-cuts, smash cuts and more, with clips from our own work and what we really think of each one.' },
