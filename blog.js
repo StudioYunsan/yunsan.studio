@@ -47,7 +47,8 @@
   function card(p, big) {
     var a = author(p), t = TOPICS[p.topic];
     return '<a class="post-card' + (big ? ' featured' : '') + '" href="./blog/' + esc(p.slug) + '" data-topic="' + esc(p.topic || '') + '">' +
-      (p.thumb ? '<span class="pc-thumb"><img src="' + esc(p.thumb) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
+      // the featured card's picture is the page's biggest paint, so it loads first; the rest wait until scrolled to
+      (p.thumb ? '<span class="pc-thumb"><img src="' + esc(p.thumb) + '" alt=""' + (big ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></span>' : '') +
       '<span class="pc-body">' +
         '<span class="mono post-meta"><b class="pc-no">' + num(p) + '</b>' + (t ? '<span>' + esc(t.name) + '</span>' : '') + (p.tags || []).filter(function (x) { return !t || x !== t.name; }).slice(0, 1).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</span>' +
         '<h2>' + esc(p.title) + '</h2>' +
@@ -155,7 +156,8 @@
           h2.id = id;
         }
         used[h2.id] = 1;
-        return '<li><a href="#' + esc(h2.id) + '">' + esc(h2.textContent) + '</a></li>';
+        // posts set <base href="/">, so a bare "#part" link would open the home page; spell out the post's own path
+        return '<li><a href="./blog/' + esc(post.slug) + '#' + esc(h2.id) + '" data-part="' + esc(h2.id) + '">' + esc(h2.textContent) + '</a></li>';
       }).join('');
       var wrap = document.createElement('div');
       wrap.className = 'cr-read';
@@ -171,7 +173,7 @@
         var on = new IntersectionObserver(function (es) {
           es.forEach(function (e) {
             if (!e.isIntersecting) return;
-            links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+            links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-part') === e.target.id); });
           });
         }, { rootMargin: '-20% 0px -70% 0px' });
         heads.forEach(function (h2) { on.observe(h2); });
@@ -255,7 +257,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (form.querySelector('[name="website"]').value) return;
-      var email = form.querySelector('[name="email"]').value.trim();
+      var email = form.querySelector('[name="email"]').value.trim().toLowerCase();   // one row per address, whatever the capitals
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { note.textContent = 'That email doesn’t look right.'; return; }
       var btn = form.querySelector('button'); btn.disabled = true; note.textContent = 'Adding you…';
       api('blog_subscribers', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ email: email.slice(0, 200), source: location.pathname.slice(0, 80) }) })

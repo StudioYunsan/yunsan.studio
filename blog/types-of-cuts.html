@@ -40,7 +40,12 @@
       try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
     })();
   </script>
+  <link rel="preload" href="./fonts/inter-latin-567244.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- the Cutting Room's titles are set in Instrument Serif, so it comes first and titles don't reflow when it lands -->
+  <link rel="preload" href="./fonts/instrument-serif-latin-2d243d.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/instrument-serif-italic-latin-bc891b.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./fonts.css">
+  <link rel="preload" href="./Borg.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./blog.css">
 </head>
@@ -285,6 +290,7 @@
       <a class="roll" href="./legal#terms"><span data-text="Terms">Terms</span></a>
       <a class="roll" href="./legal#privacy"><span data-text="Privacy">Privacy</span></a>
     </nav>
+    <div class="socials foot" aria-label="Yunsan Studio elsewhere"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
   </footer>
 
   <script src="./data.js" defer></script>

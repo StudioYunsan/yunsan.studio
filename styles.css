@@ -4914,3 +4914,18 @@ main > section[data-scheme]::before { opacity: .7; }
 .svc-cta h2 { margin-top: 6px; }
 .svc-cta h2 em { color: var(--accent); }
 .svc-page .page-hero .more-link { margin-top: 22px; }
+
+/* ===== Tablets in portrait (iPad mini is 744-768 wide) get the phone's Menu: the full nav plus the theme switch
+   need about 800px, so between 721 and 860 the switch's "Corporate" half ran off the right edge on every page. ===== */
+@media (min-width: 721px) and (max-width: 860px) {
+  .nav { display: none; }
+  .menu-btn { display: inline-block; }
+}
+/* Wherever the Menu button shows, it is a 44px tap target (its label was a 35x14 strip that thumbs missed). The
+   padding grows the hit area and the negative margin keeps the label exactly where it was. The roll effect's hidden
+   second label would show in that padding, so here (touch screens, no hover) the label stays plain. */
+@media (max-width: 860px) {
+  .menu-btn { overflow: visible; padding: 15px 10px; margin: -15px -10px; }
+  .menu-btn > span { transform: none !important; }
+  .menu-btn > span::after { content: none; }
+}
