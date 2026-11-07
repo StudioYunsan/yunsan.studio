@@ -164,13 +164,40 @@
       '<div class="wt-rows" role="group" aria-label="Videos and showreels">' + rowsHTML + reelsHTML +
         '<p class="wt-empty" hidden></p>' + slotHTML + '</div>';
     var rowsBox = listEl.querySelector('.wt-rows'), chipBox = listEl.querySelector('.wt-chips');
-    var rows = Array.prototype.slice.call(rowsBox.querySelectorAll('.wt-row'));
-    var slot = rowsBox.querySelector('.is-slot'), empty = rowsBox.querySelector('.wt-empty');
 
-    function mark(row) {   // the row that is on the big screen
-      rows.forEach(function (r) { var on = r === row; r.classList.toggle('is-on', on); if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
+    /* ---- further down, the same videos as a roomy grid you scroll through: big tiles that play under the pointer,
+       the showreels, then the open slot. A tile plays its video up in the player. ---- */
+    var wallEl = document.getElementById('wt-wall'), wallBox = null;
+    if (wallEl) {
+      var tiles = items.map(function (p, k) {
+        var c = catOf(p), t = thumbUrl(p), clip = p.preview_url || '';
+        return '<button type="button" class="wt-tile" data-k="' + k + '" data-cat="' + esc(c.id) + '"' + (clip ? ' data-clip="' + esc(clip) + '"' : '') + '>' +
+          '<span class="wt-th' + (c.id === 'shorts' ? ' is-tall' : '') + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
+            '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (p.runtime ? '<small class="mono">' + esc(p.runtime) + '</small>' : '') + '</span>' +
+          '<span class="wt-tx"><small class="mono">' + esc(c.label) + '<em> · Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b><span>' + esc(rowLine(p)) + '</span></span></button>';
+      }).join('') + reels.map(function (r, i) {
+        return '<button type="button" class="wt-tile is-reel" data-reel="' + i + '" data-cat="shorts" data-clip="' + esc(r.src) + '">' +
+          '<span class="wt-th is-tall"><img class="wt-th-bg" src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async"><img src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async">' +
+            '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (r.len ? '<small class="mono">' + esc(r.len) + '</small>' : '') + '</span>' +
+          '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b>' + (r.line ? '<span>' + esc(r.line) + '</span>' : '') + '</span></button>';
+      }).join('');
+      wallEl.innerHTML =
+        '<div class="wt-whead"><h3>All videos</h3><small class="mono">' + esc(metaEl ? metaEl.textContent : '') + '</small></div>' +
+        '<div class="wt-grid" role="group" aria-label="All our videos">' + tiles +
+          '<p class="wt-empty" hidden></p>' +
+          '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
+          '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a></div>';
+      wallBox = wallEl.querySelector('.wt-grid');
     }
-    function rowFor(i) { return rowsBox.querySelector('.wt-row[data-k="' + i + '"]'); }
+    var boxes = [rowsBox].concat(wallBox ? [wallBox] : []);
+    function all(sel) { var out = []; boxes.forEach(function (b) { out = out.concat(Array.prototype.slice.call(b.querySelectorAll(sel))); }); return out; }
+    var rows = all('.wt-row, .wt-tile');
+    var slots = all('.is-slot'), empties = all('.wt-empty');
+
+    function mark(sel) {   // what is on the big screen, in the list and the grid alike
+      rows.forEach(function (r) { var on = !!sel && r.matches(sel); r.classList.toggle('is-on', on); if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
+    }
+    function rowFor(i) { return '[data-k="' + i + '"]'; }
 
     /* ---- what the player shows ---- */
     function caption(p) {
@@ -290,7 +317,7 @@
         capTitle.textContent = r.title;
         acts.innerHTML = (r.yt ? '<a class="wt-btn" href="https://www.youtube.com/shorts/' + encodeURIComponent(r.yt) + '" target="_blank" rel="noopener noreferrer" data-act="yt">Watch on YouTube <span aria-hidden="true">↗</span></a>' : '') +
           '<a class="wt-btn" href="#contact" data-goto-contact="shorts" aria-label="Brief us on a short or a showreel">Brief one like it <span aria-hidden="true">→</span></a>';
-        mark(rowsBox.querySelector('.is-reel[data-reel="' + ri + '"]'));
+        mark('.is-reel[data-reel="' + ri + '"]');
       }
       quest('watch');
       guestOn = {
@@ -330,26 +357,29 @@
       var b = e.target.closest('.wt-chip'); if (!b) return;
       var f = b.getAttribute('data-f'), n = 0, cat = f !== '*' && catById[f];
       Array.prototype.forEach.call(chipBox.querySelectorAll('.wt-chip'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      Array.prototype.forEach.call(rowsBox.querySelectorAll('[data-cat]'), function (el) {
+      all('[data-cat]').forEach(function (el) {
         var c = el.getAttribute('data-cat'), on = f === '*' || c === f || c === '*';
         el.hidden = !on;
         if (on && c !== '*' && el.classList.contains('wt-row')) n++;
       });
-      slot.setAttribute('data-goto-contact', cat ? cat.id : '');
-      slot.querySelector('small').textContent = cat ? cat.label + ' · open slot' : 'Open slot';
-      empty.textContent = cat ? 'No ' + kindName(cat) + ' videos yet. Yours could be the first.' : '';
-      empty.hidden = n > 0;
+      slots.forEach(function (slot) {
+        slot.setAttribute('data-goto-contact', cat ? cat.id : '');
+        slot.querySelector('small').textContent = cat ? cat.label + ' · open slot' : 'Open slot';
+      });
+      empties.forEach(function (empty) { empty.textContent = cat ? 'No ' + kindName(cat) + ' videos yet. Yours could be the first.' : ''; empty.hidden = n > 0; });
       rowsBox.scrollTop = 0;
       // keep the picked filter in sight in the sliding row
       var cb = chipBox.getBoundingClientRect(), r = b.getBoundingClientRect();
       if (r.left < cb.left) chipBox.scrollLeft -= cb.left - r.left + 8; else if (r.right > cb.right - 28) chipBox.scrollLeft += r.right - cb.right + 36;
       if (YS.sfx) YS.sfx('tick');
     });
-    rowsBox.addEventListener('click', function (e) {
-      var rb = e.target.closest('.is-reel');
-      if (rb) { off(); bringUp(); play({ reel: reels[+rb.getAttribute('data-reel')] }); return; }
-      var row = e.target.closest('.wt-row[data-k]');
-      if (row) { off(); watch(items[+row.getAttribute('data-k')]); }
+    boxes.forEach(function (box) {
+      box.addEventListener('click', function (e) {
+        var rb = e.target.closest('.is-reel');
+        if (rb) { off(); bringUp(); play({ reel: reels[+rb.getAttribute('data-reel')] }); return; }
+        var row = e.target.closest('[data-k]');
+        if (row) { off(); watch(items[+row.getAttribute('data-k')]); }
+      });
     });
     var hov = null;
     function on(c) {
@@ -368,8 +398,10 @@
       hov.classList.remove('is-hov'); hov = null;
     }
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      rowsBox.addEventListener('pointerover', function (e) { var c = e.target.closest('[data-clip]'); if (c) on(c); else off(); });
-      rowsBox.addEventListener('pointerleave', off);
+      boxes.forEach(function (box) {
+        box.addEventListener('pointerover', function (e) { var c = e.target.closest('[data-clip]'); if (c) on(c); else off(); });
+        box.addEventListener('pointerleave', off);
+      });
     }
     document.addEventListener('ys:tile', off);
     // where Work runs past one screen (short windows), its lower stop sits under the menu bar, so the bar turns solid there
