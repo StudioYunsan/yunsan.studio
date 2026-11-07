@@ -11,7 +11,7 @@
     insaan: { name: 'Insaan', role: 'Co-founder', photo: './assets/insaan-face.webp', profile: 'Insaan',
       line: 'Edits, and keeps every project on plan from brief to delivery.',
       links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' } },
-    yuna: { name: 'Yuna', role: 'Co-founder', photo: './assets/valkyrie-face.webp', profile: 'Yuna',
+    yuna: { name: 'Yuna', role: 'Co-founder', photo: './assets/yuna-face.webp', profile: 'Yuna',
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.' }
   };
 
