@@ -105,7 +105,7 @@
 
   /* ---------- the people behind it ---------- */
   document.querySelectorAll('[data-authors]').forEach(function (el) {
-    el.innerHTML = ['insaan', 'yuna'].map(function (k) {
+    el.innerHTML = ['insaan', 'valkyrie'].map(function (k) {
       var a = B.authors[k];
       return '<div class="author-card">' +
         '<button type="button" class="ac-face" data-profile="' + esc(a.profile) + '" aria-label="Open ' + esc(a.name) + '’s profile">' + face(a, 'ac-img') + '</button>' +

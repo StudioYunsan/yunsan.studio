@@ -21,7 +21,7 @@ const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const frac = x => ((x % 1) + 1) % 1;
 const CALM = !!process.env.CALM; // Corporate bake: a third of the rain, no drops on the glass, no lightning
 
-// gold first (the lights Yuna liked), neon from the site palette as accents
+// gold first (the lights Valkyrie liked), neon from the site palette as accents
 const AMBER = [240, 165, 58], WARM = [255, 196, 120], CREAM = [236, 231, 223], GOLD = [255, 214, 150];
 const TEAL = [60, 205, 190], ROSE = [255, 111, 147], VIOLET = [176, 126, 230], AZURE = [91, 155, 255], RED = [235, 70, 70];
 const NEONS = { teal: TEAL, rose: ROSE, violet: VIOLET, azure: AZURE, amber: AMBER };
