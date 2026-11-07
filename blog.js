@@ -60,14 +60,16 @@
       var list = B.posts.filter(function (p) { return !topic || p.topic === topic; });
       el.innerHTML = list.map(function (p, i) { return card(p, i === 0); }).join('');
     }
-    show('');
+    // blog.html arrives with these cards already drawn (tools/blog-sync.mjs), so only draw them if they're missing:
+    // redrawing on load made the list jump
+    if (!el.querySelector('.post-meta')) show('');
     // topic filter: one chip per topic that has posts, with its count
     var bar = document.querySelector('[data-topics]');
     if (!bar) return;
     var keys = Object.keys(TOPICS).filter(function (k) { return B.posts.some(function (p) { return p.topic === k; }); });
     if (keys.length < 2) { bar.hidden = true; return; }
     var count = function (k) { return B.posts.filter(function (p) { return !k || p.topic === k; }).length; };
-    bar.innerHTML = [''].concat(keys).map(function (k) {
+    if (!bar.querySelector('.cr-topic')) bar.innerHTML = [''].concat(keys).map(function (k) {
       return '<button type="button" class="cr-topic" data-t="' + k + '" aria-pressed="' + (k ? 'false' : 'true') + '"' + (k ? ' title="' + esc(TOPICS[k].line) + '"' : '') + '>' +
         esc(k ? TOPICS[k].name : 'All') + '<small>' + count(k) + '</small></button>';
     }).join('');

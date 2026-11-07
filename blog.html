@@ -92,13 +92,14 @@
     <section class="blog-list" id="posts" aria-label="Posts">
       <div class="cr-bar">
         <h2 class="mono cr-h">All posts</h2>
-        <div class="cr-topics" id="topics" role="group" aria-label="Topics" data-topics></div>
+        <div class="cr-topics" id="topics" role="group" aria-label="Topics" data-topics><button type="button" class="cr-topic" data-t="" aria-pressed="true">All<small>3</small></button><button type="button" class="cr-topic" data-t="craft" aria-pressed="false" title="How editing works, with clips from our own videos.">Craft<small>1</small></button><button type="button" class="cr-topic" data-t="business" aria-pressed="false" title="Prices, briefs and getting the most from an edit.">Hiring an editor<small>1</small></button><button type="button" class="cr-topic" data-t="studio" aria-pressed="false" title="What we’re making and why.">Studio<small>1</small></button></div>
       </div>
-      <!-- the cards come from blog-data.js (newest first); this list is the no-JavaScript fallback -->
+      <!-- the cards and topic chips are drawn from blog-data.js by tools/blog-sync.mjs (newest first), the same way blog.js
+           draws them, so the page arrives finished and nothing jumps; blog.js only redraws them when a topic is picked -->
       <div class="post-grid" data-post-list>
-        <a class="post-card" href="./blog/youtube-editor-cost"><span class="pc-body"><h2>How much does a YouTube video editor cost?</h2></span></a>
-        <a class="post-card" href="./blog/types-of-cuts"><span class="pc-body"><h2>Types of cuts, explained simply</h2></span></a>
-        <a class="post-card" href="./blog/hello"><span class="pc-body"><h2>Hello from Yunsan Studio</h2></span></a>
+        <a class="post-card featured" href="./blog/youtube-editor-cost" data-topic="business"><span class="pc-thumb"><img src="./assets/og/blog-youtube-editor-cost.jpg" alt="" fetchpriority="high" decoding="async"></span><span class="pc-body"><span class="mono post-meta"><b class="pc-no">No. 03</b><span>Hiring an editor</span><span>Pricing</span></span><h2>How much does a YouTube video editor cost?</h2><p>What moves the price of an edit, the ranges we work in, and how to stretch your budget.</p><span class="pc-by mono"><img class="by-face" src="./assets/yuna-face.webp" alt="" loading="lazy" decoding="async"><span>Yuna · <time datetime="2026-11-07">7 Nov 2026</time> · 3 min read</span></span></span></a>
+        <a class="post-card" href="./blog/types-of-cuts" data-topic="craft"><span class="pc-thumb"><img src="./assets/blog/montage.webp" alt="" loading="lazy" decoding="async"></span><span class="pc-body"><span class="mono post-meta"><b class="pc-no">No. 02</b><span>Craft</span><span>Editing basics</span></span><h2>Types of cuts, explained simply</h2><p>Ten cuts editors use every day, with clips from our work, a tip and our take on each.</p><span class="pc-by mono"><img class="by-face" src="./assets/yuna-face.webp" alt="" loading="lazy" decoding="async"><span>Yuna · <time datetime="2026-10-29">29 Oct 2026</time> · 3 min read</span></span></span></a>
+        <a class="post-card" href="./blog/hello" data-topic="studio"><span class="pc-thumb"><img src="./assets/reel/showreel-poster.webp" alt="" loading="lazy" decoding="async"></span><span class="pc-body"><span class="mono post-meta"><b class="pc-no">No. 01</b><span>Studio</span></span><h2>Hello from Yunsan Studio</h2><p>Why we started a blog, and what you’ll find here.</p><span class="pc-by mono"><img class="by-face" src="./assets/yuna-face.webp" alt="" loading="lazy" decoding="async"><span>Yuna · <time datetime="2026-10-29">29 Oct 2026</time> · 1 min read</span></span></span></a>
       </div>
     </section>
 
