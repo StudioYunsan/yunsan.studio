@@ -35,7 +35,10 @@
       try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
     })();
   </script>
+  <link rel="preload" href="./fonts/inter-latin-567244.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/archivo-latin-b92029.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./fonts.css">
+  <link rel="preload" href="./Borg.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="doc-page">
@@ -69,6 +72,7 @@
     <a href="./youtube-video-editing" data-wave>Services</a>
     <a href="./shorts" data-wave>Shorts</a>
     <a href="./blog" data-wave>Blog</a>
+    <a href="./blog#games" data-wave>Games</a>
     <a href="./#contact" data-wave>Contact</a>
   </nav>
 
@@ -159,9 +163,15 @@
     <span>© <span id="year">2026</span> Yunsan Studio</span>
     <nav aria-label="Footer">
       <a class="roll" href="./"><span data-text="Home">Home</span></a>
-      <a class="roll" href="#terms"><span data-text="Terms">Terms</span></a>
-      <a class="roll" href="#privacy"><span data-text="Privacy">Privacy</span></a>
+      <a class="roll" href="./shorts"><span data-text="Shorts">Shorts</span></a>
+      <a class="roll" href="./youtube-video-editing"><span data-text="YouTube editing">YouTube editing</span></a>
+      <a class="roll" href="./gaming-video-editing"><span data-text="Gaming editing">Gaming editing</span></a>
+      <a class="roll" href="./blog"><span data-text="Blog">Blog</span></a>
+      <a class="roll" href="./blog#games"><span data-text="Games">Games</span></a>
+      <a class="roll" href="./legal#terms"><span data-text="Terms">Terms</span></a>
+      <a class="roll" href="./legal#privacy"><span data-text="Privacy">Privacy</span></a>
     </nav>
+    <div class="socials foot" aria-label="Yunsan Studio elsewhere"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
   </footer>
 
   <script src="./data.js" defer></script>

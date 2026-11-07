@@ -97,7 +97,8 @@
   window.YS.reelMoments = window.YS.clipSets[0].moments;
   window.YS.fallbackTeam = FALLBACK_TEAM;
   window.YS.getProjects = function () {
-    return getJSON('projects?select=*&published=eq.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
+    // placeholder "Sample" rows never reach the page, so they aren't downloaded either
+    return getJSON('projects?select=*&published=eq.true&is_sample=not.is.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
   };
   /* One shared list of work for every part of the page. Work (the channels), the Playground
      slider and the video popup all read the same projects from here, and when one of them shows
