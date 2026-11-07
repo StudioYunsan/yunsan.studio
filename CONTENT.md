@@ -100,31 +100,24 @@ video popup all read from it, and each tells the others which project it is show
 project in one moves the other to the same project (the Playground only when that project has raw
 footage).
 
-## Work: Wall, Screen and Raw → Final
+## Work: the player and "Up next"
 
-Work opens on **Wall**, and every tile plays by itself while Work is on screen: real work loops its
-`preview_url`, and a channel without real work runs its live demo inside the tile (the same demo the Screen
-shows). Everything stops when Work scrolls away or the player opens; slow phones and data-saver get stills.
-Real work opens straight in the player; demo channels open on the Screen. On phones the "Your video here"
-tile is hidden so the Wall fits above the dock. The separate Autoplay view is gone (old code asking for it
-gets the Wall).
+Work is one screen. On the left, the **player** shows the chosen video: while Work is on screen it loops the
+project's `preview_url` without sound (slow phones, data saver and reduced motion keep the poster), and Watch,
+a tap on the picture or a row in the list plays the whole `video_url` right there with sound, never in a pop-up
+(tap to pause, speaker to mute, the thin bar to jump, ✕ to go back). It stops when the page moves off Work.
+On the right, **Up next** lists every real project (in the order of `YS.categories`), then the vertical
+showreels from `YS.showreels`, then one "Your video here" slot that opens the form. The filters on top are the
+video types with honest counts (a type with nothing yet shows 0, and its filter says so above the slot). Phones
+stack the player, its buttons and then the list. A new row in the `projects` table shows up in the list by itself.
 
-**Artwork slots for the Wall:** a project's `preview_url` can be an mp4/webm loop or a GIF. A channel without
-real work can show artwork instead of the striped pattern: put the file in `assets/wall/` and add
-`art: './assets/wall/<name>.gif'` (or .webp/.mp4) to that category in `data.js`; it replaces that channel's demo
-on the Wall. A missing file falls back to the pattern.
-
-Every channel shows on the same 16:9 screen with one line under it. **Raw → Final** swaps the screen for
-the raw-vs-final slider (the old Playground section, now merged into Work; old `#playground` links open it).
-A project with raw footage also gets a "Raw vs final" button under the screen. **Screen** shows one channel at a time.
-
-"How we cut it" is on every channel. A project with an `analysis` opens the measured breakdown;
-anything else shows the short recipe in `RECIPE` (portfolio.js), one per channel.
+Under the player: **Raw vs final** (projects with raw footage) swaps the player for the raw-vs-final slider (the
+old Playground section; old `#playground` links open it), and "How we cut it" opens the measured breakdown for a
+project with an `analysis`, or the short recipe in `RECIPE` (portfolio.js) otherwise.
 
 ## The player
 
-Every video with a `video_url` opens in the same player, from the Wall, the Screen and Raw → Final
-(`watchProject` → `openLightbox` → `player()` in portfolio.js). It has its own controls: the seek bar is the
+The pop-up player is now only for "How we cut it" and YouTube-only projects (`watchProject` → `openLightbox` → `player()` in portfolio.js). It has its own controls: the seek bar is the
 edit's pace from `analysis.pace_bins` (a plain bar without one), a live "beats" counter, ½× and ¼× slow-mo,
 mute and full screen, an ambient glow sampled from the picture (off on slow phones), and an end card with
 "Want one like this?", Replay and "See the raw footage". Keys: space or K, ← → or J L (5 s), M, F, 0–9.
