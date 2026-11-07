@@ -98,5 +98,15 @@
       "destination": "/#about",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/googlef77e258aab465a54.html",
+      "destination": "/googlef77e258aab465a54.txt"
+    },
+    {
+      "source": "/googlef77e258aab465a54",
+      "destination": "/googlef77e258aab465a54.txt"
+    }
   ]
 }
