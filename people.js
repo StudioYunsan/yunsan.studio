@@ -12,7 +12,7 @@
     { k: 'instagram', label: 'Instagram', sub: '@Yunsan_Studio', act: 'DM us', href: 'https://ig.me/m/Yunsan_Studio', hello: true },
     { k: 'youtube', label: 'YouTube', sub: '@Yunsan_Studio', act: 'Watch', href: 'https://youtube.com/@Yunsan_Studio' },
     { k: 'x', label: 'X', sub: '@Yunsan_Studio', act: 'Follow', href: 'https://x.com/Yunsan_Studio' },
-    { k: 'discord', label: 'Discord', sub: 'Editors’ community', act: 'Join', href: 'https://discord.gg/VDtrAVNE' },
+    { k: 'discord', label: 'Discord', sub: 'Editors’ community', act: 'Join', href: 'https://discord.gg/vTcVBp5ngj' },
     { k: 'linkedin', label: 'LinkedIn', sub: 'Yunsan Studio', act: 'Connect', href: 'https://www.linkedin.com/company/yunsan' },
     { k: 'github', label: 'GitHub', sub: 'StudioYunsan', act: 'Follow', href: 'https://github.com/StudioYunsan' },
     { k: 'email', label: 'Email', sub: 'contact@yunsan.studio', act: 'Write', href: 'mailto:contact@yunsan.studio?subject=Hello%20Yunsan', hello: true }
