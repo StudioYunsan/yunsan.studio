@@ -183,6 +183,7 @@
       }).join('');
       wallEl.innerHTML =
         '<div class="wt-whead"><h3>All videos</h3><small class="mono">' + esc(metaEl ? metaEl.textContent : '') + '</small></div>' +
+        '<div class="wt-chips" role="group" aria-label="Filter by video type">' + chips + '</div>' +
         '<div class="wt-grid" role="group" aria-label="All our videos">' + tiles +
           '<p class="wt-empty" hidden></p>' +
           '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
@@ -353,10 +354,13 @@
     });
 
     /* ---- the list: filters, rows, a moving preview under the pointer ---- */
-    chipBox.addEventListener('click', function (e) {
+    // the filters sit over the list and over the grid; picking one sets both
+    var chipBoxes = [chipBox].concat(wallEl ? Array.prototype.slice.call(wallEl.querySelectorAll('.wt-chips')) : []);
+    function onChip(e) {
       var b = e.target.closest('.wt-chip'); if (!b) return;
       var f = b.getAttribute('data-f'), n = 0, cat = f !== '*' && catById[f];
-      Array.prototype.forEach.call(chipBox.querySelectorAll('.wt-chip'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      chipBoxes.forEach(function (box) { Array.prototype.forEach.call(box.querySelectorAll('.wt-chip'), function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f') === f)); }); });
+      var cbx = b.closest('.wt-chips');
       all('[data-cat]').forEach(function (el) {
         var c = el.getAttribute('data-cat'), on = f === '*' || c === f || c === '*';
         el.hidden = !on;
@@ -369,10 +373,11 @@
       empties.forEach(function (empty) { empty.textContent = cat ? 'No ' + kindName(cat) + ' videos yet. Yours could be the first.' : ''; empty.hidden = n > 0; });
       rowsBox.scrollTop = 0;
       // keep the picked filter in sight in the sliding row
-      var cb = chipBox.getBoundingClientRect(), r = b.getBoundingClientRect();
-      if (r.left < cb.left) chipBox.scrollLeft -= cb.left - r.left + 8; else if (r.right > cb.right - 28) chipBox.scrollLeft += r.right - cb.right + 36;
+      var cb = cbx.getBoundingClientRect(), r = b.getBoundingClientRect();
+      if (r.left < cb.left) cbx.scrollLeft -= cb.left - r.left + 8; else if (r.right > cb.right - 28) cbx.scrollLeft += r.right - cb.right + 36;
       if (YS.sfx) YS.sfx('tick');
-    });
+    }
+    chipBoxes.forEach(function (box) { box.addEventListener('click', onChip); });
     boxes.forEach(function (box) {
       box.addEventListener('click', function (e) {
         var rb = e.target.closest('.is-reel');

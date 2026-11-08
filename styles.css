@@ -4917,7 +4917,7 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-tplay svg { width: 42%; height: 42%; margin-left: 8%; }
 #work .wt-tile.is-hov .wt-tplay { opacity: 0; transform: scale(.85); }
 #work .wt-tile.is-hov .wt-th video { opacity: 1; }
-#work .wt-tile:hover .wt-th { transform: translateY(-3px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 24px 46px -26px rgba(0, 0, 0, .6); }
+#work .wt-tile:hover .wt-th { transform: translateY(-2px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 24px 46px -26px rgba(0, 0, 0, .6); }
 #work .wt-tile.is-on .wt-th { box-shadow: 0 0 0 2px var(--ys-amber), 0 18px 40px -26px rgba(0, 0, 0, .55); }
 #work .wt-tile.is-on .wt-tx small em { display: inline; }
 #work .wt-tile .wt-tx { gap: 6px; padding: 0 2px; }
@@ -4934,11 +4934,21 @@ main > section[data-scheme]::before { opacity: .7; }
 @media (min-width: 901px) {
   html.tiled #work .wt-wall { box-sizing: border-box; min-height: 100svh; padding: 92px 0 96px; align-content: start; }    /* its own screen under the player, clear of the menu bar and the dock */
 }
-/* desktops: the tiles are sized from the screen's height, so two rows always fit on the one screen; spare width
-   goes into the gaps between them */
+/* desktops: a dense grid like a video site's home page (five across on 1080p and 1440p, four on small laptops),
+   the filters above it; the play badge only shows under the pointer */
 @media (min-width: 901px) {
-  #work .wt-grid { --tw: clamp(220px, calc(((100svh - 313px) / 2 - 80px) * 1.42), 440px); grid-template-columns: repeat(auto-fill, minmax(var(--tw), 1fr)); gap: 40px 32px; }
-  #work .wt-tile .wt-tx > span { -webkit-line-clamp: 1; }
+  #work .wt-wall { gap: 18px; }
+  #work .wt-wall > .wt-chips { justify-self: start; max-width: 100%; -webkit-mask-image: none; mask-image: none; }
+  #work .wt-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(240px, 14vw, 320px), 1fr)); gap: 34px 18px; }
+  #work .wt-tile { gap: 11px; }
+  #work .wt-tile .wt-th { border-radius: 11px; }
+  #work .wt-tplay { width: 46px; opacity: 0; transform: scale(.85); }
+  #work .wt-tile:hover .wt-tplay, #work .wt-tile:focus-visible .wt-tplay { opacity: 1; transform: none; }
+  #work .wt-tile.is-hov .wt-tplay { opacity: 0; }
+  #work .wt-tile .wt-tx { gap: 4px; }
+  #work .wt-tile .wt-tx b { font-size: 1rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #work .wt-tile .wt-tx > span { font-size: .84rem; -webkit-line-clamp: 1; }
+  #work .wt-tile.is-slot .wt-th b { font-size: 1.15rem; }
 }
 @media (max-width: 900px) {
   #work .wt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 22px; }
