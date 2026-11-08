@@ -4896,6 +4896,79 @@ main > section[data-scheme]::before { opacity: .7; }
   #work .wt-btn { font-size: .85rem; }
 }
 
+/* ---- "All videos": under the player, the same videos as a roomy grid you scroll through (big tiles, wide gaps).
+   A tile plays its video up in the player; on a pointer its preview plays in the tile. ---- */
+#work .wt-wall { display: grid; gap: 22px; padding: 8px 0 24px; }
+#work .wt-wall:empty { display: none; }
+#work .wt-whead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--line); }
+#work .wt-whead h3 { margin: 0; font: 800 clamp(1.6rem, 2.2vw, 2.4rem)/1 var(--f-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+#work .wt-whead small { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+#work .wt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; align-items: start; }
+#work .wt-grid .wt-empty { grid-column: 1 / -1; margin: 0; }
+#work .wt-tile { display: grid; gap: 14px; align-content: start; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+#work .wt-tile[hidden] { display: none; }
+#work .wt-tile .wt-th { border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -26px rgba(0, 0, 0, .55); transition: box-shadow .3s, transform .4s var(--spring, ease); }
+#work .wt-tile .wt-th.is-tall { width: auto; justify-self: stretch; aspect-ratio: 16 / 9; }
+#work .wt-tile .wt-th.is-tall img:not(.wt-th-bg), #work .wt-tile .wt-th.is-tall video { object-fit: contain; }
+#work .wt-th-bg { filter: blur(18px) brightness(.55); transform: scale(1.15); }
+#work .wt-tile .wt-th small { right: 10px; bottom: 10px; padding: 3px 7px; font-size: 11px; }
+#work .wt-tplay { position: absolute; z-index: 1; display: grid; place-items: center; width: 56px; aspect-ratio: 1; border-radius: 50%; background: var(--ys-amber); color: #0e0f11;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 12px 30px rgba(0, 0, 0, .45); transition: opacity .3s, transform .35s var(--spring, ease); }
+#work .wt-tplay svg { width: 42%; height: 42%; margin-left: 8%; }
+#work .wt-tile.is-hov .wt-tplay { opacity: 0; transform: scale(.85); }
+#work .wt-tile.is-hov .wt-th video { opacity: 1; }
+#work .wt-tile:hover .wt-th { transform: translateY(-2px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 24px 46px -26px rgba(0, 0, 0, .6); }
+#work .wt-tile.is-on .wt-th { box-shadow: 0 0 0 2px var(--ys-amber), 0 18px 40px -26px rgba(0, 0, 0, .55); }
+#work .wt-tile.is-on .wt-tx small em { display: inline; }
+#work .wt-tile .wt-tx { gap: 6px; padding: 0 2px; }
+#work .wt-tile .wt-tx small { font-size: 10.5px; }
+#work .wt-tile .wt-tx b { font-size: clamp(1.02rem, 1.1vw, 1.2rem); line-height: 1.3; }
+#work .wt-tile .wt-tx > span { font-size: .88rem; line-height: 1.5; }
+#work .wt-tile:focus-visible { outline: none; }
+#work .wt-tile:focus-visible .wt-th { box-shadow: 0 0 0 2px var(--ys-amber); }
+#work .wt-tile.is-slot .wt-th { background: none; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent); }
+#work .wt-tile.is-slot .wt-th b { font: 800 clamp(1.1rem, 1.4vw, 1.5rem)/1 var(--f-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); opacity: .9; }
+#work .wt-tile.is-slot .wt-tx small { color: var(--muted); }
+#work .wt-tile.is-slot .wt-tx b { color: var(--ys-amber-ink); }
+#work .wt-tile.is-slot:hover .wt-th { transform: none; border-color: var(--ys-amber); background: color-mix(in srgb, var(--ys-amber) 8%, transparent); }
+@media (min-width: 901px) {
+  html.tiled #work .wt-wall { padding: 40px 0 96px; }    /* straight under the player; the bottom clears the dock */
+  /* with the grid there, the player stands alone (centred, as big as the screen's height allows) and the grid follows it */
+  #work:has(.wt-wall:not(:empty)) .wt-list { display: none; }
+  #work:has(.wt-wall:not(:empty)) .wt-body { grid-template-columns: minmax(0, min(calc((100svh - var(--wt-chrome)) * 16 / 9), 100%)); justify-content: center; }
+  html.tiled #work:has(.wt-wall:not(:empty)) .wt { min-height: 0; padding-bottom: 0; align-content: start; }
+}
+/* desktops: a dense grid like a video site's home page (five across on 1080p and 1440p, four on small laptops),
+   the filters above it; the play badge only shows under the pointer */
+@media (min-width: 901px) {
+  #work .wt-wall { gap: 18px; }
+  #work .wt-wall > .wt-chips { justify-self: start; max-width: 100%; -webkit-mask-image: none; mask-image: none; }
+  #work .wt-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(240px, 14vw, 320px), 1fr)); gap: 34px 18px; }
+  #work .wt-tile { gap: 11px; }
+  #work .wt-tile .wt-th { border-radius: 11px; }
+  #work .wt-tplay { width: 46px; opacity: 0; transform: scale(.85); }
+  #work .wt-tile:hover .wt-tplay, #work .wt-tile:focus-visible .wt-tplay { opacity: 1; transform: none; }
+  #work .wt-tile.is-hov .wt-tplay { opacity: 0; }
+  #work .wt-tile .wt-tx { gap: 4px; }
+  #work .wt-tile .wt-tx b { font-size: 1rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #work .wt-tile .wt-tx > span { font-size: .84rem; -webkit-line-clamp: 1; }
+  #work .wt-tile.is-slot .wt-th b { font-size: 1.15rem; }
+}
+@media (max-width: 900px) {
+  #work .wt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 22px; }
+}
+/* phones: the grid is the list (one big tile a row), so the short "Up next" list beside the player steps aside */
+@media (max-width: 900px) {
+  #work:has(.wt-wall:not(:empty)) .wt-list { display: none; }
+  #work .wt-wall { padding: 4px 0 0; gap: 18px; }
+  #work .wt-whead { padding-top: 18px; }
+  #work .wt-whead h3 { font-size: 1.7rem; }
+}
+@media (max-width: 600px) {
+  #work .wt-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  #work .wt-tplay { width: 50px; }
+}
+
 /* ===== big screens (1440p and up): the hero takes more of the width, and the showreel tiles grow with the
    screen's height instead of stopping at the content column ===== */
 @media (min-width: 2200px) and (min-height: 1200px) {
