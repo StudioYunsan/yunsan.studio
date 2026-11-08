@@ -4957,6 +4957,29 @@ main > section[data-scheme]::before { opacity: .7; }
 @media (max-width: 900px) {
   #work .wt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 22px; }
 }
+/* ---- desktops: theatre mode (2026-11-08). Like a video site's theatre view: right under the menu bar a dark band
+   runs edge to edge with the player centred in it, the title and buttons sit under it, and the first row of videos
+   already shows on the same screen. --wt-ph is the player's height: what the screen leaves after the bar, the caption,
+   the filter row and a peek of the tiles. ---- */
+@media (min-width: 901px) {
+  #work:has(.wt-wall:not(:empty)) { --wt-ph: max(300px, min(calc(100svh - 380px), calc(100vw * 9 / 16 - 90px))); }
+  /* the heading steps aside (the grid's own heading names the section), but stays for screen readers */
+  #work:has(.wt-wall:not(:empty)) .wt-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html.tiled #work:has(.wt-wall:not(:empty)) .wt { padding-top: 74px; gap: 0; }
+  #work:has(.wt-wall:not(:empty)) .wt-body { grid-template-columns: minmax(0, 1fr); }
+  #work:has(.wt-wall:not(:empty)) .wt-stage { position: relative; gap: 16px; }
+  #work:has(.wt-wall:not(:empty)) .wt-stage::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: var(--wt-ph); transform: translateX(-50%); background: #000; }
+  #work:has(.wt-wall:not(:empty)) .wt-screen { z-index: 1; justify-self: center; width: min(100%, calc(var(--wt-ph) * 16 / 9)); border-radius: 0; box-shadow: none; }
+  #work:has(.wt-wall:not(:empty)) .wt-cap { align-items: flex-start; }
+  #work:has(.wt-wall:not(:empty)) .wt-id h3 { font-size: clamp(1.15rem, 1.35vw, 1.45rem); }
+  /* the grid follows at once: its heading and the filters on one line, then the tiles */
+  html.tiled #work:has(.wt-wall:not(:empty)) .wt-wall { padding-top: 22px; }
+  #work .wt-wall { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 22px; }
+  #work .wt-wall > .wt-grid, #work .wt-wall > .wt-empty { grid-column: 1 / -1; }
+  #work .wt-whead { padding-top: 0; border-top: 0; }
+  #work .wt-whead h3 { font-size: clamp(1.4rem, 1.7vw, 1.9rem); }
+  #work .wt-whead small { display: none; }
+}
 /* phones: the grid is the list (one big tile a row), so the short "Up next" list beside the player steps aside */
 @media (max-width: 900px) {
   #work:has(.wt-wall:not(:empty)) .wt-list { display: none; }
