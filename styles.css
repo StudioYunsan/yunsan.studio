@@ -4932,7 +4932,11 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-tile.is-slot .wt-tx b { color: var(--ys-amber-ink); }
 #work .wt-tile.is-slot:hover .wt-th { transform: none; border-color: var(--ys-amber); background: color-mix(in srgb, var(--ys-amber) 8%, transparent); }
 @media (min-width: 901px) {
-  html.tiled #work .wt-wall { box-sizing: border-box; min-height: 100svh; padding: 92px 0 96px; align-content: start; }    /* its own screen under the player, clear of the menu bar and the dock */
+  html.tiled #work .wt-wall { padding: 40px 0 96px; }    /* straight under the player; the bottom clears the dock */
+  /* with the grid there, the player stands alone (centred, as big as the screen's height allows) and the grid follows it */
+  #work:has(.wt-wall:not(:empty)) .wt-list { display: none; }
+  #work:has(.wt-wall:not(:empty)) .wt-body { grid-template-columns: minmax(0, min(calc((100svh - var(--wt-chrome)) * 16 / 9), 100%)); justify-content: center; }
+  html.tiled #work:has(.wt-wall:not(:empty)) .wt { min-height: 0; padding-bottom: 0; align-content: start; }
 }
 /* desktops: a dense grid like a video site's home page (five across on 1080p and 1440p, four on small laptops),
    the filters above it; the play badge only shows under the pointer */
