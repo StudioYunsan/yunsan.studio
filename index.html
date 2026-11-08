@@ -291,14 +291,14 @@
             if (!calm && !(c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '')))) return;
             var v = document.currentScript.previousElementSibling; v.removeAttribute('autoplay'); v.preload = 'none';
             while (v.firstElementChild) v.removeChild(v.firstElementChild); v.load(); })();
-          // Corporate gets its own pre-inverted, calmer bake (-corp files) instead of a live invert filter on a
+          // Corporate gets its own bake (-corp files, tools/bake_hero_corp.py: the lights as amber on paper) instead of a live filter on a
           // full-screen playing video, which stuttered. Swapped again whenever the theme changes.
           (function () { var v = document.currentScript.previousElementSibling, d = document.documentElement, last;
             function set() { var corp = d.getAttribute('data-theme') === 'corporate'; if (corp === last) return; last = corp;
-              var k = corp ? '-corp' : '', src = v.querySelector('source');
-              v.poster = './assets/hero-blend' + k + '-poster.webp?v=4';
+              var k = corp ? '-corp' : '', q = corp ? '?v=5' : '?v=4', src = v.querySelector('source');
+              v.poster = './assets/hero-blend' + k + '-poster.webp' + q;
               if (!src) return;
-              src.src = './assets/hero-blend' + k + '.mp4?v=4';
+              src.src = './assets/hero-blend' + k + '.mp4' + q;
               if (v.currentSrc || v.networkState !== 0) { v.load(); v.addEventListener('playing', function off() { v.removeEventListener('playing', off);
                 if (window.YS && YS.heroShown && !YS.heroShown()) v.pause(); }); } }
             set(); if (window.MutationObserver) new MutationObserver(set).observe(d, { attributes: true, attributeFilter: ['data-theme'] }); })();

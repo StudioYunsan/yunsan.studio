@@ -4530,7 +4530,7 @@ main > section[data-scheme]::before { opacity: .45; }
 :root[data-theme="corporate"] .ld-head::before { border-top-color: var(--ui); }
 
 /* the landing footage (assets/hero-blend.mp4) is graded in the bake, so it needs no live filter on Dark */
-:root[data-theme="corporate"] .hero .hero-media video.blend { opacity: 1; }   /* the -corp bake already sits at 45% over paper */
+:root[data-theme="corporate"] .hero .hero-media video.blend { opacity: 1; }   /* the -corp bake is already amber lights on paper (tools/bake_hero_corp.py) */
 .hero-glow { opacity: .35; }
 
 /* the Work player and wall: neutral chrome (cream on Dark, ink on Corporate) so the videos carry the colour */
