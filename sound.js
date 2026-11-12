@@ -70,10 +70,11 @@
     audio.src = MUSIC + '&r=' + Date.now(); audio.load();
     if (wasPlaying) audio.play().catch(function () {});
   });
-  // the music is the biggest file on the page: start fetching it only after everything else has loaded
-  // (play() fetches it right away if the visitor turns the sound on sooner)
-  // (not on Save-Data or in lite mode: there it waits for the visitor to ask for sound)
-  function warm() { setTimeout(function () { var c = navigator.connection; if (want !== false && audio.preload === 'none' && !(c && c.saveData) && !document.documentElement.classList.contains('lite')) audio.preload = 'auto'; }, 1200); }
+  // the music is the biggest file on the page (850 KB): it is fetched only for visitors who chose sound, and only
+  // after everything else has loaded (play() fetches it right away if they turn the sound on sooner). Visitors who
+  // never asked for sound, or who turned it off, never download it.
+  // (not on Save-Data or in lite mode: there it waits for the visitor to press play)
+  function warm() { setTimeout(function () { var c = navigator.connection; if (want === true && audio.preload === 'none' && !(c && c.saveData) && !document.documentElement.classList.contains('lite')) audio.preload = 'auto'; }, 1200); }
   if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm, { once: true });
   try { var at = parseFloat(sessionStorage.getItem('ys-sound-t')); if (at > 0) audio.currentTime = at; } catch (e) {}
 
