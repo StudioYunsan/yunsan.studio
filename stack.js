@@ -144,8 +144,11 @@
   /* the section change: a sheet of low-poly facets, like the Blender cat's, flips across the screen
      and the next title shows through it. Built once: a jittered grid split into triangles, each one
      shaded by which way it "faces" and timed by where it sits, so the wave sweeps down (or up).
-     Drawn on one small canvas (not an SVG of 170 animated shapes, which the browser had to repaint
-     whole, full screen, every frame of every section change). */
+     Kept light for weak phones and PCs (it used to be one fill + one stroke per facet, a style read
+     every few frames and a full-size canvas that stayed on screen, empty, between changes):
+     - facets that share a colour and a fade step are drawn as one shape, so a frame is ~20 draws, not ~340
+     - the canvas has a pixel budget (flat colours scale up cleanly) and is hidden between changes
+     - colours are read once per change and again only when the section colour actually switches */
   function facets() {
     var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [];
     tris = [];
@@ -168,64 +171,111 @@
     // five hidden shapes only to read the theme's facet colours from styles.css
     return '<svg class="tc-facets tc-swatch" viewBox="0 0 1 1" width="0" height="0" style="position:absolute;width:0;height:0">' +
       [0, 1, 2, 3, 4].map(function (k) { return '<polygon class="f s' + k + '" points="0,0 1,0 0,1"/>'; }).join('') + '</svg>' +
-      '<canvas class="tc-canvas" style="position:absolute;inset:0;width:100%;height:100%"></canvas>';
+      '<canvas class="tc-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:none"></canvas>';
   }
-  // cubic-bezier(.6, 0, .3, 1), applied to each keyframe stretch like CSS does
-  function bez(x) {
-    var t = x;
-    for (var i = 0; i < 6; i++) {
-      var cx = 3 * (1 - t) * (1 - t) * t * 0.6 + 3 * (1 - t) * t * t * 0.3 + t * t * t - x;
-      var dx = 3 * (1 - t) * (1 - t) * 0.6 + 6 * (1 - t) * t * (0.3 - 0.6) + 3 * t * t * (1 - 0.3);
-      if (Math.abs(dx) < 1e-6) break;
-      t = Math.max(0, Math.min(1, t - cx / dx));
+  // cubic-bezier(.6, 0, .3, 1), applied to each keyframe stretch like CSS does; tabled once (64 steps, linear between)
+  var BEZ = (function () {
+    var tab = [];
+    for (var s = 0; s <= 64; s++) {
+      var x = s / 64, t = x;
+      for (var i = 0; i < 8; i++) {
+        var cx = 3 * (1 - t) * (1 - t) * t * 0.6 + 3 * (1 - t) * t * t * 0.3 + t * t * t - x;
+        var dx = 3 * (1 - t) * (1 - t) * 0.6 + 6 * (1 - t) * t * (0.3 - 0.6) + 3 * t * t * (1 - 0.3);
+        if (Math.abs(dx) < 1e-6) break;
+        t = Math.max(0, Math.min(1, t - cx / dx));
+      }
+      tab.push(3 * (1 - t) * t * t + t * t * t);
     }
-    return 3 * (1 - t) * t * t + t * t * t;
-  }
+    return tab;
+  })();
+  function bez(x) { var f = x * 64, i = f | 0; return i >= 64 ? 1 : BEZ[i] + (BEZ[i + 1] - BEZ[i]) * (f - i); }
   // the facet keyframes: 0% hidden, scale 0, -40° · 28% shown, 1.04 · 52% shown, 1.04 · 100% hidden, scale 0, 30°
+  // (fills st, [opacity, scale, degrees], and says whether the facet shows at all)
+  var st = [0, 0, 0];
   function facetAt(k) {
-    if (k <= 0 || k >= 1) return null;
+    if (k <= 0 || k >= 1) return false;
     var f;
-    if (k < 0.28) { f = bez(k / 0.28); return [f, 1.04 * f, -40 * (1 - f)]; }
-    if (k < 0.52) return [1, 1.04, 0];
-    f = bez((k - 0.52) / 0.48); return [1 - f, 1.04 * (1 - f), 30 * f];
+    if (k < 0.28) { f = bez(k / 0.28); st[0] = f; st[1] = 1.04 * f; st[2] = -40 * (1 - f); return true; }
+    if (k < 0.52) { st[0] = 1; st[1] = 1.04; st[2] = 0; return true; }
+    f = bez((k - 0.52) / 0.48); st[0] = 1 - f; st[1] = 1.04 * (1 - f); st[2] = 30 * f; return true;
+  }
+  var FADES = 4, fills = [], stroke = '', swatch = null, coloursStale = true, toneWatch = null;
+  function readColours() {
+    fills = [];
+    for (var i = 0; i < swatch.length; i++) { var cs = getComputedStyle(swatch[i]); fills.push(cs.fill); if (!i) stroke = cs.stroke; }
+    coloursStale = false;
   }
   function runFacets(up) {
     cancelAnimationFrame(cutRaf);
-    var dpr = root.classList.contains('lite') ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25), W = innerWidth, H = innerHeight;   // weak phones: a softer, cheaper sheet
-    cutCv.width = Math.round(W * dpr); cutCv.height = Math.round(H * dpr);
-    var sw = cutCv.parentNode.querySelectorAll('.tc-swatch polygon'), fills = [], stroke = '', n = 0;
-    // the colours follow the accent as it changes to the next section's mid-move (as the SVG's did)
-    function colours() { fills = []; for (var i = 0; i < sw.length; i++) { var cs = getComputedStyle(sw[i]); fills.push(cs.fill); if (!i) stroke = cs.stroke; } }
-    var t0 = performance.now();
+    var W = innerWidth, H = innerHeight, lite = root.classList.contains('lite');
+    // backing pixels: at most 1.25x, and within a budget (about 1.2 MP; 0.45 MP on weak devices). The facets are
+    // flat colour, so a 1080p screen drawn at ~0.75x and scaled up looks the same while it moves
+    var budget = lite ? 0.45e6 : 1.2e6;
+    var dpr = Math.min(lite ? 0.75 : 1.25, window.devicePixelRatio || 1, Math.sqrt(budget / (W * H)));
+    var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    cutCv.style.display = 'block';
+    if (cutCv.width !== cw || cutCv.height !== ch) { cutCv.width = cw; cutCv.height = ch; } else cutG.clearRect(0, 0, cw, ch);
+    if (!swatch) swatch = cutCv.parentNode.querySelectorAll('.tc-swatch polygon');
+    // the colours follow the section's colour as it switches mid-move: re-read only when it actually changes
+    if (!toneWatch && window.MutationObserver) {
+      toneWatch = new MutationObserver(function () { coloursStale = true; });
+      toneWatch.observe(root, { attributes: true, attributeFilter: ['data-tone', 'data-theme'] });
+    }
+    readColours();
+    // each facet in screen pixels, from its spin centre, worked out once per change
+    var n = tris.length, ox = new Float32Array(n * 3), oy = new Float32Array(n * 3), px = new Float32Array(n), py = new Float32Array(n), dl = new Float32Array(n), end = 0;
+    for (var j = 0; j < n; j++) {
+      var q = tris[j];
+      px[j] = q.bx / 100 * W * dpr; py[j] = q.by / 100 * H * dpr; dl[j] = up ? q.u : q.d;
+      if (dl[j] > end) end = dl[j];
+      for (var v = 0; v < 3; v++) { ox[j * 3 + v] = q.p[v][0] / 100 * W * dpr - px[j]; oy[j * 3 + v] = q.p[v][1] / 100 * H * dpr - py[j]; }
+    }
+    end += 1000;
+    // facets sorted into one shape per colour and fade step
+    var groups = [];
+    for (var g = 0; g < 5 * FADES; g++) groups.push(new Int16Array(n));
+    var counts = new Int16Array(5 * FADES), alpha = new Float32Array(n), cosA = new Float32Array(n), sinA = new Float32Array(n);
+    var t0 = performance.now(), lw = Math.max(0.5, 0.6 * dpr);
+    cutG.lineJoin = 'bevel';
     (function frame(now) {
-      if (n++ % 6 === 0) colours();
-      var el = now - t0, any = false;
-      cutG.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cutG.clearRect(0, 0, W, H);
-      cutG.lineWidth = 0.5; cutG.strokeStyle = stroke; cutG.lineJoin = 'round';
-      for (var j = 0; j < tris.length; j++) {
-        var q = tris[j], st = facetAt((el - (up ? q.u : q.d)) / 1000);
-        if (el < (up ? q.u : q.d) + 1000) any = true;
-        if (!st || st[0] <= 0.003 || st[1] <= 0.003) continue;
-        var cx = q.bx / 100 * W, cy = q.by / 100 * H, rad = st[2] * Math.PI / 180, co = Math.cos(rad) * st[1], si = Math.sin(rad) * st[1];
-        cutG.globalAlpha = st[0];
+      if (coloursStale) readColours();
+      var el = now - t0;
+      cutG.setTransform(1, 0, 0, 1, 0, 0);
+      cutG.clearRect(0, 0, cw, ch);
+      if (el >= end) { cutRaf = 0; cutCv.style.display = 'none'; cut.classList.remove('run', 'up'); return; }
+      counts.fill(0);
+      for (var j = 0; j < n; j++) {
+        if (!facetAt((el - dl[j]) / 1000) || st[0] <= 0.003 || st[1] <= 0.003) continue;
+        var rad = st[2] * 0.017453292519943295;
+        cosA[j] = Math.cos(rad) * st[1]; sinA[j] = Math.sin(rad) * st[1];
+        var fade = Math.min(FADES - 1, (st[0] * FADES) | 0), key = tris[j].s * FADES + fade;
+        groups[key][counts[key]++] = j;
+      }
+      cutG.lineWidth = lw; cutG.strokeStyle = stroke;
+      for (var k = 0; k < 5 * FADES; k++) {
+        var cnt = counts[k];
+        if (!cnt) continue;
+        var list = groups[k];
+        cutG.globalAlpha = ((k % FADES) + 1) / FADES;
         cutG.beginPath();
-        for (var v = 0; v < 3; v++) {
-          var x = q.p[v][0] / 100 * W - cx, y = q.p[v][1] / 100 * H - cy;
-          var X = cx + x * co - y * si, Y = cy + x * si + y * co;
-          if (v) cutG.lineTo(X, Y); else cutG.moveTo(X, Y);
+        for (var i = 0; i < cnt; i++) {
+          var f = list[i], co = cosA[f], si = sinA[f], cx = px[f], cy = py[f], b3 = f * 3;
+          cutG.moveTo(cx + ox[b3] * co - oy[b3] * si, cy + ox[b3] * si + oy[b3] * co);
+          cutG.lineTo(cx + ox[b3 + 1] * co - oy[b3 + 1] * si, cy + ox[b3 + 1] * si + oy[b3 + 1] * co);
+          cutG.lineTo(cx + ox[b3 + 2] * co - oy[b3 + 2] * si, cy + ox[b3 + 2] * si + oy[b3 + 2] * co);
+          cutG.closePath();
         }
-        cutG.closePath(); cutG.fillStyle = fills[q.s] || stroke; cutG.fill(); cutG.stroke();
+        cutG.fillStyle = fills[(k / FADES) | 0] || stroke; cutG.fill(); cutG.stroke();
       }
       cutG.globalAlpha = 1;
-      if (any) cutRaf = requestAnimationFrame(frame); else { cutG.clearRect(0, 0, W, H); cutRaf = 0; }
+      cutRaf = requestAnimationFrame(frame);
     })(t0);
   }
   var calmT = 0;
   function showCut(secIdx, dir) {
     if (!cut) {
       cut = document.createElement('div'); cut.className = 'tile-cut'; cut.setAttribute('aria-hidden', 'true');
-      cut.innerHTML = facets() + '<span class="tc-label mono"><b></b><em></em></span>';
+      cut.innerHTML = facets() + '<span class="tc-label mono"><b></b><span class="tc-clip"><em></em></span></span>';
       document.body.appendChild(cut);
       cutCv = cut.querySelector('.tc-canvas'); cutG = cutCv.getContext('2d');
     }
@@ -234,7 +284,9 @@
     cut.querySelector('em').textContent = s.getAttribute('data-title') || s.id;
     // reduced motion: no sweep and no flying facets, just the section's name fading in and out where it lands
     if (reduced) { cut.classList.add('calm', 'show'); clearTimeout(calmT); calmT = setTimeout(function () { cut.classList.remove('show'); }, 900); return; }
-    cut.classList.remove('run', 'up'); void cut.offsetWidth;
+    // restart the title's animation without forcing a layout of the whole page: a change that lands while the
+    // last one still runs swaps to an identical twin keyframe, which the browser starts fresh
+    if (cut.classList.contains('run')) cut.classList.toggle('alt');
     cut.classList.toggle('up', dir < 0);
     cut.classList.add('run');
     runFacets(dir < 0);
