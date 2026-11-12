@@ -45,10 +45,8 @@ main > section.below *, main > section.below *::before, main > section.below *::
 .lite .hero-media video { animation: none; }
 /* the accent colour fades over 0.9s on every section change; it's inherited, so each frame of that fade
    restyles the whole page (about 600 elements). On weak phones it switches at once instead, which the
-   facet wall hides anyway. The wall's label slides in without clip-path, which animates on the main thread. */
+   facet wall hides anyway. (The wall's label no longer animates clip-path anywhere, so lite needs no override.) */
 .lite:root, :root.lite { transition: none; }
-.lite .tile-cut.run .tc-label { animation-name: tc-label-lite; }
-@keyframes tc-label-lite { 0% { opacity: 0; transform: translateY(30px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
 
 /* the floating crew (flow.js) stays on in light mode; a full-screen blend layer is the
    costly part on software graphics, so there it is simply drawn a little fainter */
@@ -57,7 +55,8 @@ main > section.below *, main > section.below *::before, main > section.below *::
 .tile-cut.calm .tc-label { opacity: 0; transition: opacity 0.12s; }
 .tile-cut.calm.show .tc-label { opacity: 1; }
 
-/* the section-change facets are drawn on a canvas now (stack.js) */
+/* the section-change facets are drawn on a canvas now (stack.js), hidden between changes */
+.tile-cut { contain: strict; }
 :root[data-theme="corporate"] .tc-canvas { opacity: .85; }
 
 /* ---------- the hero footage: now hero-city-lights.mp4 (drawn in code, tools/hero_city/city.js). Before that, hero-blend.mp4 was hero-city + hero-ink (screen) + their filters + the amber
