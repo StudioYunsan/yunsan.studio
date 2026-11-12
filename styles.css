@@ -1717,8 +1717,18 @@ html.tiled::-webkit-scrollbar { display: none; }
 .tile-cut .tc-label { position: absolute; left: var(--edge); bottom: 18vh; display: grid; gap: 4px; opacity: 0; color: var(--ink); }
 .tile-cut .tc-label b { font-size: 11px; letter-spacing: 0.2em; color: var(--accent); font-weight: 400; }
 .tile-cut .tc-label em { font-style: normal; font-family: var(--f-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); text-transform: uppercase; font-size: clamp(2.4rem, 7vw, 5.5rem); line-height: 0.9; }
-.tile-cut.run .tc-label { animation: tc-label 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes tc-label { 0% { opacity: 0; transform: translateY(30px); clip-path: inset(100% 0 0 0); } 35% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+/* the title rises out of a slot and lifts away: transforms and opacity only, so the compositor runs it
+   (it used to animate clip-path, which repaints the big shadowed title on the main thread every frame) */
+.tile-cut .tc-clip { display: block; overflow: hidden; padding: 0.15em 0.5em 0.35em; margin: -0.15em -0.5em -0.35em; }
+.tile-cut .tc-label em { display: block; }
+.tile-cut.run .tc-label { animation: tc-label 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform, opacity; }
+.tile-cut.run .tc-label em { animation: tc-rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform; }
+.tile-cut.run.alt .tc-label { animation-name: tc-label-b; }
+.tile-cut.run.alt .tc-label em { animation-name: tc-rise-b; }
+@keyframes tc-label { 0% { opacity: 0; transform: translateY(30px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+@keyframes tc-label-b { 0% { opacity: 0; transform: translateY(30px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+@keyframes tc-rise { 0% { transform: translateY(105%); } 35%, 100% { transform: none; } }
+@keyframes tc-rise-b { 0% { transform: translateY(105%); } 35%, 100% { transform: none; } }
 
 /* flowing shapes over everything (never clickable) */
 .flow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; mix-blend-mode: screen; opacity: 0.9; }
@@ -3978,6 +3988,14 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-tile.is-slot .wt-tx small { color: var(--muted); }
 #work .wt-tile.is-slot .wt-tx b { color: var(--ys-amber-ink); }
 #work .wt-tile.is-slot:hover .wt-th { transform: none; border-color: var(--ys-amber); background: color-mix(in srgb, var(--ys-amber) 8%, transparent); }
+/* "coming soon" frames: quieter than the open slot, plainly empty, not clickable */
+#work .wt-soon { cursor: default; }
+#work .wt-soon[hidden] { display: none; }
+#work .wt-soon .wt-th { background: color-mix(in srgb, var(--ink) 3%, transparent); box-shadow: none; border: 1px dashed color-mix(in srgb, var(--ink) 16%, transparent); }
+#work .wt-soon .wt-th b { font: 600 10.5px/1 var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+#work .wt-soon .wt-tx small { color: var(--muted); }
+#work .wt-soon .wt-tx b { color: var(--muted); font-weight: 500; }
+#work .wt-soon:hover .wt-th { transform: none; box-shadow: none; }
 @media (min-width: 901px) {
   html.tiled #work .wt-wall { padding: 40px 0 96px; }    /* straight under the player; the bottom clears the dock */
   /* with the grid there, the player stands alone (centred, as big as the screen's height allows) and the grid follows it */
