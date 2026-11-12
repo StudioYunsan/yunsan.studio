@@ -460,67 +460,34 @@
       <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
 
       <div class="contact2" data-free>
-        <form class="cform" id="brief" novalidate data-reveal data-stop>
+        <form class="cform cform-quick" id="brief" novalidate data-reveal data-stop>
           <canvas class="cat-peek form-cat" data-auto data-watch="#brief" aria-hidden="true"></canvas>
-          <div class="brief-meter" aria-live="polite"><div class="bm-top mono"><span class="bm-msg">Let’s start with your name.</span><span class="bm-pct">0%</span></div><div class="bm-bar"><i></i></div></div>
+          <div class="cq-head">
+            <p class="mono cq-k">Three quick fields · about 30 seconds</p>
+            <h3 class="cq-title">Tell us what you’re making.</h3>
+            <p class="cq-sub">Just say hi. Budget, timeline and footage can wait: we’ll sort those out together over email or a quick call.</p>
+          </div>
           <div class="grid2">
-            <div class="f"><label for="f-name">Full name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name"></div>
+            <div class="f"><label for="f-name">Your name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name"></div>
             <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
           </div>
-          <div class="grid2">
-            <div class="f"><label for="f-company">Company or channel <small>(optional)</small></label><input id="f-company" name="company" maxlength="200" autocomplete="organization"></div>
-            <div class="f"><label for="f-alt">Phone or Discord <small>(optional)</small></label><input id="f-alt" name="alt_contact" maxlength="200" autocomplete="tel"></div>
-          </div>
-          <div class="grid2">
-            <div class="f"><label for="f-type">Type of project</label>
-              <select id="f-type" name="project_type" data-pick="chips">
-                <option value="">Select one</option>
-                <option value="gaming">Gaming / Let’s Play</option>
-                <option value="documentary">Documentary</option>
-                <option value="animation">2D animation</option>
-                <option value="3d">3D</option>
-                <option value="shorts">Short-form / Reels</option>
-                <option value="other">Something else</option>
-              </select>
-            </div>
-            <div class="f"><label for="f-budget">Budget <small>(USD)</small></label>
-              <select id="f-budget" name="budget" data-pick="slider">
-                <option value="">Not sure yet</option>
-                <option>Under $100</option>
-                <option>$100 – $250</option>
-                <option>$250 – $500</option>
-                <option>$500 – $1,000</option>
-                <option>$1,000 – $2,500</option>
-                <option>$2,500+</option>
-              </select>
-            </div>
-          </div>
-          <p class="budget-note"><b>Projects start under $100.</b> Give us a rough range and we’ll make it work: fewer revisions, a shorter cut or a simpler style all bring the price down. Paying in INR, EUR or GBP? Just say so. <a href="#pay">Pay by card, PayPal, Wise, bank or crypto ↓</a></p>
-          <div class="grid2">
-            <div class="f"><label for="f-scope">Budget is for</label>
-              <select id="f-scope" name="budget_scope" data-pick="chips">
-                <option value="">Choose one</option>
-                <option>One video</option>
-                <option>A batch or series</option>
-                <option>Monthly (ongoing edits)</option>
-                <option>The whole project</option>
-              </select>
-            </div>
-            <div class="f"><label for="f-timeline">Timeline</label>
-              <select id="f-timeline" name="timeline" data-pick="chips">
-                <option value="">Flexible</option>
-                <option>Within 2 weeks</option>
-                <option>2 – 4 weeks</option>
-                <option>1 – 3 months</option>
-                <option>Ongoing</option>
-              </select>
-            </div>
-          </div>
-          <div class="f"><label for="f-links">Links to footage or references <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000" placeholder="Google Drive, Dropbox, YouTube…"></div>
-          <div class="f"><label for="f-message">About the project</label><textarea id="f-message" name="message" required maxlength="4000" placeholder="What are you making, who is it for, and what would a great result look like?"></textarea></div>
-          <label class="check"><input type="checkbox" id="f-consent" name="consent" required><span>I agree that Yunsan Studio may store these details to reply to my enquiry, as described in the <a href="./legal#privacy">Privacy Policy</a>.</span></label>
+          <div class="f"><label for="f-message">What are you working on?</label><textarea id="f-message" name="message" required maxlength="4000" rows="2" placeholder="A gaming channel, a short film, a wild idea… one line is plenty."></textarea></div>
+          <div class="f"><label for="f-links">A link, if you have one <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000" inputmode="url" placeholder="Your channel or a video you love"></div>
+          <!-- filled in by the "Brief one like it" buttons and the idea machine, never shown -->
+          <select id="f-type" name="project_type" hidden aria-hidden="true" tabindex="-1">
+            <option value=""></option>
+            <option value="gaming">Gaming / Let’s Play</option>
+            <option value="documentary">Documentary</option>
+            <option value="animation">2D animation</option>
+            <option value="3d">3D</option>
+            <option value="shorts">Short-form / Reels</option>
+            <option value="other">Something else</option>
+          </select>
           <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="submit" class="send">Send it our way <span class="arrow" aria-hidden="true">→</span></button>
+          <div class="cq-send">
+            <button type="submit" class="send">Say hi <span class="arrow" aria-hidden="true">→</span></button>
+            <p class="cq-note"><b>Projects start under $100.</b> We only use these details to reply to you (<a href="./legal#privacy">Privacy Policy</a>).</p>
+          </div>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </form>
 
@@ -540,8 +507,8 @@
           <div class="card2 next-steps">
             <h3>What happens next</h3>
             <ol class="ns-track">
-              <li style="--k:0"><i aria-hidden="true">✉</i><span><b>We read every word</b><small>One of us replies to you personally.</small></span></li>
-              <li style="--k:1"><i aria-hidden="true">☎</i><span><b>A quick chat</b><small>So we see what you’re picturing.</small></span></li>
+              <li style="--k:0"><i aria-hidden="true">✉</i><span><b>You say hi</b><small>One of us reads it and replies to you personally.</small></span></li>
+              <li style="--k:1"><i aria-hidden="true">☎</i><span><b>A quick chat</b><small>Over email or a call. Budget, timing and footage get sorted here, together.</small></span></li>
               <li style="--k:2"><i aria-hidden="true">✓</i><span><b>A clear plan</b><small>What we’ll make, when, and the price, in writing.</small></span></li>
             </ol>
           </div>

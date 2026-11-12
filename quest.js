@@ -204,35 +204,6 @@
     }, reduced ? 50 : 1400);
   }
 
-  /* ---------- the brief meter: each field moves the bar, the copy talks back ---------- */
-  if (form && form.querySelector('.brief-meter')) {
-    var meter = form.querySelector('.brief-meter');
-    var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    function val(id) { var el = form.querySelector(id); return el ? String(el.value || '').trim() : ''; }
-    function updateMeter() {
-      var first = val('#f-name').split(/\s+/)[0];
-      var typeSel = form.querySelector('#f-type');
-      var typeLabel = typeSel && typeSel.value ? (typeSel.options[typeSel.selectedIndex].textContent || '').toLowerCase() : '';
-      var steps = [
-        [!!first, 'Let’s start with your name.'],
-        [EMAIL.test(val('#f-email')), 'Hi ' + esc(first) + '! Where can we reach you?'],
-        [!!typeLabel, 'Lovely. What are we making together?'],
-        [val('#f-message').length >= 20, typeLabel ? 'Ooh, ' + esc(typeLabel) + '. Tell us a little more.' : 'Tell us a little more about it.'],
-        [!!(form.querySelector('#f-consent') || {}).checked, 'Sounds fun. Tick the box and send it our way.']
-      ];
-      var done = steps.filter(function (s) { return s[0]; }).length;
-      var next = steps.filter(function (s) { return !s[0]; })[0];
-      var pct = Math.round(done / steps.length * 100);
-      meter.style.setProperty('--p', pct / 100);
-      meter.classList.toggle('ready', !next);
-      meter.querySelector('.bm-msg').innerHTML = next ? next[1] : 'Ready when you are ✓';
-      meter.querySelector('.bm-pct').textContent = pct + '%';
-    }
-    form.addEventListener('input', updateMeter);
-    form.addEventListener('change', updateMeter);
-    updateMeter();
-  }
-
   /* ---------- the idea machine: a three-reel slot that turns into a started brief ---------- */
   var spin = document.getElementById('spin');
   if (spin) {
