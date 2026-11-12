@@ -67,6 +67,12 @@ and give it the class `hs yj` (its tint is already in styles.css).
 Table **`inquiries`**. Every brief is saved here and also emailed to contact@yunsan.studio via Web3Forms.
 Visitors can only add rows; nobody can read them through the website. Change `status` to track progress.
 
+The form is a quick hello on purpose: name, email, "What are you working on?" (one line) and an optional link.
+Budget, timeline, footage and the rest of the brief are asked in the reply email or on a call, so the
+`budget`, `timeline`, `company` and `alt_contact` columns stay empty for new rows. When a visitor arrives through a
+"Brief one like it" / "Want one like this?" button, the hidden `#f-type` select keeps that video type and it is
+saved in `project_types`. Sending the form is the consent (the privacy note sits next to the "Say hi" button).
+
 ## The 3D cat
 
 Export your Blender cat as **glTF 2.0 (.glb)** with the cat facing the Front view (Numpad 1) and save it as
@@ -163,7 +169,7 @@ transfer, UPI and crypto. Edit the `li.pm` items to add or drop a method; `--pm`
 
 ## Contact, mini games and the blog teaser
 
-- **Let's talk** opens straight on the brief form, with the 3D mascot peeking over it. The form is a
+- **Let's talk** opens straight on the quick hello form (three fields), with the 3D mascot peeking over it. The form is a
   free-scroll zone (`data-free` on `.contact2`): inside it the page scrolls normally instead of in tile
   steps. Any other block can opt in the same way.
 - **Email** sits in the side column (`.mailbox`). Copying the address is the main action
