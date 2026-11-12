@@ -187,9 +187,24 @@
         '<div class="wt-grid" role="group" aria-label="All our videos">' + tiles +
           '<p class="wt-empty" hidden></p>' +
           '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
-          '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a></div>';
+          '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a>' +
+          // plain "coming soon" frames round the grid out to two full rows on wide screens (Yunsan's pick, 2026-11-12):
+          // empty, marked as not out yet, never a fake video. fillSoon() shows only as many as the row needs.
+          new Array(13).join('<span class="wt-tile wt-soon" aria-hidden="true" hidden><span class="wt-th"><b>Coming soon</b></span>' +
+            '<span class="wt-tx"><small class="mono">Next video</small><b>In the edit</b></span></span>') + '</div>';
       wallBox = wallEl.querySelector('.wt-grid');
     }
+    function fillSoon() {
+      if (!wallBox) return;
+      var soon = wallBox.querySelectorAll('.wt-soon'); if (!soon.length) return;
+      var cols = getComputedStyle(wallBox).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+      var shown = wallBox.querySelectorAll('.wt-tile:not(.wt-soon):not([hidden])').length;
+      var msg = wallBox.querySelector('.wt-empty:not([hidden])');
+      var need = cols < 3 ? 0 : Math.max(0, (msg ? 1 : 2) * cols - shown);
+      Array.prototype.forEach.call(soon, function (el, k) { el.hidden = k >= need; });
+    }
+    fillSoon();
+    window.addEventListener('resize', function () { clearTimeout(fillSoon.t); fillSoon.t = setTimeout(fillSoon, 150); });
     var boxes = [rowsBox].concat(wallBox ? [wallBox] : []);
     function all(sel) { var out = []; boxes.forEach(function (b) { out = out.concat(Array.prototype.slice.call(b.querySelectorAll(sel))); }); return out; }
     var rows = all('.wt-row, .wt-tile');
@@ -372,6 +387,7 @@
       });
       empties.forEach(function (empty) { empty.textContent = cat ? 'No ' + kindName(cat) + ' videos yet. Yours could be the first.' : ''; empty.hidden = n > 0; });
       rowsBox.scrollTop = 0;
+      fillSoon();
       // keep the picked filter in sight in the sliding row
       var cb = cbx.getBoundingClientRect(), r = b.getBoundingClientRect();
       if (r.left < cb.left) cbx.scrollLeft -= cb.left - r.left + 8; else if (r.right > cb.right - 28) cbx.scrollLeft += r.right - cb.right + 36;
