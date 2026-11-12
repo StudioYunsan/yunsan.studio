@@ -55,7 +55,7 @@
   var SPOT = 4, at = -1, held = null;
   function spot(t) {
     tiles.forEach(function (x) { x.classList.toggle('is-spot', x === t); });
-    if (rail && t) rail.textContent = t.querySelector('.hr-num').textContent + ' / ' + String(SLOTS).padStart(2, '0');
+    if (rail && t) rail.textContent = String(tiles.indexOf(t) + 1).padStart(2, '0') + ' / ' + String(tiles.length).padStart(2, '0');   // real reels only
     // phones and light mode (weak or software-drawn graphics) play only the tile in the spotlight; the rest hold their poster
     var one = phone || document.documentElement.classList.contains('lite');
     tiles.forEach(function (x) {

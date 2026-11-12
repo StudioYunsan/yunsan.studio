@@ -425,10 +425,11 @@
       });
     }
     document.addEventListener('ys:tile', off);
-    // where Work runs past one screen (short windows), its lower stop sits under the menu bar, so the bar turns solid there
+    // where a section runs past one screen, its lower stops scroll content under the menu bar, so the bar turns solid there
+    // (every section, not only Work: Contact and the footer slid text under the logo)
     document.addEventListener('ys:tile', function (e) {
       var d = e.detail || {}, ti = YS.tileInfo && YS.tileInfo();
-      document.documentElement.classList.toggle('nav-solid', d.id === 'work' && !!ti && ti.stopSec.indexOf(ti.stopSec[d.index]) !== d.index);
+      document.documentElement.classList.toggle('nav-solid', !!ti && ti.stopSec.indexOf(ti.stopSec[d.index]) !== d.index);
     });
 
     /* ---- Raw vs final takes the player's place; the list stays ---- */
