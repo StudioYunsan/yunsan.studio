@@ -3727,10 +3727,9 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
   .hero-reel { padding: 7px 14px 7px 7px; font-size: 10px; }
   .hero-reel i { width: 26px; height: 26px; }
 }
-/* "Worked with" (hero-reels.js fills it from YS.clients): its own quiet row under the buttons,
-   and on phones a two-line note beside the showreel pill */
-.hero-clients { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: clamp(4px, 1vw, 12px) 0 0; }
-.hero-clients[hidden] { display: none; }
+/* "Worked with" (hero-reels.js fills it from YS.clients): a quiet row in the Studio section, under the toolkit */
+.studio-clients { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 0; }
+.studio-clients[hidden] { display: none; }
 .hc-k { display: inline-flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .hc-k::after { content: ''; width: 26px; height: 1px; background: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .hc { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 1rem; text-decoration: none; transition: color .25s; }
@@ -3739,25 +3738,10 @@ img.wall-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .hc i { font-style: normal; font-size: .8em; color: var(--accent); transition: transform .3s var(--spring); }
 .hc:hover { color: var(--accent); }
 .hc:hover i { transform: translate(2px, -2px); }
-.intro:not(.ready) .hero-clients { visibility: hidden; }
-.intro.ready .hero-clients { animation: fade-up 1s var(--ease) both; animation-delay: calc(var(--intro-delay) + 1.35s); }
-@media (max-width: 1000px) {
-  .hero-clients { flex-basis: auto; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; }
-  .hc-k { font-size: 9px; }
-}
 @media (max-width: 720px) {
-  .hc { gap: 6px; font-size: .86rem; }
+  .studio-clients { margin-top: 14px; gap: 6px 12px; }
+  .hc { gap: 6px; font-size: .9rem; }
   .hc svg { width: 13px; height: 13px; }
-  .hc i { display: none; }
-}
-/* narrow phones: a slimmer showreel pill keeps the note on the same row */
-@media (max-width: 380px) {
-  .hero-reel { padding-right: 12px; letter-spacing: .09em; }
-  .hc { font-size: .82rem; }
-}
-/* the smallest phones have no row to spare under the buttons */
-@media (max-width: 359px) and (max-height: 700px) {
-  .hero-clients { display: none; }
 }
 /* shorter phones (iPhone SE and the like): the socials give their row to the mascot (they're in the menu too) */
 @media (max-width: 720px) and (max-height: 760px) {
