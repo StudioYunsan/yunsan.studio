@@ -4931,6 +4931,14 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-tile.is-slot .wt-tx small { color: var(--muted); }
 #work .wt-tile.is-slot .wt-tx b { color: var(--ys-amber-ink); }
 #work .wt-tile.is-slot:hover .wt-th { transform: none; border-color: var(--ys-amber); background: color-mix(in srgb, var(--ys-amber) 8%, transparent); }
+/* "coming soon" frames: quieter than the open slot, plainly empty, not clickable */
+#work .wt-soon { cursor: default; }
+#work .wt-soon[hidden] { display: none; }
+#work .wt-soon .wt-th { background: color-mix(in srgb, var(--ink) 3%, transparent); box-shadow: none; border: 1px dashed color-mix(in srgb, var(--ink) 16%, transparent); }
+#work .wt-soon .wt-th b { font: 600 10.5px/1 var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+#work .wt-soon .wt-tx small { color: var(--muted); }
+#work .wt-soon .wt-tx b { color: var(--muted); font-weight: 500; }
+#work .wt-soon:hover .wt-th { transform: none; box-shadow: none; }
 @media (min-width: 901px) {
   html.tiled #work .wt-wall { padding: 40px 0 96px; }    /* straight under the player; the bottom clears the dock */
   /* with the grid there, the player stands alone (centred, as big as the screen's height allows) and the grid follows it */
