@@ -140,6 +140,11 @@
     for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - y) < Math.abs(stops[best] - y)) best = i;
     return best;
   }
+  /* Timing of a move between screens. Visitors said the old one (a 1-1.7 s glide under a 1.5 s facet wave,
+     then 1.1 s reveals) held them about 3 s per screen, so a move now settles in about 0.6 s.
+     GLIDE: the page move, in ms, for a new section / a step inside one (scaled a little by distance).
+     FACET: how long each facet lives; SPREAD squeezes the sweep's stagger (1 = the old 0.5 s sweep). */
+  var GLIDE = 600, GLIDE_STEP = 450, FACET = 440, SPREAD = 0.42;
   var cut = null, cutCv = null, cutG = null, cutRaf = 0, tris = [];
   /* the section change: a sheet of low-poly facets, like the Blender cat's, flips across the screen
      and the next title shows through it. Built once: a jittered grid split into triangles, each one
@@ -226,11 +231,11 @@
     var n = tris.length, ox = new Float32Array(n * 3), oy = new Float32Array(n * 3), px = new Float32Array(n), py = new Float32Array(n), dl = new Float32Array(n), end = 0;
     for (var j = 0; j < n; j++) {
       var q = tris[j];
-      px[j] = q.bx / 100 * W * dpr; py[j] = q.by / 100 * H * dpr; dl[j] = up ? q.u : q.d;
+      px[j] = q.bx / 100 * W * dpr; py[j] = q.by / 100 * H * dpr; dl[j] = (up ? q.u : q.d) * SPREAD;
       if (dl[j] > end) end = dl[j];
       for (var v = 0; v < 3; v++) { ox[j * 3 + v] = q.p[v][0] / 100 * W * dpr - px[j]; oy[j * 3 + v] = q.p[v][1] / 100 * H * dpr - py[j]; }
     }
-    end += 1000;
+    end += FACET;
     // facets sorted into one shape per colour and fade step
     var groups = [];
     for (var g = 0; g < 5 * FADES; g++) groups.push(new Int16Array(n));
@@ -245,7 +250,7 @@
       if (el >= end) { cutRaf = 0; cutCv.style.display = 'none'; cut.classList.remove('run', 'up'); return; }
       counts.fill(0);
       for (var j = 0; j < n; j++) {
-        if (!facetAt((el - dl[j]) / 1000) || st[0] <= 0.003 || st[1] <= 0.003) continue;
+        if (!facetAt((el - dl[j]) / FACET) || st[0] <= 0.003 || st[1] <= 0.003) continue;
         var rad = st[2] * 0.017453292519943295;
         cosA[j] = Math.cos(rad) * st[1]; sinA[j] = Math.sin(rad) * st[1];
         var fade = Math.min(FADES - 1, (st[0] * FADES) | 0), key = tris[j].s * FADES + fade;
@@ -301,19 +306,19 @@
     document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: i, id: secs[stopSec[i]].id, dir: dir, changed: changed } }));
     cancelAnimationFrame(glideRaf);
     if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; YS.gliding = false; return; }
-    var ms = (dur ? dur * 1000 : (changed ? 1050 : 750)) * Math.min(1.6, Math.max(0.8, Math.abs(to - from) / vh));
+    var ms = (dur ? dur * 1000 : (changed ? GLIDE : GLIDE_STEP)) * Math.min(1.25, Math.max(0.85, Math.abs(to - from) / vh));
     var t0 = performance.now();
     gliding = true; YS.gliding = true;     // the mascots and floating logos hold still while the page moves
     (function step(now) {
       var k = Math.min(1, (now - t0) / ms);
-      var e = k < 0.5 ? 8 * k * k * k * k : 1 - Math.pow(-2 * k + 2, 4) / 2;
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;     // fastest mid-move, while the facets cover it
       window.scrollTo(0, from + (to - from) * e);
       if (k < 1) glideRaf = requestAnimationFrame(step);
       else { gliding = false; YS.gliding = false; settleAt = performance.now(); }
     })(t0);
   }
   // The first screen always hands over to Work: a scroll, swipe or key from the intro lands on Work's
-  // first screen, however hard the flick, and Work holds for a moment so the momentum can't carry past it
+  // first screen, however hard the flick, and Work holds for a beat (0.65 s) so trackpad momentum can't carry past it
   var workSec = document.getElementById('work'), holdUntil = 0;
   function workFirst() { var w = secs.indexOf(workSec); return w > 0 ? stopSec.indexOf(w) : -1; }
   function gestureStep(d) {
@@ -322,7 +327,7 @@
       if (stopSec[tileAt] === 0 && scrollY < stops[w] - 3) i = w;     // even past the intro's own last few pixels
       else if (tileAt === w && now < holdUntil) return;
     }
-    if (d > 0 && w > 0 && i === w && stopSec[tileAt] === 0) holdUntil = now + 1700;
+    if (d > 0 && w > 0 && i === w && stopSec[tileAt] === 0) holdUntil = now + 650;
     tileTo(i);
   }
   YS.tileTo = function (i) { tileTo(i); };
