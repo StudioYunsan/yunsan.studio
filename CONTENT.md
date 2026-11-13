@@ -169,12 +169,11 @@ transfer, UPI and crypto. Edit the `li.pm` items to add or drop a method; `--pm`
 
 ## Contact, mini games and the blog teaser
 
-- **Let's talk** opens straight on the quick hello form (three fields), with the 3D mascot peeking over it. The form is a
-  free-scroll zone (`data-free` on `.contact2`): inside it the page scrolls normally instead of in tile
-  steps. Any other block can opt in the same way.
-- **Email** sits in the side column (`.mailbox`). Copying the address is the main action
-  (`data-copy-mail`), with "Open email app" and Instagram as smaller links.
-- **What happens next** is three steps that light up in turn (CSS only, `.next-steps`).
+- **Let's talk** is one screen (`.cx` in index.html, CSS block "CONTACT, one screen"): on the left the title,
+  a short intro, "what happens next" as three numbered lines and the email line (tap the address to copy it,
+  plus "Open email app" and "DM on Instagram"); on the right the quick hello form, the only card, with the 3D
+  mascot peeking over it. Phones and tablets stack it: intro, form, email, steps. The socials are not repeated
+  here: they live in the left rail and the footer. `data-free` on `.cx` lets the page scroll normally inside it.
 - **Idea machine** (`#spin`, logic in `quest.js`) is at the bottom of the Bonus level, hosted by the 3D fox.
   Each pull gets one to three stars; three stars is a jackpot. Lines are in `LINES`.
 - **Blog** is a "coming soon" card at the end of Studio (`.blog-soon`) and a "Blog soon" tag in the footer.

@@ -4173,3 +4173,44 @@ html.wt-maxed, html.wt-maxed body { overflow: hidden; }
 }
 /* the page-filling fallback sits inside Work, so Work drops the slight shrink it gets as the next section slides up, and comes to the top */
 html.wt-maxed #work { transform: none !important; filter: none !important; z-index: 2147483000 !important; }
+
+/* ===== CONTACT, one screen (2026-11-13). Built around the quick hello form: the intro, "what happens next" and the
+   email line sit in the left column with hairlines instead of boxes, and the form is the only card, on the right.
+   The old side column (mailbox card, steps card, Follow along, QR) is gone: the socials live in the left rail and
+   the footer. Phones and tablets: intro, form, email, steps. ===== */
+.contact .cx { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "head form" "steps form" "mail form"; grid-template-rows: auto 1fr auto; column-gap: clamp(40px, 6vw, 112px); row-gap: clamp(24px, 3.2vh, 40px); align-items: start; }
+.cx-head { grid-area: head; }
+.cx-head .label { margin-bottom: 18px; }
+.cx .sec-title { font-size: clamp(3rem, min(6.2vw, 10vh), 6rem); }
+.cx-lead { margin: 20px 0 0; max-width: 40ch; font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.55; color: var(--muted); }
+.cx .cform { grid-area: form; align-self: end; margin-top: clamp(120px, 10vw, 170px); }
+.cx-steps { grid-area: steps; align-self: end; list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); max-width: 520px; }
+.cx-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 6px; row-gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cx-steps span { grid-row: span 2; padding-top: 3px; font-size: 11px; letter-spacing: .12em; color: var(--accent); }
+.cx-steps b { font-weight: 600; color: var(--ink); }
+.cx-steps small { font-size: .86rem; line-height: 1.45; color: var(--muted); }
+.cx-mail { grid-area: mail; display: grid; gap: 6px; justify-items: start; }
+.cx-k { margin: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.cx-addr { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: copy; min-width: 0; }
+.cx-addr .mbx-mail { font-size: clamp(1.2rem, 1.7vw, 1.6rem); }
+.cx-addr:hover .mbx-mail, .cx-mail.copied .mbx-mail { background-size: 100% 100%; }
+.cx-mail.copied .mbx-tag { color: var(--on-accent); background: var(--accent); box-shadow: none; }
+.cx-alt { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; font-size: .88rem; }
+.cx-alt a { padding: 8px 0; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.cx-alt a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.contact .paybox { margin-top: clamp(56px, 7vw, 96px); }
+/* the left socials rail shows from 1001px: keep the intro at least 28px clear of it (on 1024-1440 the normal
+   gutter left the step numbers and the email touching the icons) */
+@media (min-width: 1001px) { .section.contact { padding-left: max(var(--gutter), calc(max(6px, (var(--edge) - 32px) / 2) + 60px)); } }
+/* laptops: the first screen (intro, form, email) has to end above the dock and the Studio tour badge */
+@media (min-width: 901px) and (max-height: 900px) {
+  .section.contact { padding-top: clamp(84px, 11vh, 104px); }
+  .cx-lead { margin-top: 14px; }
+  .cx-steps li { padding: 9px 0; }
+  .cx .cform { margin-top: 110px; }
+}
+@media (max-width: 900px) {
+  .contact .cx { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "form" "mail" "steps"; grid-template-rows: none; row-gap: 32px; }
+  .cx .cform { margin-top: 64px; }   /* just room for the mascot's head: it peeks over the right side, clear of the intro */
+  .cx-steps { max-width: none; }
+}
