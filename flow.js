@@ -127,7 +127,8 @@
   }
 
   /* places the cats must stay off */
-  var KEEP_OFF = '.reel-media, .compare, .stage, .lb-stage, .ch-screen, .ch-wall';
+  var KEEP_OFF = '.reel-media, .compare, .stage, .lb-stage, .ch-screen, .ch-wall' +
+    ', #contact .cx > *, #contact .paybox, .site-footer';    // and off the words on the last screen, so they stay readable
   var holes = [], holesAt = 0;
   function readHoles(now, every) {
     if (now - holesAt < every) return;

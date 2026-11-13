@@ -472,12 +472,26 @@
       });
     }
     document.addEventListener('ys:tile', off);
-    // where a section runs past one screen, its lower stops scroll content under the menu bar, so the bar turns solid there
-    // (every section, not only Work: Contact and the footer slid text under the logo)
-    document.addEventListener('ys:tile', function (e) {
-      var d = e.detail || {}, ti = YS.tileInfo && YS.tileInfo();
-      document.documentElement.classList.toggle('nav-solid', !!ti && ti.stopSec.indexOf(ti.stopSec[d.index]) !== d.index);
-    });
+    // where content runs under the menu bar (a section's lower stops, or free scrolling inside the contact form on
+    // phones, which never fires ys:tile), the bar turns solid. Read from the page itself: the section the bar sits on
+    // has been scrolled into (its top is above the bar), or the footer has come up.
+    // html.on-contact: Contact (or the footer after it) fills the screen, for the readability scrim in styles.css.
+    var navSecs = Array.prototype.slice.call(document.querySelectorAll('main[data-tiles] > section')), navRaf = 0;
+    var navFoot = document.querySelector('.site-footer');
+    function navCheck() {
+      navRaf = 0;
+      var cur = null;
+      for (var i = 0; i < navSecs.length; i++) { if (navSecs[i].getBoundingClientRect().top <= 2) cur = navSecs[i]; }
+      var footUp = navFoot && navFoot.getBoundingClientRect().top < innerHeight;
+      var html = document.documentElement;
+      html.classList.toggle('nav-solid', !!cur && (cur.getBoundingClientRect().top < -4 || !!footUp));
+      html.classList.toggle('on-contact', !!cur && cur.id === 'contact');
+    }
+    function navQueue() { if (!navRaf) navRaf = requestAnimationFrame(navCheck); }
+    document.addEventListener('ys:tile', function () { navQueue(); setTimeout(navQueue, 700); });
+    window.addEventListener('scroll', navQueue, { passive: true });
+    window.addEventListener('resize', navQueue);
+    navQueue();
 
     /* ---- Raw vs final takes the player's place; the list stays ---- */
     function setMode(m) {
