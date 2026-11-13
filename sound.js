@@ -48,6 +48,9 @@
   var MUSIC = './assets/audio/music.mp3?v=3';
   var KEY_HZ = 349.23;   // its home note (F4), so pitched effects play in the same key
   var MUSIC_LEVEL = 0.2, SFX_LEVEL = 0.45;   // music sits well under conversation level; it fades in over several seconds
+  /* the way in is quiet: the entry sting and the opener's burst of cuts (ticks, hits, a whoosh, about 4 s) play at a
+     quarter of the normal effects level (-12 dB), then the effects ease back up over the next 8 s while the music fades in */
+  var INTRO_SFX = 0.25, INTRO_HOLD = 4, INTRO_RISE = 8, MUSIC_FADE_IN = 10;
 
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-sound]'));
   var want = null;   // null = never asked, true/false = the visitor's choice
@@ -140,7 +143,14 @@
     var p = audio.play();
     var ok = function () {
       playing = true; setUI();
-      if (withSting) { sfx('sting'); setTimeout(function () { sfx('land'); applyMix(6); }, 650); }
+      if (withSting && ctx) {
+        var t = ctx.currentTime, g = sfxGain.gain;
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(SFX_LEVEL * INTRO_SFX, t);
+        g.setValueAtTime(SFX_LEVEL * INTRO_SFX, t + INTRO_HOLD);
+        g.linearRampToValueAtTime(SFX_LEVEL, t + INTRO_HOLD + INTRO_RISE);
+      }
+      if (withSting) { sfx('sting'); setTimeout(function () { sfx('land'); applyMix(MUSIC_FADE_IN); }, 650); }
       else applyMix(4);
     };
     if (p && p.then) p.then(ok).catch(function () { playing = false; setUI(); });
