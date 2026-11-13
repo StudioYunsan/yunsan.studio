@@ -51,7 +51,7 @@ Every push to `main` deploys to the live site. Other branches get a preview link
 index.html        home page (legal.html, 404.html)
 styles.css        all styling (perf.css for speed tweaks)
 main.js           shared behaviour · stack.js full-screen tiles
-bg3d.js, cat*.js  the 3D cat · flow.js the floating crew
+bg3d.js, cat*.js  the 3D cat
 sound.js          music and sound effects
 portfolio.js      Work channels and players
 contact.js        brief form · process-game.js, quest.js the games
