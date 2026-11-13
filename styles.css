@@ -2474,7 +2474,8 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 
 /* =====================================================================
    ROUND 19 — studio socials (the .hs icons). Since 2026-11-13 they follow the visitor: a slim rail in the left
-   margin of every screen and page on wide screens, a "Follow" tab on the left edge of tablets and phones.
+   margin of every screen and page on wide screens (1280px and up, where the margin has room for it), and a
+   "Follow" tab on the left edge below that: laptops, tablets and phones.
    main.js builds it. No backdrop blur: it sits over the playing background video.
    ===================================================================== */
 .hs { --brand: var(--accent); position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: color-mix(in oklab, var(--brand) 55%, var(--muted)); background: color-mix(in oklab, var(--brand) 10%, color-mix(in srgb, var(--bg) 86%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 26%, var(--line)); transition: color .25s, background .25s, box-shadow .25s, transform .35s var(--spring); }
@@ -2482,31 +2483,43 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in oklab, var(--brand) 38%, var(--surface)); box-shadow: inset 0 0 0 1px var(--brand), 0 10px 22px -12px var(--brand); transform: translateX(3px) scale(1.06); outline: none; }
 .hs.ig { --brand: #d9577a; } .hs.yt { --brand: #e5483b; } .hs.x { --brand: #a89a8c; } .hs.li { --brand: #3b82c4; } .hs.gh { --brand: #b9a48f; }
 
-.follow-rail { position: fixed; z-index: 59; left: max(6px, calc((var(--edge) - 32px) / 2)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; transition: opacity .5s var(--ease), visibility .5s; }
+.follow-rail { position: fixed; z-index: 59; left: max(8px, calc((var(--edge) - 28px) / 2)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; transition: opacity .5s var(--ease), visibility .5s; }
 .follow-rail .fr-tab { display: none; }
 .follow-rail .fr-label { position: relative; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); padding-bottom: 8px; }
-.follow-rail .fr-label::after { content: ''; position: absolute; left: 50%; top: -32px; width: 1px; height: 24px; background: var(--line); }
-.follow-rail .fr-list { display: flex; flex-direction: column; gap: 8px; }
-.follow-rail .hs { width: 32px; height: 32px; border-radius: 10px; }
-.follow-rail .hs svg { width: 16px; height: 16px; }
+.follow-rail .fr-label::after { content: ''; position: absolute; left: 50%; top: -30px; width: 1px; height: 22px; background: var(--line); }
+.follow-rail .fr-list { display: flex; flex-direction: column; gap: 7px; }
+.follow-rail .hs { width: 28px; height: 28px; border-radius: 9px; }
+.follow-rail .hs svg { width: 15px; height: 15px; }
 /* out of the way while the opener plays, the phone menu is open (it has the socials) or a player covers the page */
 .intro:not(.ready) .follow-rail, .loading .follow-rail, .menu-open .follow-rail, .modal-open .follow-rail { opacity: 0; visibility: hidden; }
-@media (max-height: 520px) and (min-width: 1001px) { .follow-rail .fr-label { display: none; } }
+@media (max-height: 520px) and (min-width: 1280px) { .follow-rail .fr-label { display: none; } }
 @media print { .follow-rail { display: none; } }
 
-/* tablets and phones: no margin to live in, so a small tab on the left edge opens the icons */
-@media (max-width: 1000px) {
+/* narrower windows, tablets and phones: the margin is too thin for a column of icons (it looked cramped against
+   the content), so a small tab on the left edge opens them instead. On a mouse it also opens on hover. */
+@media (max-width: 1279px) {
   .follow-rail { left: 0; gap: 0; flex-direction: row; align-items: center; }
   .follow-rail .fr-label { display: none; }
-  .follow-rail .fr-tab { position: relative; display: grid; place-items: center; width: 18px; height: 78px; padding: 0; border: 0; border-radius: 0 10px 10px 0; color: var(--accent); background: color-mix(in srgb, var(--bg) 88%, transparent); box-shadow: inset -1px 0 0 color-mix(in oklab, var(--accent) 40%, var(--line)), inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); cursor: pointer; font: inherit; }
+  .follow-rail .fr-tab { position: relative; display: grid; place-items: center; width: 22px; height: 84px; padding: 0; border: 0; border-radius: 0 11px 11px 0; color: var(--accent); background: color-mix(in srgb, var(--bg) 88%, transparent); box-shadow: inset -1px 0 0 color-mix(in oklab, var(--accent) 40%, var(--line)), inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); cursor: pointer; font: inherit; }
   .follow-rail .fr-tab::before { content: ''; position: absolute; inset: -6px -6px -6px 0; }   /* a slightly bigger tap area than it looks */
-  .follow-rail .fr-tab span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 8px; letter-spacing: .22em; text-transform: uppercase; }
+  .follow-rail .fr-tab span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 8.5px; letter-spacing: .22em; text-transform: uppercase; }
   .follow-rail.open .fr-tab { color: var(--ink); background: color-mix(in oklab, var(--accent) 30%, var(--surface)); }
-  .follow-rail .fr-list { position: absolute; left: 26px; top: 50%; gap: 8px; padding: 8px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -16px rgba(0, 0, 0, .55); opacity: 0; visibility: hidden; transform: translate(-12px, -50%) scale(.96); transform-origin: left center; transition: opacity .25s, visibility .25s, transform .35s var(--spring); }
+  .follow-rail .fr-list { position: absolute; left: 30px; top: 50%; gap: 8px; padding: 8px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -16px rgba(0, 0, 0, .55); opacity: 0; visibility: hidden; transform: translate(-12px, -50%) scale(.96); transform-origin: left center; transition: opacity .25s, visibility .25s, transform .35s var(--spring); }
   .follow-rail.open .fr-list { opacity: 1; visibility: visible; transform: translate(0, -50%); }
   .follow-rail .hs { width: 40px; height: 40px; border-radius: 12px; }
   .follow-rail .hs svg { width: 19px; height: 19px; }
   a.hs:hover, a.hs:focus-visible { transform: scale(1.05); }
+}
+@media (max-width: 1279px) and (hover: hover) and (pointer: fine) {
+  .follow-rail:hover .fr-list { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+  .follow-rail:hover .fr-tab { color: var(--ink); background: color-mix(in oklab, var(--accent) 30%, var(--surface)); }
+  .follow-rail .fr-list::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 10px; }   /* bridges the gap so the hover holds */
+}
+/* phones: the page edge is only 20px, so the tab slims down to stay clear of the text */
+@media (max-width: 720px) {
+  .follow-rail .fr-tab { width: 18px; height: 78px; border-radius: 0 10px 10px 0; }
+  .follow-rail .fr-tab span { font-size: 8px; }
+  .follow-rail .fr-list { left: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .follow-rail .fr-list { transition: opacity .2s, visibility .2s; } }
 
