@@ -4148,3 +4148,33 @@ main > section[data-scheme]::before { opacity: .7; }
 .cq-note b { color: var(--accent); font-weight: 600; }
 .cq-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .cform-quick .form-status:empty { min-height: 0; margin-top: -14px; }
+
+/* ===== Work: full screen (2026-11-13). A corner button on the player (and on a playing video) fills the whole screen
+   with it; the browser's own full screen where it allows it for a page element, otherwise the page fills it. ===== */
+.wt-maxbtn, .wk-g-max { position: absolute; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 10px;
+  border: 1px solid rgba(246, 241, 233, .35); background: rgba(8, 6, 5, .62); color: #f6f1e9; cursor: pointer; transition: border-color .2s, transform .25s; }
+.wt-maxbtn { right: 14px; bottom: 14px; }
+.wk-g-max { right: 14px; bottom: 22px; }
+.wt-maxbtn svg, .wk-g-max svg { width: 20px; height: 20px; }
+.wt-maxbtn:hover, .wk-g-max:hover { border-color: #f0a53a; transform: scale(1.06); }
+.wt-maxbtn:focus-visible, .wk-g-max:focus-visible { outline: 2px solid #f0a53a; outline-offset: 2px; }
+.wk-g-max .mx-i, .wk-g-max[aria-pressed="true"] .mx-o { display: none; }
+.wk-g-max[aria-pressed="true"] .mx-i { display: inline; }
+.wt-maxbtn .mx-i { display: none; }
+#work .wt-screen.has-guest .wt-maxbtn { display: none; }
+#work .wt-screen:fullscreen, #work .wt-screen.is-max { width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-width: none !important; aspect-ratio: auto !important; border-radius: 0 !important; box-shadow: none !important; background: #000; }
+#work .wt-screen:-webkit-full-screen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; background: #000; }
+#work .wt-screen.is-max { position: fixed !important; inset: 0; z-index: 2147483000 !important; }
+html.wt-maxed, html.wt-maxed body { overflow: hidden; }
+#work .wt-screen:fullscreen .wk-guest.is-wide .wk-g-v, #work .wt-screen.is-max .wk-guest.is-wide .wk-g-v { object-fit: contain; }
+#work .wt-screen:fullscreen .wk-g-max, #work .wt-screen.is-max .wk-g-max { bottom: max(22px, env(safe-area-inset-bottom, 0px)); }
+#work .wt-screen.is-max .wk-g-x, #work .wt-screen.is-max .wk-g-snd { top: max(14px, env(safe-area-inset-top, 0px)); }
+#work .wt-screen.is-max .wk-g-bar { bottom: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 720px) {
+  .wt-maxbtn, .wk-g-max { width: 34px; height: 34px; border-radius: 9px; }
+  .wt-maxbtn { right: 8px; bottom: 8px; }
+  .wk-g-max { right: 8px; bottom: 16px; }
+  .wt-maxbtn svg, .wk-g-max svg { width: 17px; height: 17px; }
+}
+/* the page-filling fallback sits inside Work, so Work drops the slight shrink it gets as the next section slides up, and comes to the top */
+html.wt-maxed #work { transform: none !important; filter: none !important; z-index: 2147483000 !important; }
