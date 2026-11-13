@@ -15,10 +15,6 @@ main > section.buried *, main > section.buried *::before, main > section.buried 
 main > section.below, main > section.below::before, main > section.below::after,
 main > section.below *, main > section.below *::before, main > section.below *::after { animation-play-state: paused !important; }
 
-/* the floating crew is drawn with plain transparency instead of a full-screen blend layer
-   (over these backgrounds it looks the same, and the GPU no longer re-blends the whole page every frame) */
-.flow, :root[data-theme="corporate"] .flow { mix-blend-mode: normal; }
-
 /* Firefox: frosted-glass blur on the fixed dock and badges is re-rendered every frame the page moves,
    which is much slower there than in Chrome. A slightly more solid background reads the same. */
 @supports (-moz-appearance: none) {
@@ -46,10 +42,7 @@ main > section.below *, main > section.below *::before, main > section.below *::
    facet wall hides anyway. (The wall's label no longer animates clip-path anywhere, so lite needs no override.) */
 .lite:root, :root.lite { transition: none; }
 
-/* the floating crew (flow.js) stays on in light mode; a full-screen blend layer is the
-   costly part on software graphics, so there it is simply drawn a little fainter */
-.lite .flow { mix-blend-mode: normal; opacity: 0.6; }
-/* reduced motion: no floating crew, and a section change only fades the section's name in and out */
+/* reduced motion: a section change only fades the section's name in and out */
 .tile-cut.calm .tc-label { opacity: 0; transition: opacity 0.12s; }
 .tile-cut.calm.show .tc-label { opacity: 1; }
 
