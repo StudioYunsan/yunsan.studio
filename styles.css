@@ -2840,7 +2840,7 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 
 /* play badges: a solid circle with a plain triangle, a bright rim and one slow pulse */
 .play-badge { background: var(--tone, var(--accent)); color: #0c0a09; box-shadow: 0 0 0 3px rgba(255, 255, 255, .92), 0 0 0 12px color-mix(in srgb, var(--tone, var(--accent)) 30%, transparent), 0 20px 60px rgba(0, 0, 0, .6) !important; animation: pb-breathe 2.4s ease-in-out infinite !important; transition: background .25s, color .25s, transform .45s var(--spring); }
-.play-badge .pb-tri { width: 46%; height: 46%; margin: 0 0 0 9%; }
+.play-badge .pb-tri { width: 46%; height: 46%; margin: 0; }   /* (the path is drawn optically centred already) */
 .play-badge .rp-ring { border: 3px solid #fff; opacity: .8; animation: rp-ring 2.4s ease-out infinite; }
 .play-badge .rp-ring + .rp-ring { border-color: var(--tone, var(--accent)); animation-delay: 1.2s; }
 @keyframes pb-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
@@ -3114,7 +3114,7 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 
 /* big screens: Work is two screens, the ring, then the shelves */
 @media (min-width: 901px) {
-  html.tiled #work { height: auto; display: block; padding-top: 0; padding-bottom: 0; overflow: visible; }
+  html.tiled #work { height: auto; display: block; padding-top: 0; padding-bottom: 0; overflow: visible; overflow-x: clip; }   /* (sideways it still clips: its backdrop is wider than the screen) */
   /* the player, then every video and clip straight on under it */
   html.tiled #work .wk-shelves { box-sizing: border-box; padding: 0 0 96px; }
 }
@@ -3813,7 +3813,7 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-big { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; align-content: center; gap: 14px; border: 0; padding: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .35)); color: #f6f1e9; cursor: pointer; }
 #work .wt-badge { display: grid; place-items: center; width: clamp(66px, 5.6vw, 84px); aspect-ratio: 1; border-radius: 50%; background: var(--ys-amber); color: #0e0f11;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 0 0 12px color-mix(in srgb, var(--ys-amber) 30%, transparent), 0 20px 50px rgba(0, 0, 0, .5); transition: transform .35s var(--spring, ease); }
-#work .wt-badge svg { width: 42%; height: 42%; margin-left: 8%; }
+#work .wt-badge svg { width: 42%; height: 42%; margin: 0; }   /* the triangle's own path already sits right of the box, so its centre of mass is the circle's centre */
 #work .wt-big-l { padding: 6px 12px; border-radius: 999px; background: rgba(8, 6, 5, .62); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; }
 #work .wt-big:hover .wt-badge, #work .wt-big:focus-visible .wt-badge { transform: scale(1.07); }
 #work .wt-big:hover .wt-big-l, #work .wt-big:focus-visible .wt-big-l { opacity: 1; transform: none; }
@@ -3968,7 +3968,7 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-tile .wt-th small { right: 10px; bottom: 10px; padding: 3px 7px; font-size: 11px; }
 #work .wt-tplay { position: absolute; z-index: 1; display: grid; place-items: center; width: 56px; aspect-ratio: 1; border-radius: 50%; background: var(--ys-amber); color: #0e0f11;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 12px 30px rgba(0, 0, 0, .45); transition: opacity .3s, transform .35s var(--spring, ease); }
-#work .wt-tplay svg { width: 42%; height: 42%; margin-left: 8%; }
+#work .wt-tplay svg { width: 42%; height: 42%; margin: 0; }
 #work .wt-tile.is-hov .wt-tplay { opacity: 0; transform: scale(.85); }
 #work .wt-tile.is-hov .wt-th video { opacity: 1; }
 #work .wt-tile:hover .wt-th { transform: translateY(-2px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 24px 46px -26px rgba(0, 0, 0, .6); }
@@ -4049,7 +4049,7 @@ main > section[data-scheme]::before { opacity: .7; }
   #work .wt-whead { padding-top: 18px; }
   #work .wt-whead h3 { font-size: 1.7rem; }
 }
-@media (max-width: 600px) {
+@media (max-width: 540px) {   /* (small tablets and big phones sideways keep two across: one tile per row filled the whole screen) */
   #work .wt-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   #work .wt-tplay { width: 50px; }
 }
