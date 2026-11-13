@@ -908,7 +908,7 @@ legend { padding: 0; margin-bottom: 14px; font-size: 10px; color: var(--accent);
 }
 
 /* ---------- reveal ---------- */
-.js [data-reveal] { opacity: 0; transform: translateY(36px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--d, 0ms); }
+.js [data-reveal] { opacity: 0; transform: translateY(36px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: var(--d, 0ms); }
 .js [data-reveal].in { opacity: 1; transform: none; }
 
 /* theme switch animation (View Transitions) */
@@ -1721,8 +1721,8 @@ html.tiled::-webkit-scrollbar { display: none; }
    (it used to animate clip-path, which repaints the big shadowed title on the main thread every frame) */
 .tile-cut .tc-clip { display: block; overflow: hidden; padding: 0.15em 0.5em 0.35em; margin: -0.15em -0.5em -0.35em; }
 .tile-cut .tc-label em { display: block; }
-.tile-cut.run .tc-label { animation: tc-label 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform, opacity; }
-.tile-cut.run .tc-label em { animation: tc-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform; }
+.tile-cut.run .tc-label { animation: tc-label 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform, opacity; }
+.tile-cut.run .tc-label em { animation: tc-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform; }
 .tile-cut.run.alt .tc-label { animation-name: tc-label-b; }
 .tile-cut.run.alt .tc-label em { animation-name: tc-rise-b; }
 @keyframes tc-label { 0% { opacity: 0; transform: translateY(30px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }

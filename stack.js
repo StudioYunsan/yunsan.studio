@@ -140,11 +140,12 @@
     for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - y) < Math.abs(stops[best] - y)) best = i;
     return best;
   }
-  /* Timing of a move between screens. Visitors said the old one (a 1-1.7 s glide under a 1.5 s facet wave,
-     then 1.1 s reveals) held them about 3 s per screen, so a move now settles in about 0.6 s.
+  /* Timing of a move between screens. The original (a 1-1.7 s glide under a 1.5 s facet wave, then 1.1 s
+     reveals) held visitors about 3 s per screen; a 0.6 s version (PR #145) felt far too fast. This is the
+     middle ground Yunsan asked for: a move settles in about 1 s.
      GLIDE: the page move, in ms, for a new section / a step inside one (scaled a little by distance).
      FACET: how long each facet lives; SPREAD squeezes the sweep's stagger (1 = the old 0.5 s sweep). */
-  var GLIDE = 600, GLIDE_STEP = 450, FACET = 440, SPREAD = 0.42;
+  var GLIDE = 820, GLIDE_STEP = 580, FACET = 680, SPREAD = 0.65;
   var cut = null, cutCv = null, cutG = null, cutRaf = 0, tris = [];
   /* the section change: a sheet of low-poly facets, like the Blender cat's, flips across the screen
      and the next title shows through it. Built once: a jittered grid split into triangles, each one
@@ -306,7 +307,7 @@
     document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: i, id: secs[stopSec[i]].id, dir: dir, changed: changed } }));
     cancelAnimationFrame(glideRaf);
     if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; YS.gliding = false; return; }
-    var ms = (dur ? dur * 1000 : (changed ? GLIDE : GLIDE_STEP)) * Math.min(1.25, Math.max(0.85, Math.abs(to - from) / vh));
+    var ms = (dur ? dur * 1000 : (changed ? GLIDE : GLIDE_STEP)) * Math.min(1.35, Math.max(0.85, Math.abs(to - from) / vh));
     var t0 = performance.now();
     gliding = true; YS.gliding = true;     // the mascots and floating logos hold still while the page moves
     (function step(now) {
@@ -318,7 +319,7 @@
     })(t0);
   }
   // The first screen always hands over to Work: a scroll, swipe or key from the intro lands on Work's
-  // first screen, however hard the flick, and Work holds for a beat (0.65 s) so trackpad momentum can't carry past it
+  // first screen, however hard the flick, and Work holds for a beat (1.1 s) so trackpad momentum can't carry past it
   var workSec = document.getElementById('work'), holdUntil = 0;
   function workFirst() { var w = secs.indexOf(workSec); return w > 0 ? stopSec.indexOf(w) : -1; }
   function gestureStep(d) {
@@ -327,7 +328,7 @@
       if (stopSec[tileAt] === 0 && scrollY < stops[w] - 3) i = w;     // even past the intro's own last few pixels
       else if (tileAt === w && now < holdUntil) return;
     }
-    if (d > 0 && w > 0 && i === w && stopSec[tileAt] === 0) holdUntil = now + 650;
+    if (d > 0 && w > 0 && i === w && stopSec[tileAt] === 0) holdUntil = now + 1100;
     tileTo(i);
   }
   YS.tileTo = function (i) { tileTo(i); };
