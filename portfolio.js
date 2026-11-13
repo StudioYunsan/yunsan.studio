@@ -9,6 +9,7 @@
      (the visitor can still turn it up in the player) */
   var VIDEO_VOL = 0.3;
   // every "open the video" button uses the same plain play triangle, so it reads as play at a glance
+  var MAXI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="mx-o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="mx-i" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var PLAY_TRI = '<svg class="pb-tri" viewBox="0 0 24 24"><path d="M8.2 5.2c0-.8.9-1.3 1.6-.9l9.4 6c.6.4.6 1.4 0 1.8l-9.4 6c-.7.4-1.6-.1-1.6-.9z" fill="currentColor"/></svg>';
   document.addEventListener('play', function (e) {
     var v = e.target;
@@ -125,6 +126,7 @@
           '<video class="wt-loop" muted loop playsinline preload="none" aria-hidden="true"></video>' +
           '<button type="button" class="wt-big"><span class="wt-badge" aria-hidden="true">' + PLAY_TRI + '</span><span class="wt-big-l mono"></span></button>' +
           '<div class="ch-recipe" hidden></div>' +
+          '<button type="button" class="wt-maxbtn" aria-label="Play full screen">' + MAXI + '</button>' +
         '</div>' +
         '<div class="wt-cap"><div class="wt-id"><small class="mono"></small><h3></h3></div><div class="wt-acts"></div></div>' +
       '</div>';
@@ -296,6 +298,7 @@
         '<button type="button" class="wk-g-pp" aria-label="Pause"><span aria-hidden="true"></span></button>' +
         '<button type="button" class="wk-g-snd mono" aria-pressed="true" aria-label="Sound">' + SPEAKER + '<span>Sound <em>on</em></span></button>' +
         '<button type="button" class="wk-g-x" aria-label="Stop the video">&#10005;</button>' +
+        '<button type="button" class="wk-g-max" aria-label="Full screen" aria-pressed="false">' + MAXI + '</button>' +
         '<div class="wk-g-bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>';
       screen.appendChild(g); screen.classList.add('has-guest');
       var v = g.querySelector('video'), snd = g.querySelector('.wk-g-snd'), bar = g.querySelector('.wk-g-bar'), fill = bar.firstChild, pp = g.querySelector('.wk-g-pp');
@@ -325,6 +328,7 @@
       g.addEventListener('click', function (e) {
         e.stopPropagation();
         if (e.target.closest('.wk-g-x')) { stopGuest(); sync(); return; }
+        if (e.target.closest('.wk-g-max')) { setMax(!maxOn); return; }
         if (e.target === v || e.target.closest('.wk-g-pp')) { if (v.paused) v.play().catch(function () {}); else v.pause(); }
       });
       if (r) {   // a showreel takes the caption while it plays; the list keeps the way to everything else
@@ -340,12 +344,55 @@
         p: p, r: r,
         pause: function () { v.pause(); },
         stop: function () {
+          setMax(false);
           v.pause(); if (!v.muted) announce('wk-guest', false);
           v.removeAttribute('src'); v.load(); g.remove(); screen.classList.remove('has-guest');
           if (r && items[cur]) { caption(items[cur]); mark(rowFor(cur)); }
         }
       };
     }
+    /* ---- full screen: the player fills the whole screen (the browser's own full screen where it has one for a
+       page element, otherwise the page fills it, as on iPhones). Esc, the button or ✕ bring it back; while it is up,
+       the wheel, swipes and keys can't move the page underneath it. ---- */
+    var maxOn = false;
+    function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function guard(e) {
+      if (!maxOn) return;
+      if (e.type === 'keydown') {
+        if (e.key === 'Escape') { e.preventDefault(); setMax(false); }
+        else if (e.key === ' ' || e.key === 'k') { e.preventDefault(); var gv = screen.querySelector('.wk-g-v'); if (gv) { if (gv.paused) gv.play().catch(function () {}); else gv.pause(); } }
+        else if (e.key === 'f') { e.preventDefault(); setMax(false); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var sv = screen.querySelector('.wk-g-v'); if (sv) sv.currentTime = Math.max(0, sv.currentTime + (e.key === 'ArrowRight' ? 5 : -5)); }
+        else if (e.key !== 'Tab') return;
+        e.stopPropagation(); return;
+      }
+      e.stopPropagation();
+    }
+    ['wheel', 'touchstart', 'touchmove', 'touchend', 'keydown'].forEach(function (t) { window.addEventListener(t, guard, { capture: true, passive: t !== 'keydown' }); });
+    function setMax(on) {
+      on = !!on && !!guestOn;
+      if (on === maxOn) return;
+      maxOn = on;
+      var fs = screen.requestFullscreen || screen.webkitRequestFullscreen;
+      if (on) {
+        if (fs && !fsEl()) { try { var pr = fs.call(screen); if (pr && pr.catch) pr.catch(function () { screen.classList.add('is-max'); }); } catch (x) { screen.classList.add('is-max'); } }
+        else screen.classList.add('is-max');
+      } else {
+        screen.classList.remove('is-max');
+        if (fsEl() === screen) { var ex = document.exitFullscreen || document.webkitExitFullscreen; try { var q = ex.call(document); if (q && q.catch) q.catch(function () {}); } catch (x) {} }
+      }
+      document.documentElement.classList.toggle('wt-maxed', on);
+      var mb = screen.querySelector('.wk-g-max');
+      if (mb) { mb.setAttribute('aria-pressed', String(on)); mb.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); }
+    }
+    function fsChange() { if (maxOn && fsEl() !== screen && !screen.classList.contains('is-max')) setMax(false); }
+    document.addEventListener('fullscreenchange', fsChange); document.addEventListener('webkitfullscreenchange', fsChange);
+    screen.querySelector('.wt-maxbtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!guestOn) { var p = items[cur]; if (!p) return; if (!canInline(p)) return watchProject(p); play({ p: p }); }
+      setMax(true);
+    });
+    screen.addEventListener('dblclick', function (e) { if (guestOn && e.target.closest('.wk-guest') && !e.target.closest('button, .wk-g-bar')) setMax(!maxOn); });
     function howWeCut() {
       var p = items[cur]; if (!p) return;
       if (p.analysis) { var i = flat.indexOf(p); openLightbox(i > -1 ? i : p, i > -1 ? { breakdown: true } : { single: true }); return; }
