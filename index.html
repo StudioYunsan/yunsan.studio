@@ -447,67 +447,53 @@
 
     <!-- CONTACT -->
     <section class="section contact" id="contact" data-scheme="honey" data-title="Contact" data-tone="violet" data-figure="cat 0.9 0.2 0.6 -0.5">
-      <p class="label mono" data-reveal>Contact</p>
-      <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
+      <div class="cx" data-free>
+        <div class="cx-head">
+          <p class="label mono" data-reveal>Contact</p>
+          <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
+          <p class="cx-lead" data-reveal style="--d:80ms">Got a channel, some footage or just an idea? Say hi. Budget, timeline and the details come later, over email or a quick call.</p>
+        </div>
 
-      <div class="contact2" data-free>
-        <form class="cform cform-quick" id="brief" novalidate data-reveal data-stop>
-          <canvas class="cat-peek form-cat" data-auto data-watch="#brief" aria-hidden="true"></canvas>
-          <div class="cq-head">
-            <p class="mono cq-k">Three quick fields · about 30 seconds</p>
-            <h3 class="cq-title">Tell us what you’re making.</h3>
-            <p class="cq-sub">Just say hi. Budget, timeline and footage can wait: we’ll sort those out together over email or a quick call.</p>
-          </div>
-          <div class="grid2">
-            <div class="f"><label for="f-name">Your name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name"></div>
-            <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
-          </div>
-          <div class="f"><label for="f-message">What are you working on?</label><textarea id="f-message" name="message" required maxlength="4000" rows="2" placeholder="A gaming channel, a short film, a wild idea… one line is plenty."></textarea></div>
-          <div class="f"><label for="f-links">A link, if you have one <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000" inputmode="url" placeholder="Your channel or a video you love"></div>
-          <!-- filled in by the "Brief one like it" buttons and the idea machine, never shown -->
-          <select id="f-type" name="project_type" hidden aria-hidden="true" tabindex="-1">
-            <option value=""></option>
-            <option value="gaming">Gaming / Let’s Play</option>
-            <option value="documentary">Documentary</option>
-            <option value="animation">2D animation</option>
-            <option value="3d">3D</option>
-            <option value="shorts">Short-form / Reels</option>
-            <option value="other">Something else</option>
-          </select>
-          <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <div class="cq-send">
-            <button type="submit" class="send">Say hi <span class="arrow" aria-hidden="true">→</span></button>
-            <p class="cq-note"><b>Projects start under $100.</b> We only use these details to reply to you (<a href="./legal#privacy">Privacy Policy</a>).</p>
-          </div>
-          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-        </form>
+          <form class="cform cform-quick" id="brief" novalidate data-reveal data-stop>
+            <canvas class="cat-peek form-cat" data-auto data-watch="#brief" aria-hidden="true"></canvas>
+            <div class="cq-head">
+              <p class="mono cq-k">Three quick fields · about 30 seconds</p>
+              <h3 class="cq-title">Tell us what you’re making.</h3>
+            </div>
+            <div class="grid2">
+              <div class="f"><label for="f-name">Your name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name"></div>
+              <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
+            </div>
+            <div class="f"><label for="f-message">What are you working on?</label><textarea id="f-message" name="message" required maxlength="4000" rows="2" placeholder="A gaming channel, a short film, a wild idea… one line is plenty."></textarea></div>
+            <div class="f"><label for="f-links">A link, if you have one <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000" inputmode="url" placeholder="Your channel or a video you love"></div>
+            <!-- filled in by the "Brief one like it" buttons and the idea machine, never shown -->
+            <select id="f-type" name="project_type" hidden aria-hidden="true" tabindex="-1">
+              <option value=""></option>
+              <option value="gaming">Gaming / Let’s Play</option>
+              <option value="documentary">Documentary</option>
+              <option value="animation">2D animation</option>
+              <option value="3d">3D</option>
+              <option value="shorts">Short-form / Reels</option>
+              <option value="other">Something else</option>
+            </select>
+            <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="cq-send">
+              <button type="submit" class="send">Say hi <span class="arrow" aria-hidden="true">→</span></button>
+              <p class="cq-note"><b>Projects start under $100.</b> We only use these details to reply to you (<a href="./legal#privacy">Privacy Policy</a>).</p>
+            </div>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
 
-        <div class="side" data-reveal style="--d:120ms">
-          <div class="mailbox side-mail">
-            <span class="mbx-env" aria-hidden="true"><svg viewBox="0 0 64 48"><rect class="e-body" x="3" y="9" width="58" height="36" rx="7"/><path class="e-flap" d="M5 12 L32 31 L59 12"/><g class="e-heart"><path d="M32 8 C28 4.5 23.5 6 23.5 10 C23.5 14 32 19 32 19 C32 19 40.5 14 40.5 10 C40.5 6 36 4.5 32 8 Z"/></g></svg></span>
-            <div class="mbx-txt">
-              <p class="mono mbx-k">Rather just email?</p>
-              <button type="button" class="mbx-addr" data-copy-mail data-hello aria-label="Copy contact@yunsan.studio"><span class="mbx-mail">contact@yunsan.studio</span><span class="mbx-tag mono" aria-live="polite">Tap to copy</span></button>
-            </div>
-            <div class="mbx-acts">
-              <button type="button" class="mbx-copy" data-copy-mail data-hello><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Copy email</span></button>
-              <a class="mbx-open" href="mailto:contact@yunsan.studio?subject=Hello%20Yunsan" data-hello>Open email app <span aria-hidden="true">↗</span></a>
-              <a class="mbx-ig" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-          <div class="card2 next-steps">
-            <h3>What happens next</h3>
-            <ol class="ns-track">
-              <li style="--k:0"><i aria-hidden="true">✉</i><span><b>You say hi</b><small>One of us reads it and replies to you personally.</small></span></li>
-              <li style="--k:1"><i aria-hidden="true">☎</i><span><b>A quick chat</b><small>Over email or a call. Budget, timing and footage get sorted here, together.</small></span></li>
-              <li style="--k:2"><i aria-hidden="true">✓</i><span><b>A clear plan</b><small>What we’ll make, when, and the price, in writing.</small></span></li>
-            </ol>
-          </div>
-          <div class="card2">
-            <h3>Follow along</h3>
-            <div class="socials"><a href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>Instagram</a><a href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer">X</a><a href="https://discord.gg/vTcVBp5ngj" target="_blank" rel="noopener noreferrer" title="Discord: a community for fellow editors">Discord</a><a href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-          </div>
-          <div class="card2 qr-mini"><img src="./qr-yunsan.png" alt="QR code that opens this site" width="84" height="84" loading="lazy"><span>Scan to open the site on your phone.</span></div>
+        <ol class="cx-steps" data-reveal style="--d:140ms" aria-label="What happens next">
+          <li><span class="mono">01</span><b>You say hi</b><small>One of us reads it and writes back personally.</small></li>
+          <li><span class="mono">02</span><b>A quick chat</b><small>Email or a call. Budget, timing and footage get sorted here.</small></li>
+          <li><span class="mono">03</span><b>A clear plan</b><small>What we’ll make, when, and the price, in writing.</small></li>
+        </ol>
+
+        <div class="cx-mail" data-reveal style="--d:200ms">
+          <p class="mono cx-k">Rather just email?</p>
+          <button type="button" class="cx-addr" data-copy-mail data-hello aria-label="Copy contact@yunsan.studio"><span class="mbx-mail">contact@yunsan.studio</span><span class="mbx-tag mono" aria-live="polite">Tap to copy</span></button>
+          <p class="cx-alt"><a href="mailto:contact@yunsan.studio?subject=Hello%20Yunsan" data-hello>Open email app <span aria-hidden="true">↗</span></a><a href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram <span aria-hidden="true">↗</span></a></p>
         </div>
       </div>
 

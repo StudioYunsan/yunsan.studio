@@ -419,7 +419,7 @@
 
   /* ---------- copy email: the default way to email us (opening a mail app is slow, or missing) ---------- */
   var MAIL = 'contact@yunsan.studio';
-  var mailbox = document.querySelector('.mailbox'), mailTag = mailbox && mailbox.querySelector('.mbx-tag');
+  var mailbox = document.querySelector('.cx-mail, .mailbox'), mailTag = mailbox && mailbox.querySelector('.mbx-tag');
   function copyMail(btn) {
     var lab = btn.querySelector('span:not(.mbx-mail)') || btn, was = lab.textContent;
     var done = function (ok) {
