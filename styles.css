@@ -4227,3 +4227,33 @@ html.wt-maxed #work { transform: none !important; filter: none !important; z-ind
   .cx .cform { margin-top: 64px; }   /* just room for the mascot's head: it peeks over the right side, clear of the intro */
   .cx-steps { max-width: none; }
 }
+
+/* ===== READABLE LAST SCREEN (2026-11-13): Contact, the pay box and the footer.
+   - The menu bar is fully solid wherever content runs under it (portfolio.js decides, also while scrolling freely
+     on phones); at 92-96% the form's words showed through the logo and the Dark/Corporate switch.
+   - Phones and tablets: a soft fade behind the bottom buttons, so words passing under them fade out instead of
+     colliding with the Studio tour badge and the sound/next buttons.
+   - The smallest labels (9.5-10px mono) go up to 11-12px; the pay cards stack one per row on phones, so their
+     notes stop wrapping into three-word columns; the footer links are a size up. ===== */
+html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid var(--line); }
+@media (max-width: 900px) {
+  html.on-contact::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; z-index: 58; height: calc(112px + env(safe-area-inset-bottom, 0px)); pointer-events: none; background: linear-gradient(to bottom, transparent, var(--bg) 62%); }
+}
+.cx-k, .pb-k { font-size: 11px; }
+.cx-steps span { font-size: 12px; }
+.cx-addr .mbx-tag { font-size: 10.5px; }
+.cx-alt { font-size: .95rem; }
+.cx-steps small { font-size: .9rem; }
+.pm small { font-size: 11px; letter-spacing: .03em; color: color-mix(in srgb, var(--ink) 66%, var(--muted)); }
+.pb-foot { font-size: 11px; color: color-mix(in srgb, var(--ink) 60%, var(--muted)); }
+.site-footer nav .roll, .site-footer > span { font-size: 12px; }
+.site-footer .socials.foot a { font-size: 11px; }
+@media (max-width: 600px) {
+  .pb-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pm, .pm:nth-child(n) { --r: 0deg; }   /* a straight stack reads better than tilted cards in one column */
+  .pm { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto; padding: 10px 14px; }
+  .pb-k { letter-spacing: .1em; }
+  .pm i { grid-row: auto; width: 36px; height: 36px; }
+  .pm b, .pm small { align-self: center; }
+  .pm small { justify-self: end; text-align: right; }
+}
