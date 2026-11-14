@@ -27,20 +27,7 @@
 :root[data-theme="corporate"] .send { background: var(--ys-amber); color: var(--ink); }
 :root[data-theme="corporate"] .send i { color: inherit; }
 
-/* --- socials: one quiet chip style everywhere; amber shows on hover --- */
-:root .soc[class], :root[data-theme="corporate"] .soc[class] { --brand: var(--ys-amber-ink); --c: var(--ys-amber-ink); --soc-bg: var(--surface); --soc-fg: var(--ink);
-  background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-:root .soc[class] b, :root .soc[class] span { color: var(--ink); }
-:root .soc[class] small, :root[data-theme="corporate"] .soc[class] small { color: var(--muted); }
-:root .soc[class] .soc-i { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
-:root .soc[class]::before { background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--ys-amber) 14%, transparent) 50%, transparent 70%); }
-:root .soc[class]:hover { box-shadow: inset 0 0 0 1px var(--ys-amber-ink), 0 10px 24px -16px var(--ys-amber-ink); }
-:root .soc[class]:hover .soc-i, :root .soc[class]:hover span { color: var(--ys-amber-ink); }
-:root .socials a[href], :root[data-theme="corporate"] .socials a[href] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-:root .socials a[href]:hover { box-shadow: inset 0 0 0 1px var(--ys-amber-ink); color: var(--ys-amber-ink); }
-:root .hs[class], :root[data-theme="corporate"] .hs[class] { --brand: var(--ys-amber-ink); color: var(--muted);
-  background: color-mix(in srgb, var(--bg) 82%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-:root a.hs[class]:hover, :root a.hs[class]:focus-visible { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--ys-amber-ink); }
+/* --- socials keep their brand colours (Instagram pink, YouTube red, Discord indigo...): those come from styles.css --- */
 
 /* --- payment cards: one card style, amber icons, no rainbow --- */
 .pm { --pm: var(--ys-amber-ink); border-color: var(--line); background: var(--surface); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -72,6 +59,17 @@
 /* --- the toolkit tiles: one tile style instead of alternating amber / slate tints --- */
 .toolkit li, .toolkit li:nth-child(even) { background: var(--surface); border-color: var(--line); }
 
-/* --- the last brand-coloured icons: the "worked with" Instagram mark and the red play inside the YouTube glyph --- */
-.hc svg { color: var(--muted); }
-.soc-i [fill="#ff2a1f"], .hs [fill="#ff2a1f"], .socials [fill="#ff2a1f"] { fill: currentColor; }
+/* --- after the videos: Contact, Studio and the footer sit on a warm brown that matches the amber (Yunsan, 2026-11-14) ---
+   Dark: espresso browns instead of graphite. Corporate: warm sand paper instead of grey-white. The intro and Work stay
+   graphite / paper so the footage reads cleanly; the brown starts where the videos end. */
+:root #contact, :root #about, :root .site-footer.site-footer[data-scheme] {
+  --bg: #1c140d; --surface: #271c12; --surface-2: #322419; --line: #463421;
+  --line-soft: rgba(244, 233, 219, .1); --grid: rgba(244, 233, 219, .035);
+  --ink: #f5ece0; --muted: #b3a08c; --faint: rgba(245, 236, 224, .36);
+}
+:root[data-theme="corporate"] #contact, :root[data-theme="corporate"] #about, :root[data-theme="corporate"] .site-footer.site-footer[data-scheme] {
+  --bg: #f2e8da; --surface: #fbf6ee; --surface-2: #ebdecb; --line: #dccab2;
+  --line-soft: rgba(43, 30, 18, .1); --grid: rgba(43, 30, 18, .045);
+  --ink: #23180f; --muted: #6a5644; --faint: rgba(35, 24, 15, .42);
+}
+#contact, #about, .site-footer { background-color: var(--bg); }
