@@ -381,65 +381,6 @@
     <!-- PROCESS -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ys-cat" viewBox="0 0 64 64"><path d="M10.5 30 L8.5 5.5 L26 20.5 Z M53.5 30 L55.5 5.5 L38 20.5 Z" fill="currentColor"/><path fill="currentColor" fill-rule="evenodd" d="M8.5 38 C8.5 25.5 17 19.5 32 19.5 C47 19.5 55.5 25.5 55.5 38 C55.5 51 45.5 58.5 32 58.5 C18.5 58.5 8.5 51 8.5 38 Z M27.5 31 C27.5 29.6 29 28.8 30.2 29.5 L42.2 36.7 C43.4 37.4 43.4 39.1 42.2 39.8 L30.2 47 C29 47.7 27.5 46.9 27.5 45.5 Z"/></symbol></svg>
 
-    <!-- STUDIO -->
-    <section class="section about" id="about" data-scheme="cocoa" data-title="Studio" data-tone="ember" data-figure="cat 0.03 0.96 0.55 0.6">
-      <div>
-        <p class="label mono" data-reveal>The studio</p>
-        <h2 class="sec-title" data-wave data-reveal>Built on <em>one obsession<svg class="scribble" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 60 4, 120 18, 180 9 S 270 6, 297 12"/></svg></em></h2>
-        <p class="lead about-lead" data-reveal>A small team of editors who love this. You talk to us directly, from first hello to final cut.</p>
-        <ul class="toolkit mono" data-reveal aria-label="Our toolkit"><li style="--i:0" title="Premiere Pro"><b>Pr</b><small>Premiere Pro</small></li><li style="--i:1" title="After Effects"><b>Ae</b><small>After Effects</small></li><li style="--i:2" title="Photoshop"><b>Ps</b><small>Photoshop</small></li><li style="--i:3" title="Illustrator"><b>Ai</b><small>Illustrator</small></li><li style="--i:4" title="Blender"><b>Bl</b><small>Blender</small></li><li style="--i:5" title="Clip Studio Paint"><b>Cs</b><small>Clip Studio Paint</small></li></ul>
-        <!-- clients we've worked with (YS.clients in data.js); hero-reels.js fills it, and it stays hidden while the list is empty -->
-        <p class="studio-clients" id="studio-clients" data-reveal hidden></p>
-
-        <div class="faces" data-reveal>
-          <button type="button" class="face-btn" data-profile="Valkyrie"><span class="fb-img"><img src="./assets/valkyrie-face.webp" alt="" width="480" height="480" loading="lazy" decoding="async"></span><span class="fb-txt"><b>Valkyrie</b><small class="mono">Co-founder</small></span><span class="fb-cta mono">Say hi →</span></button>
-          <button type="button" class="face-btn" data-profile="Insaan"><span class="fb-img"><img src="./assets/insaan-face.webp" alt="" width="480" height="480" loading="lazy" decoding="async"></span><span class="fb-txt"><b>Insaan</b><small class="mono">Co-founder</small></span><span class="fb-cta mono">Say hi →</span></button>
-        </div>
-
-        <div class="socials-band" data-reveal>
-          <p class="mono sb-k"><i class="live" aria-hidden="true"></i>Say hi</p>
-          <div class="sb-grid">
-            <a class="soc ig" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><b>Instagram</b><small class="mono">DM us</small><span aria-hidden="true">↗</span></a>
-            <a class="soc yt" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><b>YouTube</b><small class="mono">Watch</small><span aria-hidden="true">↗</span></a>
-            <a class="soc x" href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><b>X</b><small class="mono">Follow</small><span aria-hidden="true">↗</span></a>
-            <a class="soc dc" href="https://discord.gg/vTcVBp5ngj" target="_blank" rel="noopener noreferrer" title="Discord: a community for fellow editors"><b>Discord</b><small class="mono">Community</small><span aria-hidden="true">↗</span></a>
-            <a class="soc li" href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer"><b>LinkedIn</b><small class="mono">Connect</small><span aria-hidden="true">↗</span></a>
-            <a class="soc gh" href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer"><b>GitHub</b><small class="mono">Build log</small><span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </div>
-
-      <!-- our edit studio: a small 3D scene (room3d.js) whose light goes from morning to late night; the poster shows
-           first, and the live room only starts when the visitor presses "Step inside" (room3d.js adds that button and the tap dots) -->
-      <!-- the room, and our crew beside it: the 3D mascots that used to greet you on the first screen (bg3d.js,
-           a 2D canvas; the switch picks who leads, and every peek on the page follows) -->
-      <div class="room-wrap">
-  <figure class="viewport room-frame" data-reveal style="--d:120ms">
-          <canvas id="room" role="img" aria-label="Our cosy 3D edit studio, with light that changes from morning to night"></canvas>
-          <img class="fallback" src="./assets/room-poster.webp" width="720" height="720" alt="Our cosy edit studio at night, the neon sign and the lamp on" loading="lazy" decoding="async">
-          <div class="rf-spots"></div>
-          <div class="hud mono">
-            <div aria-hidden="true"><span class="live">Our edit studio</span><span id="room-time">21:30</span></div>
-            <div class="rf-bar">
-              <p class="rf-hint" aria-hidden="true"><b>✦</b> Tap the glowing dots</p>
-              <button type="button" class="rf-flip" aria-label="Switch to day"><span class="sun" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span></button>
-              <label class="rf-day"><span class="sr-only">Time of day</span><input class="rf-scrub" type="range" min="0" max="23.9" step="0.1" value="21.5"></label>
-              <span id="room-phase" aria-hidden="true">Late night</span>
-            </div>
-          </div>
-          <figcaption class="mono">Where the edits happen, from first coffee to late night.</figcaption>
-        </figure>
-        <figure class="viewport crew-frame" data-reveal style="--d:220ms">
-          <canvas class="cat-hero" data-mascot="cat" role="img" aria-label="Our studio mascot, watching your cursor"></canvas>
-          <div class="mascots mono" role="group" aria-label="Pick a mascot"><button type="button" data-mascot="cat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 3.5 3 9 7.5h6L20.5 3 20 11c1 1.3 1.5 2.7 1.5 4 0 4-4.2 6.5-9.5 6.5S2.5 19 2.5 15c0-1.3.5-2.7 1.5-4z" fill="currentColor"/><path d="M8 13.5l2.4 1.4L8 16.3zM16 13.5l-2.4 1.4 2.4 1.4z" fill="var(--mz-ink)"/></svg><span>Cat</span></button><button type="button" data-mascot="panda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="6" r="3.2" fill="currentColor"/><circle cx="18.5" cy="6" r="3.2" fill="currentColor"/><ellipse cx="12" cy="13.5" rx="9" ry="8" fill="currentColor" opacity=".45"/><ellipse cx="8.4" cy="12.6" rx="2" ry="2.7" transform="rotate(-25 8.4 12.6)" fill="currentColor"/><ellipse cx="15.6" cy="12.6" rx="2" ry="2.7" transform="rotate(25 15.6 12.6)" fill="currentColor"/><ellipse cx="12" cy="16.6" rx="1.4" ry="1" fill="currentColor"/></svg><span>Panda</span></button><button type="button" data-mascot="rabbit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.6" cy="6.2" rx="2.1" ry="5.4" transform="rotate(-12 8.6 6.2)" fill="currentColor"/><ellipse cx="15.4" cy="6.2" rx="2.1" ry="5.4" transform="rotate(12 15.4 6.2)" fill="currentColor"/><circle cx="12" cy="15.6" r="6.9" fill="currentColor"/><circle cx="9.3" cy="15" r="1.2" fill="var(--mz-ink)"/><circle cx="14.7" cy="15" r="1.2" fill="var(--mz-ink)"/><path d="M11 17.6h2l-1 1.1z" fill="var(--mz-ink)"/></svg><span>Rabbit</span><i class="mz-new" aria-hidden="true">new</i></button><button type="button" data-mascot="fox" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 2.5 8 7.2h8l5.5-4.7-.4 8.3c0 3.4-3.6 7.6-9.1 10.7-5.5-3.1-9.1-7.3-9.1-10.7z" fill="currentColor"/><path d="M6.8 12.2l3.2 1.3-2.7 1.2zM17.2 12.2 14 13.5l2.7 1.2zM10.6 18.4h2.8L12 19.8z" fill="var(--mz-ink)"/></svg><span>Fox</span><i class="mz-new" aria-hidden="true">new</i></button></div>
-          <div class="hud mono" aria-hidden="true">
-            <div><span class="live">Live</span><span id="hero-file">yunsan_cat</span></div>
-            <div><span>Studio crew</span><span>Pick one</span></div>
-          </div>
-        </figure>
-      </div>
-    </section>
-
     <!-- CONTACT -->
     <section class="section contact" id="contact" data-scheme="honey" data-title="Contact" data-tone="amber" data-figure="cat 0.9 0.2 0.6 -0.5">
       <div class="cx" data-free>
@@ -505,6 +446,65 @@
           <div class="bs-top"><span class="bs-k cr-mark"><i>The</i> Cutting Room<small>our blog</small></span><a class="bs-more mono" href="./blog">Read the blog →</a></div>
           <ul class="bs-posts" id="home-posts"></ul>
         </div>
+      </div>
+    </section>
+
+    <!-- STUDIO -->
+    <section class="section about" id="about" data-scheme="cocoa" data-title="Studio" data-tone="ember" data-figure="cat 0.03 0.96 0.55 0.6">
+      <div>
+        <p class="label mono" data-reveal>The studio</p>
+        <h2 class="sec-title" data-wave data-reveal>Built on <em>one obsession<svg class="scribble" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 60 4, 120 18, 180 9 S 270 6, 297 12"/></svg></em></h2>
+        <p class="lead about-lead" data-reveal>A small team of editors who love this. You talk to us directly, from first hello to final cut.</p>
+        <ul class="toolkit mono" data-reveal aria-label="Our toolkit"><li style="--i:0" title="Premiere Pro"><b>Pr</b><small>Premiere Pro</small></li><li style="--i:1" title="After Effects"><b>Ae</b><small>After Effects</small></li><li style="--i:2" title="Photoshop"><b>Ps</b><small>Photoshop</small></li><li style="--i:3" title="Illustrator"><b>Ai</b><small>Illustrator</small></li><li style="--i:4" title="Blender"><b>Bl</b><small>Blender</small></li><li style="--i:5" title="Clip Studio Paint"><b>Cs</b><small>Clip Studio Paint</small></li></ul>
+        <!-- clients we've worked with (YS.clients in data.js); hero-reels.js fills it, and it stays hidden while the list is empty -->
+        <p class="studio-clients" id="studio-clients" data-reveal hidden></p>
+
+        <div class="faces" data-reveal>
+          <button type="button" class="face-btn" data-profile="Valkyrie"><span class="fb-img"><img src="./assets/valkyrie-face.webp" alt="" width="480" height="480" loading="lazy" decoding="async"></span><span class="fb-txt"><b>Valkyrie</b><small class="mono">Co-founder</small></span><span class="fb-cta mono">Say hi →</span></button>
+          <button type="button" class="face-btn" data-profile="Insaan"><span class="fb-img"><img src="./assets/insaan-face.webp" alt="" width="480" height="480" loading="lazy" decoding="async"></span><span class="fb-txt"><b>Insaan</b><small class="mono">Co-founder</small></span><span class="fb-cta mono">Say hi →</span></button>
+        </div>
+
+        <div class="socials-band" data-reveal>
+          <p class="mono sb-k"><i class="live" aria-hidden="true"></i>Say hi</p>
+          <div class="sb-grid">
+            <a class="soc ig" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><b>Instagram</b><small class="mono">DM us</small><span aria-hidden="true">↗</span></a>
+            <a class="soc yt" href="https://youtube.com/@Yunsan_Studio" target="_blank" rel="noopener noreferrer"><b>YouTube</b><small class="mono">Watch</small><span aria-hidden="true">↗</span></a>
+            <a class="soc x" href="https://x.com/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello><b>X</b><small class="mono">Follow</small><span aria-hidden="true">↗</span></a>
+            <a class="soc dc" href="https://discord.gg/vTcVBp5ngj" target="_blank" rel="noopener noreferrer" title="Discord: a community for fellow editors"><b>Discord</b><small class="mono">Community</small><span aria-hidden="true">↗</span></a>
+            <a class="soc li" href="https://www.linkedin.com/company/yunsan" target="_blank" rel="noopener noreferrer"><b>LinkedIn</b><small class="mono">Connect</small><span aria-hidden="true">↗</span></a>
+            <a class="soc gh" href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer"><b>GitHub</b><small class="mono">Build log</small><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- our edit studio: a small 3D scene (room3d.js) whose light goes from morning to late night; the poster shows
+           first, and the live room only starts when the visitor presses "Step inside" (room3d.js adds that button and the tap dots) -->
+      <!-- the room, and our crew beside it: the 3D mascots that used to greet you on the first screen (bg3d.js,
+           a 2D canvas; the switch picks who leads, and every peek on the page follows) -->
+      <div class="room-wrap">
+  <figure class="viewport room-frame" data-reveal style="--d:120ms">
+          <canvas id="room" role="img" aria-label="Our cosy 3D edit studio, with light that changes from morning to night"></canvas>
+          <img class="fallback" src="./assets/room-poster.webp" width="720" height="720" alt="Our cosy edit studio at night, the neon sign and the lamp on" loading="lazy" decoding="async">
+          <div class="rf-spots"></div>
+          <div class="hud mono">
+            <div aria-hidden="true"><span class="live">Our edit studio</span><span id="room-time">21:30</span></div>
+            <div class="rf-bar">
+              <p class="rf-hint" aria-hidden="true"><b>✦</b> Tap the glowing dots</p>
+              <button type="button" class="rf-flip" aria-label="Switch to day"><span class="sun" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span></button>
+              <label class="rf-day"><span class="sr-only">Time of day</span><input class="rf-scrub" type="range" min="0" max="23.9" step="0.1" value="21.5"></label>
+              <span id="room-phase" aria-hidden="true">Late night</span>
+            </div>
+          </div>
+          <figcaption class="mono">Where the edits happen, from first coffee to late night.</figcaption>
+        </figure>
+        <figure class="viewport crew-frame" data-reveal style="--d:220ms">
+          <canvas class="cat-hero" data-mascot="cat" role="img" aria-label="Our studio mascot, watching your cursor"></canvas>
+          <div class="mascots mono" role="group" aria-label="Pick a mascot"><button type="button" data-mascot="cat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 3.5 3 9 7.5h6L20.5 3 20 11c1 1.3 1.5 2.7 1.5 4 0 4-4.2 6.5-9.5 6.5S2.5 19 2.5 15c0-1.3.5-2.7 1.5-4z" fill="currentColor"/><path d="M8 13.5l2.4 1.4L8 16.3zM16 13.5l-2.4 1.4 2.4 1.4z" fill="var(--mz-ink)"/></svg><span>Cat</span></button><button type="button" data-mascot="panda" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="6" r="3.2" fill="currentColor"/><circle cx="18.5" cy="6" r="3.2" fill="currentColor"/><ellipse cx="12" cy="13.5" rx="9" ry="8" fill="currentColor" opacity=".45"/><ellipse cx="8.4" cy="12.6" rx="2" ry="2.7" transform="rotate(-25 8.4 12.6)" fill="currentColor"/><ellipse cx="15.6" cy="12.6" rx="2" ry="2.7" transform="rotate(25 15.6 12.6)" fill="currentColor"/><ellipse cx="12" cy="16.6" rx="1.4" ry="1" fill="currentColor"/></svg><span>Panda</span></button><button type="button" data-mascot="rabbit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.6" cy="6.2" rx="2.1" ry="5.4" transform="rotate(-12 8.6 6.2)" fill="currentColor"/><ellipse cx="15.4" cy="6.2" rx="2.1" ry="5.4" transform="rotate(12 15.4 6.2)" fill="currentColor"/><circle cx="12" cy="15.6" r="6.9" fill="currentColor"/><circle cx="9.3" cy="15" r="1.2" fill="var(--mz-ink)"/><circle cx="14.7" cy="15" r="1.2" fill="var(--mz-ink)"/><path d="M11 17.6h2l-1 1.1z" fill="var(--mz-ink)"/></svg><span>Rabbit</span><i class="mz-new" aria-hidden="true">new</i></button><button type="button" data-mascot="fox" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 2.5 8 7.2h8l5.5-4.7-.4 8.3c0 3.4-3.6 7.6-9.1 10.7-5.5-3.1-9.1-7.3-9.1-10.7z" fill="currentColor"/><path d="M6.8 12.2l3.2 1.3-2.7 1.2zM17.2 12.2 14 13.5l2.7 1.2zM10.6 18.4h2.8L12 19.8z" fill="var(--mz-ink)"/></svg><span>Fox</span><i class="mz-new" aria-hidden="true">new</i></button></div>
+          <div class="hud mono" aria-hidden="true">
+            <div><span class="live">Live</span><span id="hero-file">yunsan_cat</span></div>
+            <div><span>Studio crew</span><span>Pick one</span></div>
+          </div>
+        </figure>
       </div>
     </section>
 

@@ -4244,6 +4244,11 @@ html.wt-maxed #work { transform: none !important; filter: none !important; z-ind
   .cq-send .send { flex: 1 1 auto; justify-content: center; }
 }
 
+/* Studio ("Built on one obsession") comes after Contact now (2026-11-14): Contact needs no room for the dock at its
+   foot any more, and Studio is as tall as its content, so the two read as one page instead of two half-empty screens */
+main > section.section.contact { padding-bottom: clamp(40px, 4vw, 64px); }
+main > section.section.about { min-height: 0; }
+
 /* ===== READABLE LAST SCREEN (2026-11-13): Contact, the pay box and the footer.
    - The menu bar is fully solid wherever content runs under it (portfolio.js decides, also while scrolling freely
      on phones); at 92-96% the form's words showed through the logo and the Dark/Corporate switch.
