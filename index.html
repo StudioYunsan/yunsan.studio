@@ -324,7 +324,7 @@
         <p class="hero-line"><b>Video editing agency.</b> Gaming, docs, animation, 3D and shorts.</p>
         <div class="hero-acts">
           <a class="send hero-go" href="#work"><span>Watch our work</span><i aria-hidden="true">↓</i></a>
-          <button class="hero-reel mono" type="button" data-watch-reel><i aria-hidden="true">▶</i>Showreel · 0:34</button>
+          <a class="hero-reel mono" href="#contact"><i aria-hidden="true">✦</i>Say hi →</a>
         </div>
       </div>
       <!-- the first screen's videos: our vertical showreels (YS.showreels) in five slots on a fixed scatter.
@@ -407,12 +407,6 @@
             <a class="soc gh" href="https://github.com/StudioYunsan" target="_blank" rel="noopener noreferrer"><b>GitHub</b><small class="mono">Build log</small><span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <!-- the latest posts from blog-data.js (people.js fills the list); without JS it's one link to the blog -->
-        <div class="blog-soon blog-live" data-reveal>
-          <div class="bs-top"><span class="bs-k cr-mark"><i>The</i> Cutting Room<small>our blog</small></span><span class="mono bs-chip">New</span></div>
-          <ul class="bs-posts" id="home-posts"></ul>
-          <a class="bs-more mono" href="./blog">Read the blog →</a>
-        </div>
       </div>
 
       <!-- our edit studio: a small 3D scene (room3d.js) whose light goes from morning to late night; the poster stands in
@@ -447,26 +441,26 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact" id="contact" data-scheme="honey" data-title="Contact" data-tone="violet" data-figure="cat 0.9 0.2 0.6 -0.5">
+    <section class="section contact" id="contact" data-scheme="honey" data-title="Contact" data-tone="amber" data-figure="cat 0.9 0.2 0.6 -0.5">
       <div class="cx" data-free>
-        <div class="cx-head">
-          <p class="label mono" data-reveal>Contact</p>
-          <h2 class="sec-title" data-wave data-reveal>Let’s talk.</h2>
-          <p class="cx-lead" data-reveal style="--d:80ms">Got a channel, some footage or just an idea? Say hi. Budget, timeline and the details come later, over email or a quick call.</p>
+        <!-- who you're talking to: our faces, one big line, nothing else -->
+        <div class="cx-hi" data-reveal>
+          <div class="cx-faces" aria-hidden="true">
+            <img src="./assets/valkyrie-face.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+            <img src="./assets/insaan-face.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+          </div>
+          <h2 class="sec-title" data-wave>Let’s talk.</h2>
+          <p class="cx-sub">Valkyrie and Insaan read every message.</p>
         </div>
 
+        <div class="cx-row">
           <form class="cform cform-quick" id="brief" novalidate data-reveal data-stop>
-            <canvas class="cat-peek form-cat" data-auto data-watch="#brief" aria-hidden="true"></canvas>
-            <div class="cq-head">
-              <p class="mono cq-k">Three quick fields · about 30 seconds</p>
-              <h3 class="cq-title">Tell us what you’re making.</h3>
-            </div>
             <div class="grid2">
-              <div class="f"><label for="f-name">Your name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name"></div>
+              <div class="f"><label for="f-name">Name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name"></div>
               <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
             </div>
-            <div class="f"><label for="f-message">What are you working on?</label><textarea id="f-message" name="message" required maxlength="4000" rows="2" placeholder="A gaming channel, a short film, a wild idea… one line is plenty."></textarea></div>
-            <div class="f"><label for="f-links">A link, if you have one <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000" inputmode="url" placeholder="Your channel or a video you love"></div>
+            <div class="f"><label for="f-message">What are you making?</label><textarea id="f-message" name="message" required maxlength="4000" rows="3" placeholder="A gaming channel, a short film, a wild idea…"></textarea></div>
+            <div class="f"><label for="f-links">Link <small>(optional)</small></label><input id="f-links" name="footage_links" maxlength="1000" inputmode="url" placeholder="Your channel or a video you love"></div>
             <!-- filled in by the "Brief one like it" buttons and the idea machine, never shown -->
             <select id="f-type" name="project_type" hidden aria-hidden="true" tabindex="-1">
               <option value=""></option>
@@ -480,44 +474,37 @@
             <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="cq-send">
               <button type="submit" class="send">Say hi <span class="arrow" aria-hidden="true">→</span></button>
-              <p class="cq-note"><b>Projects start under $100.</b> We only use these details to reply to you (<a href="./legal#privacy">Privacy Policy</a>).</p>
+              <p class="cq-note"><a href="./legal#privacy">Privacy</a></p>
             </div>
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           </form>
 
-        <ol class="cx-steps" data-reveal style="--d:140ms" aria-label="What happens next">
-          <li><span class="mono">01</span><b>You say hi</b><small>One of us reads it and writes back personally.</small></li>
-          <li><span class="mono">02</span><b>A quick chat</b><small>Email or a call. Budget, timing and footage get sorted here.</small></li>
-          <li><span class="mono">03</span><b>A clear plan</b><small>What we’ll make, when, and the price, in writing.</small></li>
-        </ol>
+          <aside class="cx-side">
+            <div class="paybox" id="pay" data-reveal style="--d:80ms">
+              <h3>We take it <em>all.</em></h3>
+              <ul class="pb-grid" aria-label="Ways to pay">
+                <li class="pm" style="--pm:#4a77b8"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.2 20.5H4.6L7.4 3.5h6.4c3.4 0 5.4 1.8 4.9 4.9-.6 3.6-3.1 5.4-6.6 5.4H9.6z" fill="currentColor" opacity=".55"/><path d="M10.6 22H7.2l.5-3.2h-.1L10 5h6.1c3 0 4.9 1.7 4.4 4.6-.6 3.4-3 5.1-6.3 5.1h-2.4z" fill="currentColor"/></svg></i><b>PayPal</b></li>
+                <li class="pm" style="--pm:#6fae4a"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h9.5L9 10.2h6.2L5.6 20l3.1-6.6H2.6z" fill="currentColor"/><path d="M13.5 6H21l-6.5 14h-3.3l4.8-10.4h-5z" fill="currentColor" opacity=".6"/></svg></i><b>Wise</b></li>
+                <li class="pm" style="--pm:#d08a2e"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19" stroke="currentColor" stroke-width="2.4"/><path d="M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><b>Card</b></li>
+                <li class="pm" style="--pm:#b47a50"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5z" fill="currentColor"/><path d="M5 11v6M9.7 11v6M14.3 11v6M19 11v6M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><b>Bank</b></li>
+                <li class="pm" style="--pm:#d9774a"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4 5 20h3.2L12.2 4z" fill="currentColor"/><path d="m13.6 4 5.6 8-5.6 8h-3.2l5.6-8-5.6-8z" fill="currentColor" opacity=".6"/></svg></i><b>UPI</b></li>
+                <li class="pm" style="--pm:#e0a030"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 7.5v9M11.5 6v1.5M11.5 16.5V18M9.5 7.5h3.6a2.1 2.1 0 0 1 0 4.2H9.5h4.1a2.4 2.4 0 0 1 0 4.8H9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Crypto</b></li>
+              </ul>
+              <p class="pb-foot">Projects start under $100.</p>
+            </div>
 
-        <div class="cx-mail" data-reveal style="--d:200ms">
-          <p class="mono cx-k">Rather just email?</p>
-          <button type="button" class="cx-addr" data-copy-mail data-hello aria-label="Copy contact@yunsan.studio"><span class="mbx-mail">contact@yunsan.studio</span><span class="mbx-tag mono" aria-live="polite">Tap to copy</span></button>
-          <p class="cx-alt"><a href="mailto:contact@yunsan.studio?subject=Hello%20Yunsan" data-hello>Open email app <span aria-hidden="true">↗</span></a><a href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram <span aria-hidden="true">↗</span></a></p>
+            <div class="cx-mail" data-reveal style="--d:140ms">
+              <button type="button" class="cx-addr" data-copy-mail data-hello aria-label="Copy contact@yunsan.studio"><span class="mbx-mail">contact@yunsan.studio</span><span class="mbx-tag mono" aria-live="polite">Copy</span></button>
+              <a class="cx-ig" href="https://ig.me/m/Yunsan_Studio" target="_blank" rel="noopener noreferrer" data-hello aria-label="DM us on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
+            </div>
+          </aside>
         </div>
-      </div>
 
-      <div class="paybox" id="pay" data-reveal>
-        <div class="pb-head">
-          <svg class="pb-jar pb-logo" viewBox="0 -16 64 80" aria-hidden="true">
-            <g class="pb-coins"><circle cx="32" cy="-9" r="4.6" style="--c:#4a77b8"/><circle cx="32" cy="-9" r="4.6" style="--c:#8fc56a"/><circle cx="32" cy="-9" r="4.6" style="--c:#f0b44c"/></g>
-            <g class="ears"><path class="ear-l" d="M10.5 30 L8.5 5.5 L26 20.5 Z"/><path class="ear-r" d="M53.5 30 L55.5 5.5 L38 20.5 Z"/></g><path class="face" fill-rule="evenodd" d="M55.49 37.45 L55.36 35.3 L55.25 34.44 L54.93 32.81 L54.5 31.28 L54.23 30.54 L53.61 29.15 L52.88 27.86 L52.46 27.24 L51.55 26.09 L50.52 25.03 L49.96 24.53 L48.76 23.61 L47.45 22.79 L46.75 22.41 L45.28 21.73 L43.69 21.13 L41.12 20.42 L39.27 20.05 L36.3 19.68 L33.11 19.51 L29.8 19.55 L27.7 19.68 L25.7 19.91 L22.88 20.42 L21.14 20.87 L19.5 21.42 L17.97 22.06 L17.25 22.41 L15.88 23.19 L14.62 24.06 L13.48 25.03 L12.95 25.55 L11.98 26.65 L11.54 27.24 L10.74 28.49 L10.39 29.15 L9.77 30.54 L9.5 31.28 L9.07 32.81 L8.75 34.44 L8.64 35.3 L8.51 37.45 L11.16 38 L13.58 38.58 L16 39.22 L19.01 40.11 L19.31 40.29 L19.49 40.59 L19.51 40.94 L19.44 41.14 L19.31 41.31 L19.01 41.49 L18.66 41.51 L15.61 40.62 L13.22 39.99 L10.25 39.29 L8.52 38.93 L8.52 38.96 L8.67 40.83 L8.89 42.27 L14.03 42.39 L18.85 42.68 L19.19 42.79 L19.35 42.93 L19.46 43.11 L19.52 43.45 L19.41 43.79 L19.16 44.03 L18.82 44.12 L13.97 43.84 L9.22 43.72 L9.65 45.12 L10.29 46.72 L14.48 45.97 L18.69 45.28 L18.9 45.28 L19.1 45.34 L19.28 45.46 L19.42 45.62 L19.52 45.96 L19.46 46.3 L19.24 46.58 L18.98 46.7 L10.97 48.07 L11.9 49.54 L12.88 50.83 L13.98 52.03 L14.57 52.59 L15.83 53.64 L17.18 54.59 L17.9 55.03 L19.39 55.83 L20.97 56.53 L21.79 56.84 L23.49 57.38 L25.27 57.82 L26.18 58 L28.06 58.28 L30.99 58.49 L33.01 58.49 L34.98 58.37 L37.82 58 L38.73 57.82 L40.51 57.38 L42.21 56.84 L43.03 56.53 L44.61 55.83 L45.37 55.44 L46.82 54.59 L48.17 53.64 L48.81 53.12 L50.02 52.03 L51.12 50.83 L51.62 50.2 L52.55 48.86 L53.03 48.07 L45.02 46.7 L44.71 46.53 L44.52 46.24 L44.48 45.96 L44.58 45.62 L44.72 45.46 L44.9 45.34 L45.1 45.28 L45.31 45.28 L49.52 45.97 L53.71 46.72 L54.35 45.12 L54.78 43.72 L50.03 43.84 L45.18 44.12 L44.84 44.03 L44.59 43.79 L44.48 43.45 L44.54 43.11 L44.65 42.93 L44.81 42.79 L45.15 42.68 L49.97 42.39 L55.11 42.27 L55.33 40.83 L55.48 38.93 L53.16 39.42 L50.78 39.99 L48.39 40.62 L45.27 41.52 L44.93 41.47 L44.64 41.26 L44.49 40.94 L44.48 40.73 L44.53 40.53 L44.69 40.29 L44.92 40.13 L48 39.22 L51.63 38.28 Z M18.59 37.15 L18.5 36.5 L18.5 30.7 L18.59 30.05 L18.69 29.84 L18.85 29.7 L19.04 29.64 L19.28 29.65 L19.89 29.9 L24.91 32.8 L25.43 33.2 L25.56 33.4 L25.61 33.6 L25.56 33.8 L25.43 34 L25.22 34.2 L19.89 37.3 L19.28 37.55 L19.04 37.56 L18.85 37.5 L18.69 37.36 Z M45.31 29.84 L45.41 30.05 L45.5 30.7 L45.5 36.5 L45.41 37.15 L45.31 37.36 L45.15 37.5 L44.96 37.56 L44.72 37.55 L44.11 37.3 L39.09 34.4 L38.57 34 L38.44 33.8 L38.39 33.6 L38.44 33.4 L38.57 33.2 L38.78 33 L44.11 29.9 L44.72 29.65 L44.96 29.64 L45.15 29.7 Z M31.88 40.97 L32 41.2 L32.3 40.71 L32.74 40.37 L33.27 40.19 L33.82 40.21 L34.34 40.41 L34.71 40.71 L34.98 41.11 L35.11 41.56 L35.11 42.04 L34.99 42.52 L34.71 42.89 L34.46 43.12 L32.75 45.02 L32.75 46.43 L33.33 46.72 L34.01 46.94 L34.49 47.03 L35.07 47.02 L35.49 46.94 L35.9 46.8 L36.44 46.48 L37.11 45.93 L37.31 45.84 L37.6 45.82 L37.81 45.87 L38 45.99 L38.14 46.16 L38.23 46.36 L38.26 46.58 L38.22 46.79 L38.03 47.1 L37.32 47.7 L36.74 48.06 L36.12 48.32 L35.48 48.48 L34.77 48.54 L33.87 48.45 L32.96 48.18 L32 47.73 L31.26 48.09 L30.58 48.34 L29.9 48.49 L29.23 48.54 L28.35 48.45 L27.5 48.17 L26.7 47.72 L25.97 47.1 L25.84 46.93 L25.76 46.72 L25.77 46.36 L25.86 46.16 L26 45.99 L26.19 45.87 L26.4 45.82 L26.62 45.82 L26.89 45.93 L27.56 46.48 L28.1 46.8 L28.51 46.94 L28.93 47.02 L29.51 47.03 L29.99 46.94 L30.67 46.72 L31.25 46.43 L31.25 45.02 L29.54 43.12 L29.29 42.89 L29.01 42.52 L28.89 42.04 L28.88 41.64 L29.02 41.11 L29.29 40.71 L29.66 40.41 L30.18 40.21 L30.65 40.18 L31.11 40.3 L31.52 40.54 Z M32.06 42.52 L32 42.4 L31.94 42.52 Z"/><path class="whiskers" d="M55.48 38.93 L59.11 38.28 L63.35 37.71 L63.61 37.6 L63.81 37.39 L63.91 37.13 L63.91 36.85 L63.8 36.59 L63.59 36.39 L63.33 36.29 L63.12 36.28 L59.49 36.76 L55.49 37.45 Z M53.03 48.07 L58.25 49.09 L63.11 50.12 L63.4 50.1 L63.65 49.97 L63.83 49.76 L63.92 49.49 L63.9 49.2 L63.77 48.95 L63.56 48.77 L63.36 48.69 L58.54 47.67 L53.71 46.72 Z M54.8 43.72 L58.98 43.76 L63.23 43.92 L63.51 43.86 L63.74 43.69 L63.88 43.45 L63.92 43.17 L63.86 42.89 L63.69 42.66 L63.45 42.52 L63.24 42.48 L59.02 42.31 L55.11 42.27 Z M8.51 37.45 L4.51 36.75 L0.81 36.28 L0.53 36.33 L0.3 36.48 L0.13 36.71 L0.08 36.99 L0.13 37.27 L0.23 37.45 L0.39 37.6 L0.65 37.71 L4.89 38.28 L8.52 38.93 Z M8.89 42.27 L4.38 42.32 L0.69 42.48 L0.42 42.58 L0.22 42.77 L0.1 43.03 L0.08 43.31 L0.18 43.58 L0.32 43.74 L0.49 43.86 L0.77 43.92 L5.02 43.76 L9.22 43.72 Z M10.27 46.72 L5.45 47.67 L0.57 48.71 L0.33 48.85 L0.15 49.07 L0.08 49.34 L0.11 49.63 L0.25 49.87 L0.41 50.01 L0.6 50.1 L0.89 50.12 L5.75 49.09 L10.97 48.07 Z"/>
-            <rect class="pb-slot" x="25" y="22.4" width="14" height="2.6" rx="1.3"/>
-          </svg>
-          <p class="mono pb-k">Paying us is the easy part</p>
-          <h3>We take it <em>all.</em></h3>
-          <p>Card, PayPal, Wise, bank, UPI or crypto. A small deposit books your slot, in USD, INR, EUR or GBP.</p>
+        <!-- the latest posts from blog-data.js (people.js fills the list); without JS it's one link to the blog -->
+        <div class="blog-soon blog-live" data-reveal>
+          <div class="bs-top"><span class="bs-k cr-mark"><i>The</i> Cutting Room<small>our blog</small></span><a class="bs-more mono" href="./blog">Read the blog →</a></div>
+          <ul class="bs-posts" id="home-posts"></ul>
         </div>
-        <ul class="pb-grid" aria-label="Ways to pay">
-          <li class="pm" style="--pm:#4a77b8;--i:0"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.2 20.5H4.6L7.4 3.5h6.4c3.4 0 5.4 1.8 4.9 4.9-.6 3.6-3.1 5.4-6.6 5.4H9.6z" fill="currentColor" opacity=".55"/><path d="M10.6 22H7.2l.5-3.2h-.1L10 5h6.1c3 0 4.9 1.7 4.4 4.6-.6 3.4-3 5.1-6.3 5.1h-2.4z" fill="currentColor"/></svg></i><b>PayPal</b><small class="mono">Tap and done</small></li>
-          <li class="pm" style="--pm:#8fc56a;--i:1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h9.5L9 10.2h6.2L5.6 20l3.1-6.6H2.6z" fill="currentColor"/><path d="M13.5 6H21l-6.5 14h-3.3l4.8-10.4h-5z" fill="currentColor" opacity=".6"/></svg></i><b>Wise</b><small class="mono">Low fees, happy wallet</small></li>
-          <li class="pm" style="--pm:#e0a04a;--i:2"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19" stroke="currentColor" stroke-width="2.4"/><path d="M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><b>Card</b><small class="mono">Any card, really</small></li>
-          <li class="pm" style="--pm:#c98a5e;--i:3"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5z" fill="currentColor"/><path d="M5 11v6M9.7 11v6M14.3 11v6M19 11v6M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><b>Bank transfer</b><small class="mono">Old school works too</small></li>
-          <li class="pm" style="--pm:#d9774a;--i:4"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4 5 20h3.2L12.2 4z" fill="currentColor"/><path d="m13.6 4 5.6 8-5.6 8h-3.2l5.6-8-5.6-8z" fill="currentColor" opacity=".6"/></svg></i><b>UPI</b><small class="mono">Scan and smile</small></li>
-          <li class="pm crypto" style="--pm:#f0b44c;--i:5"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 7.5v9M11.5 6v1.5M11.5 16.5V18M9.5 7.5h3.6a2.1 2.1 0 0 1 0 4.2H9.5h4.1a2.4 2.4 0 0 1 0 4.8H9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Crypto</b><small class="mono">USDT · USDC · BTC</small></li>
-        </ul>
-        <p class="pb-foot mono">Don't see yours? Ask. We'll probably say yes.</p>
       </div>
     </section>
 
