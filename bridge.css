@@ -1,10 +1,10 @@
 /* =====================================================================
    COOL COLOURS behind the videos, and the BRIDGE from the videos into the form
    The bridge is a scroll-driven move: the page never stops scrolling. A screen-high stage rises after
-   Work (--a goes 0 to 1), sticks while the form slides in underneath it, and opens to show the form
-   (--b goes 0 to 1). bridge.js only writes those two numbers; everything moves by transform or one
-   gradient, so it stays light on slow PCs and phones. Three looks for Yunsan to pick from:
-   data-style="wash" (a colour wash), "iris" (a lens opening), "cut" (an edit timeline, cut in two).
+   Work (--a goes 0 to 1) showing an edit timeline whose playhead runs to the end; it sticks while the
+   form slides in underneath, a razor line cuts the screen and the two halves slide apart onto the form
+   (--b goes 0 to 1). bridge.js only writes those two numbers; everything moves by transform, so it stays
+   light on slow PCs and phones. Picked by Yunsan over a colour wash and a lens iris (2026-11-14).
    ===================================================================== */
 
 /* Work: a cool glow behind the player and the list */
@@ -19,32 +19,12 @@ main > section#work[data-scheme]::before {
 #work .wt-screen:not(.skel) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--cool-1) 28%, transparent), 0 34px 110px -26px color-mix(in srgb, var(--cool-3) 55%, transparent); }
 
 /* ---------- the bridge ---------- */
-.bridge { position: relative; z-index: 2; height: 200svh; margin-bottom: -100svh; pointer-events: none; --a: 0; --b: 0; --r: 0; }
+.bridge { position: relative; z-index: 2; height: 200svh; margin-bottom: -100svh; pointer-events: none; --a: 0; --b: 0; }
 .br-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; contain: strict; }
-.br-look { position: absolute; inset: 0; display: none; }
-.bridge[data-style="wash"] .br-wash, .bridge[data-style="iris"] .br-iris, .bridge[data-style="cut"] .br-cut { display: block; }
 .bridge.done .br-stage { visibility: hidden; }
+.br-cut { position: absolute; inset: 0; }
 .br-word { position: absolute; left: var(--edge, 6vw); font-family: var(--f-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); text-transform: uppercase; line-height: .9; font-size: clamp(3rem, 11vw, 10rem); color: #fff; margin: 0; white-space: nowrap; }
 .br-kick { position: absolute; left: var(--edge, 6vw); font-family: var(--f-mono, ui-monospace, monospace); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: rgba(255, 255, 255, .78); margin: 0; }
-
-/* WASH: a tilted sheet of cool colour with light streaks; it drifts while it rises, then sweeps off up and right */
-.br-wash .sheet { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%;
-  background: linear-gradient(105deg, var(--cool-4) 8%, var(--cool-3) 34%, var(--cool-2) 56%, var(--cool-1) 76%, var(--cool-0) 94%);
-  transform: rotate(-9deg) translate3d(calc(var(--b) * var(--b) * 70%), calc(var(--b) * var(--b) * -72%), 0); }
-.br-wash .streak { position: absolute; top: 0; bottom: 0; width: 22%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .34), transparent); mix-blend-mode: normal; transform: translate3d(calc((var(--a) + var(--b)) * 260% - 120%), 0, 0) skewX(-14deg); }
-.br-wash .streak.two { width: 9%; opacity: .7; transform: translate3d(calc((var(--a) + var(--b)) * 520% - 340%), 0, 0) skewX(-14deg); }
-.br-wash .br-word { top: 36%; transform: translate3d(calc((1 - var(--a)) * 12vw), 0, 0); opacity: calc(1 - var(--b) * 1.8); }
-.br-wash .br-kick { top: calc(36% - 28px); opacity: calc(1 - var(--b) * 1.8); }
-
-/* IRIS: a deep blue lens with a bright cyan rim; the hole in the middle opens to show the form */
-.br-iris .lens { position: absolute; inset: 0;
-  background:
-    radial-gradient(circle at 50% 52%, transparent 0 calc(var(--r) * 1vmax), var(--cool-0) calc(var(--r) * 1vmax + 0.35vmax), var(--cool-1) calc(var(--r) * 1vmax + 1.6vmax), var(--cool-3) calc(var(--r) * 1vmax + 6vmax), var(--cool-4) calc(var(--r) * 1vmax + 16vmax), var(--cool-ink) calc(var(--r) * 1vmax + 46vmax)); }
-.br-iris .rings { position: absolute; left: 50%; top: 52%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; border-radius: 50%;
-  background: repeating-radial-gradient(circle, transparent 0 3.2vmax, rgba(158, 243, 255, .07) 3.2vmax 3.4vmax);
-  transform: scale(calc(0.7 + var(--a) * 0.3 + var(--b) * 1.6)); opacity: calc(1 - var(--b) * 1.4); }
-.br-iris .br-word { top: 14%; left: 50%; transform: translate3d(-50%, calc((1 - var(--a)) * 6vh), 0); opacity: calc(1 - var(--b) * 2.2); }
-.br-iris .br-kick { top: calc(14% - 28px); left: 50%; transform: translateX(-50%); opacity: calc(1 - var(--b) * 2.2); }
 
 /* CUT: an edit timeline; the playhead runs to the end, a razor line cuts the screen, the halves slide apart */
 .br-cut .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: linear-gradient(180deg, var(--cool-ink), color-mix(in srgb, var(--cool-4) 22%, var(--cool-ink))); }
