@@ -64,6 +64,17 @@
     function nextUp() { return CREW[(CREW.indexOf(who) + 1) % CREW.length]; }
     var host = opts.host || canvas.closest('section');
     var watch = opts.watch || null, watching = false;
+    // the framed mascot naps between visits (2026-11-13): drawing the head in 3D on a 2D canvas, every frame, was one
+    // of the two heaviest things on the Studio screen for slower computers. It spins in, then holds still until you
+    // point at its frame or tap it, and settles again a moment after you leave
+    var frameEl = mode === 'hero' ? canvas.parentNode : null, hovering = false, wakeUntil = 0;
+    function nudge(ms) { wakeUntil = Math.max(wakeUntil, performance.now() + ms); }
+    function awake() { return mode !== 'hero' || S.enter < 1 || hovering || performance.now() < wakeUntil; }
+    if (frameEl) {
+      frameEl.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { hovering = true; start(); } });
+      frameEl.addEventListener('pointerleave', function () { if (hovering) { hovering = false; nudge(1200); } });
+      frameEl.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') { nudge(4000); start(); } }, { passive: true });
+    }
     if (watch) { watch.addEventListener('pointerenter', function () { watching = true; S.blinkT = 0; }); watch.addEventListener('pointerleave', function () { watching = false; }); }
 
     // the canvas is its peek spot, or (hero) its frame plus a margin all round, so the head can lean and
@@ -106,7 +117,7 @@
       var now = performance.now();
       // entrance / peeking
       if (mode === 'hero') {
-        if (S.enter >= 0 && S.enter < 1) S.enter = Math.min(1, S.enter + dt / 1.2);
+        if (S.enter >= 0 && S.enter < 1) { S.enter = Math.min(1, S.enter + dt / 1.2); if (S.enter >= 1) nudge(1800); }   // (and a moment to settle)
       } else {
         var current = sectionIsCurrent(host);
         var target = 0;
@@ -208,7 +219,7 @@
     if (!inView) new IntersectionObserver(function (en) { inView = en[en.length - 1].isIntersecting; if (inView) start(); }).observe(box());
     function onScreen() {
       if (!inView || document.hidden) return false;
-      if (mode === 'hero') return opts.inSection ? sectionIsCurrent(host) : (!window.YS || !YS.heroShown || YS.heroShown()) && !(host && host.classList.contains('buried'));
+      if (mode === 'hero') return awake() && (opts.inSection ? sectionIsCurrent(host) : (!window.YS || !YS.heroShown || YS.heroShown()) && !(host && host.classList.contains('buried')));
       return sectionIsCurrent(host) || S.peek > 0.01;
     }
     function frame(now) {
@@ -234,13 +245,15 @@
     window.addEventListener('pointerdown', function (e) {
       var L = layout(), r = box().getBoundingClientRect();
       var dx = (e.clientX - r.left - L.cx) / (L.size * 0.5), dy = (e.clientY - r.top - L.cy) / (L.size * 0.5);
-      if (Math.hypot(dx, dy) > 1.1 || !onScreen()) return;
+      if (Math.hypot(dx, dy) > 1.1) return;
+      if (mode === 'hero') nudge(4000);      // (a tap wakes a napping hero before it is checked for being on screen)
+      if (!onScreen()) return;
       var cy = Math.cos(-S.yaw), sy = Math.sin(-S.yaw), cp = Math.cos(-S.pitch), sp = Math.sin(-S.pitch);
       var x = dx, y = -dy, z = 1, x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, l = Math.hypot(x1, y2, z2) || 1;
       S.ripples.push({ dir: [x1 / l, y2 / l, z2 / l], t0: S.t, amp: 0.16 }); if (S.ripples.length > 6) S.ripples.shift();
-      S.blinkT = 0; S.squash = 1; if (mode === 'hero' && !reduced) S.hv = 4.5; start();
+      S.blinkT = 0; S.squash = 1; if (mode === 'hero' && !reduced) S.hv = 4.5; nudge(4000); start();
     }, { passive: true });
-    document.addEventListener('ys:theme', function () { S.blinkT = 0; S.excite = 1; start(); });
+    document.addEventListener('ys:theme', function () { S.blinkT = 0; S.excite = 1; nudge(1500); start(); });
     document.addEventListener('ys:lite', function () { resize(); draw(); });
 
     resize();
@@ -255,7 +268,7 @@
       if (e.detail.name === who) return;
       who = e.detail.name; G = geo(who); S.blinkT = 0; S.ripples = [];
       if (!reduced) S.squash = 1;
-      start(); draw();
+      nudge(2500); start(); draw();
     });
     if (mode === 'peek') document.addEventListener('ys:mascot', function (e) {
       if (e.detail.name === who) return;

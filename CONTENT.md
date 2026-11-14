@@ -97,7 +97,7 @@ same tab skips it. To see it again at any time, open the site with `?intro` (the
 
 ## Floating logos
 
-`flow.js` floats small Yunsan cats across the home page. To use your own versions, save them as transparent SVG or PNG files in `assets/logos/` and list them in `LOGO_FILES` at the top of `flow.js`, for example `'./assets/logos/cat-01.svg'`. Each cat on screen picks one of them in turn. If the list is empty, the built-in cat is drawn in the section's colours.
+Removed (2026-11-13). The little crew that floated over every screen (`flow.js`) was the single heaviest thing on the page for slower computers: a full-screen layer redrawn 30 times a second over the videos. It's gone on purpose; please don't bring it back.
 
 ## One list of work for the whole page
 
@@ -160,21 +160,20 @@ The panda, rabbit and fox are Blender models like the cat, in `assets/src/yunsan
 built by `tools/build_mascots.py` (shapes, facet colours, ears and eyes are all in that file), then exported
 by `tools/mascots_to_web.py` to `assets/<name>.glb` and `mascot-meshes.js`. You can also open a .blend,
 edit it by hand and only run the export. The panda is also Coach Panda next to the Bonus level game (its
-lines are in `CHEER` in `process-game.js`), and the whole crew floats by as flat logos (`flow.js`).
+lines are in `CHEER` in `process-game.js`).
 
 ## Payments
 
-The "We take it all" block under the contact form (`#pay` in index.html), with the cat piggy bank, lists PayPal, Wise, card, bank
-transfer, UPI and crypto. Edit the `li.pm` items to add or drop a method; `--pm` sets each card's colour.
+The "We take it all" card beside the contact form (`#pay` in index.html) lists PayPal, Wise, card, bank
+transfer, UPI and crypto, with "Projects start under $100." under them. Edit the `li.pm` items to add or drop a method; `--pm` sets each card's colour.
 
 ## Contact, mini games and the blog teaser
 
-- **Let's talk** is one screen (`.cx` in index.html, CSS block "CONTACT, one screen"): on the left the title,
-  a short intro, "what happens next" as three numbered lines and the email line (tap the address to copy it,
-  plus "Open email app" and "DM on Instagram"); on the right the quick hello form, the only card, with the 3D
-  mascot peeking over it. Phones and tablets stack it: intro, form, email, steps. The socials are not repeated
-  here: they live in the left rail and the footer. `data-free` on `.cx` lets the page scroll normally inside it.
+- **Let's talk** (`.cx` in index.html, CSS block "CONTACT, personable"): our two faces, "Let's talk." and one
+  line on top; then the quick hello form, with the "We take it all" card and the email (tap to copy, plus an
+  Instagram DM button) beside it; then the blog card with the three newest posts. Phones stack it in that order.
+  Keep the text short here: the details come in the reply.
 - **Idea machine** (`#spin`, logic in `quest.js`) is at the bottom of the Bonus level, hosted by the 3D fox.
   Each pull gets one to three stars; three stars is a jackpot. Lines are in `LINES`.
-- **Blog** is a "coming soon" card at the end of Studio (`.blog-soon`) and a "Blog soon" tag in the footer.
-- **Background:** `flow.js` only floats the little crew now; the music-reactive wave lines were removed (they rendered badly in some browsers).
+- **Blog**: the card at the end of Contact (`.blog-soon.blog-live`, `#home-posts`, filled by people.js from blog-data.js).
+- **Background:** nothing floats over the page any more: the music-reactive wave lines and then the floating crew (`flow.js`) were removed, the first because it rendered badly, the second because it slowed weaker computers.

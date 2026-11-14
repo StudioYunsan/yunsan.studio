@@ -1,12 +1,9 @@
 /*
- * stack.js — Apple-style guided scrolling and the scroll-driven touches.
+ * stack.js — page movement and the scroll-driven touches.
  *
- *   • Every <main> section pins (sticky) and the next one slides over it; the covered
- *     section shrinks and dims a little (--cover 0→1). Tall sections pin at their bottom
- *     edge (--stick), so all of their content is still reachable.
- *   • When you stop scrolling near a section's start (or a tall section's end), the page
- *     glides onto it. Touch scrolling is left alone.
- *   • Links to #sections scroll to the right place even though sections are pinned.
+ *   • The intro is one screen; leaving it (or coming back to it) plays the facet cut and glides.
+ *     From the top of Work down, sections sit one after another and the page scrolls natively.
+ *   • Links to #sections cross the intro/Work seam with the cut, and otherwise scroll smoothly.
  *   • Also: accent tone per section, hero feelings rotation, process
  *     playhead, stat counters and the paragraph that lights up word by word.
  */
@@ -35,9 +32,8 @@
       var h = s.offsetHeight;
       heights[i] = h; tops[i] = y; y += h;
       s.style.zIndex = String(i + 1);
-      s.style.setProperty('--stick', Math.min(0, vh - h) + 'px');
     });
-    if (tiled) buildStops();
+    if (tiled) { buildStops(); if (YS.watchSeam) YS.watchSeam(); }
     update();
   }
   var layoutRaf = 0;
@@ -62,7 +58,7 @@
   var navUntil = 0;   // while a jump is in flight, the idle-snap stays out of the way
   function scrollToY(y, dur) {
     y = Math.max(0, Math.round(y));
-    if (tiled) { tileTo(nearestStop(y), dur); return; }
+    if (tiled) { moveTo(y); return; }
     navUntil = performance.now() + ((dur || 1.3) * 1000) + (YS.lenis ? 300 : 1400);
     if (YS.lenis) YS.lenis.scrollTo(y, { duration: dur || 1.3, easing: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } });
     else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
@@ -95,57 +91,36 @@
   }, true);
 
 
-  /* ---------- tiles: one scroll = one fitted screen ----------
-     The page moves in fixed steps ("stops"): the top of every section, and for a section taller
-     than the screen, a few screens inside it. Wheel, trackpad, swipe and keys each move exactly one
-     stop with our own glide; the scrollbar or find-in-page settle onto the nearest stop.
-     Every move announces itself as  ys:tile  { index, id, dir, changed }  for the sound and the cut. */
-  var stops = [], stopSec = [], tileAt = 0, gliding = false, glideRaf = 0, lastTileSec = -1;
+  /* ---------- movement: one cut from the intro to Work, then ordinary scrolling ----------
+     Visitors on weaker PCs found the old "one gesture = one screen" model heavy: every wheel, swipe and
+     key was caught, the page was locked while a 1-3 s transition played, and every section stayed pinned
+     and rescaled on every frame. Now only the first screen is a "page": a scroll, swipe or key on the intro
+     plays the facet cut and glides to the top of Work, and scrolling back up past Work's top plays it in
+     reverse. Everything from Work down (Work, Studio, Contact, the footer) is plain native scrolling,
+     which the browser runs off the main thread. Our input listeners only block the page near that one
+     seam, and the non-passive ones are attached only while the page is near it.
+     Section changes still announce themselves as  ys:tile  { index, id, dir, changed, free }  (free: true
+     when the visitor simply scrolled there) for the sound, the dock and the mascots. */
+  var stops = [], stopSec = [], gliding = false, glideRaf = 0, lastTileSec = -1, settleAt = 0;
   function maxY() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
-  function buildStops() {
+  var workSec = document.getElementById('work');
+  function workIdx() { var w = secs.indexOf(workSec); return w > 0 ? w : (secs.length > 1 ? 1 : 0); }
+  function workTop() { return tops[workIdx()] || 0; }
+  function buildStops() {     // the dock's "next" targets: the top of every section, and the very bottom
     stops = []; stopSec = [];
-    secs.forEach(function (s, i) {
-      stops.push(tops[i]); stopSec.push(i);
-      var end = tops[i] + heights[i] - vh;
-      if (end > tops[i] + 24) {
-        // inside a tall section, stop at its natural blocks (a Work row, a Process step, the form)
-        var pts = [];
-        Array.prototype.forEach.call(s.querySelectorAll('[data-stop], .cat'), function (el) {
-          var off = 0;    // layout offset (not affected by the cover scale)
-          for (var n_ = el; n_ && n_ !== s; n_ = n_.offsetParent) off += n_.offsetTop;
-          var y = tops[i] + off - 84;
-          if (y > tops[i] + vh * 0.25 && y < end - vh * 0.15) pts.push(Math.round(y));
-        });
-        pts.sort(function (a, b) { return a - b; });
-        pts = pts.filter(function (y) { return end - y > vh * 0.3; });
-        pts.push(end);                                    // the section's last screen is always a stop
-        var prev = tops[i];
-        pts.forEach(function (y, k) {
-          if (y - prev < vh * 0.55 && k < pts.length - 1) return;
-          var n = Math.ceil((y - prev) / (vh * 1.05));     // never jump more than about a screen (one whole screen is one step)
-          for (var k = 1; k <= n; k++) { stops.push(Math.round(prev + (y - prev) * k / n)); stopSec.push(i); }
-          prev = y;
-        });
-      }
-    });
     var mY = maxY();
-    var lastY = stops[stops.length - 1];
-    if (mY > lastY + vh * 0.3) { stops.push(mY); stopSec.push(secs.length - 1); }
-    else if (mY > lastY) stops[stops.length - 1] = mY;     // the footer: fold it into the last screen
-    stops = stops.map(function (y) { return Math.min(y, mY); });
-    if (!gliding) tileAt = nearestStop(scrollY);
+    secs.forEach(function (s, i) { stops.push(Math.min(tops[i], mY)); stopSec.push(i); });
+    if (mY > stops[stops.length - 1] + vh * 0.3) { stops.push(mY); stopSec.push(secs.length - 1); }
   }
-  function nearestStop(y) {
-    var best = 0;
-    for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - y) < Math.abs(stops[best] - y)) best = i;
-    return best;
+  function stopAt(y) {        // the last stop at or above y
+    var at = 0;
+    for (var i = 0; i < stops.length; i++) if (stops[i] <= y + 4) at = i;
+    return at;
   }
-  /* Timing of a move between screens. The original (a 1-1.7 s glide under a 1.5 s facet wave, then 1.1 s
-     reveals) held visitors about 3 s per screen; a 0.6 s version (PR #145) felt far too fast. This is the
-     middle ground Yunsan asked for: a move settles in about 1 s.
-     GLIDE: the page move, in ms, for a new section / a step inside one (scaled a little by distance).
-     FACET: how long each facet lives; SPREAD squeezes the sweep's stagger (1 = the old 0.5 s sweep). */
-  var GLIDE = 820, GLIDE_STEP = 580, FACET = 680, SPREAD = 0.65;
+  /* Timing of the intro <-> Work cut (about 1 s; Yunsan found 3 s too slow and 0.6 s too fast).
+     GLIDE: the page move in ms (scaled a little by distance). FACET: how long each facet lives;
+     SPREAD squeezes the sweep's stagger (1 = the old 0.5 s sweep). */
+  var GLIDE = 820, FACET = 680, SPREAD = 0.65;
   var cut = null, cutCv = null, cutG = null, cutRaf = 0, tris = [];
   /* the section change: a sheet of low-poly facets, like the Blender cat's, flips across the screen
      and the next title shows through it. Built once: a jittered grid split into triangles, each one
@@ -297,17 +272,16 @@
     cut.classList.add('run');
     runFacets(dir < 0);
   }
-  function tileTo(i, dur) {
-    i = Math.max(0, Math.min(stops.length - 1, i));
-    var from = scrollY, to = stops[i], dir = i >= tileAt ? 1 : -1;
-    var changed = stopSec[i] !== lastTileSec;
-    tileAt = i;
-    if (changed && lastTileSec > -1) showCut(stopSec[i], dir);
-    lastTileSec = stopSec[i];
-    document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: i, id: secs[stopSec[i]].id, dir: dir, changed: changed } }));
+  // our own glide, only for the intro <-> Work seam (and links that cross it); with the cut over it
+  function glideTo(to, secIdx, dir, cutIt) {
+    var from = scrollY;
+    if (cutIt && secIdx !== lastTileSec) showCut(secIdx, dir);
+    var changed = secIdx !== lastTileSec;
+    lastTileSec = secIdx;
+    document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(to), id: secs[secIdx].id, dir: dir, changed: changed, free: false } }));
     cancelAnimationFrame(glideRaf);
-    if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; YS.gliding = false; return; }
-    var ms = (dur ? dur * 1000 : (changed ? GLIDE : GLIDE_STEP)) * Math.min(1.35, Math.max(0.85, Math.abs(to - from) / vh));
+    if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; YS.gliding = false; settleAt = performance.now(); return; }
+    var ms = GLIDE * Math.min(1.35, Math.max(0.85, Math.abs(to - from) / vh));
     var t0 = performance.now();
     gliding = true; YS.gliding = true;     // the mascots and floating logos hold still while the page moves
     (function step(now) {
@@ -318,22 +292,21 @@
       else { gliding = false; YS.gliding = false; settleAt = performance.now(); }
     })(t0);
   }
-  // The first screen always hands over to Work: a scroll, swipe or key from the intro lands on Work's
-  // first screen, however hard the flick, and Work holds for a beat (1.1 s) so trackpad momentum can't carry past it
-  var workSec = document.getElementById('work'), holdUntil = 0;
-  function workFirst() { var w = secs.indexOf(workSec); return w > 0 ? stopSec.indexOf(w) : -1; }
-  function gestureStep(d) {
-    var i = nextStop(d), w = workFirst(), now = performance.now();
-    if (d > 0 && w > 0) {
-      if (stopSec[tileAt] === 0 && scrollY < stops[w] - 3) i = w;     // even past the intro's own last few pixels
-      else if (tileAt === w && now < holdUntil) return;
-    }
-    if (d > 0 && w > 0 && i === w && stopSec[tileAt] === 0) holdUntil = now + 1100;
-    tileTo(i);
+  function goWork() { glideTo(workTop(), workIdx(), 1, true); }
+  function goIntro() { glideTo(0, 0, -1, true); }
+  function onIntro(y) { return y < workTop() - 2; }
+  // move to a page position: across the seam with the cut, otherwise a native smooth scroll
+  function moveTo(y) {
+    y = Math.max(0, Math.min(maxY(), Math.round(y)));
+    var cur = scrollY, wt = workTop();
+    if (onIntro(cur) && y >= wt - 2) { var i = secs.length - 1; while (i > 0 && tops[i] > y + 4) i--; glideTo(y, i, 1, true); return; }
+    if (!onIntro(cur) && y < wt - 2) { goIntro(); return; }
+    window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
   }
+  function tileTo(i) { i = Math.max(0, Math.min(stops.length - 1, i)); moveTo(stops[i]); }
   YS.tileTo = function (i) { tileTo(i); };
-  YS.tileStep = function (d) { tileTo(tileAt + d); };
-  YS.tileInfo = function () { return { at: tileAt, stops: stops.slice(), stopSec: stopSec.slice() }; };
+  YS.tileStep = function (d) { tileTo(stopAt(scrollY) + d); };
+  YS.tileInfo = function () { return { at: stopAt(cy), stops: stops.slice(), stopSec: stopSec.slice() }; };
   function blocked(t) {
     return root.classList.contains('modal-open') || root.classList.contains('menu-open') || root.classList.contains('loading') ||
       !!(t && t.closest && t.closest('dialog, .qpanel, .mobile-menu'));
@@ -349,113 +322,113 @@
     }
     return false;
   }
-  // free-scroll zones ([data-free], e.g. the brief form): inside one the page scrolls normally until
-  // its edge, so a long form can be read and filled top to bottom instead of in fixed steps
-  var frees = Array.prototype.slice.call(document.querySelectorAll('[data-free]'));
-  function freeZone(t, dy) {
-    var z = t && t.closest ? t.closest('[data-free]') : null;
-    if (!z) return false;
-    var r = z.getBoundingClientRect();
-    return dy > 0 ? r.bottom > innerHeight - 12 : r.top < 84;
-  }
-  function inFreeView() {
-    for (var i = 0; i < frees.length; i++) { var r = frees[i].getBoundingClientRect(); if (r.top < vh * 0.6 && r.bottom > vh * 0.4) return true; }
-    return false;
-  }
-  function nextStop(d) {      // one step on from where the page really is (it may sit between stops after free scrolling)
-    if (Math.abs(stops[tileAt] - scrollY) <= 3) return tileAt + d;
-    if (d > 0) { for (var i = 0; i < stops.length; i++) if (stops[i] > scrollY + 3) return i; return stops.length - 1; }
-    for (var j = stops.length - 1; j >= 0; j--) if (stops[j] < scrollY - 3) return j;
-    return 0;
-  }
-  var settleAt = 0;
   if (tiled) {
-    // One gesture = one move. A trackpad keeps firing smaller and smaller "momentum" events for a
-    // second or more after the fingers lift, so after a move the page stays locked until the wheel
-    // goes quiet, or until a clearly new push (events getting stronger again) after the glide.
-    var lastWheel = 0, hist = [], wheelAcc = 0, locked = false;
-    window.addEventListener('wheel', function (e) {
+    /* Wheel and trackpad. A trackpad keeps firing smaller "momentum" events for a second or more after the
+       fingers lift, so after the cut the page stays held until the wheel goes quiet (or a clearly new push),
+       so one flick can't carry past Work's top. Below the seam the listener isn't even attached. */
+    var lastWheel = 0, hist = [], wheelAcc = 0, held = false;
+    function onWheel(e) {
       if (e.ctrlKey || blocked(e.target)) return;
       var dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * vh : e.deltaY;
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;          // sideways: carousels
       if (scrollableInside(e.target, dy)) return;
-      if (!gliding && freeZone(e.target, dy)) { locked = false; wheelAcc = 0; return; }
-      e.preventDefault();
-      var now = performance.now(), mag = Math.abs(dy);
+      var now = performance.now(), mag = Math.abs(dy), y = scrollY, wt = workTop();
       var quiet = now - lastWheel > 220;
       lastWheel = now;
       var prevAvg = hist.length ? hist.reduce(function (a, b) { return a + b; }, 0) / hist.length : 0;
       hist.push(mag); if (hist.length > 5) hist.shift();
-      if (quiet) { locked = false; wheelAcc = 0; }
-      else if (locked && !gliding && now - settleAt > 350 && hist.length >= 3 && mag > prevAvg * 1.6 + 8) { locked = false; wheelAcc = 0; }
-      if (gliding || locked) return;
-      wheelAcc += dy;
-      if (Math.abs(wheelAcc) < 14) return;
-      locked = true;
-      gestureStep(wheelAcc > 0 ? 1 : -1);
-      wheelAcc = 0;
-    }, { passive: false });
-
-    var tY = null, tX = 0, tT = 0, tScroll = false;
+      if (quiet) { held = false; wheelAcc = 0; }
+      else if (held && !gliding && now - settleAt > 350 && hist.length >= 3 && mag > prevAvg * 1.6 + 8) { held = false; wheelAcc = 0; }
+      if (gliding || held) { e.preventDefault(); return; }
+      if (onIntro(y)) {                                        // the intro is one screen: any push down cuts to Work
+        e.preventDefault();
+        wheelAcc += dy;
+        if (Math.abs(wheelAcc) < 14) return;
+        held = true;
+        if (wheelAcc > 0) goWork(); else if (y > 2) goIntro();
+        wheelAcc = 0;
+        return;
+      }
+      if (dy < 0 && y + dy <= wt + 2) {                        // scrolling up into Work's top: stop there first,
+        e.preventDefault();                                    // then a fresh push up cuts back to the intro
+        if (y > wt + 2) { window.scrollTo(0, wt); held = true; wheelAcc = 0; return; }
+        wheelAcc += dy;
+        if (wheelAcc > -14) return;
+        held = true; wheelAcc = 0;
+        goIntro();
+        return;
+      }
+      wheelAcc = 0;                                            // anywhere else: the browser scrolls
+    }
+    /* Touch. On the intro a swipe up cuts to Work; at Work's top a swipe down cuts back. A fling that
+       lands between the two (or the scrollbar) settles onto the nearer one. */
+    var tY = null, tX = 0, tT = 0, tFromTop = false, tOwn = false;
     window.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1 || blocked(e.target)) { tY = null; return; }
-      tY = e.touches[0].clientY; tX = e.touches[0].clientX; tT = performance.now(); tScroll = false;
+      tY = e.touches[0].clientY; tX = e.touches[0].clientX; tT = performance.now(); tOwn = false;
+      var y = scrollY; tFromTop = !onIntro(y) && y <= workTop() + 2;
     }, { passive: true });
-    window.addEventListener('touchmove', function (e) {
+    function onTouchMove(e) {
       if (tY === null) return;
       var dy = tY - e.touches[0].clientY, dx = tX - e.touches[0].clientX;
       if (Math.abs(dx) > Math.abs(dy)) return;                // sideways swipes stay native
-      if (tScroll || scrollableInside(e.target, dy) || (!gliding && freeZone(e.target, dy))) { tScroll = true; return; }
-      if (e.cancelable) e.preventDefault();
-    }, { passive: false });
+      if (scrollableInside(e.target, dy)) return;
+      if (gliding || onIntro(scrollY) || (tFromTop && dy < 0)) { tOwn = true; if (e.cancelable) e.preventDefault(); }
+    }
     window.addEventListener('touchend', function (e) {
-      if (tY === null || tScroll) return;
+      if (tY === null || (!tOwn && !onIntro(scrollY))) { tY = null; return; }
       var dy = tY - e.changedTouches[0].clientY, dx = tX - e.changedTouches[0].clientX, dt = performance.now() - tT;
       tY = null;
-      if (Math.abs(dy) < Math.abs(dx) || (Math.abs(dy) < 40 && !(Math.abs(dy) > 16 && dt < 180))) return;
-      if (gliding) return;
-      gestureStep(dy > 0 ? 1 : -1);
+      if (gliding || Math.abs(dy) < Math.abs(dx) || (Math.abs(dy) < 40 && !(Math.abs(dy) > 16 && dt < 180))) return;
+      if (onIntro(scrollY)) { if (dy > 0) goWork(); else if (scrollY > 2) goIntro(); }
+      else if (tFromTop && dy < 0) goIntro();
     }, { passive: true });
+
+    // the non-passive listeners (which make the browser wait for us before it scrolls) only near the seam
+    var near = false;
+    function watchSeam() {
+      var n = cy < workTop() + vh * 1.5;
+      if (n === near) return;
+      near = n;
+      if (n) { window.addEventListener('wheel', onWheel, { passive: false }); window.addEventListener('touchmove', onTouchMove, { passive: false }); }
+      else { window.removeEventListener('wheel', onWheel, { passive: false }); window.removeEventListener('touchmove', onTouchMove, { passive: false }); }
+    }
+    YS.watchSeam = watchSeam;
 
     window.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || blocked(e.target)) return;
       var t = e.target;
       if (t && t.closest && t.closest('input, textarea, select, [contenteditable], button, [role="slider"]') && e.key !== 'PageDown' && e.key !== 'PageUp') return;
-      var d = 0;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) d = 1;
-      else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) d = -1;
-      else if (e.key === 'Home') { e.preventDefault(); tileTo(0); return; }
-      else if (e.key === 'End') { e.preventDefault(); tileTo(stops.length - 1); return; }
-      if (!d) return;
-      e.preventDefault();
-      if (!gliding) gestureStep(d);
+      var down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
+      var up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
+      var y = scrollY;
+      if (gliding && (down || up || e.key === 'Home' || e.key === 'End')) { e.preventDefault(); return; }
+      if (onIntro(y)) {
+        if (down || e.key === 'End') { e.preventDefault(); if (down) goWork(); else moveTo(maxY()); }
+        else if (up && y > 2) { e.preventDefault(); goIntro(); }
+        return;
+      }
+      if (e.key === 'Home' || (up && y <= workTop() + 2)) { e.preventDefault(); goIntro(); }
+      // everything else (arrows, page keys, space, End) is the browser's own smooth key scrolling
     });
 
-    // anything else that moved the page (scrollbar, find in page, tabbing to a field): settle on the nearest stop
+    // a fling, the scrollbar or find-in-page left the page between the intro and Work: settle on the nearer one
     var idleT = 0;
     window.addEventListener('scroll', function () {
+      watchSeam();
       if (gliding) return;
       clearTimeout(idleT);
+      if (!onIntro(cy) || cy <= 2) return;
       idleT = setTimeout(function () {
         if (gliding || blocked(document.activeElement)) return;
-        var a = document.activeElement;
-        if (a && a.closest && a.closest('input, textarea, select')) { tileAt = nearestStop(scrollY); return; }   // typing: never yank the page
-        if (inFreeView()) { tileAt = nearestStop(scrollY); lastTileSec = stopSec[tileAt]; return; }   // free-scroll zone: stay put
-        var n = nearestStop(scrollY);
-        if (a && a !== document.body && main.contains(a)) {      // tabbing: settle where the focused thing is in view
-          var r = a.getBoundingClientRect(), ay = r.top + scrollY, best = -1;
-          for (var q = 0; q < stops.length; q++) {
-            if (stops[q] <= ay - 70 && ay + Math.min(r.height, vh * 0.5) <= stops[q] + vh - 20 && (best < 0 || Math.abs(stops[q] - scrollY) < Math.abs(stops[best] - scrollY))) best = q;
-          }
-          if (best > -1) n = best;
-        }
-        if (Math.abs(stops[n] - scrollY) > 3) tileTo(n, 0.6); else { tileAt = n; lastTileSec = stopSec[n]; }
+        var y = scrollY, wt = workTop();
+        if (!onIntro(y) || y <= 2) return;
+        if (y > wt * 0.5) glideTo(wt, workIdx(), 1, lastTileSec !== workIdx()); else glideTo(0, 0, -1, lastTileSec !== 0);
       }, 160);
     }, { passive: true });
   }
 
   /* ---------- per-frame: cover, tone, scroll-driven bits ---------- */
-  var lastCover = [];
   var steps = document.getElementById('steps');
   var oneProc = steps ? steps.closest('.process.one') : null;   // the one-screen Process plays itself
   var stepItems = steps ? steps.querySelectorAll('.step') : [];
@@ -480,20 +453,8 @@
   function update() {
     var y = cy;
     for (var i = 0; i < secs.length; i++) {
-      var p = i < secs.length - 1 ? Math.max(0, Math.min(1, (y + vh - tops[i + 1]) / vh)) : 0;
-      p = Math.round(p * 1000) / 1000;
-      if (p !== lastCover[i]) {
-        // set the transform and the dim directly (no inherited custom property → no style recalc of the whole section)
-        lastCover[i] = p;
-        var sec_ = secs[i];
-        sec_.style.transform = p > 0 ? 'scale(' + (1 - p * 0.06).toFixed(4) + ')' : '';
-        sec_.classList.toggle('covering', p > 0 && p < 1);
-        sec_.classList.toggle('covered', p > 0);
-        if (!sec_._dim) { sec_._dim = document.createElement('div'); sec_._dim.className = 'sec-dim'; sec_._dim.setAttribute('aria-hidden', 'true'); sec_.appendChild(sec_._dim); }
-        sec_._dim.style.opacity = (p * (root.getAttribute('data-theme') === 'corporate' ? 0.18 : 0.55)).toFixed(3);
-      }
-      // fully under the next section (which fills the screen): stop painting it, its videos and its canvases
-      var buried = p >= 1 && heights[i + 1] >= vh - 1;
+      // wholly above the screen (scrolled past): stop painting it, its videos and its canvases
+      var buried = tops[i] + heights[i] <= y + 1;
       if (buried !== !!secs[i]._buried) { secs[i]._buried = buried; secs[i].classList.toggle('buried', buried); }
       // not reached yet (wholly below the screen): its looping CSS animations wait too
       var below = tops[i] - y >= vh;
@@ -501,6 +462,12 @@
     }
     var idx = currentIndex();
     var sec = secs[idx];
+    // scrolled into another section on their own: tell the dock, the sound and the mascots (no cut)
+    if (tiled && !gliding && lastTileSec > -1 && idx !== lastTileSec) {
+      var dirF = idx > lastTileSec ? 1 : -1;
+      lastTileSec = idx;
+      document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(y), id: sec.id, dir: dirF, changed: true, free: true } }));
+    }
     var tone = sec.getAttribute('data-tone');
     var cats = sec.querySelectorAll('.cat[data-tone]');
     for (var c = 0; c < cats.length; c++) {
@@ -710,8 +677,8 @@
     layout();
     if (location.hash.length > 1) {
       var t = document.getElementById(location.hash.slice(1));
-      if (t) setTimeout(function () { layout(); window.scrollTo(0, yOf(t)); if (tiled) { tileAt = nearestStop(scrollY); lastTileSec = stopSec[tileAt]; } }, 60);
+      if (t) setTimeout(function () { layout(); window.scrollTo(0, yOf(t)); cy = scrollY; if (tiled) lastTileSec = currentIndex(); }, 60);
     }
-    if (tiled) { lastTileSec = stopSec[tileAt]; document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: tileAt, id: secs[stopSec[tileAt]].id, dir: 1, changed: false } })); }
+    if (tiled) { cy = scrollY; lastTileSec = currentIndex(); document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(cy), id: secs[lastTileSec].id, dir: 1, changed: false } })); }
   });
 })();

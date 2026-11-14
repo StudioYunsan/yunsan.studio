@@ -420,6 +420,7 @@
   /* ---------- copy email: the default way to email us (opening a mail app is slow, or missing) ---------- */
   var MAIL = 'contact@yunsan.studio';
   var mailbox = document.querySelector('.cx-mail, .mailbox'), mailTag = mailbox && mailbox.querySelector('.mbx-tag');
+  var tagWas = mailTag ? mailTag.textContent : '';
   function copyMail(btn) {
     var lab = btn.querySelector('span:not(.mbx-mail)') || btn, was = lab.textContent;
     var done = function (ok) {
@@ -427,7 +428,7 @@
       if (mailTag && lab !== mailTag) mailTag.textContent = ok ? 'Copied ✓' : 'Hold to select';
       if (mailbox && ok) { mailbox.classList.remove('copied'); void mailbox.offsetWidth; mailbox.classList.add('copied'); }
       if (YS.sfx && ok) YS.sfx('land');
-      setTimeout(function () { lab.textContent = was; if (mailTag && lab !== mailTag) mailTag.textContent = 'Tap to copy'; if (mailbox) mailbox.classList.remove('copied'); }, 1900);
+      setTimeout(function () { lab.textContent = was; if (mailTag && lab !== mailTag) mailTag.textContent = tagWas; if (mailbox) mailbox.classList.remove('copied'); }, 1900);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MAIL).then(function () { done(true); }, function () { done(false); });
     else done(false);

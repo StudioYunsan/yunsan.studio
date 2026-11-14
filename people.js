@@ -143,7 +143,7 @@
   /* the home page's blog card: the newest posts from blog-data.js */
   var homePosts = document.getElementById('home-posts');
   if (homePosts && YS.blog) {
-    homePosts.innerHTML = YS.blog.posts.slice(0, 2).map(function (b) {
+    homePosts.innerHTML = YS.blog.posts.slice(0, 3).map(function (b) {
       return '<li><a href="./blog/' + esc(b.slug) + '">' + (b.thumb ? '<img src="' + esc(b.thumb) + '" alt="" loading="lazy" decoding="async">' : '<span></span>') +
         '<span><b>' + esc(b.title) + '</b><small class="mono">' + esc(((YS.blog.topics || {})[b.topic] || {}).name || (b.tags || [])[0] || 'Blog') + (b.minutes ? ' · ' + b.minutes + ' min' : '') + '</small></span></a></li>';
     }).join('');
