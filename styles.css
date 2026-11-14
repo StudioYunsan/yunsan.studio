@@ -2051,14 +2051,21 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 .side .spin-act:has(.spin-use[hidden]) { grid-template-columns: 1fr; }
 @media (prefers-reduced-motion: reduce) { .path { animation: none; } }
 
-/* section change: low-poly facets flip in, hold a beat, and flip out, in the section's own colours */
+/* section change: low-poly facets flip in, hold a beat, and flip out, in five sunset colours */
 .tc-facets { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tc-facets .f { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0); stroke-width: .15; stroke: color-mix(in oklab, var(--accent) 50%, #000); vector-effect: non-scaling-stroke; }
-.tc-facets .s0 { fill: color-mix(in oklab, var(--accent) 45%, #120c08); }
-.tc-facets .s1 { fill: color-mix(in oklab, var(--hue-1, var(--accent)) 70%, #120c08); }
-.tc-facets .s2 { fill: var(--accent); }
-.tc-facets .s3 { fill: color-mix(in oklab, var(--hue-2, var(--accent)) 85%, #fff); }
-.tc-facets .s4 { fill: color-mix(in oklab, var(--hue-2, var(--accent)) 55%, #fff); }
+.tc-facets .f { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0); stroke-width: .15; stroke: rgba(24, 10, 14, .45); vector-effect: non-scaling-stroke; }
+/* the five "sunset" colours the sheet runs through (stack.js shades each one dark / mid / light):
+   gold, the brand amber, orange, rose, violet. Only the cut uses them; the rest of the site stays one amber look */
+.tc-facets .s0 { fill: #ffcf5c; }
+.tc-facets .s1 { fill: #f0a53a; }
+.tc-facets .s2 { fill: #ff7240; }
+.tc-facets .s3 { fill: #f2507e; }
+.tc-facets .s4 { fill: #8f5cf0; }
+:root[data-theme="corporate"] .tc-facets .s0 { fill: #f4b93a; }
+:root[data-theme="corporate"] .tc-facets .s1 { fill: #e28c1c; }
+:root[data-theme="corporate"] .tc-facets .s2 { fill: #e85a2a; }
+:root[data-theme="corporate"] .tc-facets .s3 { fill: #d83c6c; }
+:root[data-theme="corporate"] .tc-facets .s4 { fill: #7246d8; }
 .tile-cut.run .f { animation: facet 1s cubic-bezier(.6, 0, .3, 1) var(--d) both; }
 .tile-cut.run.up .f { animation-delay: var(--u); }
 @keyframes facet {

@@ -99,11 +99,12 @@
      reverse. Everything from Work down (Work, Studio, Contact, the footer) is plain native scrolling,
      which the browser runs off the main thread. Our input listeners only block the page near that one
      seam, and the non-passive ones are attached only while the page is near it.
-     Section changes still announce themselves as  ys:tile  { index, id, dir, changed, free }  (free: true
-     when the visitor simply scrolled there) for the sound, the dock and the mascots. */
+     Section changes still announce themselves as  ys:tile  { index, id, dir, changed, free, cut }  (free: true
+     when the visitor simply scrolled there; cut: true when that scroll from Work into the form played the
+     facet sweep over the page) for the sound, the dock and the mascots. */
   var stops = [], stopSec = [], gliding = false, glideRaf = 0, lastTileSec = -1, settleAt = 0;
   function maxY() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
-  var workSec = document.getElementById('work');
+  var workSec = document.getElementById('work'), formSec = document.getElementById('contact'), formCutAt = -1e9;
   function workIdx() { var w = secs.indexOf(workSec); return w > 0 ? w : (secs.length > 1 ? 1 : 0); }
   function workTop() { return tops[workIdx()] || 0; }
   function buildStops() {     // the dock's "next" targets: the top of every section, and the very bottom
@@ -129,7 +130,9 @@
      every few frames and a full-size canvas that stayed on screen, empty, between changes):
      - facets that share a colour and a fade step are drawn as one shape, so a frame is ~20 draws, not ~340
      - the canvas has a pixel budget (flat colours scale up cleanly) and is hidden between changes
-     - colours are read once per change and again only when the section colour actually switches */
+     - colours are read once per change and again only when the theme actually switches
+     Colour: five "sunset" colours from styles.css (gold, amber, orange, rose, violet) run across the sheet,
+     each facet flat-shaded dark, mid or light, so it reads as one colourful low-poly sheet (15 flat colours). */
   function facets() {
     var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [];
     tris = [];
@@ -143,13 +146,15 @@
       var shade = Math.max(0, Math.min(4, Math.round(lit * 2 + (1 - cy / 100) * 1.4 + Math.random() * 1.6)));
       // spin about the middle of its bounding box (what transform-box: fill-box did)
       var bx = (Math.min(a[0], b[0], d[0]) + Math.max(a[0], b[0], d[0])) / 2, by = (Math.min(a[1], b[1], d[1]) + Math.max(a[1], b[1], d[1])) / 2;
-      tris.push({ p: [a, b, d], s: shade, bx: bx, by: by, d: (cy * 4 + cx * 1.2) | 0, u: ((100 - cy) * 4 + cx * 1.2) | 0 });
+      // which of the five colours: by where it sits on the sheet (top-left warm, bottom-right violet), a little jittered
+      var hue = Math.max(0, Math.min(4, Math.floor(((cx * 0.45 + cy * 0.55) / 100 + (Math.random() - 0.5) * 0.3) * 5)));
+      tris.push({ p: [a, b, d], s: hue * 3 + (shade < 2 ? 0 : shade === 2 ? 1 : 2), bx: bx, by: by, d: (cy * 4 + cx * 1.2) | 0, u: ((100 - cy) * 4 + cx * 1.2) | 0 });
     }
     for (var r2 = 0; r2 < R; r2++) for (var c2 = 0; c2 < C; c2++) {
       var a = P(c2, r2), b = P(c2 + 1, r2), d = P(c2 + 1, r2 + 1), e = P(c2, r2 + 1);
       if ((r2 + c2) % 2) { tri(a, b, d, 1); tri(a, d, e, 0); } else { tri(a, b, e, 1); tri(b, d, e, 0); }
     }
-    // five hidden shapes only to read the theme's facet colours from styles.css
+    // five hidden shapes only to read the theme's five facet colours from styles.css
     return '<svg class="tc-facets tc-swatch" viewBox="0 0 1 1" width="0" height="0" style="position:absolute;width:0;height:0">' +
       [0, 1, 2, 3, 4].map(function (k) { return '<polygon class="f s' + k + '" points="0,0 1,0 0,1"/>'; }).join('') + '</svg>' +
       '<canvas class="tc-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:none"></canvas>';
@@ -180,10 +185,24 @@
     if (k < 0.52) { st[0] = 1; st[1] = 1.04; st[2] = 0; return true; }
     f = bez((k - 0.52) / 0.48); st[0] = 1 - f; st[1] = 1.04 * (1 - f); st[2] = 30 * f; return true;
   }
-  var FADES = 4, fills = [], stroke = '', swatch = null, coloursStale = true, toneWatch = null;
+  var FADES = 4, NCOL = 15, fills = [], stroke = '', swatch = null, coloursStale = true, toneWatch = null;
+  // each of the five colours in three flat shades: toward dark, as is, toward light
+  var SHADE = [[0, 0, 0, 0.34], null, [255, 255, 255, 0.22]];
+  function rgbOf(c) {
+    var n = (c.match(/[\d.]+/g) || []).map(Number);
+    if (/^color\(/.test(c)) n = n.map(function (v) { return v * 255; });
+    return n.length >= 3 ? n.slice(0, 3) : [240, 165, 58];
+  }
   function readColours() {
     fills = [];
-    for (var i = 0; i < swatch.length; i++) { var cs = getComputedStyle(swatch[i]); fills.push(cs.fill); if (!i) stroke = cs.stroke; }
+    for (var i = 0; i < swatch.length; i++) {
+      var cs = getComputedStyle(swatch[i]), c = rgbOf(cs.fill);
+      if (!i) stroke = cs.stroke;
+      for (var k = 0; k < 3; k++) {
+        var m = SHADE[k], o = m ? [c[0] + (m[0] - c[0]) * m[3], c[1] + (m[1] - c[1]) * m[3], c[2] + (m[2] - c[2]) * m[3]] : c;
+        fills.push('rgb(' + (o[0] | 0) + ',' + (o[1] | 0) + ',' + (o[2] | 0) + ')');
+      }
+    }
     coloursStale = false;
   }
   function runFacets(up) {
@@ -214,8 +233,8 @@
     end += FACET;
     // facets sorted into one shape per colour and fade step
     var groups = [];
-    for (var g = 0; g < 5 * FADES; g++) groups.push(new Int16Array(n));
-    var counts = new Int16Array(5 * FADES), alpha = new Float32Array(n), cosA = new Float32Array(n), sinA = new Float32Array(n);
+    for (var g = 0; g < NCOL * FADES; g++) groups.push(new Int16Array(n));
+    var counts = new Int16Array(NCOL * FADES), alpha = new Float32Array(n), cosA = new Float32Array(n), sinA = new Float32Array(n);
     var t0 = performance.now(), lw = Math.max(0.5, 0.6 * dpr);
     cutG.lineJoin = 'bevel';
     (function frame(now) {
@@ -233,7 +252,7 @@
         groups[key][counts[key]++] = j;
       }
       cutG.lineWidth = lw; cutG.strokeStyle = stroke;
-      for (var k = 0; k < 5 * FADES; k++) {
+      for (var k = 0; k < NCOL * FADES; k++) {
         var cnt = counts[k];
         if (!cnt) continue;
         var list = groups[k];
@@ -465,8 +484,12 @@
     // scrolled into another section on their own: tell the dock, the sound and the mascots (no cut)
     if (tiled && !gliding && lastTileSec > -1 && idx !== lastTileSec) {
       var dirF = idx > lastTileSec ? 1 : -1;
+      // scrolling on from the videos into the form: the same facet sheet sweeps over once, without holding the page
+      // (it only paints over the top; the scroll stays the browser's own). Not again within a few seconds.
+      var toForm = dirF > 0 && sec === formSec && lastTileSec === workIdx() && performance.now() - formCutAt > 4000;
       lastTileSec = idx;
-      document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(y), id: sec.id, dir: dirF, changed: true, free: true } }));
+      if (toForm) { formCutAt = performance.now(); showCut(idx, 1); }
+      document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(y), id: sec.id, dir: dirF, changed: true, free: true, cut: toForm } }));
     }
     var tone = sec.getAttribute('data-tone');
     var cats = sec.querySelectorAll('.cat[data-tone]');
