@@ -192,7 +192,7 @@
       /* every kind of video gets its own section, in a fixed order (Yunsan, 2026-11-14). A kind with real videos
          shows them plus one "coming soon" frame; a kind with none yet shows plainly labelled empty frames, never a
          made-up video. Showreels are vertical cuts, so they live under Shorts, which also links to the Shorts page. */
-      var ORDER = ['gaming', 'animation', 'documentary', '3d', 'shorts'];
+      var ORDER = ['gaming', 'entertainment', 'documentary', '3d', 'shorts'];
       var cats = ORDER.map(function (id) { return catById[id]; }).filter(Boolean)
         .concat(YS.categories.filter(function (c) { return ORDER.indexOf(c.id) < 0; }));
       var reelTile = function (r, i) {
@@ -219,7 +219,32 @@
       html += section('yours', 'Yours next', 'Open slot',
         '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
         '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a>');
+      /* a slow moving strip of the real videos and showreels above the sections (Yunsan, 2026-11-14: "I liked the
+         other videos showing in a slideshow"). The same few real items loop round; the copies are hidden from screen
+         readers and the keyboard. The motion is one CSS transform, paused off screen, on hover and for reduced motion. */
+      var slideFor = function (thumb, attrs, label, title, len, tall) {
+        return '<button type="button" class="wt-slide"' + attrs + '><span class="wt-sth' + (tall ? ' is-tall' : '') + '">' +
+          (tall ? '<img class="wt-th-bg" src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async">' : '') +
+          '<img src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async">' + (len ? '<small class="mono">' + esc(len) + '</small>' : '') + '</span>' +
+          '<span class="wt-stx"><small class="mono">' + esc(label) + '</small><b>' + esc(title) + '</b></span></button>';
+      };
+      var slides = items.filter(function (p) { return thumbUrl(p); }).map(function (p) {
+        return slideFor(thumbUrl(p), ' data-k="' + items.indexOf(p) + '"', catOf(p).label, cleanTitle(p), p.runtime, false);
+      }).concat(reels.map(function (r, i) {
+        return slideFor(r.poster, ' data-reel="' + i + '"', 'Showreel', r.title, r.len, true);
+      }));
+      if (slides.length > 1) {
+        var setHTML = slides.join(''), reps = Math.max(1, Math.ceil(8 / slides.length)), half = '';
+        for (var ri = 0; ri < reps; ri++) half += setHTML;
+        var copy = half.replace(/<button /g, '<button tabindex="-1" ');
+        html = '<div class="wt-strip" aria-label="Our videos"><div class="wt-strack" style="--wt-n:' + (slides.length * reps) + '">' +
+          '<div class="wt-sset">' + half + '</div><div class="wt-sset" aria-hidden="true">' + copy + '</div></div></div>' + html;
+      }
       wallEl.innerHTML = html;
+      var strip = wallEl.querySelector('.wt-strip');
+      if (strip && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { es.forEach(function (e) { strip.classList.toggle('is-off', !e.isIntersecting); }); }).observe(strip);
+      }
       wallBox = wallEl;
     }
     var boxes = [rowsBox].concat(wallBox ? [wallBox] : []);
