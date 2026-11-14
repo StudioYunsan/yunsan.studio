@@ -16,7 +16,7 @@
   var CATEGORIES = [
     { id: 'gaming', label: 'Gaming', tone: 'amber', desc: 'Let’s Plays, highlights and esports, cut for retention.' },
     { id: 'documentary', label: 'Documentary', tone: 'ember', desc: 'Long-form stories with research, pacing and voiceover.' },
-    { id: 'animation', label: 'Animation', tone: 'gold', desc: '2D characters, explainers and motion graphics.' },
+    { id: 'entertainment', label: 'Entertainment', tone: 'gold', desc: 'Vlogs, challenges and creator videos, with animated titles and pop-ups.' },
     { id: '3d', label: '3D', tone: 'coral', desc: 'Blender renders, product turntables and scenes.' },
     { id: 'shorts', label: 'Shorts', tone: 'sand', desc: 'Vertical cuts with hooks and captions.' }
   ];
@@ -29,7 +29,7 @@
         palette: ['#574c3f', '#1c1912', '#9d7b6a', '#d4c3b3', '#258b0e', '#62b99d'],
         techniques: ['Hook under 1 s', '3D title', 'Mystery-box reveal', 'Product carousel', 'Face-tracked pixel shades', 'Captions', 'Picture-in-picture', 'Punch-in zooms', 'Glitch transitions', 'Meme inserts', 'Pop-up arrows and props'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
-    { title: 'Daisy Sue: 24-hour food challenge', category: 'animation', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and punchy pop-up captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: '53bkHcvB6Co', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false,
+    { title: 'Daisy Sue: 24-hour food challenge', category: 'entertainment', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and punchy pop-up captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: '53bkHcvB6Co', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false,
       analysis: { runtime: '00:16', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 24, beat_every_s: 0.7, hard_cuts: 2, first_change_s: 0.07,
         loudness_lufs: -9.5, lra_lu: 3.2, true_peak_db: 0.3, bin_seconds: 2, pace_bins: [5, 3, 3, 3, 3, 2, 4, 1],
         palette: ['#221b1f', '#6c4641', '#fbfaf8', '#b8898d', '#738694', '#d3c6c0'],
@@ -98,7 +98,9 @@
   window.YS.fallbackTeam = FALLBACK_TEAM;
   window.YS.getProjects = function () {
     // placeholder "Sample" rows never reach the page, so they aren't downloaded either
-    return getJSON('projects?select=*&published=eq.true&is_sample=not.is.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS);
+    // Animation is a skill, not a kind of video (Yunsan, 2026-11-14): rows still typed 'animation' show as Entertainment
+    return getJSON('projects?select=*&published=eq.true&is_sample=not.is.true&order=sort.asc,created_at.desc', FALLBACK_PROJECTS)
+      .then(function (res) { (res.rows || []).forEach(function (p) { if (p && p.category === 'animation') p.category = 'entertainment'; }); return res; });
   };
   /* One shared list of work for every part of the page. Work (the channels), the Playground
      slider and the video popup all read the same projects from here, and when one of them shows

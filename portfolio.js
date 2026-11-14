@@ -192,7 +192,7 @@
       /* every kind of video gets its own section, in a fixed order (Yunsan, 2026-11-14). A kind with real videos
          shows them plus one "coming soon" frame; a kind with none yet shows plainly labelled empty frames, never a
          made-up video. Showreels are vertical cuts, so they live under Shorts, which also links to the Shorts page. */
-      var ORDER = ['gaming', 'animation', 'documentary', '3d', 'shorts'];
+      var ORDER = ['gaming', 'entertainment', 'documentary', '3d', 'shorts'];
       var cats = ORDER.map(function (id) { return catById[id]; }).filter(Boolean)
         .concat(YS.categories.filter(function (c) { return ORDER.indexOf(c.id) < 0; }));
       var reelTile = function (r, i) {
