@@ -18,16 +18,16 @@ main > section.below *, main > section.below *::before, main > section.below *::
 /* Firefox: frosted-glass blur on the fixed dock and badges is re-rendered every frame the page moves,
    which is much slower there than in Chrome. A slightly more solid background reads the same. */
 @supports (-moz-appearance: none) {
-  .dock-snd, .dock-dots, .qhud, .rp-txt, .ch-recipe, .cmp-snd, .lb-bar, .mascots, .snd-group, .hs, .site-header, .menu, .nav {
+  .dock-snd, .dock-dots, .rp-txt, .ch-recipe, .cmp-snd, .lb-bar, .mascots, .snd-group, .hs, .site-header, .menu, .nav {
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   }
-  .dock-snd, .dock-dots, .qhud, .snd-group { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+  .dock-snd, .dock-dots, .snd-group { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 }
 
 /* ---------- light mode (older phones, slow computers, data saver; main.js also switches it on when
    frames stutter): no blur, no blend modes, no big glows; looping animations hold still (main.js) ---------- */
 .lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.lite .dock-snd, .lite .dock-dots, .lite .qhud, .lite .snd-group { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+.lite .dock-snd, .lite .dock-dots, .lite .snd-group { background: color-mix(in srgb, var(--bg) 94%, transparent); }
 .lite .reel-glow { display: none; }
 .lite main > section[data-scheme]::before { animation: none; }
 .lite .tile-cut .tc-band, .lite .ch-noise, .lite .hero-title .rot > .fx-scramble::before, .lite .hero-title .rot > .fx-scramble::after { mix-blend-mode: normal; }
