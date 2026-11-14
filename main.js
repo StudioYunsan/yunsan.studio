@@ -575,7 +575,7 @@
   /* ---------- the studio's socials, on the left of every screen and every page (2026-11-13) ----------
      Visitors had to travel back to the first screen to find them. Wide screens get a slim rail in the left margin;
      tablets and phones get a small "Follow" tab on the left edge that opens the same icons. Built here because
-     every page loads main.js, so the links live in one place. Instagram and X keep data-hello (quest.js). */
+     every page loads main.js, so the links live in one place. */
   (function () {
     if (!document.body || document.querySelector('.follow-rail')) return;
     var S = ' fill="none" stroke="currentColor" stroke-width="1.8"';

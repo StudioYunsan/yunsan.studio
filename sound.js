@@ -36,7 +36,7 @@
     land:   './assets/audio/land.mp3',     // soft hit as the page lands
     whoosh: './assets/audio/whoosh.mp3',   // moving between tiles
     tick:   './assets/audio/tick.mp3',     // small UI clicks (idea machine reels, steps)
-    chime:  './assets/audio/chime.mp3'     // a studio tour quest is done
+    chime:  './assets/audio/chime.mp3'     // a little success (the idea machine's jackpot)
   };
   var LEVEL = { sting: 0.55, land: 0.5, whoosh: 0.45, tick: 0.35, chime: 0.6 };
   /* more effects, synth only for now: hover (buttons), pop (game bursts, picking a mascot), open / close (popups and

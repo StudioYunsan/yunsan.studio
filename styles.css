@@ -1495,61 +1495,8 @@ main > section[data-scheme] {
 .cform.glow { animation: form-glow 1.6s var(--ease); }
 @keyframes form-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); border-color: var(--accent); } 100% { box-shadow: 0 0 0 22px transparent; } }
 
-/* ===== Studio tour (quest HUD, panel, toasts, confetti) ===== */
-.qhud { position: fixed; left: var(--edge); bottom: 22px; z-index: 60; display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; transition: border-color .3s, transform .45s var(--spring); }
-.qhud:hover { border-color: var(--accent); transform: translateY(-2px); }
-.qhud.bump { animation: q-bump .7s var(--spring); }
-@keyframes q-bump { 30% { transform: scale(1.12); } }
-.q-ring { position: relative; width: 36px; height: 36px; display: grid; place-items: center; }
-.q-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-.q-ring circle { fill: none; stroke: var(--line); stroke-width: 3; }
-.q-ring .q-fill { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100); transition: stroke-dashoffset .8s var(--ease); }
-.q-ring b { font-size: 12px; color: var(--accent); }
-.q-lbl { display: grid; text-align: left; line-height: 1.25; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .5s var(--ease), opacity .3s; }
-.qhud { padding-right: 6px; gap: 0; }
-.qhud:hover, .qhud:focus-visible, .qhud[aria-expanded="true"], .qhud.peek { padding-right: 16px; gap: 10px; }
-.qhud:hover .q-lbl, .qhud:focus-visible .q-lbl, .qhud[aria-expanded="true"] .q-lbl, .qhud.peek .q-lbl { max-width: 160px; opacity: 1; }
-.q-lbl small { color: var(--muted); font-size: 9px; }
-.qpanel { position: fixed; left: var(--edge); bottom: 76px; z-index: 61; width: min(360px, calc(100vw - 2 * var(--edge))); padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); display: grid; gap: 14px; animation: pop .45s var(--ease); }
-.qpanel[hidden] { display: none; }
-.qp-head { display: flex; gap: 12px; align-items: flex-start; }
-.qp-head b { font-weight: 600; }
-.qp-head p { margin: 2px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.45; }
-.qp-x { margin-left: auto; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
-.qp-x:hover { border-color: var(--accent); color: var(--accent); }
-.qp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.qp-list li { display: flex; align-items: center; gap: 10px; font-size: .92rem; color: var(--muted); }
-.qp-list li i { width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; font-style: normal; font-size: 11px; }
-.qp-list li.done { color: var(--ink); }
-.qp-list li.done i { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.qp-list li.done span { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); }
-.qp-list li small { margin-left: auto; font-size: 9px; color: var(--accent); }
-.qp-list li.boss { margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink); }
-.qp-list li.boss em { display: block; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
-.qp-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.qp-go .send, .qt-go .send { padding: 11px 18px; font-size: .9rem; }
-.qp-alt { font-size: .85rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.qp-alt:hover { color: var(--accent); }
-.qtoast { position: fixed; left: 50%; bottom: 24px; z-index: 70; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line)); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: .9rem; opacity: 0; pointer-events: none; transform: translate(-50%, 20px); transition: opacity .35s, transform .5s var(--spring); }
-.qtoast.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
-.qtoast:not(.big) { white-space: nowrap; }
-.qtoast .qt-xp { color: var(--accent); font-size: 11px; }
-.qtoast small { color: var(--muted); font-size: 10px; }
-.qtoast.big { align-items: flex-start; width: min(440px, calc(100vw - 32px)); border-radius: 18px; padding: 16px; }
-.qt-body { display: grid; gap: 4px; }
-.qt-body p { margin: 0; color: var(--muted); line-height: 1.45; font-size: .9rem; }
-.qt-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 8px; }
-.confetti { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
-.confetti i { position: absolute; top: -12px; left: var(--x); width: 8px; height: 12px; border-radius: 2px; animation: confetti var(--d) var(--delay) cubic-bezier(.2, .6, .4, 1) forwards; }
-@keyframes confetti { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); } }
-@media (max-width: 640px) {
-  .qhud { bottom: 16px; }
-  .q-lbl small { display: none; }
-  .qpanel { bottom: 66px; }
-  .qtoast { bottom: 76px; font-size: .82rem; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .qhud.bump, .cform.glow { animation: none; }
+  .cform.glow { animation: none; }
 }
 
 
@@ -1758,7 +1705,6 @@ html.tiled::-webkit-scrollbar { display: none; }
   .dock-snd .snd-label { display: none; }
   .dock .next-tile.up { opacity: 1; visibility: visible; }
 }
-.qhud { z-index: 66; }
 
 /* entry gate inside the loader */
 .ld-gate { position: absolute; left: 16px; right: 16px; bottom: clamp(96px, 19vh, 200px); display: grid; justify-items: center; gap: 14px; text-align: center; animation: fade-up 0.6s var(--ease) both; }
@@ -2453,7 +2399,7 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
   main > section.section, main > section.hero { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 720px) {
-  html.menu-open .dock, html.menu-open .qhud { opacity: 0; visibility: hidden; }
+  html.menu-open .dock { opacity: 0; visibility: hidden; }
 }
 .mm-wide { align-items: center; }
 @media (max-width: 360px) {
@@ -3469,7 +3415,7 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 :root[data-theme="corporate"] .hr-soon { color: rgba(22, 19, 15, .5); }
 :root[data-theme="corporate"] .hr-soon b { color: var(--ys-amber-ink, #a2570a); }
 /* phones: the dock is two round buttons (sound on/off, next), no volume slider (the phone's own volume keys do
-   that), so it stops covering the Work filters and the form; and the footer ends clear of the dock and tour badge */
+   that), so it stops covering the Work filters and the form; and the footer ends clear of the dock */
 @media (max-width: 720px) {
   .dock .snd-group { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .dock .snd-group .vol { display: none; }
@@ -4248,7 +4194,7 @@ html.wt-maxed #work { transform: none !important; filter: none !important; z-ind
    - The menu bar is fully solid wherever content runs under it (portfolio.js decides, also while scrolling freely
      on phones); at 92-96% the form's words showed through the logo and the Dark/Corporate switch.
    - Phones and tablets: a soft fade behind the bottom buttons, so words passing under them fade out instead of
-     colliding with the Studio tour badge and the sound/next buttons.
+     colliding with the sound/next buttons.
    - The footer links are a size up. ===== */
 html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid var(--line); }
 @media (max-width: 900px) {

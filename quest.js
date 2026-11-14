@@ -1,189 +1,22 @@
-/* Yunsan Studio — the studio tour: a light game that walks visitors toward saying hi.
-   Watching a project, opening a breakdown, dragging Raw to final, spinning the idea machine and meeting the team each tick
-   a box; the last level is reaching out (brief, email or Instagram DM). Progress is remembered per
-   visitor. Other scripts report progress with: document.dispatchEvent(new CustomEvent('ys:quest', { detail: id }))
-   Also here: "Want one like this?" prefills the brief, and the brief shows how close it is to ready. */
+/* Yunsan Studio — brief helpers and the idea machine.
+   "Want one like this?" prefills the brief and brings it into focus; the idea machine (a three-reel slot on the blog's
+   games page) turns a spin into a started brief, carried over to the home page when it's spun on the blog.
+   (This file used to run the studio tour: a badge, a checklist panel, XP toasts and "Tour complete" confetti.
+   It was removed on 2026-11-14 as too gimmicky. Other scripts still fire 'ys:quest' events; nothing listens.) */
 (function () {
   'use strict';
   var YS = window.YS = window.YS || {};
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var esc = YS.escape || function (s) { return String(s); };
-  var IG = 'https://ig.me/m/Yunsan_Studio';
-  var MAIL = 'mailto:contact@yunsan.studio?subject=Hello%20Yunsan';
+  // the tour's saved progress is no longer used
+  try { localStorage.removeItem('ys-quest'); sessionStorage.removeItem('ys-nudged'); } catch (e) {}
 
-  var QUESTS = [
-    { id: 'watch', label: 'Watch one of our edits', xp: 20 },
-    { id: 'breakdown', label: 'Open an edit breakdown', xp: 20 },
-    { id: 'slider', label: 'Drag the Raw to final slider', xp: 20 },
-    { id: 'spin', label: 'Spin up a video idea', xp: 20, href: './blog#games' },   // the games live on the blog
-    { id: 'process', label: 'Speedrun brief to final cut', xp: 20, href: './blog#games' },
-    { id: 'team', label: 'Meet the studio', xp: 20 },
-    { id: 'hello', label: 'Say hi', xp: 100, boss: true }
-  ];
-  var byId = {};
-  QUESTS.forEach(function (q) { byId[q.id] = q; });
-
-  var state = { done: {} };
-  try { state = JSON.parse(localStorage.getItem('ys-quest')) || state; } catch (e) {}
-  if (!state.done) state.done = {};
-  function save() { try { localStorage.setItem('ys-quest', JSON.stringify(state)); } catch (e) {} }
-  function count(explore) { return QUESTS.filter(function (q) { return state.done[q.id] && (!explore || !q.boss); }).length; }
-  function xp() { return QUESTS.reduce(function (n, q) { return n + (state.done[q.id] ? q.xp : 0); }, 0); }
-
-  /* ---------- HUD + panel ---------- */
-  var hud = null, panel = null;
-  function buildHud() {
-    hud = document.createElement('button');
-    hud.type = 'button';
-    hud.className = 'qhud mono';
-    hud.setAttribute('aria-expanded', 'false');
-    hud.setAttribute('aria-controls', 'qpanel');
-    panel = document.createElement('div');
-    panel.className = 'qpanel';
-    panel.id = 'qpanel';
-    panel.hidden = true;
-    document.body.appendChild(hud);
-    document.body.appendChild(panel);
-    hud.addEventListener('click', function () { toggle(panel.hidden); });
-    panel.addEventListener('click', function (e) {
-      if (e.target.closest('[data-qclose]')) { toggle(false); return; }
-      if (e.target.closest('a')) toggle(false);
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { toggle(false); hud.focus(); } });
-    render();
-    setTimeout(function () { peek(6000); }, 2500);   // say hello once, then tuck away
-  }
-  var peekTimer = 0;
-  function peek(ms) { hud.classList.add('peek'); clearTimeout(peekTimer); peekTimer = setTimeout(function () { hud.classList.remove('peek'); }, ms); }
-  function toggle(open) {
-    panel.hidden = !open;
-    hud.setAttribute('aria-expanded', String(open));
-    if (open) render();
-  }
-  function render() {
-    var n = count(), total = QUESTS.length;
-    hud.style.setProperty('--p', (n / total).toFixed(3));
-    hud.classList.toggle('complete', !!state.done.hello);
-    hud.innerHTML = '<span class="q-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="q-fill" cx="18" cy="18" r="15" pathLength="100"/></svg><b>' + (state.done.hello ? '★' : n) + '</b></span>' +
-      '<span class="q-lbl">' + (state.done.hello ? 'Tour complete' : 'Studio tour') + '<small>' + xp() + ' XP</small></span>';
-    hud.setAttribute('aria-label', 'Studio tour: ' + n + ' of ' + total + ' done. Open the checklist');
-    panel.innerHTML =
-      '<div class="qp-head"><span class="studio-av" aria-hidden="true"><canvas class="cat-av"></canvas></span>' +
-        '<div><b>Yunsan Studio here</b><p>Have a look around. When you’re ready, the last level is the fun one.</p></div>' +
-        '<button type="button" class="qp-x" data-qclose aria-label="Close">✕</button></div>' +
-      '<ol class="qp-list">' + QUESTS.map(function (q) {
-        return '<li class="' + (state.done[q.id] ? 'done' : '') + (q.boss ? ' boss' : '') + '"><i aria-hidden="true">' + (state.done[q.id] ? '✓' : '') + '</i><span>' + (q.boss ? '<em class="mono">Final level</em>' : '') + (q.href && !state.done[q.id] ? '<a href="' + q.href + '">' + esc(q.label) + '</a>' : esc(q.label)) + '</span><small class="mono">+' + q.xp + ' XP</small></li>';
-      }).join('') + '</ol>' +
-      '<div class="qp-go">' +
-        '<a class="send" href="#contact" data-path="brief">Tell us your idea <span class="arrow" aria-hidden="true">→</span></a>' +
-        '<a class="qp-alt" href="' + IG + '" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a>' +
-        '<a class="qp-alt" href="' + MAIL + '" data-hello>Email us</a>' +
-      '</div>';
-  }
-
-  /* ---------- toasts ---------- */
-  var toastEl = null, toastTimer = 0;
-  function toast(html, opts) {
-    opts = opts || {};
-    if (!toastEl) {
-      toastEl = document.createElement('div');
-      toastEl.className = 'qtoast';
-      toastEl.setAttribute('role', 'status');
-      toastEl.setAttribute('aria-live', 'polite');
-      document.body.appendChild(toastEl);
-      toastEl.addEventListener('click', function (e) {
-        if (e.target.closest('[data-qclose]') || e.target.closest('a')) hideToast();
-      });
-    }
-    toastEl.classList.remove('show');
-    // inside an open popup the page underneath is covered, so the toast rides along in the popup
-    var host = document.querySelector('dialog[open]') || document.body;
-    if (toastEl.parentNode !== host) host.appendChild(toastEl);
-    clearTimeout(toastTimer);
-    toastEl.className = 'qtoast' + (opts.big ? ' big' : '');
-    toastEl.innerHTML = html;
-    requestAnimationFrame(function () { toastEl.classList.add('show'); });
-    toastTimer = setTimeout(hideToast, opts.big ? 14000 : 2800);
-  }
-  function hideToast() { if (toastEl) toastEl.classList.remove('show'); }
-
-  function nudge() {
-    if (state.done.hello) return;
-    var contact = document.getElementById('contact');
-    if (contact && YS.sections && YS.currentIndex && YS.sections[YS.currentIndex()] === contact) return;   // already there
-    try { if (sessionStorage.getItem('ys-nudged')) return; sessionStorage.setItem('ys-nudged', '1'); } catch (e) {}
-    toast('<span class="studio-av" aria-hidden="true"><canvas class="cat-av"></canvas></span>' +
-      '<div class="qt-body"><b>You’ve seen how we work.</b><p>Last level: say hi. Tell us what you’re making, we’d love to hear it.</p>' +
-      '<div class="qt-go"><a class="send" href="#contact" data-path="brief">Tell us your idea <span class="arrow" aria-hidden="true">→</span></a>' +
-      '<a class="qp-alt" href="' + IG + '" target="_blank" rel="noopener noreferrer" data-hello>DM on Instagram ↗</a></div></div>' +
-      '<button type="button" class="qp-x" data-qclose aria-label="Dismiss">✕</button>', { big: true });
-  }
-
-  function complete(id) {
-    var q = byId[id];
-    if (!q || state.done[id]) return;
-    state.done[id] = Date.now();
-    save();
-    if (!hud) return;
-    render();
-    hud.classList.remove('bump'); void hud.offsetWidth; hud.classList.add('bump');
-    peek(4000);
-    if (YS.sfx) YS.sfx('chime');
-    if (id === 'hello') {
-      toast('<b class="qt-xp mono">+' + q.xp + ' XP</b><span>Tour complete. Talk soon!</span>');
-      confetti();
-      return;
-    }
-    toast('<b class="qt-xp mono">+' + q.xp + ' XP</b><span>' + esc(q.label) + '</span><small class="mono">' + count() + ' / ' + QUESTS.length + '</small>');
-    if (count(true) >= 3) setTimeout(nudge, 3200);
-  }
-  document.addEventListener('ys:quest', function (e) { complete(e.detail); });
-
-  /* ---------- a small burst of cat-coloured confetti ---------- */
-  function confetti() {
-    if (reduced) return;
-    var box = document.createElement('div');
-    box.className = 'confetti';
-    box.setAttribute('aria-hidden', 'true');
-    var tones = ['#f0a53a', '#e2702a', '#f2c35c', '#f08a5d', '#f5efe6'];
-    for (var i = 0; i < 70; i++) {
-      var s = document.createElement('i');
-      s.style.setProperty('--x', (Math.random() * 100).toFixed(1) + 'vw');
-      s.style.setProperty('--dx', ((Math.random() - 0.5) * 30).toFixed(1) + 'vw');
-      s.style.setProperty('--r', Math.round(Math.random() * 720 - 360) + 'deg');
-      s.style.setProperty('--d', (1.6 + Math.random() * 1.4).toFixed(2) + 's');
-      s.style.setProperty('--delay', (Math.random() * 0.4).toFixed(2) + 's');
-      s.style.background = tones[i % tones.length];
-      box.appendChild(s);
-    }
-    (document.querySelector('dialog[open]') || document.body).appendChild(box);
-    setTimeout(function () { box.remove(); }, 3600);
-  }
-
-  /* ---------- what counts ---------- */
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target;
     if (!t) return;
-    if (t.closest('[data-hello]')) complete('hello');
     var go = t.closest('[data-goto-contact]');
     if (go) prefill(go.getAttribute('data-goto-contact'), go.getAttribute('data-project'));
     if (go || t.closest('[data-path="brief"]')) focusBrief();
   });
-  // reaching the Studio section counts as meeting the team
-  var about = document.getElementById('about');
-  if (about) {
-    var raf = 0;
-    window.addEventListener('scroll', function () {
-      if (raf || state.done.team) return;
-      raf = requestAnimationFrame(function () {
-        raf = 0;
-        var on = YS.sections && YS.currentIndex ? YS.sections[YS.currentIndex()] === about : (function () { var r = about.getBoundingClientRect(); return r.top < innerHeight * 0.4 && r.bottom > 0; })();
-        if (on) complete('team');
-      });
-    }, { passive: true });
-  }
-  // playing the featured reel with sound counts as watching
-  document.addEventListener('ys:media-sound', function (e) { if (e.detail && e.detail.on) complete('watch'); });
 
   /* ---------- "Want one like this?" → the brief, already started ---------- */
   var form = document.getElementById('brief');
@@ -269,7 +102,6 @@
             if (stars === 3) { jackpots++; if (jEl) jEl.textContent = jackpots; spin.classList.add('jackpot'); if (YS.sfx) { YS.sfx('chime'); YS.sfx('coin'); } }
             if (buddy) buddy.poke();
             say(any(LINES[stars]));
-            complete('spin');
           }
         })();
       });
@@ -298,5 +130,4 @@
     } catch (e) {}
   }
 
-  if (document.getElementById('work')) buildHud();
 })();
