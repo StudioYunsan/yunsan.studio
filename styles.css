@@ -4141,14 +4141,8 @@ main > section[data-scheme]::before { opacity: .7; }
 /* ===== CONTACT, a quick hello (2026-11-12): name, email, one line and an optional link. Budget, timeline and the
    rest of the brief are asked later by email or on a call, so the form is short enough to just send. ===== */
 .cform-quick { gap: 14px; }
-.cq-head { display: grid; gap: 6px; margin-bottom: 2px; }
-.cq-k { margin: 0; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.cq-title { margin: 0; font-size: clamp(1.35rem, 1.9vw, 1.8rem); line-height: 1.15; color: var(--ink); }
-.cq-sub { margin: 0; max-width: 54ch; font-size: .95rem; line-height: 1.5; color: var(--muted); }
-.cform-quick .f textarea { min-height: 70px; }
 .cq-send { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 4px; }
-.cq-note { flex: 1 1 240px; margin: 0; font-size: .8rem; line-height: 1.45; color: var(--muted); }
-.cq-note b { color: var(--accent); font-weight: 600; }
+.cq-note { margin: 0; line-height: 1.45; color: var(--muted); }
 .cq-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .cform-quick .form-status:empty { min-height: 0; margin-top: -14px; }
 
@@ -4182,45 +4176,69 @@ html.wt-maxed, html.wt-maxed body { overflow: hidden; }
 /* the page-filling fallback sits inside Work, so Work drops the slight shrink it gets as the next section slides up, and comes to the top */
 html.wt-maxed #work { transform: none !important; filter: none !important; z-index: 2147483000 !important; }
 
-/* ===== CONTACT, one screen (2026-11-13). Built around the quick hello form: the intro, "what happens next" and the
-   email line sit in the left column with hairlines instead of boxes, and the form is the only card, on the right.
-   The old side column (mailbox card, steps card, Follow along, QR) is gone: the socials live in the left rail and
-   the footer. Phones and tablets: intro, form, email, steps. ===== */
-.contact .cx { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "head form" "steps form" "mail form"; grid-template-rows: auto 1fr auto; column-gap: clamp(40px, 6vw, 112px); row-gap: clamp(24px, 3.2vh, 40px); align-items: start; }
-.cx-head { grid-area: head; }
-.cx-head .label { margin-bottom: 18px; }
-.cx .sec-title { font-size: clamp(3rem, min(6.2vw, 10vh), 6rem); }
-.cx-lead { margin: 20px 0 0; max-width: 40ch; font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.55; color: var(--muted); }
-.cx .cform { grid-area: form; align-self: end; margin-top: clamp(120px, 10vw, 170px); }
-.cx-steps { grid-area: steps; align-self: end; list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); max-width: 520px; }
-.cx-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 6px; row-gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.cx-steps span { grid-row: span 2; padding-top: 3px; font-size: 11px; letter-spacing: .12em; color: var(--accent); }
-.cx-steps b { font-weight: 600; color: var(--ink); }
-.cx-steps small { font-size: .86rem; line-height: 1.45; color: var(--muted); }
-.cx-mail { grid-area: mail; display: grid; gap: 6px; justify-items: start; }
-.cx-k { margin: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-.cx-addr { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: copy; min-width: 0; }
-.cx-addr .mbx-mail { font-size: clamp(1.2rem, 1.7vw, 1.6rem); }
+/* ===== CONTACT, personable (2026-11-13). Our faces and one line on top, then the form with the ways to pay and the
+   email beside it, then the blog. No steps, no kickers, no small print: details come in the reply. Only the shared
+   colour tokens, so the screen follows the site's theme in Dark and Corporate. ===== */
+.contact .cx { display: grid; gap: clamp(28px, 4.4vh, 52px); width: 100%; max-width: 1180px; margin-inline: auto; }
+.cx-hi { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.cx-faces { display: flex; }
+.cx-faces img { width: clamp(64px, 5.6vw, 84px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 3px solid var(--bg); box-shadow: 0 0 0 2px var(--ys-amber); background: var(--surface-2); }
+.cx-faces img + img { margin-left: -14px; }
+.cx .sec-title { margin: 0; font-size: clamp(2.8rem, min(6vw, 9vh), 5.5rem); }
+.cx-sub { margin: 0; font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.45; color: var(--muted); }
+.cx-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(16px, 2vw, 28px); align-items: stretch; }
+.cx .cform { margin: 0; border-radius: 20px; align-content: start; }
+.cx .cform .f input, .cx .cform .f textarea { border-radius: 12px; }
+.cx .cform .send { border-radius: 12px; }
+.cform-quick .f textarea { min-height: 96px; }
+.cq-note { flex: 0 0 auto; margin-left: auto; font-size: .85rem; }
+.cx-side { display: grid; gap: 12px; align-content: start; }
+.contact .paybox { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin: 0; padding: clamp(20px, 2.2vw, 28px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.contact .paybox h3 { margin: 0; font: var(--display-weight) clamp(1.7rem, 2.5vw, 2.3rem) / 1 var(--f-display); font-stretch: var(--display-stretch); text-transform: var(--display-case); color: var(--ink); }
+.contact .paybox h3 em { font-style: normal; color: var(--ys-amber-ink); }
+.contact .pb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.contact .pm, .contact .pm:nth-child(n) { --r: 0deg; rotate: 0deg; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; column-gap: 10px; padding: 7px 12px 7px 7px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); box-shadow: none; animation: none; }
+.contact .pm:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--pm) 60%, var(--line)); }
+.contact .pm i { grid-row: auto; width: 32px; height: 32px; }
+.contact .pm i svg { width: 18px; height: 18px; }
+.contact .pm b { align-self: center; font-size: .95rem; font-weight: 600; color: var(--ink); }
+.contact .pb-foot { grid-column: auto; text-align: left; font: 500 .95rem / 1.4 var(--f-sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.contact .cx-mail { display: flex; gap: 10px; }
+.cx-addr { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: copy; transition: border-color .2s; }
+.cx-addr:hover { border-color: var(--ys-amber); }
+.cx-addr .mbx-mail { font-size: clamp(.98rem, 1.15vw, 1.1rem); font-weight: 600; letter-spacing: -.01em; }
+.cx-addr .mbx-tag { font-size: 11px; color: var(--ink); background: var(--surface-2); box-shadow: none; padding: 5px 10px; }
 .cx-addr:hover .mbx-mail, .cx-mail.copied .mbx-mail { background-size: 100% 100%; }
-.cx-mail.copied .mbx-tag { color: var(--on-accent); background: var(--accent); box-shadow: none; }
-.cx-alt { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; font-size: .88rem; }
-.cx-alt a { padding: 8px 0; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
-.cx-alt a:hover { color: var(--accent); text-decoration-color: currentColor; }
-.contact .paybox { margin-top: clamp(56px, 7vw, 96px); }
-/* the left socials rail (icons from 1280px, 28px wide): keep the intro at least 28px clear of it (at 1280-1440 the
-   normal gutter left the step numbers and the email almost touching the icons). Below 1280 it is a tab on the edge. */
-@media (min-width: 1280px) { .section.contact { padding-left: max(var(--gutter), calc(max(8px, (var(--edge) - 28px) / 2) + 56px)); } }
-/* laptops: the first screen (intro, form, email) has to end above the dock and the Studio tour badge */
-@media (min-width: 901px) and (max-height: 900px) {
-  .section.contact { padding-top: clamp(84px, 11vh, 104px); }
-  .cx-lead { margin-top: 14px; }
-  .cx-steps li { padding: 9px 0; }
-  .cx .cform { margin-top: 110px; }
-}
+.cx-mail.copied .mbx-tag { color: var(--on-accent); background: var(--accent); }
+.cx-ig { flex: 0 0 auto; display: grid; place-items: center; width: 54px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); transition: border-color .2s, color .2s; }
+.cx-ig:hover, .cx-ig:focus-visible { border-color: var(--ys-amber); color: var(--ys-amber-ink); }
+.cx-ig svg { width: 22px; height: 22px; }
+/* the blog, where the pay box used to be: the three newest posts side by side */
+.contact .blog-soon { margin: 0; gap: 16px; padding: clamp(18px, 2.2vw, 28px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.contact .bs-top { flex-wrap: wrap; }
+.contact .bs-more { font-size: 11px; letter-spacing: .12em; color: var(--ys-amber-ink); padding: 6px 0; }
+.contact .bs-posts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.contact .bs-posts a { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; padding: 0; }
+.contact .bs-posts a:hover, .contact .bs-posts a:focus-visible { background: none; }
+.contact .bs-posts a:hover b { color: var(--ys-amber-ink); }
+.contact .bs-posts img { width: 100%; border-radius: 12px; }
+.contact .bs-posts b { white-space: normal; font-size: 1rem; line-height: 1.3; }
+.contact .bs-posts small { font-size: 11px; color: var(--muted); }
+/* the left socials rail (icons from 1280px, 28px wide): keep the content at least 28px clear of it, on both sides
+   so the centred column stays centred */
+@media (min-width: 1280px) { .section.contact { padding-inline: max(var(--gutter), calc(max(8px, (var(--edge) - 28px) / 2) + 56px)); } }
+@media (min-width: 901px) and (max-height: 900px) { .section.contact { padding-top: clamp(84px, 11vh, 104px); } }
 @media (max-width: 900px) {
-  .contact .cx { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "form" "mail" "steps"; grid-template-rows: none; row-gap: 32px; }
-  .cx .cform { margin-top: 64px; }   /* just room for the mascot's head: it peeks over the right side, clear of the intro */
-  .cx-steps { max-width: none; }
+  .cx-row { grid-template-columns: minmax(0, 1fr); }
+  .contact .pb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .contact .pb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact .bs-posts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .contact .bs-posts a { grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; }
+  .contact .bs-posts img { border-radius: 8px; }
+  .contact .bs-posts b { font-size: .95rem; }
+  .cq-send .send { flex: 1 1 auto; justify-content: center; }
 }
 
 /* ===== READABLE LAST SCREEN (2026-11-13): Contact, the pay box and the footer.
@@ -4228,27 +4246,10 @@ html.wt-maxed #work { transform: none !important; filter: none !important; z-ind
      on phones); at 92-96% the form's words showed through the logo and the Dark/Corporate switch.
    - Phones and tablets: a soft fade behind the bottom buttons, so words passing under them fade out instead of
      colliding with the Studio tour badge and the sound/next buttons.
-   - The smallest labels (9.5-10px mono) go up to 11-12px; the pay cards stack one per row on phones, so their
-     notes stop wrapping into three-word columns; the footer links are a size up. ===== */
+   - The footer links are a size up. ===== */
 html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid var(--line); }
 @media (max-width: 900px) {
   html.on-contact::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; z-index: 58; height: calc(112px + env(safe-area-inset-bottom, 0px)); pointer-events: none; background: linear-gradient(to bottom, transparent, var(--bg) 62%); }
 }
-.cx-k, .pb-k { font-size: 11px; }
-.cx-steps span { font-size: 12px; }
-.cx-addr .mbx-tag { font-size: 10.5px; }
-.cx-alt { font-size: .95rem; }
-.cx-steps small { font-size: .9rem; }
-.pm small { font-size: 11px; letter-spacing: .03em; color: color-mix(in srgb, var(--ink) 66%, var(--muted)); }
-.pb-foot { font-size: 11px; color: color-mix(in srgb, var(--ink) 60%, var(--muted)); }
 .site-footer nav .roll, .site-footer > span { font-size: 12px; }
 .site-footer .socials.foot a { font-size: 11px; }
-@media (max-width: 600px) {
-  .pb-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .pm, .pm:nth-child(n) { --r: 0deg; }   /* a straight stack reads better than tilted cards in one column */
-  .pm { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto; padding: 10px 14px; }
-  .pb-k { letter-spacing: .1em; }
-  .pm i { grid-row: auto; width: 36px; height: 36px; }
-  .pm b, .pm small { align-self: center; }
-  .pm small { justify-self: end; text-align: right; }
-}
