@@ -1,0 +1,77 @@
+/* ===== ONE LOOK (2026-11-13) =====
+   The site had picked up a different accent on every screen (amber on the landing, teal on the Studio, violet on
+   Contact), brand-coloured social tiles, rainbow payment cards, and the blog and Shorts pages on their own browns
+   and creams. This sheet loads last on every page and puts it all back on one system:
+   - surfaces: graphite (Dark) or clean paper (Corporate), the same on every page
+   - one UI colour for chips, pills and selected states: cream on Dark, ink on Corporate (--ui)
+   - one brand colour, the cat's amber, for the logo, main buttons, play badges, labels and title highlights
+   - slate is the only second colour, and only in soft background glows
+   Red stays for "recording" dots and green for "live" dots: those are signals, not decoration. */
+
+/* --- one accent on every screen (retires the per-screen teal / azure / violet / rose) --- */
+:root, :root[data-theme="corporate"] {
+  --ys-teal: var(--ys-amber-ink); --ys-azure: var(--ys-amber-ink); --ys-violet: var(--ys-amber-ink);
+  --ys-rose: var(--ys-amber-ink); --ys-violet-deep: var(--ys-amber-ink);
+}
+#top, #work, #about, #contact, .site-footer, :root[data-tone],
+:root[data-theme="corporate"] #top, :root[data-theme="corporate"] #work, :root[data-theme="corporate"] #about, :root[data-theme="corporate"] #contact, :root[data-theme="corporate"] .site-footer {
+  --sec: var(--ys-amber-ink); --sec-2: var(--slate);
+  --accent: var(--sec); --accent-2: var(--sec-2); --hue-1: var(--sec); --hue-2: var(--sec-2);
+}
+#work { --hue-2: color-mix(in srgb, var(--slate) 70%, transparent); }
+.hero-title .rot > *, .hero-title .rot > .fx-slam, .hero-title .rot > .fx-wave { color: var(--ys-amber-ink); }
+.hero-title .rot > .fx-split::after { color: color-mix(in srgb, var(--ys-amber-ink) 55%, var(--ink)); }
+.hero-title .rot > .fx-neon { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--ys-amber), 0 0 .4em color-mix(in srgb, var(--ys-amber) 70%, transparent); }
+
+/* --- main buttons are amber in both themes (Corporate had them black, while Work's Watch was amber) --- */
+:root[data-theme="corporate"] .send { background: var(--ys-amber); color: var(--ink); }
+:root[data-theme="corporate"] .send i { color: inherit; }
+
+/* --- socials: one quiet chip style everywhere; amber shows on hover --- */
+:root .soc[class], :root[data-theme="corporate"] .soc[class] { --brand: var(--ys-amber-ink); --c: var(--ys-amber-ink); --soc-bg: var(--surface); --soc-fg: var(--ink);
+  background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+:root .soc[class] b, :root .soc[class] span { color: var(--ink); }
+:root .soc[class] small, :root[data-theme="corporate"] .soc[class] small { color: var(--muted); }
+:root .soc[class] .soc-i { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+:root .soc[class]::before { background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--ys-amber) 14%, transparent) 50%, transparent 70%); }
+:root .soc[class]:hover { box-shadow: inset 0 0 0 1px var(--ys-amber-ink), 0 10px 24px -16px var(--ys-amber-ink); }
+:root .soc[class]:hover .soc-i, :root .soc[class]:hover span { color: var(--ys-amber-ink); }
+:root .socials a[href], :root[data-theme="corporate"] .socials a[href] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+:root .socials a[href]:hover { box-shadow: inset 0 0 0 1px var(--ys-amber-ink); color: var(--ys-amber-ink); }
+:root .hs[class], :root[data-theme="corporate"] .hs[class] { --brand: var(--ys-amber-ink); color: var(--muted);
+  background: color-mix(in srgb, var(--bg) 82%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+:root a.hs[class]:hover, :root a.hs[class]:focus-visible { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--ys-amber-ink); }
+
+/* --- payment cards: one card style, amber icons, no rainbow --- */
+.pm { --pm: var(--ys-amber-ink); border-color: var(--line); background: var(--surface); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 6%, transparent); }
+.pm i { background: color-mix(in srgb, var(--ys-amber) 16%, var(--surface)); color: var(--ys-amber-ink); }
+.pm:hover { border-color: var(--ys-amber-ink); }
+.pb-coins circle { --c: var(--ys-amber) !important; }
+.paybox { border-color: var(--line); background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--ys-amber) 8%, transparent), transparent 60%), var(--surface); }
+
+/* --- the blog keeps its serif, ruler and red pencil, on the same graphite / paper as the rest of the site --- */
+:root.cr-site:not([data-theme="corporate"]), :root.cr-site:not([data-theme="corporate"]) [data-scheme] {
+  --bg: #0e0f11; --surface: #15171a; --surface-2: #1c1f23; --line: #2a2d32;
+  --line-soft: rgba(236, 232, 225, .1); --grid: rgba(236, 232, 225, .03);
+  --ink: #f2eee8; --body: #d4d1cc; --muted: #9a9fa6; --faint: rgba(242, 238, 232, .34);
+  --ui: #ece7df; --on-accent: #0e0f11;
+}
+:root.cr-site[data-theme="corporate"], :root.cr-site[data-theme="corporate"] [data-scheme] {
+  --bg: #f7f6f3; --surface: #ffffff; --surface-2: #efeeea; --line: #e2e0db;
+  --line-soft: rgba(21, 23, 26, .1); --grid: rgba(21, 23, 26, .04);
+  --ink: #15171a; --body: #3a3d42; --muted: #5a5f66; --faint: rgba(21, 23, 26, .42);
+  --ui: #16181c; --on-accent: #ffffff;
+}
+.cr-community b { background: var(--surface-2); color: var(--ink); }
+
+/* --- Shorts: the same graphite cards and amber corners as the rest of the site --- */
+.sw-stage { background: var(--bg); }
+.sw-tile, .sw-card-pic, .swp-th { background: var(--surface); }
+.sw-tile { border-color: color-mix(in srgb, var(--ys-amber) 16%, transparent); }
+
+/* --- the toolkit tiles: one tile style instead of alternating amber / slate tints --- */
+.toolkit li, .toolkit li:nth-child(even) { background: var(--surface); border-color: var(--line); }
+
+/* --- the last brand-coloured icons: the "worked with" Instagram mark and the red play inside the YouTube glyph --- */
+.hc svg { color: var(--muted); }
+.soc-i [fill="#ff2a1f"], .hs [fill="#ff2a1f"], .socials [fill="#ff2a1f"] { fill: currentColor; }
