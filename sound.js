@@ -312,7 +312,7 @@
   document.addEventListener('ys:tile', function (e) {
     var d = e.detail || {};
     var next = SCORE[d.id] || SCORE._default;
-    if (d.changed) sfx('whoosh', { dir: d.dir });
+    if (d.changed && !d.free) sfx('whoosh', { dir: d.dir });     // only the intro <-> Work cut, not plain scrolling
     if (next !== scene) { scene = next; applyMix(1.2); }
     if (d.changed && ctx && playing && !reduced) {     // the filter dips and opens with the move
       var t = ctx.currentTime;
