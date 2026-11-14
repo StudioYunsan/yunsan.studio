@@ -6,14 +6,14 @@
    the neon, the lamp, the screens and the city windows take over at night.
 
    The play is meant to be found, so it shows itself:
-   - the first time the frame comes on screen the day runs as a quick time-lapse, morning to night
+   - when the room opens the day runs as a quick time-lapse, morning to night
    - a sun/moon switch and a day timeline you can scrub sit in the frame's bottom bar
    - glowing dots sit on the things you can poke: the window skips ahead, the lamp and the neon switch, the screens
      export (confetti), the cat wakes up, the camera flashes
 
    Kept light on purpose:
-   - three.js only loads when the Studio section is about to come on screen, and never on light mode, data saver
-     or 2G; those keep the poster (assets/room-poster.webp)
+   - the poster (assets/room-poster.webp, the same room held still) shows first; three.js only loads when the
+     visitor presses "Step inside" on it (warmed up when they point at the frame)
    - about 140 boxes and cylinders sharing a handful of flat materials, no shadows, one small canvas atlas for the
      three screens (redrawn 6×/s) and two tiny ones for the neon and the city
    - draws at most ~30fps (20 on phones), only while the Studio section is the one on screen, never while the page
@@ -41,26 +41,36 @@ function syncPoster() {
 syncPoster();
 document.addEventListener('ys:theme', syncPoster);
 
-function nearView(el) {
-  return new Promise((resolve) => {
-    const host = el.closest('main > section') || el;
-    const check = () => {
-      const rect = window.YS && YS.sectionRect ? YS.sectionRect(host) : host.getBoundingClientRect();
-      if (rect.top < innerHeight * 1.6) { window.removeEventListener('scroll', check); resolve(); }
-    };
-    window.addEventListener('scroll', check, { passive: true });
-    check();
-  });
+// The live room starts when a visitor asks for it (2026-11-13). Running it as soon as Studio came on screen made
+// that screen one of the slowest on weaker computers (three.js, a WebGL canvas and a 30 fps loop), so the poster,
+// the same room held still, now shows first with a "Step inside" button on it. ?poster still renders straight away.
+if (canvasEl && posterMode) {
+  try { await build(); } catch (err) { console.warn('The 3D studio could not start; keeping the poster.', err); }
+} else if (canvasEl && 'WebGLRenderingContext' in window) {
+  const go = document.createElement('button');
+  go.type = 'button';
+  go.className = 'rf-go mono';
+  go.innerHTML = '<span class="rf-go-i" aria-hidden="true"></span><span class="rf-go-t">Step inside</span>';
+  go.setAttribute('aria-label', 'Step inside: start the live 3D studio');
+  canvasEl.parentElement.appendChild(go);
+  let tries = 0;
+  const start = async () => {
+    if (go.disabled) return;
+    go.disabled = true; go.classList.add('is-loading');
+    go.querySelector('.rf-go-t').textContent = 'Opening the studio';
+    try { await build(true); go.remove(); }
+    catch (err) {
+      console.warn('The 3D studio could not start; keeping the poster.', err);
+      go.classList.remove('is-loading'); go.disabled = ++tries >= 2;
+      go.querySelector('.rf-go-t').textContent = tries >= 2 ? '3D not available here' : 'Try again';
+    }
+  };
+  go.addEventListener('click', start);
+  // (warm the download up when the visitor points at the frame, so the room opens quicker on the click)
+  canvasEl.parentElement.addEventListener('pointerenter', () => { if (!slowNet) import('./room3d-three.js').catch(() => {}); }, { once: true });
 }
 
-if (canvasEl && !slowNet && (posterMode || !lite())) {
-  await nearView(canvasEl);
-  if (!lite() || posterMode) {
-    try { await build(); } catch (err) { console.warn('The 3D studio could not start; keeping the poster.', err); }
-  }
-}
-
-async function build() {
+async function build(asked = false) {
   const THREE = await import('./room3d-three.js');
   const gl = canvasEl;
   const frameEl = gl.closest('.room-frame');
@@ -775,7 +785,7 @@ async function build() {
   // light mode switching on mid-visit means main.js saw frames dropping: the poster takes over from the live room
   // (the same picture, held still), and the GPU memory goes back to the browser
   document.addEventListener('ys:lite', () => {
-    if (posterMode) return;
+    if (posterMode || asked) return;     // (a visitor who pressed Step inside keeps the room they asked for)
     running = false; renderer.setAnimationLoop(null);
     gl.classList.remove('is-live'); if (frameEl) frameEl.classList.remove('is-live');
     if (timeEl) timeEl.textContent = corp() ? '14:00' : '21:30';     // what the poster shows

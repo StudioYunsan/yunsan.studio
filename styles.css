@@ -1725,10 +1725,6 @@ html.tiled::-webkit-scrollbar { display: none; }
 @keyframes tc-rise { 0% { transform: translateY(105%); } 35%, 100% { transform: none; } }
 @keyframes tc-rise-b { 0% { transform: translateY(105%); } 35%, 100% { transform: none; } }
 
-/* flowing shapes over everything (never clickable) */
-.flow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; mix-blend-mode: screen; opacity: 0.9; }
-:root[data-theme="corporate"] .flow { mix-blend-mode: multiply; opacity: 0.6; }
-.lite .flow { display: none; }
 
 /* the dock: section dots + sound + next arrow, always bottom right */
 .dock {
@@ -2961,6 +2957,17 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 /* the play shows itself: tap dots on the things you can poke, a sun/moon switch and the day as a timeline to scrub */
 .room-frame:not(.is-live) .rf-spots, .room-frame:not(.is-live) .rf-flip, .room-frame:not(.is-live) .rf-day, .room-frame:not(.is-live) .rf-hint { display: none; }
 .rf-spots { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* "Step inside": the poster shows first and the live 3D room starts only when asked (room3d.js) */
+.rf-go { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 14px; border: 0; border-radius: 999px; background: #e8913a; color: #1a1310; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .2s, background-color .2s; }
+.rf-go:hover { background: #f2a24f; transform: translate(-50%, -50%) scale(1.04); }
+.rf-go:focus-visible { outline: 2px solid #f3e6d3; outline-offset: 3px; }
+.rf-go-i { width: 26px; height: 26px; border-radius: 50%; background: #1a1310; position: relative; flex: none; }
+.rf-go-i::after { content: ""; position: absolute; left: 10px; top: 7px; border-style: solid; border-width: 6px 0 6px 9px; border-color: transparent transparent transparent #e8913a; }
+.rf-go.is-loading { cursor: progress; }
+.rf-go.is-loading .rf-go-i::after { left: 7px; top: 7px; width: 8px; height: 8px; border: 2px solid #e8913a; border-right-color: transparent; border-radius: 50%; animation: rf-go-spin .8s linear infinite; }
+.rf-go:disabled:not(.is-loading) { cursor: default; opacity: .8; }
+.room-frame.is-live .rf-go { display: none; }
+@keyframes rf-go-spin { to { transform: rotate(360deg); } }
 .rf-spot { position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -18px 0 0 -18px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; display: grid; place-items: center; will-change: transform; -webkit-tap-highlight-color: transparent; }
 .rf-spot i { position: relative; width: 14px; height: 14px; border-radius: 50%; background: #ffd59a; box-shadow: 0 0 0 3px rgba(232,145,58,.45), 0 0 14px 4px rgba(255,170,80,.75); transition: transform .2s, opacity .3s; }
 .rf-spot i::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #ffc27a; animation: rf-ping 1.8s ease-out infinite; }
@@ -3362,7 +3369,6 @@ html.nav-solid .site-header { background: color-mix(in srgb, var(--bg) 92%, tran
 :root[data-theme="corporate"] [data-scheme="cocoa"]  { --bg: #f6f0e8; --surface: #fffbf6; --surface-2: #eee5da; --line: #e0d3c4; --muted: #605244; }
 :root[data-theme="corporate"] [data-scheme="honey"]  { --bg: #f8f0e5; --surface: #fffbf5; --surface-2: #f1e5d4; --line: #e4d3bc; --muted: #645039; }
 :root[data-theme="corporate"] main > section[data-scheme]::before { opacity: .35; }
-:root[data-theme="corporate"] .flow { opacity: .35; }
 
 /* the landing: inverted footage, no beige wash; the headline sits on clean paper */
 :root[data-theme="corporate"] .hero-media::before { display: none; }
@@ -3718,9 +3724,6 @@ main > section[data-scheme]::before { opacity: .45; }
 @keyframes fx-half-a { from { opacity: 0; transform: translateX(-30%); } to { opacity: 1; transform: none; } }
 @keyframes fx-half-b { from { opacity: 0; transform: translateX(30%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fx-slam.on, .fx-flip.on .fc, .fx-neon.on, .fx-wave.on .fc, .fx-split.on::before, .fx-split.on::after { animation: none; } }
-/* the floating mascot logos (flow.js) keep their own colours: cat amber, fox orange, rabbit pink, panda blue */
-:root { --crew-cat: #f0a53a; --crew-fox: #e8773a; --crew-rabbit: #ef8fa0; --crew-panda: #8fb0d6; }
-:root[data-theme="corporate"] { --crew-cat: #d48a1e; --crew-fox: #c8571c; --crew-rabbit: #d4637a; --crew-panda: #4d77a8; }
 /* social icons and the mascot picker keep their brand colours on the neutral palette */
 .hs { color: color-mix(in oklab, var(--brand) 85%, var(--ink)); background: color-mix(in oklab, var(--brand) 16%, color-mix(in srgb, var(--bg) 78%, transparent)); }
 .mascots button[aria-pressed="true"] { background: var(--ys-amber); color: #0e0f11; --mz-ink: var(--ys-amber); }
