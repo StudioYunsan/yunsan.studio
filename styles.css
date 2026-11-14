@@ -3987,17 +3987,26 @@ main > section[data-scheme]::before { opacity: .7; }
   html.tiled #work:has(.wt-wall:not(:empty)) .wt { padding-top: 74px; gap: 0; }
   #work:has(.wt-wall:not(:empty)) .wt-body { grid-template-columns: minmax(0, 1fr); }
   #work:has(.wt-wall:not(:empty)) .wt-stage { position: relative; gap: 16px; }
-  #work:has(.wt-wall:not(:empty)) .wt-stage::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: var(--wt-ph); transform: translateX(-50%); background: #000; }
-  #work:has(.wt-wall:not(:empty)) .wt-screen { z-index: 1; justify-self: center; width: min(100%, calc(var(--wt-ph) * 16 / 9)); border-radius: 0; box-shadow: none; }
+  #work:has(.wt-wall:not(:empty)) .wt-screen { z-index: 1; justify-self: center; width: min(100%, calc(var(--wt-ph) * 16 / 9)); }   /* no dark band behind it any more (Yunsan, 2026-11-13) */
   #work:has(.wt-wall:not(:empty)) .wt-cap { align-items: flex-start; }
   #work:has(.wt-wall:not(:empty)) .wt-id h3 { font-size: clamp(1.15rem, 1.35vw, 1.45rem); }
-  /* the grid follows at once: its heading and the filters on one line, then the tiles */
-  html.tiled #work:has(.wt-wall:not(:empty)) .wt-wall { padding-top: 22px; }
-  #work .wt-wall { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 22px; }
-  #work .wt-wall > .wt-grid, #work .wt-wall > .wt-empty { grid-column: 1 / -1; }
-  #work .wt-whead { padding-top: 0; border-top: 0; }
-  #work .wt-whead h3 { font-size: clamp(1.4rem, 1.7vw, 1.9rem); }
-  #work .wt-whead small { display: none; }
+  html.tiled #work:has(.wt-wall:not(:empty)) .wt-wall { padding-top: 28px; }
+}
+/* ---- under the player: one heading per kind of video, its videos beneath (2026-11-13) ---- */
+#work .wt-wall { gap: clamp(28px, 4vh, 44px); }
+#work .wt-cat { display: grid; gap: 16px; min-width: 0; }
+#work .wt-chead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+#work .wt-chead h3 { margin: 0; font: 800 clamp(1.5rem, 2vw, 2.1rem)/1 var(--f-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+#work .wt-chead small { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+#work .wt-cat .wt-soon[hidden] { display: grid; }
+#work .wt-more { display: flex; justify-content: flex-start; padding: 4px 0 0; }
+#work .wt-shorts { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; transition: border-color .2s, color .2s, background .2s; }
+#work .wt-shorts:hover, #work .wt-shorts:focus-visible { border-color: var(--ys-amber); color: var(--ys-amber-ink); background: var(--ys-amber); }
+@media (min-width: 901px) { #work .wt-cat .wt-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(260px, 19vw, 420px), 1fr)); } }
+@media (max-width: 600px) {
+  #work .wt-cat .wt-soon { display: none; }       /* phones: just the videos under each heading */
+  #work .wt-cat .wt-soon.is-empty:first-child { display: grid; }   /* ...or one labelled empty frame */
+  #work .wt-chead h3 { font-size: 1.5rem; }
 }
 /* phones: the grid is the list (one big tile a row), so the short "Up next" list beside the player steps aside */
 @media (max-width: 900px) {
