@@ -4,7 +4,7 @@
 //
 // The deploy build (tools/build.mjs) runs the same sync on its copy of every page, so the live site can't drift
 // even if this was forgotten. It writes three things from blog-data.js:
-//   1. the Blog menu in the header of every studio page (<div class="nav-dd-panel" aria-label="Blog">)
+//   1. the Blog menu in the header of every studio page, if it has one (taken out of the header 2026-11-14) (<div class="nav-dd-panel" aria-label="Blog">)
 //   2. blog.html's post cards, topic chips and "3 posts · Updated …" line, drawn exactly as blog.js draws them, so the
 //      page arrives finished: nothing jumps when the script runs, and it reads the same without JavaScript
 //   3. blog.html's Blog structured data (the blogPost list search engines read)
