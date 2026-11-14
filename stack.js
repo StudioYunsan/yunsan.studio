@@ -99,12 +99,11 @@
      reverse. Everything from Work down (Work, Studio, Contact, the footer) is plain native scrolling,
      which the browser runs off the main thread. Our input listeners only block the page near that one
      seam, and the non-passive ones are attached only while the page is near it.
-     Section changes still announce themselves as  ys:tile  { index, id, dir, changed, free, cut }  (free: true
-     when the visitor simply scrolled there; cut: true when that scroll from Work into the form played the
-     facet sweep over the page) for the sound, the dock and the mascots. */
+     Section changes still announce themselves as  ys:tile  { index, id, dir, changed, free }  (free: true
+     when the visitor simply scrolled there) for the sound, the dock and the mascots. */
   var stops = [], stopSec = [], gliding = false, glideRaf = 0, lastTileSec = -1, settleAt = 0;
   function maxY() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
-  var workSec = document.getElementById('work'), formSec = document.getElementById('contact'), formCutAt = -1e9;
+  var workSec = document.getElementById('work');
   function workIdx() { var w = secs.indexOf(workSec); return w > 0 ? w : (secs.length > 1 ? 1 : 0); }
   function workTop() { return tops[workIdx()] || 0; }
   function buildStops() {     // the dock's "next" targets: the top of every section, and the very bottom
@@ -131,7 +130,7 @@
      - facets that share a colour and a fade step are drawn as one shape, so a frame is ~20 draws, not ~340
      - the canvas has a pixel budget (flat colours scale up cleanly) and is hidden between changes
      - colours are read once per change and again only when the theme actually switches
-     Colour: five "sunset" colours from styles.css (gold, amber, orange, rose, violet) run across the sheet,
+     Colour: five cool colours from styles.css (ice, cyan, teal, azure, deep blue) run across the sheet,
      each facet flat-shaded dark, mid or light, so it reads as one colourful low-poly sheet (15 flat colours). */
   function facets() {
     var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [];
@@ -484,12 +483,8 @@
     // scrolled into another section on their own: tell the dock, the sound and the mascots (no cut)
     if (tiled && !gliding && lastTileSec > -1 && idx !== lastTileSec) {
       var dirF = idx > lastTileSec ? 1 : -1;
-      // scrolling on from the videos into the form: the same facet sheet sweeps over once, without holding the page
-      // (it only paints over the top; the scroll stays the browser's own). Not again within a few seconds.
-      var toForm = dirF > 0 && sec === formSec && lastTileSec === workIdx() && performance.now() - formCutAt > 4000;
       lastTileSec = idx;
-      if (toForm) { formCutAt = performance.now(); showCut(idx, 1); }
-      document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(y), id: sec.id, dir: dirF, changed: true, free: true, cut: toForm } }));
+      document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(y), id: sec.id, dir: dirF, changed: true, free: true } }));
     }
     var tone = sec.getAttribute('data-tone');
     var cats = sec.querySelectorAll('.cat[data-tone]');
