@@ -95,6 +95,7 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./perf.css">
   <link rel="stylesheet" href="./look.css">
+  <link rel="stylesheet" href="./bridge.css">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -368,6 +369,25 @@
       <div class="wt-wall" id="wt-wall" data-stop></div>
     </section>
 
+    <!-- BRIDGE: a scroll-driven edit-timeline cut from the videos into the form (bridge.js / bridge.css); it never holds the page -->
+    <div class="bridge" id="bridge" aria-hidden="true">
+      <div class="br-stage">
+        <div class="br-cut">
+          <div class="half top">
+            <div class="tracks">
+              <div class="ruler"></div>
+              <div class="track"><i class="clip" style="--l:4%;--w:22%;--c:var(--cool-3)"></i><i class="clip" style="--l:30%;--w:14%;--c:var(--cool-1)"></i><i class="clip" style="--l:48%;--w:30%;--c:var(--cool-2)"></i><i class="clip" style="--l:82%;--w:16%;--c:var(--cool-4)"></i></div>
+              <div class="track"><i class="clip" style="--l:0%;--w:36%;--c:var(--cool-2)"></i><i class="clip" style="--l:38%;--w:26%;--c:var(--cool-4)"></i><i class="clip" style="--l:66%;--w:34%;--c:var(--cool-3)"></i></div>
+              <div class="track"><i class="clip wave" style="--l:0%;--w:58%;--c:var(--cool-1)"></i><i class="clip wave" style="--l:60%;--w:40%;--c:var(--cool-0)"></i></div>
+              <i class="head"></i>
+            </div>
+          </div>
+          <div class="half bot"><p class="br-kick">Seen enough?</p><p class="br-word">Your turn.</p><p class="tc">00:00:00:00</p></div>
+          <i class="razor"></i>
+        </div>
+      </div>
+    </div>
+
     <!-- PROCESS -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ys-cat" viewBox="0 0 64 64"><path d="M10.5 30 L8.5 5.5 L26 20.5 Z M53.5 30 L55.5 5.5 L38 20.5 Z" fill="currentColor"/><path fill="currentColor" fill-rule="evenodd" d="M8.5 38 C8.5 25.5 17 19.5 32 19.5 C47 19.5 55.5 25.5 55.5 38 C55.5 51 45.5 58.5 32 58.5 C18.5 58.5 8.5 51 8.5 38 Z M27.5 31 C27.5 29.6 29 28.8 30.2 29.5 L42.2 36.7 C43.4 37.4 43.4 39.1 42.2 39.8 L30.2 47 C29 47.7 27.5 46.9 27.5 45.5 Z"/></symbol></svg>
 
@@ -540,6 +560,7 @@
   <script src="./main.js" defer></script>
   <script src="./sound.js" defer></script>
   <script src="./stack.js" defer></script>
+  <script src="./bridge.js" defer></script>
   <script src="./bg3d.js" defer></script>
   <script src="./hero-reels.js" defer></script>
   <script src="./portfolio.js" defer></script>
