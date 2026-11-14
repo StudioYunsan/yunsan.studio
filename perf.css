@@ -1,13 +1,11 @@
 /* Yunsan Studio — speed. Kept apart from styles.css so it is easy to find and tune.
    Nothing here changes how a section looks while you can see it. */
 
-/* a section fully covered by the next one (stack.js adds .buried) stops painting its moving parts:
+/* a section scrolled wholly above the screen (stack.js adds .buried) stops painting its moving parts:
    its videos and canvases are hidden and its CSS animations wait until it comes back */
 main > section.buried video,
 main > section.buried canvas { visibility: hidden; }
-/* …and the covered section itself is not drawn at all: every pinned section stays layered under the
-   current one, and drawing them all every frame was what made section changes stutter.
-   (opacity, not visibility, so screen readers still find everything) */
+/* …and the section itself is not drawn at all (opacity, not visibility, so screen readers still find everything) */
 main > section.buried { opacity: 0 !important; }
 main > section.buried, main > section.buried::before, main > section.buried::after,
 main > section.buried *, main > section.buried *::before, main > section.buried *::after { animation-play-state: paused !important; }
@@ -16,10 +14,6 @@ main > section.buried *, main > section.buried *::before, main > section.buried 
    browsers keep ticking many of them (SVG strokes, colours, shadows) even where nobody can see them */
 main > section.below, main > section.below::before, main > section.below::after,
 main > section.below *, main > section.below *::before, main > section.below *::after { animation-play-state: paused !important; }
-
-/* the floating crew is drawn with plain transparency instead of a full-screen blend layer
-   (over these backgrounds it looks the same, and the GPU no longer re-blends the whole page every frame) */
-.flow, :root[data-theme="corporate"] .flow { mix-blend-mode: normal; }
 
 /* Firefox: frosted-glass blur on the fixed dock and badges is re-rendered every frame the page moves,
    which is much slower there than in Chrome. A slightly more solid background reads the same. */
@@ -48,10 +42,7 @@ main > section.below *, main > section.below *::before, main > section.below *::
    facet wall hides anyway. (The wall's label no longer animates clip-path anywhere, so lite needs no override.) */
 .lite:root, :root.lite { transition: none; }
 
-/* the floating crew (flow.js) stays on in light mode; a full-screen blend layer is the
-   costly part on software graphics, so there it is simply drawn a little fainter */
-.lite .flow { mix-blend-mode: normal; opacity: 0.6; }
-/* reduced motion: no floating crew, and a section change only fades the section's name in and out */
+/* reduced motion: a section change only fades the section's name in and out */
 .tile-cut.calm .tc-label { opacity: 0; transition: opacity 0.12s; }
 .tile-cut.calm.show .tc-label { opacity: 1; }
 
