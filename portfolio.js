@@ -169,44 +169,47 @@
 
     /* ---- further down, the same videos as a roomy grid you scroll through: big tiles that play under the pointer,
        the showreels, then the open slot. A tile plays its video up in the player. ---- */
+    /* ---- under the player: a heading per kind of video with its videos beneath (Yunsan, 2026-11-13: no filter row,
+       each type its own heading, the page scrolls a little). Only kinds that have a real video get a heading; each
+       row ends with one quiet "coming soon" frame, and the open slot closes the list. A tile plays up in the player. ---- */
     var wallEl = document.getElementById('wt-wall'), wallBox = null;
     if (wallEl) {
-      var tiles = items.map(function (p, k) {
-        var c = catOf(p), t = thumbUrl(p), clip = p.preview_url || '';
+      var tileFor = function (p) {
+        var k = items.indexOf(p), c = catOf(p), t = thumbUrl(p), clip = p.preview_url || '';
         return '<button type="button" class="wt-tile" data-k="' + k + '" data-cat="' + esc(c.id) + '"' + (clip ? ' data-clip="' + esc(clip) + '"' : '') + '>' +
           '<span class="wt-th' + (c.id === 'shorts' ? ' is-tall' : '') + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
             '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (p.runtime ? '<small class="mono">' + esc(p.runtime) + '</small>' : '') + '</span>' +
           '<span class="wt-tx"><small class="mono">' + esc(c.label) + '<em> · Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b><span>' + esc(rowLine(p)) + '</span></span></button>';
-      }).join('') + reels.map(function (r, i) {
+      };
+      var soonFor = function (what) {
+        return '<span class="wt-tile wt-soon" aria-hidden="true"><span class="wt-th"><b>Coming soon</b></span>' +
+          '<span class="wt-tx"><small class="mono">Next ' + esc(what) + '</small><b>In the edit</b></span></span>';
+      };
+      var section = function (id, title, count, tilesHTML) {
+        return '<section class="wt-cat" data-cat-row="' + esc(id) + '" aria-label="' + esc(title) + '">' +
+          '<div class="wt-chead"><h3>' + esc(title) + '</h3><small class="mono">' + esc(count) + '</small></div>' +
+          '<div class="wt-grid">' + tilesHTML + '</div></section>';
+      };
+      var html = YS.categories.map(function (c) {
+        var mine = items.filter(function (p) { return catOf(p).id === c.id; });
+        if (!mine.length) return '';
+        return section(c.id, c.label, plural(mine.length, 'video', 'videos'), mine.map(tileFor).join('') + soonFor(kindName(c) + ' video'));
+      }).join('');
+      var orphans = items.filter(function (p) { return !catById[p.category]; });   // a video with no known type still shows
+      if (orphans.length) html += section('other', 'More', plural(orphans.length, 'video', 'videos'), orphans.map(tileFor).join(''));
+      if (reels.length) html += section('reels', 'Showreels', plural(reels.length, 'showreel', 'showreels'), reels.map(function (r, i) {
         return '<button type="button" class="wt-tile is-reel" data-reel="' + i + '" data-cat="shorts" data-clip="' + esc(r.src) + '">' +
           '<span class="wt-th is-tall"><img class="wt-th-bg" src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async"><img src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async">' +
             '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (r.len ? '<small class="mono">' + esc(r.len) + '</small>' : '') + '</span>' +
           '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b>' + (r.line ? '<span>' + esc(r.line) + '</span>' : '') + '</span></button>';
-      }).join('');
-      wallEl.innerHTML =
-        '<div class="wt-whead"><h3>All videos</h3><small class="mono">' + esc(metaEl ? metaEl.textContent : '') + '</small></div>' +
-        '<div class="wt-chips" role="group" aria-label="Filter by video type">' + chips + '</div>' +
-        '<div class="wt-grid" role="group" aria-label="All our videos">' + tiles +
-          '<p class="wt-empty" hidden></p>' +
-          '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
-          '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a>' +
-          // plain "coming soon" frames round the grid out to two full rows on wide screens (Yunsan's pick, 2026-11-12):
-          // empty, marked as not out yet, never a fake video. fillSoon() shows only as many as the row needs.
-          new Array(13).join('<span class="wt-tile wt-soon" aria-hidden="true" hidden><span class="wt-th"><b>Coming soon</b></span>' +
-            '<span class="wt-tx"><small class="mono">Next video</small><b>In the edit</b></span></span>') + '</div>';
-      wallBox = wallEl.querySelector('.wt-grid');
+      }).join('') + soonFor('showreel'));
+      html += section('yours', 'Yours next', 'Open slot',
+        '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
+        '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a>');
+      html += '<div class="wt-more"><a class="wt-shorts mono" href="./shorts">Watch shorts <span aria-hidden="true">→</span></a></div>';
+      wallEl.innerHTML = html;
+      wallBox = wallEl;
     }
-    function fillSoon() {
-      if (!wallBox) return;
-      var soon = wallBox.querySelectorAll('.wt-soon'); if (!soon.length) return;
-      var cols = getComputedStyle(wallBox).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-      var shown = wallBox.querySelectorAll('.wt-tile:not(.wt-soon):not([hidden])').length;
-      var msg = wallBox.querySelector('.wt-empty:not([hidden])');
-      var need = cols < 3 ? 0 : Math.max(0, (msg ? 1 : 2) * cols - shown);
-      Array.prototype.forEach.call(soon, function (el, k) { el.hidden = k >= need; });
-    }
-    fillSoon();
-    window.addEventListener('resize', function () { clearTimeout(fillSoon.t); fillSoon.t = setTimeout(fillSoon, 150); });
     var boxes = [rowsBox].concat(wallBox ? [wallBox] : []);
     function all(sel) { var out = []; boxes.forEach(function (b) { out = out.concat(Array.prototype.slice.call(b.querySelectorAll(sel))); }); return out; }
     var rows = all('.wt-row, .wt-tile');
@@ -434,7 +437,6 @@
       });
       empties.forEach(function (empty) { empty.textContent = cat ? 'No ' + kindName(cat) + ' videos yet. Yours could be the first.' : ''; empty.hidden = n > 0; });
       rowsBox.scrollTop = 0;
-      fillSoon();
       // keep the picked filter in sight in the sliding row
       var cb = cbx.getBoundingClientRect(), r = b.getBoundingClientRect();
       if (r.left < cb.left) cbx.scrollLeft -= cb.left - r.left + 8; else if (r.right > cb.right - 28) cbx.scrollLeft += r.right - cb.right + 36;
