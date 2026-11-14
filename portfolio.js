@@ -162,10 +162,9 @@
       '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a>';
     listEl.innerHTML =
       '<div class="wt-lhead"><h3>Up next</h3><small class="mono">Plays right here</small></div>' +
-      '<div class="wt-chips" role="group" aria-label="Filter by video type">' + chips + '</div>' +
       '<div class="wt-rows" role="group" aria-label="Videos and showreels">' + rowsHTML + reelsHTML +
         '<p class="wt-empty" hidden></p>' + slotHTML + '</div>';
-    var rowsBox = listEl.querySelector('.wt-rows'), chipBox = listEl.querySelector('.wt-chips');
+    var rowsBox = listEl.querySelector('.wt-rows'), chipBox = listEl.querySelector('.wt-chips');   // no filter row since 2026-11-14
 
     /* ---- further down, the same videos as a roomy grid you scroll through: big tiles that play under the pointer,
        the showreels, then the open slot. A tile plays its video up in the player. ---- */
@@ -190,23 +189,36 @@
           '<div class="wt-chead"><h3>' + esc(title) + '</h3><small class="mono">' + esc(count) + '</small></div>' +
           '<div class="wt-grid">' + tilesHTML + '</div></section>';
       };
-      var html = YS.categories.map(function (c) {
-        var mine = items.filter(function (p) { return catOf(p).id === c.id; });
-        if (!mine.length) return '';
-        return section(c.id, c.label, plural(mine.length, 'video', 'videos'), mine.map(tileFor).join('') + soonFor(kindName(c) + ' video'));
-      }).join('');
-      var orphans = items.filter(function (p) { return !catById[p.category]; });   // a video with no known type still shows
-      if (orphans.length) html += section('other', 'More', plural(orphans.length, 'video', 'videos'), orphans.map(tileFor).join(''));
-      if (reels.length) html += section('reels', 'Showreels', plural(reels.length, 'showreel', 'showreels'), reels.map(function (r, i) {
+      /* every kind of video gets its own section, in a fixed order (Yunsan, 2026-11-14). A kind with real videos
+         shows them plus one "coming soon" frame; a kind with none yet shows plainly labelled empty frames, never a
+         made-up video. Showreels are vertical cuts, so they live under Shorts, which also links to the Shorts page. */
+      var ORDER = ['gaming', 'animation', 'documentary', '3d', 'shorts'];
+      var cats = ORDER.map(function (id) { return catById[id]; }).filter(Boolean)
+        .concat(YS.categories.filter(function (c) { return ORDER.indexOf(c.id) < 0; }));
+      var reelTile = function (r, i) {
         return '<button type="button" class="wt-tile is-reel" data-reel="' + i + '" data-cat="shorts" data-clip="' + esc(r.src) + '">' +
           '<span class="wt-th is-tall"><img class="wt-th-bg" src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async"><img src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async">' +
             '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (r.len ? '<small class="mono">' + esc(r.len) + '</small>' : '') + '</span>' +
           '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b>' + (r.line ? '<span>' + esc(r.line) + '</span>' : '') + '</span></button>';
-      }).join('') + soonFor('showreel'));
+      };
+      var emptyFor = function (c) {
+        return '<span class="wt-tile wt-soon is-empty" aria-hidden="true"><span class="wt-th"><b>Coming soon</b></span>' +
+          '<span class="wt-tx"><small class="mono">' + esc(c.label) + '</small><b>Nothing here yet</b></span></span>';
+      };
+      var html = cats.map(function (c) {
+        var mine = items.filter(function (p) { return catOf(p).id === c.id; });
+        var tiles = mine.map(tileFor).join(''), n = mine.length;
+        if (c.id === 'shorts') { tiles += reels.map(reelTile).join(''); n += reels.length; }
+        var more = c.id === 'shorts' ? '<div class="wt-more"><a class="wt-shorts mono" href="./shorts">Watch shorts <span aria-hidden="true">→</span></a></div>' : '';
+        if (!n) return section(c.id, c.label, 'Coming soon', emptyFor(c) + emptyFor(c) + emptyFor(c)).replace('</section>', more + '</section>');
+        return section(c.id, c.label, plural(n, c.id === 'shorts' && !mine.length ? 'showreel' : 'video', c.id === 'shorts' && !mine.length ? 'showreels' : 'videos'),
+          tiles + soonFor(kindName(c) + ' video')).replace('</section>', more + '</section>');
+      }).join('');
+      var orphans = items.filter(function (p) { return !catById[p.category]; });   // a video with no known type still shows
+      if (orphans.length) html += section('other', 'More', plural(orphans.length, 'video', 'videos'), orphans.map(tileFor).join(''));
       html += section('yours', 'Yours next', 'Open slot',
         '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
         '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a>');
-      html += '<div class="wt-more"><a class="wt-shorts mono" href="./shorts">Watch shorts <span aria-hidden="true">→</span></a></div>';
       wallEl.innerHTML = html;
       wallBox = wallEl;
     }
@@ -420,7 +432,7 @@
 
     /* ---- the list: filters, rows, a moving preview under the pointer ---- */
     // the filters sit over the list and over the grid; picking one sets both
-    var chipBoxes = [chipBox].concat(wallEl ? Array.prototype.slice.call(wallEl.querySelectorAll('.wt-chips')) : []);
+    var chipBoxes = (chipBox ? [chipBox] : []).concat(wallEl ? Array.prototype.slice.call(wallEl.querySelectorAll('.wt-chips')) : []);
     function onChip(e) {
       var b = e.target.closest('.wt-chip'); if (!b) return;
       var f = b.getAttribute('data-f'), n = 0, cat = f !== '*' && catById[f];
