@@ -172,7 +172,8 @@ transfer, UPI and crypto, with "Projects start under $100." under them. Edit the
 - **Let's talk** (`.cx` in index.html, CSS block "CONTACT, personable"): our two faces, "Let's talk." and one
   line on top; then the quick hello form, with the "We take it all" card and the email (tap to copy, plus an
   Instagram DM button) beside it; then the blog card with the three newest posts. Phones stack it in that order.
-  Keep the text short here: the details come in the reply.
+  Keep the text short here: the details come in the reply. Studio ("Built on one obsession") comes after
+  Contact, just before the footer.
 - **Idea machine** (`#spin`, logic in `quest.js`) is at the bottom of the Bonus level, hosted by the 3D fox.
   Each pull gets one to three stars; three stars is a jackpot. Lines are in `LINES`.
 - **Blog**: the card at the end of Contact (`.blog-soon.blog-live`, `#home-posts`, filled by people.js from blog-data.js).
