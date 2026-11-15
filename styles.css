@@ -2060,11 +2060,14 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 :root { --cool-0: #9ef3ff; --cool-1: #34d6e6; --cool-2: #17a5c4; --cool-3: #3d82ff; --cool-4: #3a4fe0; --cool-ink: #06121c; }
 :root[data-theme="corporate"] { --cool-0: #5fd3e6; --cool-1: #1fb3cc; --cool-2: #0f86a6; --cool-3: #2a64d8; --cool-4: #2c3cc0; --cool-ink: #0a1a2a; }
 :root { --warm-0: #e2702a; --warm-1: #ff8a3d; --warm-2: #ffad62; --warm-3: #ffd6a3; --warm-4: #fff4e6; --warm-ink: #2a1608; }
-.tc-facets .s0 { fill: var(--warm-0); }
-.tc-facets .s1 { fill: var(--warm-1); }
-.tc-facets .s2 { fill: var(--warm-2); }
-.tc-facets .s3 { fill: var(--warm-3); }
-.tc-facets .s4 { fill: var(--warm-4); }
+/* the intro <-> Work facet cut uses a darker run of the same orange to sand (Yunsan found the bright one too loud) */
+:root { --cut-0: #b4541c; --cut-1: #d0682a; --cut-2: #dc8441; --cut-3: #d6a26a; --cut-4: #d4bc99; }
+:root[data-theme="corporate"] { --cut-0: #a14814; --cut-1: #bb5a20; --cut-2: #c87432; --cut-3: #c2925c; --cut-4: #c4a982; }
+.tc-facets .s0 { fill: var(--cut-0); }
+.tc-facets .s1 { fill: var(--cut-1); }
+.tc-facets .s2 { fill: var(--cut-2); }
+.tc-facets .s3 { fill: var(--cut-3); }
+.tc-facets .s4 { fill: var(--cut-4); }
 .tile-cut.run .f { animation: facet 1s cubic-bezier(.6, 0, .3, 1) var(--d) both; }
 .tile-cut.run.up .f { animation-delay: var(--u); }
 @keyframes facet {

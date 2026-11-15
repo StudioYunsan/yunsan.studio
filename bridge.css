@@ -24,6 +24,7 @@ main > section#work[data-scheme]::before {
    height: 200svh; margin-bottom: -100svh; pointer-events: none; --p: 0; --k: 0; --s: 0; }
 .br-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; contain: strict; }
 .bridge.done .br-stage { visibility: hidden; }
+.bridge.gone { display: none; }      /* played once: folded away, so scrolling back up goes straight to the videos */
 .br-cut { position: absolute; inset: 0; color: var(--warm-ink); }
 /* one gradient across both halves: each half shows its own half of a twice-as-tall background */
 .br-cut .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: linear-gradient(172deg, var(--warm-0) 0%, var(--warm-1) 26%, var(--warm-2) 50%, var(--warm-3) 74%, var(--warm-4) 100%); background-size: 100% 200%; }
