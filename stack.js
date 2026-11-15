@@ -38,6 +38,7 @@
   }
   var layoutRaf = 0;
   function queueLayout() { cancelAnimationFrame(layoutRaf); layoutRaf = requestAnimationFrame(layout); }
+  YS.relayout = layout;      // for bridge.js, when it folds away after playing
   if (typeof ResizeObserver === 'function') { var ro = new ResizeObserver(queueLayout); secs.forEach(function (s) { ro.observe(s); }); }
   window.addEventListener('resize', queueLayout);
 
@@ -186,7 +187,7 @@
   }
   var FADES = 4, NCOL = 15, fills = [], stroke = '', swatch = null, coloursStale = true, toneWatch = null;
   // each of the five colours in three flat shades: toward a burnt brown, as is, toward a warm white
-  var SHADE = [[110, 40, 6, 0.3], null, [255, 250, 240, 0.25]];      // dark toward a burnt orange-brown, not grey
+  var SHADE = [[90, 32, 6, 0.32], null, [255, 244, 228, 0.14]];      // dark toward a burnt orange-brown, not grey
   function rgbOf(c) {
     var n = (c.match(/[\d.]+/g) || []).map(Number);
     if (/^color\(/.test(c)) n = n.map(function (v) { return v * 255; });
