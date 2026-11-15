@@ -4251,3 +4251,73 @@ html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid va
   #work .wt-strip { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
   #work .wt-sset[aria-hidden] { display: none; }
 }
+
+/* ===== CONTACT, playful (2026-11-15). Yunsan: the form was "a bit bland, more colors or flashes... maybe the ability
+   to draw". contact-play.js adds a mini edit timeline on top of the form (one warm clip per field, a playhead, a cut
+   flash on send) and a "Draw it" storyboard pad under the message. Warm colours only (amber, ember, honey, clay),
+   no loops: the timeline is transitions, the pad draws on pointer events. ===== */
+#brief { --tl-name: #f0a53a; --tl-email: #e07a4f; --tl-idea: #e9c46a; --tl-link: #c98a6b;
+  --dp-amber: #f0a53a; --dp-ember: #e07a4f; --dp-slate: #8aa6c8; position: relative; overflow: hidden; isolation: isolate; }
+:root[data-theme="corporate"] #brief { --tl-name: #e0901f; --tl-email: #d0653a; --tl-idea: #d4a72c; --tl-link: #ad7358;
+  --dp-amber: #d9861a; --dp-ember: #c75a2e; --dp-slate: #4d6f96; }
+/* the timeline */
+#brief .tl { display: grid; gap: 7px; }
+#brief .tl-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 500 11px / 1 var(--f-mono); letter-spacing: .12em; color: var(--muted); }
+#brief .tl-tc { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-variant-numeric: tabular-nums; }
+#brief .tl-tc em { font-style: normal; }
+#brief .tl-tc i { width: 7px; height: 7px; border-radius: 50%; background: #e5484d; opacity: .3; transition: opacity .2s; }
+#brief:focus-within .tl-tc i { opacity: 1; }
+#brief .tl-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
+#brief .tl-track { position: relative; display: grid; grid-template-columns: 2fr 2.4fr 4fr 1.6fr; gap: 3px; height: 30px; padding: 3px; border: 1px solid var(--line); border-radius: 9px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 9%, transparent) 0 1px, transparent 1px 12px), var(--bg); }
+#brief .tl-clip { position: relative; overflow: hidden; border-radius: 5px; background: color-mix(in srgb, var(--cc) 12%, transparent); }
+#brief .tl-clip b { position: absolute; z-index: 2; inset: 0 auto 0 0; overflow: hidden; width: var(--w, 0%); border-radius: 5px; background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 88%, #fff), var(--cc)); transition: width .25s cubic-bezier(.2, .8, .2, 1); }
+#brief .tl-clip span { position: absolute; z-index: 1; left: 7px; top: 50%; translate: 0 -50%; font: 600 10px / 1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; transition: color .2s; }
+#brief .tl-clip b span { color: #1c140d; }
+#brief .tl-ph { position: absolute; z-index: 2; top: -5px; bottom: -5px; left: 3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--ink); pointer-events: none; transition: left .35s cubic-bezier(.2, .8, .2, 1); }
+#brief .tl-ph::before { content: ''; position: absolute; top: -1px; left: 50%; translate: -50% 0; border: 5px solid transparent; border-top: 7px solid var(--ink); }
+/* each field takes its clip's colour while you're in it */
+#brief .f:has(#f-name) { --c: var(--tl-name); } #brief .f:has(#f-email) { --c: var(--tl-email); }
+#brief .f:has(#f-message) { --c: var(--tl-idea); } #brief .f:has(#f-links) { --c: var(--tl-link); }
+#brief .f label { transition: color .2s; }
+#brief .f:focus-within > label, #brief .f:focus-within > .f-head > label { color: var(--c); }
+#brief .f input:focus, #brief .f textarea:focus { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 24%, transparent); }
+/* the send: the playhead runs to the end, then one warm white frame, a cut */
+#brief.is-wrap .tl-ph { left: calc(100% - 3px) !important; transition: left .5s cubic-bezier(.6, 0, .4, 1); }
+#brief.is-wrap::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #fff3dc; animation: cx-cut .45s .45s ease-out both; }
+@keyframes cx-cut { 0% { opacity: 0; } 15% { opacity: .85; } 100% { opacity: 0; } }
+/* the storyboard pad */
+#brief .f-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+#brief .dp-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); font: 500 .8rem var(--f-sans); cursor: pointer; transition: border-color .2s, color .2s; }
+#brief .dp-toggle:hover, #brief .dp-toggle:focus-visible, #brief .dp-toggle[aria-pressed="true"] { border-color: var(--ys-amber); color: var(--ys-amber-ink); }
+#brief .dp-toggle svg { width: 14px; height: 14px; }
+#brief .dpad { display: grid; gap: 8px; }
+#brief .dpad[hidden] { display: none; }
+#brief .dp-frame { position: relative; aspect-ratio: 16 / 7; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; cursor: crosshair; touch-action: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.4px) 0 0 / 18px 18px, var(--bg); }
+#brief .dp-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#brief .dp-frame::before, #brief .dp-frame::after { content: ''; position: absolute; z-index: 1; width: 16px; height: 16px; border: 2px solid var(--ys-amber); pointer-events: none; }
+#brief .dp-frame::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+#brief .dp-frame::after { right: 8px; bottom: 8px; border-left: 0; border-top: 0; }
+#brief .dp-tag { position: absolute; z-index: 1; top: 10px; right: 12px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+#brief .dp-hint { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 24px; text-align: center; color: var(--muted); font-size: .9rem; pointer-events: none; transition: opacity .25s; }
+#brief .dp-frame.inked .dp-hint { opacity: 0; }
+#brief .dp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#brief .dp-ink { width: 28px; height: 28px; padding: 0; border: 2px solid var(--surface); border-radius: 50%; background: var(--ink-c); box-shadow: 0 0 0 1px var(--line); cursor: pointer; transition: transform .2s, box-shadow .2s; }
+#brief .dp-ink[aria-pressed="true"] { transform: scale(1.12); box-shadow: 0 0 0 2px var(--ink-c); }
+#brief .dp-gap { flex: 1; }
+#brief .dp-btn { padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted); font: 500 .8rem var(--f-sans); cursor: pointer; transition: border-color .2s, color .2s; }
+#brief .dp-btn:hover, #brief .dp-btn:focus-visible { border-color: var(--ys-amber); color: var(--ink); }
+@media (max-width: 600px) {
+  #brief .tl-file { display: none; }
+  #brief .tl-clip span { left: 5px; font-size: 9px; letter-spacing: .06em; }
+  #brief .dp-frame { aspect-ratio: 4 / 3; }
+  #brief .dp-ink { width: 32px; height: 32px; }
+  #brief .dp-btn { padding: 8px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #brief .tl-ph, #brief .tl-clip b, #brief.is-wrap .tl-ph { transition: none; }
+  #brief.is-wrap::after { animation: none; }
+}
+/* on Corporate's paper the honey and amber labels need more ink to read */
+:root[data-theme="corporate"] #brief .f:focus-within > label, :root[data-theme="corporate"] #brief .f:focus-within > .f-head > label { color: color-mix(in srgb, var(--c) 62%, var(--ink)); }
