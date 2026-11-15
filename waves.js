@@ -3,7 +3,7 @@
    the floating crew that used to share their canvas stays gone.)
    Kept cheap on purpose:
    - one fixed canvas, drawn at half resolution and scaled up by the browser (soft lines, a quarter of the pixels);
-   - no blend modes: plain faint strokes over the page, never over videos, the Raw to final slider or the last screen's words;
+   - no blend modes: plain faint strokes over the page, never over a video, a thumbnail, the Raw to final slider or the last screen's words;
    - 30 fps with the music on, a slow 10 fps drift with it off, nothing while the tab is hidden or a popup is open;
    - light mode (slow computers, software graphics): one line per ribbon, 15 fps, 6 fps with the music off;
    - reduced motion (the system setting): drawn once as a still picture, and again only when the colours change. */
@@ -54,7 +54,9 @@
   setTimeout(readColours, 300);
 
   /* places the waves stay off: videos, the slider, and the words on the last screen */
-  var KEEP_OFF = '.reel-media, .compare, .stage, .lb-stage, .ch-screen, .ch-wall, #contact .cx > *, #contact .paybox, .site-footer';
+  // every video and thumbnail stays clean: the lines are cut out around them, never drawn across
+  var KEEP_OFF = '.reel-media, .compare, .stage, .lb-stage, .ch-screen, .ch-wall, .hr-slot, .wt-th, .wt-sth, .wt-slide, .pt-img, .wk-guest, iframe' +
+    ', #contact .cx > *, #contact .paybox, .site-footer';
   var holes = [], holesAt = 0;
   function readHoles(now, every) {
     if (now - holesAt < every) return;
@@ -98,18 +100,18 @@
     t += step * (mMid * 0.9 + pulse * 2.2);
     g.clearRect(0, 0, W, H);
 
-    var amp = H * (0.03 + mBass * 0.035 + pulse * 0.1 + swell * 0.05);
+    var amp = H * (0.018 + mBass * 0.018 + pulse * 0.045 + swell * 0.025);   // a narrow band: the swing stays small
     var dx = light ? 48 : 28;
     for (var b = 0; b < 3; b++) {
-      var baseY = H * (0.22 + b * 0.3) + Math.sin(t * 0.13 + b * 2) * H * 0.06 - kick * H * 0.08 - pulse * H * 0.02 * (b - 1);
+      var baseY = H * (0.22 + b * 0.3) + Math.sin(t * 0.13 + b * 2) * H * 0.04 - kick * H * 0.05 - pulse * H * 0.01 * (b - 1);
       g.strokeStyle = col[b];
       for (var l = light ? 2 : 0; l < (light ? 3 : 5); l++) {
-        g.globalAlpha = Math.min(0.75, 0.14 + (l === 2 ? 0.16 : 0) + pulse * (l === 2 ? 0.35 : 0.16));
-        g.lineWidth = (l === 2 ? 3 + pulse * 3.5 : 2 + pulse * 1);
+        g.globalAlpha = Math.min(0.6, 0.12 + (l === 2 ? 0.14 : 0) + pulse * (l === 2 ? 0.25 : 0.1));
+        g.lineWidth = (l === 2 ? 2.4 + pulse * 1.6 : 1.6 + pulse * 0.5);
         g.beginPath();
         for (var x = -dx; x <= W + dx; x += dx) {
           var u = x / W;
-          var y = baseY + Math.sin(u * 5.2 + t * (0.5 + b * 0.12) + l * 0.32) * amp * (0.6 + l * 0.12) +
+          var y = baseY + Math.sin(u * 5.2 + t * (0.5 + b * 0.12) + l * 0.2) * amp * (0.7 + l * 0.07) +
             Math.sin(u * 13 - t * 0.8 + b) * amp * (0.14 + mHigh * 0.22);
           if (x === -dx) g.moveTo(x, y); else g.lineTo(x, y);
         }
