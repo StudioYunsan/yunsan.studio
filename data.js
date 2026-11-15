@@ -162,6 +162,16 @@
         return true;
       });
   };
+  // a drawing from the contact form's "Draw it" pad: public bucket "doodles", anyone may add (never read back, change
+  // or delete) a PNG named like the enquiry's reference. Resolves to the picture's public link.
+  window.YS.uploadDoodle = function (name, blob) {
+    return fetch(CONFIG.url + '/storage/v1/object/doodles/' + encodeURIComponent(name), {
+      method: 'POST', headers: { apikey: CONFIG.key, 'Content-Type': 'image/png', 'x-upsert': 'false' }, body: blob
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return CONFIG.url + '/storage/v1/object/public/doodles/' + encodeURIComponent(name);
+    });
+  };
   window.YS.escape = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];

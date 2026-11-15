@@ -331,6 +331,16 @@
     return Math.min(1, s / (38 * 190));
   };
 
+  /* the music waves (waves.js) read this: bass / mid / high 0..1, and the beat count from the track's own clock,
+     so they move with the music rather than just its loudness. Update MUSIC_BPM if music.mp3 changes tempo. */
+  var MUSIC_BPM = 124;
+  YS.audioBands = function () {
+    if (!playing || !analyser || audio.paused) return null;
+    analyser.getByteFrequencyData(levels);
+    function avg(a, b) { var t = 0; for (var i = a; i <= b; i++) t += levels[i]; return t / ((b - a + 1) * 255); }
+    return { bass: avg(1, 3), mid: avg(4, 20), high: avg(21, 64), beat: MUSIC_BPM ? audio.currentTime * MUSIC_BPM / 60 : null };
+  };
+
   /* ---------- ducking ---------- */
   function duck(id, on) { ducks[id] = !!on; setUI(); applyMix(0.35); }
   var wasOpen = { modal: false, menu: false };

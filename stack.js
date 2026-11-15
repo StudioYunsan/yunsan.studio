@@ -690,14 +690,38 @@
     counters.forEach(function (c) { cio.observe(c); });
   } else counters.forEach(function (c) { c.textContent = c.getAttribute('data-count') + (c.getAttribute('data-suffix') || ''); });
 
+  /* ---------- arriving with a #section (e.g. "Work with us" on a blog post → /#contact) ----------
+     Work fills in after the page has loaded (the player, the Up next list, its scroll room), which pushed
+     the form a couple of screens further down after we had already jumped: visitors landed in the middle
+     of Work. So keep the target pinned to the top while the sections above it are still growing, for a few
+     seconds or until the visitor scrolls, taps or presses a key themselves. */
+  function pinToHash(t) {
+    if (!t) return;
+    var done = false, until = performance.now() + 6000;
+    var stopEvents = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    function stop() { done = true; stopEvents.forEach(function (ev) { window.removeEventListener(ev, stop, true); }); if (pinRo) pinRo.disconnect(); }
+    function pin() {
+      if (done) return;
+      if (performance.now() > until) { stop(); return; }
+      layout();
+      var y = Math.round(yOf(t));
+      if (Math.abs(scrollY - y) > 2) window.scrollTo(0, y);
+      cy = scrollY;
+      if (tiled) lastTileSec = currentIndex();
+    }
+    stopEvents.forEach(function (ev) { window.addEventListener(ev, stop, { capture: true, passive: true }); });
+    var pinRo = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { requestAnimationFrame(pin); }) : null;
+    if (pinRo) secs.forEach(function (s) { pinRo.observe(s); });
+    setTimeout(pin, 60);
+    [400, 1200, 2500, 4500].forEach(function (ms) { setTimeout(pin, ms); });   // in case something moves without a resize
+    setTimeout(stop, 6100);
+  }
+
   /* ---------- start ---------- */
   layout();
   window.addEventListener('load', function () {
     layout();
-    if (location.hash.length > 1) {
-      var t = document.getElementById(location.hash.slice(1));
-      if (t) setTimeout(function () { layout(); window.scrollTo(0, yOf(t)); cy = scrollY; if (tiled) lastTileSec = currentIndex(); }, 60);
-    }
+    if (location.hash.length > 1) pinToHash(document.getElementById(location.hash.slice(1)));
     if (tiled) { cy = scrollY; lastTileSec = currentIndex(); document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(cy), id: secs[lastTileSec].id, dir: 1, changed: false } })); }
   });
 })();
