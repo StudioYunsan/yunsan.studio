@@ -1,7 +1,7 @@
 // Yunsan Studio — enquiry email templates. Plain functions, no dependencies: used by the
 // Supabase Edge Function (index.ts) and by tools/preview-email.mjs for a local preview.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TYPES = { gaming: 'Gaming / Let’s Play', documentary: 'Documentary', animation: '2D animation', '3d': '3D', shorts: 'Short-form / Reels', other: 'Something else' };
+const TYPES = { irl: 'IRL / talking head', gaming: 'Gaming / Let’s Play', documentary: 'Documentary', animation: '2D animation', '3d': '3D', shorts: 'Short-form / Reels', other: 'Something else' };
 const typeLabel = (r) => (r.project_types || []).map((t) => TYPES[t] || t).join(', ');
 const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
 const C = { bg: '#0c0a09', panel: '#171311', line: '#2a2320', ink: '#f5efe6', muted: '#a89c90', accent: '#f0a53a', green: '#3fcf8e' };

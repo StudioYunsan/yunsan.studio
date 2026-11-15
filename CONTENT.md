@@ -10,7 +10,7 @@ Table **`projects`**, one row per video:
 | Column | What to put |
 |---|---|
 | `title` | Project name shown under the channel screen and in the popup |
-| `category` | `gaming`, `documentary`, `animation`, `3d` or `shorts`; picks the channel |
+| `category` | `irl` (IRL & talking head), `documentary`, `3d` or `shorts`; picks the channel |
 | `client`, `year`, `runtime` | Shown under the card and in the popup (`runtime` is free text: `18:40`, `60s × 12`) |
 | `summary` | One or two sentences for the popup |
 | `services` | List, e.g. `{Editing,Sound design,Thumbnails}` |

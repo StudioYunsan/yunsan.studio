@@ -1,5 +1,6 @@
 -- Reference copy of the schema applied to the Supabase project "yunsan-studio" (ukryqlafzmlmwmwiuazk).
-create type public.video_type as enum ('gaming', 'documentary', 'animation', '3d', 'shorts');
+create type public.video_type as enum ('gaming', 'documentary', 'animation', '3d', 'shorts', 'irl');
+-- 'irl' = IRL & talking head (2026-11-15). 'gaming' and 'animation' stay in the enum for old sample rows only.
 
 create table public.projects (
   id uuid primary key default gen_random_uuid(),

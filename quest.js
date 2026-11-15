@@ -42,7 +42,7 @@
   if (spin) {
     var REELS = {
       vibe: ['Hype', 'Cinematic', 'Cozy & funny', 'Dark & moody', 'Retro arcade', 'Clean & premium', 'Chaotic', 'Dreamy'],
-      format: [['gaming', 'Gaming highlight'], ['documentary', 'Mini documentary'], ['shorts', 'Shorts series'], ['animation', '2D explainer'], ['3d', '3D product spin'], ['gaming', 'Let’s Play episode'], ['other', 'Music video'], ['shorts', 'Reels pack']],
+      format: [['irl', 'Unboxing video'], ['documentary', 'Mini documentary'], ['shorts', 'Shorts series'], ['animation', '2D explainer'], ['3d', '3D product spin'], ['irl', '24-hour challenge'], ['other', 'Music video'], ['shorts', 'Reels pack']],
       length: ['30 seconds', '60 seconds', '3 minutes', '8 minutes', '12 minutes', '20 minutes', 'a 5-part series']
     };
     var cols = Array.prototype.slice.call(spin.querySelectorAll('.spin-col'));
