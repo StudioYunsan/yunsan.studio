@@ -4322,3 +4322,22 @@ html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid va
 }
 /* on Corporate's paper the honey and amber labels need more ink to read */
 :root[data-theme="corporate"] #brief .f:focus-within > label, :root[data-theme="corporate"] #brief .f:focus-within > .f-head > label { color: color-mix(in srgb, var(--c) 62%, var(--ink)); }
+
+/* ===== loading screen: a small, tidy lockup (2026-11-15) =====
+   the cat sits in a thin amber ring that fills with the load; the wordmark underneath is small and
+   fills in left to right. One small conic-gradient is the only thing repainting, so it stays light. */
+.ld-mark { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.2vh, 22px); }
+.ld-badge { position: relative; display: grid; place-items: center; width: clamp(72px, 6.2vw, 96px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ys-amber) 14%, transparent), transparent 68%); }
+.ld-badge::before { content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--ys-amber) var(--p, 0%), rgba(245, 239, 230, .12) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
+.ld-cat { width: 60%; margin: 0; fill: var(--ys-amber); }
+.ld-cat .ears path { stroke: var(--ys-amber); }
+.ld-word { font-size: clamp(1.9rem, 3.2vw, 2.7rem); letter-spacing: .14em; margin-right: -.14em; color: rgba(245, 239, 230, .14); }
+.ld-head { display: none; }
+:root[data-theme="corporate"] .ld-badge::before { background: conic-gradient(var(--ys-amber) var(--p, 0%), rgba(20, 17, 15, .12) 0); }
+:root[data-theme="corporate"] .ld-word { color: rgba(20, 17, 15, .12); }
+.loader.gated .ld-mark { transform: translateY(-11vh); }
+@media (max-width: 720px) { .loader.gated .ld-mark { transform: translateY(-15vh) scale(.9); } }
