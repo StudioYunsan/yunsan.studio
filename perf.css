@@ -96,7 +96,8 @@ dialog.dlg-poly[open] { display: block; position: fixed; inset: 0; margin: auto;
   @media (max-width: 900px) { .wk { --cw: calc((100vw - 2 * var(--gutter)) * .88); } }
 }
 
-/* the music waves (waves.js): a half-resolution canvas over the page, scaled up; never clickable, no blend mode */
-.waves { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; opacity: 0.85; }
-:root[data-theme="corporate"] .waves { opacity: 0.5; }
-.lite .waves { opacity: 0.7; }
+/* the music waves (waves.js): a half-resolution canvas inside the section on screen, behind all of that section's
+   content (above only its background); never clickable, no blend mode */
+.waves { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0.9; }
+:root[data-theme="corporate"] .waves { opacity: 0.55; }
+.lite .waves { opacity: 0.75; }
