@@ -89,7 +89,7 @@
      picture or a row in the list plays the whole video in place, with sound. "How we cut it" opens the measured
      breakdown when a video has one, otherwise the short recipe below. ---- */
   var RECIPE = {
-    gaming: ['Find the three funniest seconds first', 'Punch-ins and zooms on every reaction', 'Pop-up text and memes on the beat', 'Sound effects layered under each hit'],
+    irl: ['Open on the moment, a hook in the first second', 'Cut the pauses between lines', 'Punch-ins and pop-up captions on the key words', 'Props, stickers and sound effects on the beat'],
     documentary: ['Script and scratch voiceover', 'Archive pull, maps and stills', 'Pace the story to the voice', 'Colour and a quiet score to finish'],
     animation: ['Storyboard and animatic', 'Characters and kinetic type', 'Motion timed to the voice', 'Sound design and a final polish'],
     '3d': ['Model and light in Blender', 'Camera moves that sell the shape', 'Render passes and a grade', 'Cut to music for the final loop'],
@@ -102,7 +102,7 @@
     var t = ((p.analysis && p.analysis.techniques) || []).filter(function (s) { return !/^hook/i.test(s); }).slice(0, 3);
     return (t.length ? t : (p.services || [])).join(', ');
   }
-  function kindName(c) { return c.id === '3d' ? '3D' : String(c.label || '').toLowerCase(); }
+  function kindName(c) { return c.noun || (c.id === '3d' ? '3D' : String(c.label || '').toLowerCase()); }
 
   function renderTheatre(real, feat) {
     var host = document.getElementById('ch-tv-host'), listEl = document.getElementById('wk-shelves');
@@ -192,7 +192,7 @@
       /* every kind of video gets its own section, in a fixed order (Yunsan, 2026-11-14). A kind with real videos
          shows them plus one "coming soon" frame; a kind with none yet shows plainly labelled empty frames, never a
          made-up video. Showreels are vertical cuts, so they live under Shorts, which also links to the Shorts page. */
-      var ORDER = ['gaming', 'entertainment', 'documentary', '3d', 'shorts'];
+      var ORDER = ['irl', 'documentary', '3d', 'shorts'];
       var cats = ORDER.map(function (id) { return catById[id]; }).filter(Boolean)
         .concat(YS.categories.filter(function (c) { return ORDER.indexOf(c.id) < 0; }));
       var reelTile = function (r, i) {

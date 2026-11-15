@@ -63,14 +63,14 @@ function card({ kicker, title, foot, thumb }) {
 }
 
 const CARDS = [
-  { out: 'og/home.jpg', kicker: 'Video editing agency', title: 'Keep them <em>watching.</em>', foot: 'Gaming · Docs · 2D · 3D · Shorts — yunsan.studio' },
+  { out: 'og/home.jpg', kicker: 'Video editing agency', title: 'Keep them <em>watching.</em>', foot: 'IRL · Talking head · Docs · 2D · 3D · Shorts — yunsan.studio' },
   { out: 'og/blog.jpg', kicker: 'The Yunsan blog', title: 'Notes from the <em>edit bay.</em>', foot: 'Editing tips with clips from real work — yunsan.studio/blog' },
   { out: 'og/shorts.jpg', kicker: 'Shorts & Reels', title: 'Hooks in <em>three seconds.</em>', foot: 'Vertical cuts with captions and punch-ins — yunsan.studio/shorts' },
   { out: 'og/legal.jpg', kicker: 'Terms & privacy', title: 'The fine <em>print.</em>', foot: 'Yunsan Studio — yunsan.studio/legal' },
   { out: 'og/blog-types-of-cuts.jpg', kicker: 'Editing basics · 3 min', title: 'Types of cuts, <em>explained simply.</em>', foot: 'By Valkyrie — yunsan.studio/blog', thumb: 'assets/blog/montage.webp' },
-  { out: 'og/youtube-video-editing.jpg', kicker: 'YouTube video editing', title: 'Edits that keep them <em>watching.</em>', foot: 'Gaming · Vlogs · Docs · 2D · 3D · Shorts — from under $100', thumb: 'assets/work/daisy-sue-poster.webp' },
-  { out: 'og/gaming-video-editing.jpg', kicker: 'Gaming video editing', title: 'Gaming edits <em>with a hook.</em>', foot: 'Captions · punch-ins · memes · 3D titles — yunsan.studio', thumb: 'assets/reel/showreel-poster.webp' },
-  { out: 'og/work-minecraft-plush-unboxing.jpg', kicker: 'Work · Gaming · 0:34', title: 'Minecraft plush <em>unboxing.</em>', foot: 'How it was cut — yunsan.studio/work', thumb: 'assets/reel/showreel-poster.webp' },
+  { out: 'og/youtube-video-editing.jpg', kicker: 'YouTube video editing', title: 'Edits that keep them <em>watching.</em>', foot: 'IRL · Talking head · Docs · 2D · 3D · Shorts — from under $100', thumb: 'assets/work/daisy-sue-poster.webp' },
+  { out: 'og/talking-head-video-editing.jpg', kicker: 'IRL & talking head editing', title: 'Talk to camera, <em>keep them watching.</em>', foot: 'Unboxings · challenges · captions · pop-ups — yunsan.studio', thumb: 'assets/work/daisy-sue-poster.webp' },
+  { out: 'og/work-minecraft-plush-unboxing.jpg', kicker: 'Work · IRL & talking head · 0:34', title: 'Minecraft plush <em>unboxing.</em>', foot: 'How it was cut — yunsan.studio/work', thumb: 'assets/reel/showreel-poster.webp' },
   { out: 'og/work-daisy-sue-intro.jpg', kicker: 'Work · Vlog intro · 0:16', title: 'Daisy Sue <em>intro.</em>', foot: 'How it was made — yunsan.studio/work', thumb: 'assets/work/daisy-sue-poster.webp' },
   { out: 'og/blog-youtube-editor-cost.jpg', kicker: 'Pricing · 3 min', title: 'YouTube editor <em>prices.</em>', foot: 'By Valkyrie — yunsan.studio/blog' },
   { out: 'og/blog-hello.jpg', kicker: 'Studio · 1 min', title: 'Hello from <em>Yunsan Studio.</em>', foot: 'By Valkyrie — yunsan.studio/blog', thumb: 'assets/reel/showreel-poster.webp' },

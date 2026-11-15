@@ -97,6 +97,16 @@
       "source": "/founders.html",
       "destination": "/#about",
       "permanent": true
+    },
+    {
+      "source": "/gaming-video-editing",
+      "destination": "/talking-head-video-editing",
+      "permanent": true
+    },
+    {
+      "source": "/gaming-video-editing.html",
+      "destination": "/talking-head-video-editing",
+      "permanent": true
     }
   ],
   "rewrites": [
