@@ -2051,18 +2051,20 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 .side .spin-act:has(.spin-use[hidden]) { grid-template-columns: 1fr; }
 @media (prefers-reduced-motion: reduce) { .path { animation: none; } }
 
-/* section change: low-poly facets flip in, hold a beat, and flip out, in five cool colours */
+/* section change: low-poly facets flip in, hold a beat, and flip out, in an orange to warm white gradient */
 .tc-facets { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tc-facets .f { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0); stroke-width: .15; stroke: rgba(4, 14, 28, .45); vector-effect: non-scaling-stroke; }
-/* the five cool colours the sheet runs through (stack.js shades each one dark / mid / light):
-   ice, cyan, teal, azure, deep blue. Shared with the Work backdrop and the bridge into the form (--cool-*) */
+.tc-facets .f { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0); stroke-width: .15; stroke: rgba(70, 30, 6, .35); vector-effect: non-scaling-stroke; }
+/* the cool colours are only the glow behind Work's videos now (bridge.css). The transitions (this facet cut and the
+   timeline cut into the form) run from the old orange to a warm white (Yunsan, 2026-11-14): --warm-0 .. --warm-4,
+   stack.js shades each one dark / mid / light */
 :root { --cool-0: #9ef3ff; --cool-1: #34d6e6; --cool-2: #17a5c4; --cool-3: #3d82ff; --cool-4: #3a4fe0; --cool-ink: #06121c; }
 :root[data-theme="corporate"] { --cool-0: #5fd3e6; --cool-1: #1fb3cc; --cool-2: #0f86a6; --cool-3: #2a64d8; --cool-4: #2c3cc0; --cool-ink: #0a1a2a; }
-.tc-facets .s0 { fill: var(--cool-0); }
-.tc-facets .s1 { fill: var(--cool-1); }
-.tc-facets .s2 { fill: var(--cool-2); }
-.tc-facets .s3 { fill: var(--cool-3); }
-.tc-facets .s4 { fill: var(--cool-4); }
+:root { --warm-0: #e2702a; --warm-1: #ff8a3d; --warm-2: #ffad62; --warm-3: #ffd6a3; --warm-4: #fff4e6; --warm-ink: #2a1608; }
+.tc-facets .s0 { fill: var(--warm-0); }
+.tc-facets .s1 { fill: var(--warm-1); }
+.tc-facets .s2 { fill: var(--warm-2); }
+.tc-facets .s3 { fill: var(--warm-3); }
+.tc-facets .s4 { fill: var(--warm-4); }
 .tile-cut.run .f { animation: facet 1s cubic-bezier(.6, 0, .3, 1) var(--d) both; }
 .tile-cut.run.up .f { animation-delay: var(--u); }
 @keyframes facet {

@@ -27,10 +27,10 @@
   /* ---------- layout: static positions of pinned sections ---------- */
   function layout() {
     vh = innerHeight; vw = innerWidth; cy = scrollY;
-    var y = main.getBoundingClientRect().top + cy;
+    // each section's real top: something can sit between two of them (the bridge from Work into the form adds
+    // a screen of its own), so they are measured, not added up
     secs.forEach(function (s, i) {
-      var h = s.offsetHeight;
-      heights[i] = h; tops[i] = y; y += h;
+      heights[i] = s.offsetHeight; tops[i] = s.getBoundingClientRect().top + cy;
       s.style.zIndex = String(i + 1);
     });
     if (tiled) { buildStops(); if (YS.watchSeam) YS.watchSeam(); }
@@ -130,7 +130,7 @@
      - facets that share a colour and a fade step are drawn as one shape, so a frame is ~20 draws, not ~340
      - the canvas has a pixel budget (flat colours scale up cleanly) and is hidden between changes
      - colours are read once per change and again only when the theme actually switches
-     Colour: five cool colours from styles.css (ice, cyan, teal, azure, deep blue) run across the sheet,
+     Colour: five colours from styles.css (the old orange through to a warm white) run across the sheet,
      each facet flat-shaded dark, mid or light, so it reads as one colourful low-poly sheet (15 flat colours). */
   function facets() {
     var C = innerWidth < 720 ? 7 : 12, R = innerWidth < 720 ? 10 : 7, pts = [];
@@ -185,8 +185,8 @@
     f = bez((k - 0.52) / 0.48); st[0] = 1 - f; st[1] = 1.04 * (1 - f); st[2] = 30 * f; return true;
   }
   var FADES = 4, NCOL = 15, fills = [], stroke = '', swatch = null, coloursStale = true, toneWatch = null;
-  // each of the five colours in three flat shades: toward dark, as is, toward light
-  var SHADE = [[0, 0, 0, 0.34], null, [255, 255, 255, 0.22]];
+  // each of the five colours in three flat shades: toward a burnt brown, as is, toward a warm white
+  var SHADE = [[110, 40, 6, 0.3], null, [255, 250, 240, 0.25]];      // dark toward a burnt orange-brown, not grey
   function rgbOf(c) {
     var n = (c.match(/[\d.]+/g) || []).map(Number);
     if (/^color\(/.test(c)) n = n.map(function (v) { return v * 255; });
