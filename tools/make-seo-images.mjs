@@ -32,81 +32,72 @@ const FONTS = `
   @font-face { font-family: Serif; src: url('${url('fonts/instrument-serif-italic-latin-bc891b.woff2')}') format('woff2'); font-style: italic; }
   @font-face { font-family: Bric; src: url('${url('fonts/bricolage-grotesque-latin-a05df3.woff2')}') format('woff2'); font-weight: 200 800; }`;
 
-// a share card ("edit bay"): the wordmark, a small kicker, a big title (the <em> part in amber serif), one line
-// about the page, and a monitor showing a real frame from our edits over an amber edit timeline, with the 3D cat
-// (a Blender render) peeking over it. `tall` swaps the monitor for three phones (vertical frames, for Shorts).
-// Frames and the cat render live in assets/src/og/ (kept out of the deploy by .vercelignore).
-const CLIPS = [[0, 70, .95], [72, 46, .55], [120, 90, .8], [212, 38, .45], [252, 64, .95], [318, 30, .6], [350, 80, .75], [432, 48, .5]];
-const timeline = () => `<div class="tl">${[[10, 1], [38, .85], [64, .6]].map(([top, a], r) =>
-  `<div class="tr" style="top:${top}px">${CLIPS.map(([x, w, o]) =>
-    `<i style="left:${x + r * 14 - 10}px;width:${w}px;background:rgba(240,165,58,${(o * a).toFixed(2)})"></i>`).join('')}</div>`).join('')}<span class="ph"></span></div>`;
-
-function card({ kicker, title, line, url: link, frame, tc, tall }) {
+// a share card ("amber", 2026-11-16, replacing the dark edit-bay look): the studio's amber all over, the wordmark,
+// a small kicker, a big ink title (the <em> part in serif italic), one line, the address, and two real frames from our
+// edits as tilted player cards with progress bars and a play button. `tall` swaps the cards for three phones
+// (vertical frames, for Shorts). Frames live in assets/src/og/ (kept out of the deploy by .vercelignore).
+const PLAY = `<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
+function card({ kicker, title, line, url: link, frames, tall }) {
   const art = tall
     ? `<div class="phones">${tall.map((f, i) => `<div class="ph${i}"><img src="${url(f)}"></div>`).join('')}</div>`
-    : `<div class="mon"><div class="scr"><img src="${url(frame)}"><span class="tc">${tc}</span></div>${timeline()}</div>`;
+    : `<div class="card c1"><img src="${url(frames[0])}"><div class="bar"><i style="width:38%"></i></div></div>` +
+      `<div class="card c2"><img src="${url(frames[1])}"><div class="bar"><i style="width:64%"></i></div></div><span class="pb">${PLAY}</span>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
   * { margin: 0; box-sizing: border-box; }
-  body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: ${PAPER}; font-family: Archivo, sans-serif;
-    background: radial-gradient(900px 620px at 18% 8%, #3a2512 0%, #1a120c 45%, #120e0b 75%); }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: ${INK}; font-family: Archivo, sans-serif;
+    background: radial-gradient(900px 700px at 85% 30%, #ffc56a 0%, ${AMBER} 45%, #e08f22 100%); }
   svg { display: block; width: 100%; height: 100%; }
-  .lamp { position: absolute; left: 640px; top: 40px; width: 640px; height: 600px; background: radial-gradient(closest-side, rgba(240,165,58,.28), transparent); }
-  .col { position: absolute; left: 80px; top: 70px; bottom: 54px; width: 520px; display: flex; flex-direction: column; }
-  .brand { display: flex; align-items: center; gap: 18px; }
-  .brand i { width: 60px; height: 60px; }
-  .brand b { font-family: Borg; font-size: 38px; letter-spacing: 4px; font-weight: 400; }
-  .brand b span { color: ${AMBER}; }
-  .k { font-family: Mono; color: ${AMBER}; letter-spacing: 4px; font-size: 18px; text-transform: uppercase; margin-top: 34px; }
-  h1 { font-weight: 900; font-stretch: 110%; line-height: .92; letter-spacing: -1px; text-transform: uppercase; margin-top: 14px; }
-  h1 em { display: block; font-family: Serif; font-style: italic; font-weight: 400; text-transform: none; color: ${AMBER}; letter-spacing: 0; font-size: 1.78em; line-height: .92; margin-top: 2px; }
-  .line { font-family: Bric; font-size: 28px; font-weight: 500; color: rgba(246,239,228,.82); line-height: 1.25; margin-top: auto; padding-top: 22px; }
-  .url { font-family: Mono; font-size: 21px; color: ${AMBER}; letter-spacing: 1px; margin-top: 22px; }
-  .url:before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #ff5a4e; margin-right: 12px; box-shadow: 0 0 12px #ff5a4e; vertical-align: 2px; }
-  .mon { position: absolute; left: 626px; top: 132px; width: 512px; border-radius: 18px; background: #0b0908; border: 2px solid rgba(240,165,58,.35);
-    box-shadow: 0 40px 90px rgba(0,0,0,.65), 0 0 0 10px rgba(255,255,255,.025); padding: 12px; transform: rotate(2.2deg); }
-  .scr { position: relative; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; }
-  .scr img, .phones img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .tc { position: absolute; left: 12px; top: 10px; font-family: Mono; font-size: 14px; color: #fff; background: rgba(0,0,0,.5); padding: 4px 9px; border-radius: 6px; }
-  .tl { position: relative; height: 92px; margin-top: 12px; border-radius: 8px; background: #17120e; overflow: hidden; }
-  .tr { position: absolute; left: 10px; right: 10px; height: 22px; }
-  .tr i { position: absolute; top: 0; height: 22px; border-radius: 5px; }
-  .ph { position: absolute; left: 232px; top: 0; bottom: 0; width: 3px; background: #ff5a4e; }
-  .ph:before { content: ''; position: absolute; left: -6px; top: 0; border: 7.5px solid transparent; border-top: 9px solid #ff5a4e; }
-  .phones > div { position: absolute; width: 196px; height: 380px; border-radius: 26px; overflow: hidden; border: 9px solid #0b0908;
-    outline: 2px solid rgba(240,165,58,.35); box-shadow: 0 30px 70px rgba(0,0,0,.6); }
-  .ph0 { left: 640px; top: 170px; transform: rotate(-7deg); } .ph2 { left: 920px; top: 170px; transform: rotate(7deg); }
-  .ph1 { left: 780px; top: 125px; z-index: 1; }
-  .c3d { position: absolute; right: 10px; top: 22px; width: 220px; transform: rotate(10deg); filter: drop-shadow(0 18px 24px rgba(0,0,0,.5)); z-index: 2; }
-  .grain { position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; z-index: 3;
+  .col { position: absolute; left: 72px; top: 62px; bottom: 58px; width: 515px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand i { width: 58px; height: 58px; }
+  .brand b { font-family: Borg; font-size: 36px; letter-spacing: 4px; font-weight: 400; }
+  .k { font-family: Mono; letter-spacing: 3px; font-size: 18px; text-transform: uppercase; margin-top: 36px; opacity: .8; }
+  h1 { font-weight: 900; font-stretch: 112%; line-height: .88; letter-spacing: -2px; text-transform: uppercase; margin-top: 14px; }
+  h1 em { display: block; font-family: Serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -1px; font-size: 1.62em; line-height: .86; margin-top: 4px; }
+  .line { font-family: Bric; font-size: 27px; font-weight: 600; line-height: 1.2; margin-top: auto; padding-top: 18px; }
+  .url { font-family: Mono; font-size: 20px; letter-spacing: 1px; margin-top: 10px; opacity: .75; }
+  .card { position: absolute; border-radius: 22px; overflow: hidden; background: ${INK}; box-shadow: 0 30px 60px rgba(70,30,0,.45), 0 0 0 6px rgba(255,255,255,.35); }
+  .card img, .phones img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bar { position: absolute; left: 18px; right: 18px; bottom: 16px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.35); }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #ff4b3e; }
+  .c1 { left: 604px; top: 52px; width: 520px; height: 292px; transform: rotate(-3deg); }
+  .c2 { left: 744px; top: 336px; width: 400px; height: 225px; transform: rotate(4deg); }
+  .pb { position: absolute; left: 640px; top: 300px; width: 92px; height: 92px; z-index: 3; border-radius: 50%; background: ${AMBER}; color: ${INK};
+    padding: 20px 18px 20px 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .phones > div { position: absolute; width: 196px; height: 380px; border-radius: 26px; overflow: hidden; border: 8px solid ${INK};
+    box-shadow: 0 30px 60px rgba(70,30,0,.45), 0 0 0 5px rgba(255,255,255,.35); }
+  .ph0 { left: 650px; top: 160px; transform: rotate(-7deg); } .ph2 { left: 930px; top: 160px; transform: rotate(7deg); }
+  .ph1 { left: 790px; top: 110px; z-index: 1; }
+  .grain { position: absolute; inset: 0; opacity: .35; mix-blend-mode: overlay; z-index: 4;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
-  </style></head><body><div class="lamp"></div>
-  <div class="col"><div class="brand"><i>${cat(AMBER)}</i><b>YUNSAN<span>.</span>STUDIO</b></div>
+  </style></head><body>
+  <div class="col"><div class="brand"><i>${cat(INK)}</i><b>YUNSAN.STUDIO</b></div>
   ${kicker ? `<p class="k">${kicker}</p>` : ''}<h1 id="t">${title}</h1><p class="line">${line}</p><p class="url">${link}</p></div>
-  ${art}<img class="c3d" src="${url('assets/src/og/cat3d-chin-up.png')}"><div class="grain"></div>
+  ${art}<div class="grain"></div>
   <script>
   // shrink the title until it fits the left column (long blog titles get smaller type)
   const t = document.getElementById('t'), col = t.parentNode;
-  document.fonts.ready.then(() => { let s = 74;
+  document.fonts.ready.then(() => { let s = ${kicker ? 76 : 92};
     t.style.fontSize = s + 'px';
-    while (s > 30 && (t.scrollWidth > 520 || col.scrollHeight > col.clientHeight)) t.style.fontSize = (s -= 2) + 'px';
+    while (s > 30 && (t.scrollWidth > t.clientWidth || col.scrollHeight > col.clientHeight)) t.style.fontSize = (s -= 2) + 'px';
     document.body.dataset.ready = 1; });
   </script></body></html>`;
 }
 
-// frames are real moments from our two videos (Daisy Sue intro, Minecraft plush unboxing); tc = where they sit
+// frames are real moments from our two videos (Daisy Sue intro, Minecraft plush unboxing with BrentTV)
 const F = (f) => `assets/src/og/${f}.jpg`;
 const CARDS = [
-  { out: 'og/home.jpg', title: 'Keep them <em>watching.</em>', line: 'Cozy, punchy video edits for creators &amp; brands.', url: 'yunsan.studio', frame: F('d-wassup'), tc: '00:00:00:14' },
-  { out: 'og/blog.jpg', kicker: 'The Cutting Room · blog', title: 'Notes from the <em>edit bay.</em>', line: 'Editing tips with clips from real work.', url: 'yunsan.studio/blog', frame: F('r-axe'), tc: '00:00:13:00' },
-  { out: 'og/shorts.jpg', kicker: 'Shorts &amp; Reels', title: 'Hooks in <em>three seconds.</em>', line: 'Vertical cuts with captions and punch-ins.', url: 'yunsan.studio/shorts', tall: ['assets/reel/tall/t1.webp', 'assets/reel/tall/t3.webp', 'assets/reel/tall/t8.webp'] },
-  { out: 'og/legal.jpg', kicker: 'Terms &amp; privacy', title: 'The fine <em>print.</em>', line: 'How we work together, in plain words.', url: 'yunsan.studio/legal', frame: F('r-q'), tc: '00:00:02:19' },
-  { out: 'og/blog-types-of-cuts.jpg', kicker: 'Editing basics · 3 min', title: 'Types of cuts, <em>explained simply.</em>', line: 'By Valkyrie, with clips from our edits.', url: 'yunsan.studio/blog', frame: 'assets/blog/montage.webp', tc: 'MONTAGE' },
-  { out: 'og/youtube-video-editing.jpg', kicker: 'YouTube video editing', title: 'Edits that keep them <em>watching.</em>', line: 'IRL, talking head, docs, 2D, 3D and Shorts.', url: 'yunsan.studio', frame: F('d-24h'), tc: '00:00:07:05' },
-  { out: 'og/talking-head-video-editing.jpg', kicker: 'IRL &amp; talking head', title: 'Talk to camera, <em>we keep them watching.</em>', line: 'Unboxings, challenges, captions and pop-ups.', url: 'yunsan.studio', frame: F('d-x'), tc: '00:00:13:07' },
-  { out: 'og/work-minecraft-plush-unboxing.jpg', kicker: 'Work · IRL · 0:34', title: 'Minecraft plush <em>unboxing.</em>', line: 'See how it was cut.', url: 'yunsan.studio/work', frame: F('r-plush'), tc: '00:00:27:12' },
-  { out: 'og/work-daisy-sue-intro.jpg', kicker: 'Work · Vlog intro · 0:16', title: 'Daisy Sue <em>intro.</em>', line: 'See how it was made.', url: 'yunsan.studio/work', frame: F('d-burger'), tc: '00:00:02:07' },
-  { out: 'og/blog-youtube-editor-cost.jpg', kicker: 'Pricing · 3 min', title: 'YouTube editor <em>prices.</em>', line: 'By Valkyrie: what editors really cost.', url: 'yunsan.studio/blog', frame: F('r-box'), tc: '00:00:00:19' },
-  { out: 'og/blog-hello.jpg', kicker: 'Studio · 1 min', title: 'Hello from <em>Yunsan Studio.</em>', line: 'By Valkyrie: who we are, what we cut.', url: 'yunsan.studio/blog', frame: F('d-sub'), tc: '00:00:09:14' },
+  { out: 'og/home.jpg', title: 'Keep them <em>watching.</em>', line: 'Video editing for YouTube creators', url: 'yunsan.studio', frames: [F('b-today'), F('d-24')] },
+  { out: 'og/blog.jpg', kicker: 'The Cutting Room · blog', title: 'Notes from the <em>edit bay.</em>', line: 'Editing tips with clips from real work', url: 'yunsan.studio/blog', frames: [F('r-axe'), F('d-burger')] },
+  { out: 'og/shorts.jpg', kicker: 'Shorts &amp; Reels', title: 'Hooks in <em>three seconds.</em>', line: 'Vertical cuts, captions, punch-ins', url: 'yunsan.studio/shorts', tall: ['assets/reel/tall/t1.webp', 'assets/reel/tall/t3.webp', 'assets/reel/tall/t8.webp'] },
+  { out: 'og/legal.jpg', kicker: 'Terms &amp; privacy', title: 'The fine <em>print.</em>', line: 'How we work together, in plain words', url: 'yunsan.studio/legal', frames: [F('r-q'), F('d-sub')] },
+  { out: 'og/blog-types-of-cuts.jpg', kicker: 'Editing basics · 3 min', title: 'Types of cuts, <em>explained.</em>', line: 'By Valkyrie, with clips from our edits', url: 'yunsan.studio/blog', frames: ['assets/blog/montage.webp', F('r-box')] },
+  { out: 'og/youtube-video-editing.jpg', kicker: 'YouTube video editing', title: 'Edits that keep them <em>watching.</em>', line: 'IRL, talking head, docs, 2D, 3D and Shorts', url: 'yunsan.studio', frames: [F('d-wassup'), F('b-fox')] },
+  { out: 'og/talking-head-video-editing.jpg', kicker: 'IRL &amp; talking head', title: 'Talk to camera, <em>we cut the rest.</em>', line: 'Unboxings, challenges and pop-ups', url: 'yunsan.studio', frames: [F('b-shades'), F('d-x')] },
+  { out: 'og/work-minecraft-plush-unboxing.jpg', kicker: 'Work · ft. BrentTV · 0:34', title: 'Minecraft plush <em>unboxing.</em>', line: 'See how it was cut', url: 'yunsan.studio/work', frames: [F('b-fox'), F('b-today')] },
+  { out: 'og/work-daisy-sue-intro.jpg', kicker: 'Work · ft. Daisy Sue · 0:16', title: '24-hour challenge <em>intro.</em>', line: 'See how it was made', url: 'yunsan.studio/work', frames: [F('d-burger'), F('d-24')] },
+  { out: 'og/blog-youtube-editor-cost.jpg', kicker: 'Pricing · 3 min', title: 'YouTube editor <em>prices.</em>', line: 'By Valkyrie: what editors really cost', url: 'yunsan.studio/blog', frames: [F('r-box'), F('d-24h')] },
+  { out: 'og/blog-hello.jpg', kicker: 'Studio · 1 min', title: 'Hello from <em>Yunsan.</em>', line: 'By Valkyrie: who we are, what we cut', url: 'yunsan.studio/blog', frames: [F('d-sub'), F('b-today')] },
 ];
 
 // the icon on its own: the amber cat on a dark rounded tile (pad = room around the cat, for maskable icons)

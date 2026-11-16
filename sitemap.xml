@@ -4,7 +4,7 @@
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://yunsan.studio/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/home.jpg</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/brand/yunsan-logo-512.png</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/room-poster.webp</image:loc></image:image>
@@ -28,8 +28,8 @@
     </video:video>
     <video:video>
       <video:thumbnail_loc>https://yunsan.studio/assets/reel/showreel-poster.webp</video:thumbnail_loc>
-      <video:title>Minecraft plush unboxing · Yunsan Studio</video:title>
-      <video:description>A 34-second Minecraft blind-box unboxing reel cut by Yunsan Studio: a mystery-box intro, all seven Series 2 clip-on plushies, then one opened on camera.</video:description>
+      <video:title>Minecraft plush unboxing ft. BrentTV · Yunsan Studio</video:title>
+      <video:description>A 34-second Minecraft blind-box unboxing reel featuring BrentTV, cut by Yunsan Studio: a mystery-box intro, all seven Series 2 clip-on plushies, then one opened on camera.</video:description>
       <video:content_loc>https://yunsan.studio/assets/reel/showreel-1080.mp4</video:content_loc>
       <video:duration>34</video:duration>
       <video:publication_date>2026-10-23</video:publication_date>
@@ -37,14 +37,14 @@
   </url>
   <url>
     <loc>https://yunsan.studio/youtube-video-editing</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/youtube-video-editing.jpg</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/reel/showreel-poster.webp</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/work/daisy-sue-poster.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://yunsan.studio/talking-head-video-editing</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/talking-head-video-editing.jpg</image:loc></image:image>
     <video:video>
       <video:thumbnail_loc>https://yunsan.studio/assets/work/daisy-sue-poster.webp</video:thumbnail_loc>
@@ -56,8 +56,8 @@
     </video:video>
     <video:video>
       <video:thumbnail_loc>https://yunsan.studio/assets/reel/showreel-poster.webp</video:thumbnail_loc>
-      <video:title>Minecraft plush unboxing · Yunsan Studio</video:title>
-      <video:description>A 34-second Minecraft blind-box unboxing edited by Yunsan Studio: 3D title, mystery-box intro, plush carousel, face-tracked shades and captions.</video:description>
+      <video:title>Minecraft plush unboxing ft. BrentTV · Yunsan Studio</video:title>
+      <video:description>A 34-second Minecraft blind-box unboxing featuring BrentTV, edited by Yunsan Studio: 3D title, mystery-box intro, plush carousel, face-tracked shades and captions.</video:description>
       <video:content_loc>https://yunsan.studio/assets/reel/showreel-1080.mp4</video:content_loc>
       <video:player_loc>https://www.youtube.com/embed/9CmDnpDmmQI</video:player_loc>
       <video:duration>34</video:duration>
@@ -65,12 +65,12 @@
   </url>
   <url>
     <loc>https://yunsan.studio/work/minecraft-plush-unboxing</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/work-minecraft-plush-unboxing.jpg</image:loc></image:image>
     <video:video>
       <video:thumbnail_loc>https://yunsan.studio/assets/reel/showreel-poster.webp</video:thumbnail_loc>
-      <video:title>Minecraft plush unboxing · Yunsan Studio</video:title>
-      <video:description>A 34-second Minecraft blind-box unboxing edited by Yunsan Studio: 3D title, mystery-box intro, plush carousel, face-tracked shades and captions.</video:description>
+      <video:title>Minecraft plush unboxing ft. BrentTV · Yunsan Studio</video:title>
+      <video:description>A 34-second Minecraft blind-box unboxing featuring BrentTV, edited by Yunsan Studio: 3D title, mystery-box intro, plush carousel, face-tracked shades and captions.</video:description>
       <video:content_loc>https://yunsan.studio/assets/reel/showreel-1080.mp4</video:content_loc>
       <video:player_loc>https://www.youtube.com/embed/9CmDnpDmmQI</video:player_loc>
       <video:duration>34</video:duration>
@@ -78,7 +78,7 @@
   </url>
   <url>
     <loc>https://yunsan.studio/work/daisy-sue-intro</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/work-daisy-sue-intro.jpg</image:loc></image:image>
     <video:video>
       <video:thumbnail_loc>https://yunsan.studio/assets/work/daisy-sue-poster.webp</video:thumbnail_loc>
@@ -106,7 +106,7 @@
   </url>
   <url>
     <loc>https://yunsan.studio/blog/types-of-cuts</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/blog-types-of-cuts.jpg</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/blog/jump-cut.webp</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/blog/smash-cut.webp</image:loc></image:image>
@@ -114,7 +114,7 @@
   </url>
   <url>
     <loc>https://yunsan.studio/blog/hello</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/blog-hello.jpg</image:loc></image:image>
   </url>
   <url>

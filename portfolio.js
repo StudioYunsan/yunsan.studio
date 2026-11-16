@@ -31,6 +31,11 @@
   function client(p) { return p.client && !/your client here/i.test(p.client) ? p.client : ''; }
   function cleanTitle(p) { return String(p.title || '').replace(/^Sample\s*[—–-]\s*/i, ''); }
   function cleanSummary(p) { return String(p.summary || '').replace(/^Replace this row[^.]*\.\s*/i, ''); }
+  // the creator on camera (YS.featuring in data.js), as a small "ft. Name ↗" link to their channel
+  function featHTML(id) {
+    var f = id && YS.featuring && YS.featuring[id];
+    return f ? ' · <a class="wt-ft" href="' + esc(f.href) + '" target="_blank" rel="noopener noreferrer">ft. ' + esc(f.name) + ' <span aria-hidden="true">↗</span></a>' : '';
+  }
   function metaLine(p) { return [client(p), p.year, p.runtime].filter(Boolean).map(esc).join(' · '); }
   function tagsHTML(list, max) { return list && list.length ? '<div class="rp-tags mono">' + list.slice(0, max || list.length).map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' : ''; }
   function quest(id) { document.dispatchEvent(new CustomEvent('ys:quest', { detail: id })); }
@@ -263,7 +268,7 @@
     /* ---- what the player shows ---- */
     function caption(p) {
       var c = catOf(p);
-      capKind.textContent = c.label + (p.runtime ? ' · ' + p.runtime : '');
+      capKind.innerHTML = esc(c.label + (p.runtime ? ' · ' + p.runtime : '')) + featHTML(p.youtube_id);
       capTitle.textContent = cleanTitle(p);
       var hasRaw = rawEl && ((p.before_url && p.after_url) || p.raw_url || p.raw_youtube_id);
       acts.innerHTML = '<button class="wt-btn is-go" type="button" data-act="watch">Watch <span aria-hidden="true">▶</span></button>' +
@@ -376,7 +381,7 @@
       });
       if (r) {   // a showreel takes the caption while it plays; the list keeps the way to everything else
         var ri = reels.indexOf(r);
-        capKind.textContent = 'Showreel ' + pad2(ri + 1) + (r.len ? ' · ' + r.len : '');
+        capKind.innerHTML = esc('Showreel ' + pad2(ri + 1) + (r.len ? ' · ' + r.len : '')) + featHTML(r.yt);
         capTitle.textContent = r.title;
         acts.innerHTML = (r.yt ? '<a class="wt-btn" href="https://www.youtube.com/shorts/' + encodeURIComponent(r.yt) + '" target="_blank" rel="noopener noreferrer" data-act="yt">Watch on YouTube <span aria-hidden="true">↗</span></a>' : '') +
           '<a class="wt-btn" href="#contact" data-goto-contact="shorts" aria-label="Brief us on a short or a showreel">Brief one like it <span aria-hidden="true">→</span></a>';
@@ -671,7 +676,7 @@
         '</div>' +
         '<aside class="lb-rail">' +
           '<div class="lb-story">' +
-            '<p class="label mono">' + [p.kicker || cat.label, client(p), p.year, p.runtime].filter(Boolean).map(esc).join(' · ') + (p.is_sample ? ' · Sample' : '') + '</p>' +
+            '<p class="label mono">' + [p.kicker || cat.label, client(p), p.year, p.runtime].filter(Boolean).map(esc).join(' · ') + featHTML(p.youtube_id) + (p.is_sample ? ' · Sample' : '') + '</p>' +
             '<h3 id="lb-title">' + esc(cleanTitle(p)) + '</h3>' +
             (summary ? '<p>' + esc(summary) + '</p>' : '') +
             tagsHTML(p.services, 3) +
