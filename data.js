@@ -94,6 +94,13 @@
   /* The video the Work screen opens on, and the first one in its lists (by its YouTube id). Yunsan, 2026-11-16:
      Daisy Sue first. Change it here; the rest keep their usual order. */
   window.YS.workFirst = '53bkHcvB6Co';
+  /* Who is on camera in each video (by YouTube id), shown as "ft. Name ↗" in the Work player and linked to their channel.
+     Featured, not clients: BrentTV and Daisy Sue are the creators in our two portfolio edits (Yunsan, 2026-11-16). */
+  window.YS.featuring = {
+    '9CmDnpDmmQI': { name: 'BrentTV', href: 'https://www.youtube.com/@brenttv' },
+    '53bkHcvB6Co': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
+    'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' }
+  };
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
   window.YS.clients = [
