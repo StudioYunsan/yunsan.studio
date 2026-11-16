@@ -8,7 +8,12 @@
    Behind everything: the canvas sits inside the section on screen, just above that section's background and
    under all of its content, so videos, the 3D studio, cards and words always cover the waves, never the other way round.
    Kept cheap: half resolution, no blend modes, 30 fps with music (10 fps drift without), nothing while hidden;
-   light mode is one line per ribbon at 15 fps (6 without music); reduced motion draws it once, still. */
+   light mode draws exactly the same picture, only less often (15 fps, 6 without music); reduced motion draws it once, still.
+
+   Same in every browser (2026-11-16): the colours are the studio's own amber family written out here, not read from the
+   page's CSS (a colour-mix() value from CSS draws in Chrome and is silently ignored by some canvases, so the ribbons came
+   out different per browser), and light mode no longer changes the shape (it used to drop to one coarse line per ribbon,
+   which is what Chrome showed whenever it switched the page to light mode). */
 (function () {
   'use strict';
   var YS = window.YS = window.YS || {};
@@ -55,7 +60,7 @@
     dirty = true;
   }
   size();
-  addEventListener('resize', function () { size(); measure(); });
+  addEventListener('resize', function () { size(); readColours(); measure(); });
 
   /* which section is on screen: the canvas moves into it (as its first child, so everything else in it paints on
      top), and the drawing is clipped to that section, so it never shows over the section above or below */
@@ -74,7 +79,7 @@
     }
     if (best === null) return;
     clipTop = tops[best][0] - sy; clipBot = tops[best][1] - sy;
-    if (host !== secs[best]) { host = secs[best]; host.insertBefore(cv, host.firstChild); readColours(); }
+    if (host !== secs[best]) { host = secs[best]; host.insertBefore(cv, host.firstChild); }
     dirty = true;
   }
   addEventListener('scroll', function () { sy = scrollY; place(); }, { passive: true });
@@ -84,15 +89,28 @@
     if (!still && e.detail && e.detail.changed) { kick = e.detail.dir || 1; swell = 1; }
   });
 
-  /* colours: the section's accent plus its two extra hues */
-  var col = ['#f0a53a', '#e8773a', '#f2c35c'];
+  /* colours: one warm family, the brand amber in the middle, honey above it and ember below, each ribbon fading out
+     towards the left and right edges. Corporate gets the deeper amber inks that read on paper. A brighter core line
+     runs through each ribbon. */
+  var PAL = {
+    dark: [['#f5b94e', '#ffd47a'], ['#f0a53a', '#ffbd52'], ['#e0703a', '#ff8d4f']],
+    corporate: [['#c47a12', '#a2570a'], ['#a2570a', '#7f4206'], ['#b4521f', '#8a3a12']]
+  };
+  var grads = null;
+  function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  function ribbonPaint(hex) {   // the line colour across the screen: soft at both edges, full in the middle
+    var gr = g.createLinearGradient(0, 0, W, 0);
+    gr.addColorStop(0, rgba(hex, 0)); gr.addColorStop(0.16, rgba(hex, 0.75)); gr.addColorStop(0.5, rgba(hex, 1));
+    gr.addColorStop(0.84, rgba(hex, 0.75)); gr.addColorStop(1, rgba(hex, 0));
+    return gr;
+  }
   function readColours() {
-    var cs = getComputedStyle(host || root), rs = getComputedStyle(root);
-    col = [cs.getPropertyValue('--accent').trim() || rs.getPropertyValue('--accent').trim() || col[0],
-      cs.getPropertyValue('--hue-1').trim() || col[1], cs.getPropertyValue('--hue-2').trim() || col[2]];
+    var pal = PAL[root.getAttribute('data-theme') === 'corporate' ? 'corporate' : 'dark'];
+    grads = pal.map(function (c) { return [ribbonPaint(c[0]), ribbonPaint(c[1])]; });
     dirty = true;
   }
   document.addEventListener('ys:theme', readColours);
+  readColours();
   measure();
   setTimeout(measure, 400);
 
@@ -134,13 +152,14 @@
     g.beginPath(); g.rect(0, top, W, bot - top); g.clip();
 
     var amp = H * (0.012 + sBass * 0.022 + hit * 0.03 + swell * 0.02);
-    var dx = light ? 48 : 28;
+    var dx = 24;   // the same in light mode: light mode only draws less often, never a different picture
     for (var b = 0; b < 3; b++) {
       var baseY = H * (0.22 + b * 0.3) + Math.sin(t * 0.13 + b * 2) * H * 0.04 - kick * H * 0.05 - hit * H * 0.008 * (b - 1);
-      g.strokeStyle = col[b];
-      for (var l = light ? 2 : 0; l < (light ? 3 : 5); l++) {
-        g.globalAlpha = Math.min(0.7, 0.13 + (l === 2 ? 0.14 : 0) + sBass * 0.06 + hit * (l === 2 ? 0.3 : 0.12));
-        g.lineWidth = l === 2 ? 2.4 + hit * 1.8 : 1.6 + hit * 0.5;
+      for (var l = 0; l < 5; l++) {
+        var core = l === 2;
+        g.strokeStyle = grads[b][core ? 1 : 0];
+        g.globalAlpha = Math.min(0.8, (core ? 0.5 : 0.16) + sBass * 0.1 + hit * (core ? 0.3 : 0.1));
+        g.lineWidth = core ? 2.2 + hit * 1.6 : 1.4 + hit * 0.4;
         g.beginPath();
         for (var x = -dx; x <= W + dx; x += dx) {
           var u = x / W;

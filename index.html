@@ -48,16 +48,20 @@
         var lite = sessionStorage.getItem('ys-lite');
         if (lite === null) {
           // the graphics chip's name is asked once per browser and remembered: starting WebGL just to ask costs
-          // a weak phone a few hundred ms on every visit (and the test context is let go straight away)
+          // a weak phone a few hundred ms on every visit (and the test context is let go straight away).
+          // Only a real graphics chip is remembered: Chrome falls back to drawing in software for a while after a
+          // graphics driver hiccup, and remembering that answer kept the page in light mode in that Chrome for good
+          // (ys-gpu2: answers saved under the old key are asked again once)
           var gpu = null;
-          try { gpu = localStorage.getItem('ys-gpu'); } catch (e) {}
+          try { gpu = localStorage.getItem('ys-gpu2'); } catch (e) {}
           if (gpu === null) {
             var gl = document.createElement('canvas').getContext('webgl');
             var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
             // (Firefox drops the debug extension but names the chip in RENDERER, e.g. llvmpipe when drawing in software)
             gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : (gl ? String(gl.getParameter(gl.RENDERER) || '') : 'none');
             var lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-            try { localStorage.setItem('ys-gpu', gpu); } catch (e) {}
+            lite = /swiftshader|llvmpipe|software|basic render|none/i.test(gpu) ? '1' : '';
+            try { if (!lite) localStorage.setItem('ys-gpu2', gpu); localStorage.removeItem('ys-gpu'); } catch (e) {}
           }
           lite = /swiftshader|llvmpipe|software|basic render|none/i.test(gpu) ? '1' : '';
           var why = lite ? 'gpu ' + (gpu || 'none') : '';
