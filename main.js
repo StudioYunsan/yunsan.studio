@@ -552,9 +552,15 @@
         busy = false;
         if (times.length < 60) return;
         times.sort(function (a, b) { return a - b; });
-        var median = times[Math.floor(times.length / 2)], slow = times.filter(function (t) { return t > 34; }).length / times.length;
+        /* Judged against the steadiest frames this browser gives us, not against 60 fps: Chrome's Energy Saver (on by
+           default on laptops on battery, and "always on" for some people) caps every page at 30 fps, and a 30 Hz or
+           capped screen does the same. Those frames are slow but perfectly even, and the page is not struggling, so it
+           must not flip to light mode (it did, in Chrome only, which made the site look and move differently there
+           than in Firefox). A struggling page has frames well behind its own best ones. */
+        var base = times[Math.floor(times.length * 0.1)], median = times[Math.floor(times.length / 2)];
+        var late = Math.max(34, base * 1.9), slow = times.filter(function (t) { return t > late; }).length / times.length;
         // clearly slow → light now; borderline twice → light too
-        if (median > 24 || slow > 0.25 || (slow > 0.12 && ++strikes >= 2)) YS.goLite();
+        if (median > Math.max(24, base * 1.45) || median > 45 || slow > 0.25 || (slow > 0.12 && ++strikes >= 2)) YS.goLite();
         else if (checks === 1) { try { sessionStorage.setItem('ys-lite', ''); } catch (e) {} }
       })(performance.now());
     }

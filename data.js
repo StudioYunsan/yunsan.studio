@@ -91,6 +91,9 @@
     { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
       full: './assets/hero/daisy-showreel-1080.mp4', yt: 'sGYkuRkoD5c', line: 'A vertical showreel cut from our Daisy Sue video.' }
   ];
+  /* The video the Work screen opens on, and the first one in its lists (by its YouTube id). Yunsan, 2026-11-16:
+     Daisy Sue first. Change it here; the rest keep their usual order. */
+  window.YS.workFirst = '53bkHcvB6Co';
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
   window.YS.clients = [

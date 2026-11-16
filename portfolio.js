@@ -115,6 +115,9 @@
     var items = [];
     YS.categories.forEach(function (c) { real.forEach(function (p) { if (p.category === c.id) items.push(p); }); });
     real.forEach(function (p) { if (items.indexOf(p) < 0) items.push(p); });
+    // the one picked to open the screen (YS.workFirst) goes first, and the player starts on it
+    var first = items.filter(function (p) { return YS.workFirst && p.youtube_id === YS.workFirst; })[0];
+    if (first) { items.splice(items.indexOf(first), 1); items.unshift(first); feat = first; }
     // honest numbers: finished videos and our showreels, nothing cut out of them
     if (metaEl) metaEl.textContent = [plural(items.length, 'video', 'videos'), reels.length ? plural(reels.length, 'showreel', 'showreels') : '', 'more on the way'].filter(Boolean).join(' · ');
 
@@ -482,7 +485,9 @@
     chipBoxes.forEach(function (box) { box.addEventListener('click', onChip); });
     boxes.forEach(function (box) {
       box.addEventListener('click', function (e) {
-        var rb = e.target.closest('.is-reel');
+        // (a showreel is any button carrying data-reel: the rows and tiles, and the slides in the moving strip, which
+        // have no .is-reel class and so did nothing when clicked)
+        var rb = e.target.closest('[data-reel]');
         if (rb) { off(); bringUp(); play({ reel: reels[+rb.getAttribute('data-reel')] }); return; }
         var row = e.target.closest('[data-k]');
         if (row) { off(); watch(items[+row.getAttribute('data-k')]); }
@@ -1244,7 +1249,7 @@
     });
 
     var cur = 0;
-    function show(i, scrollStrip) {
+    function show(i, scrollStrip, quiet) {
       cur = (i + pairs.length) % pairs.length;
       var pr = pairs[cur], p = pr.p;
       before.innerHTML = ''; after.innerHTML = '';
@@ -1260,7 +1265,7 @@
       else if (p && p.raw_youtube_id) actions.appendChild(watchBtn('Watch raw', p.raw_runtime, { title: p.title, kicker: 'Raw footage', category: p.category, youtube_id: p.raw_youtube_id, runtime: p.raw_runtime, raw: true, summary: 'The unedited footage, exactly as we received it. Compare it with the final cut.' }));
       if (p && (p.youtube_id || p.video_url)) actions.appendChild(watchBtn('Watch final', p.runtime, function () { watchProject(p); }));
       count.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(pairs.length).padStart(2, '0');
-      if (p) YS.work.select(p, 'playground');
+      if (p && !quiet) YS.work.select(p, 'playground');   // (not on the first draw: that would take the Work player off the video it opens on)
       Array.prototype.forEach.call(tabs.children, function (t, j) {
         t.setAttribute('aria-current', String(cur === j));
         if (cur === j && scrollStrip) tabs.scrollTo({ left: t.offsetLeft - tabs.clientWidth / 2 + t.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
@@ -1290,7 +1295,7 @@
     });
     var start = 0;
     pairs.forEach(function (pr, k) { if (pr.p && pr.p === YS.work.current) start = k; });
-    show(start);
+    show(start, false, true);
 
     // slider: drag anywhere on the frame; the hidden range keeps keyboard access
     var wrap = box.parentNode;

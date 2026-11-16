@@ -100,4 +100,3 @@ dialog.dlg-poly[open] { display: block; position: fixed; inset: 0; margin: auto;
    content (above only its background); never clickable, no blend mode */
 .waves { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0.9; }
 :root[data-theme="corporate"] .waves { opacity: 0.55; }
-.lite .waves { opacity: 0.75; }
