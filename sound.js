@@ -150,12 +150,34 @@
         g.setValueAtTime(SFX_LEVEL * INTRO_SFX, t + INTRO_HOLD);
         g.linearRampToValueAtTime(SFX_LEVEL, t + INTRO_HOLD + INTRO_RISE);
       }
-      if (withSting) { sfx('sting'); setTimeout(function () { sfx('land'); applyMix(MUSIC_FADE_IN); }, 650); }
+      // (through the gate the opener plays its own hit on the beat instead of this one, main.js)
+      if (withSting) { sfx('sting'); setTimeout(function () { if (!document.documentElement.classList.contains('opener')) sfx('land'); applyMix(MUSIC_FADE_IN); }, 650); }
       else applyMix(4);
+      align();
     };
     if (p && p.then) p.then(ok).catch(function () { playing = false; setUI(); });
     else ok();
   }
+  /* the opener lands on the music: YS.musicCue(ms) lines the track up so its loop point (the downbeat after the
+     last bar's riser, with the crash) is heard ms from now, right on the opener's impact. main.js calls it the
+     moment the opener starts; if the music isn't playing yet it lines up as soon as it is. It only ever happens at
+     the very start of a visit, while the music is still fading in from silence, so the jump is never heard. */
+  var cueAt = null, cueTries = 0, TRACK_LEN = 61.936;
+  YS.musicCue = function (ms) { cueAt = performance.now() + ms; cueTries = 0; align(); };
+  function align() {
+    if (cueAt == null || !playing || audio.paused) return;
+    var left = (cueAt - performance.now()) / 1000;   // seconds until the impact
+    if (left < 0.15 || cueTries >= 3) { cueAt = null; return; }   // too late to move it now
+    var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : TRACK_LEN;
+    var lag = ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0;   // what plays now is heard this much later
+    var want = ((dur - left + lag) % dur + dur) % dur, now = audio.currentTime, off = Math.abs(now - want);
+    if (Math.min(off, dur - off) < 0.03) return;
+    cueTries++;
+    try { audio.currentTime = want; } catch (e) { cueAt = null; }
+  }
+  // a seek that had to wait for the end of the file to download starts late: check again once it plays on
+  audio.addEventListener('playing', function () { align(); });
+  audio.addEventListener('seeked', function () { setTimeout(align, 60); });
   function stop() {
     playing = false; setUI();
     if (ctx) { ramp(musicGain.gain, 0, 0.4); setTimeout(function () { if (!playing) audio.pause(); }, 450); }

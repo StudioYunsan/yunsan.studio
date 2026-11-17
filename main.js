@@ -138,46 +138,86 @@
   if (hero && window.MutationObserver) new MutationObserver(heroVideoCheck).observe(hero, { attributes: true, attributeFilter: ['class'] });
   heroVideoCheck();
 
-  var TALL_DIR = './assets/reel/tall/t';
-  var MOMENTS = YS.reelMoments || [];   // [start in the showreel, length, what it shows] (data.js)
   /* ---------- the opener: straight in from the gate, a burst of cuts before the first screen ----------
-     Seven moments, 312 ms apart (the old theme's 96 BPM eighths; the opener isn't tied to the music's clock), a word on each. The last cut is
-     the ring's first front card, so as the reel fades the same moment is waiting in the ring,
-     dealt in around it. All CSS keyframes on delays; this only builds it and clears it. */
+     Ten real moments, the Minecraft reel and Daisy Sue taking turns, cut on the theme's own grid (124 BPM, a 16th =
+     121 ms): quarter notes for "We" and "cut", eighths for "videos" and "that", then 16ths into "watching.", which
+     lands on the bar line at 2.49 s with the music's crash (sound.js lines the track up with this clock).
+     The footage is one small silent file (assets/opener/opener-cuts.mp4, tools/render_opener.py) cut to this same
+     clock, so a single video plays under the words and every cut lands with its word. All the rest is CSS keyframes
+     on delays; this only builds it, starts it the moment the footage is playing, and clears it.
+     The last cut is our showreel's poster, so as the reel ends the same frame is waiting in the first screen's tiles. */
+  var OP = { src: './assets/opener/opener-cuts.mp4?v=1', still: './assets/opener/opener-cuts-', B: 0.071, S: 60 / 124 / 4, IMPACT: 2490 };
+  var WORDS = ['We', 'cut', 'videos', 'that', 'keep', 'them', 'watching.'];
+  var AT = [0, 4, 8, 10, 12, 14, 16], LEN = [4, 4, 2, 2, 2, 2, 4];   // each word's start and length, in 16ths
+  var ROLL = [13, 15];   // footage cuts between words: a tick on each makes the 16th-note roll into "watching."
   var REEL = (YS.showreels || [])[0];   // the last cut is our showreel, and it becomes the first screen's tiles
+  function opAt(k) { return OP.B + k * OP.S; }   // seconds from the start
+  /* the footage loads while the visitor is on the entry screen (only then does the opener play), so it is ready on Enter */
+  var opVid = null;
+  (function () {
+    if (reduced || !root.classList.contains('loading')) return;
+    var c = navigator.connection; if (c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''))) return;
+    var seen = null; try { seen = sessionStorage.getItem('ys-gate'); } catch (e) {}
+    if (seen && !/[?&]intro\b/.test(location.search)) return;
+    opVid = document.createElement('video');
+    opVid.className = 'op-film'; opVid.muted = true; opVid.defaultMuted = true; opVid.playsInline = true;
+    opVid.setAttribute('playsinline', ''); opVid.setAttribute('muted', ''); opVid.setAttribute('aria-hidden', 'true');
+    opVid.preload = 'auto'; opVid.src = OP.src; opVid.load();
+  })();
   function opener() {
     if (!root.classList.contains('opener') || reduced) { root.classList.remove('opener'); return; }
-    // the first screen's videos wait behind the opener and start as its doors open (2.49 s), see heroVideoCheck
     YS.openerBusy = true; if (YS.hold) YS.hold('opener', true); document.dispatchEvent(new Event('ys:opener-start'));
-    setTimeout(function () { YS.openerBusy = false; if (YS.hold) YS.hold('opener', false); document.dispatchEvent(new Event('ys:opener-done')); }, 2490);
-    var WORDS = ['We', 'cut', 'videos', 'that', 'keep', 'them', 'watching.'];
     var el = document.createElement('div');
-    el.className = 'opener-reel'; el.setAttribute('aria-hidden', 'true');
+    el.className = 'opener-reel op-wait'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = WORDS.map(function (w, i) {
       // every word lands in its own style (s0-s6 in styles.css): slam, cut in half, glitch, typed, dropped, flipped, outline-to-fill
       var letters = Array.from(w).map(function (c, j) { return '<span class="l" style="--i:' + j + '">' + c + '</span>'; }).join('');
-      var img = i === 6 && REEL ? REEL.poster : TALL_DIR + ([2, 4, 8, 3, 5, 9, 1][i]) + '.webp';
-      return '<div class="op-cut s' + i + '" style="--k:' + i + '"><img src="' + img + '" alt=""><b data-text="' + w + '">' + letters + '</b>' +
+      var last = i === WORDS.length - 1, t = opAt(AT[i]), d = last ? OP.IMPACT / 1000 - t + .01 : LEN[i] * OP.S;
+      // the stills only show if the footage can't play (a slow line); the last cut is always the showreel's poster
+      var img = last && REEL ? ' src="' + REEL.poster + '"' : ' data-src="' + OP.still + i + '.webp"';
+      return '<div class="op-cut s' + i + '" style="--k:' + i + ';--t:' + t.toFixed(3) + 's;--d:' + d.toFixed(3) + 's"><img' + img + ' alt=""><b data-text="' + w + '">' + letters + '</b>' +
         '<span class="op-tc mono">00:00:0' + i + ':' + pad(i * 8) + '</span></div>';
     }).join('') + finale() + '<div class="op-hud mono"><span><i></i>Rec</span><span>Yunsan · showreel</span></div><div class="op-flash"></div>';
+    var film = opVid && opVid.readyState >= 2 && !opVid.error ? opVid : null;
+    if (film) { film.style.setProperty('--end', opAt(AT[6]).toFixed(3) + 's'); el.insertBefore(film, el.firstChild); }
     document.body.appendChild(el);
-    if (YS.sfx) WORDS.forEach(function (w, i) { setTimeout(function () { YS.sfx('tick'); }, 120 + i * 312); });
-    // the finale lands at 2.49 s: a shockwave rolls out, the screen splits open on the site, and the last frame flies into the tiles
-    if (YS.sfx) setTimeout(function () { YS.sfx('land'); YS.sfx('whoosh', { dir: 1 }); }, 2490);
     var fig = document.querySelector('.hero-reels');
-    if (fig) { fig.classList.add('hr-wait'); setTimeout(function () { handoff(fig); }, 2490); }
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3700);
+    if (fig) fig.classList.add('hr-wait');
+    var started = false;
+    /* everything (the CSS, the ticks, the music's line-up, the landing) runs from one moment: when the footage is
+       actually playing, so a slow first frame can't put the words ahead of the picture */
+    function go(live) {
+      if (started) return; started = true;
+      el.classList.remove('op-wait'); el.classList.toggle('op-live', !!live);
+      if (!live) { if (film) film.remove(); el.querySelectorAll('img[data-src]').forEach(function (im) { im.src = im.getAttribute('data-src'); }); }
+      if (YS.musicCue) YS.musicCue(OP.IMPACT);
+      setTimeout(function () { YS.openerBusy = false; if (YS.hold) YS.hold('opener', false); document.dispatchEvent(new Event('ys:opener-done')); }, OP.IMPACT);
+      if (YS.sfx) {
+        AT.forEach(function (k) { setTimeout(function () { YS.sfx('tick'); }, opAt(k) * 1000); });
+        ROLL.forEach(function (k) { setTimeout(function () { YS.sfx('tick'); }, opAt(k) * 1000); });
+        setTimeout(function () { YS.sfx('land'); }, opAt(AT[1]) * 1000);   // the hit on "cut", on the beat
+        // the finale lands at 2.49 s: a shockwave rolls out, the screen splits open on the site, and the last frame flies into the tiles
+        setTimeout(function () { YS.sfx('land'); YS.sfx('whoosh', { dir: 1 }); }, OP.IMPACT);
+      }
+      if (fig) setTimeout(function () { handoff(fig); }, OP.IMPACT);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3700);
+    }
+    if (!film) return go(false);
+    film.currentTime = 0;
+    film.addEventListener('playing', function () { go(true); }, { once: true });
+    var p = film.play(); if (p && p.catch) p.catch(function () { go(false); });
+    setTimeout(function () { go(false); }, 400);   // not playing by now: the stills, on time, rather than a late picture
   }
   /* the handoff: at the impact the last card (our showreel) splits into the first screen's five slots. A copy of
-     each slot starts as that card, in the middle of the screen in the opener's grade, and flies out to the exact
-     place, tilt and size its real tile has, colour coming back on the way; the real tiles take over the moment
+     each slot starts as that card, in the middle of the screen, and flies out to the exact
+     place, tilt and size its real tile has; the real tiles take over the moment
      the copies land, with a hit of their own (.hr-landed in styles.css). */
   function handoff(fig) {
     var tiles = Array.prototype.slice.call(fig.querySelectorAll('.hr-slot'));
     var done = function () { fig.classList.remove('hr-wait'); };
     if (!tiles.length || !document.body.animate) return done();
     var fr = fig.getBoundingClientRect(), ch = Math.min(innerHeight * .74, 760, innerWidth * 1.5), cw = ch * 9 / 16;
-    var cx = innerWidth / 2, cy = innerHeight / 2, GRADE = 'grayscale(1) sepia(1) saturate(1.6) hue-rotate(-6deg) contrast(1.1) brightness(.72)';
+    var cx = innerWidth / 2, cy = innerHeight / 2, GRADE = 'none';   // the last cut is in true colour now
     // the reels first (middle slot out), then the empty frames, each 45 ms behind the one before
     var order = tiles.slice().sort(function (a, b) { return (a.classList.contains('is-empty') - b.classList.contains('is-empty')) || (Math.abs(+a.style.getPropertyValue('--s') - 2) - Math.abs(+b.style.getPropertyValue('--s') - 2)); });
     var last = 0, ghosts = [];
