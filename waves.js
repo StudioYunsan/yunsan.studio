@@ -115,12 +115,15 @@
   setTimeout(measure, 400);
 
   var kick = 0, swell = 0, sBass = 0, sMid = 0, sHigh = 0, gainMax = 0.0001;
-  var last = performance.now(), t = still ? 7 : 0, acc = 0, blank = false;
+  var last = performance.now(), t = still ? 7 : 0, acc = 0, blank = false, heldTill = 0;
   function frame(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     acc += dt * 1000;
     // (nothing while the loader or the opener covers the screen: they start once the first screen is showing)
-    if (document.hidden || root.classList.contains('modal-open') || root.classList.contains('loading') || (YS.held && YS.held())) {
+    // (and for 1.8 s after the loader/opener lift, so the waves start after the first screen's footage, not with it)
+    var held = YS.held && YS.held();
+    if (held) heldTill = now + 1800;
+    if (document.hidden || root.classList.contains('modal-open') || root.classList.contains('loading') || held || now < heldTill) {
       if (!blank) { g.clearRect(0, 0, W, H); blank = true; }
       return;
     }
@@ -173,5 +176,6 @@
     g.restore();
   }
   // on the shared frame loop (core.js): nothing runs while the tab is hidden
-  if (YS.loop) YS.loop(frame, { fps: 30 }); else (function f(n) { frame(n); requestAnimationFrame(f); })(performance.now());
+  if (YS.soft) { /* drawn without the graphics card: the waves rest */ }
+  else if (YS.loop) YS.loop(frame, { fps: 30 }); else (function f(n) { frame(n); requestAnimationFrame(f); })(performance.now());
 })();

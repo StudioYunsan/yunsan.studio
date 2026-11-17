@@ -165,7 +165,7 @@
     opVid.preload = 'auto'; opVid.src = OP.src; opVid.load();
   })();
   function opener() {
-    if (!root.classList.contains('opener') || reduced) { root.classList.remove('opener'); return; }
+    if (!root.classList.contains('opener') || reduced || YS.soft) { root.classList.remove('opener'); return; }
     YS.openerBusy = true; if (YS.hold) YS.hold('opener', true); document.dispatchEvent(new Event('ys:opener-start'));
     var el = document.createElement('div');
     el.className = 'opener-reel op-wait'; el.setAttribute('aria-hidden', 'true');
@@ -534,7 +534,7 @@
         if (mL) mL.style.transform = 'scaleY(' + Math.min(1, lvL).toFixed(3) + ')';
         if (mR) mR.style.transform = 'scaleY(' + Math.min(1, lvR).toFixed(3) + ')';
         // (the bars are hidden on phones and in light mode: then nothing is touched)
-        if (now - hT > 140 && histo && !histoHid.matches) {
+        if (now - hT > 140 && histo && !histoHid.matches && !YS.soft) {
           hT = now;
           for (var k = 0; k < hbars.length; k++) {
             var x = k / (hbars.length - 1);
@@ -573,6 +573,18 @@
 
   /* (light mode is gone: core.js decides once, from the visitor's own reduced-motion / data saver settings) */
   YS.goLite = function () {};
+
+  /* ---------- drawn without the graphics card (YS.soft): endless CSS loops (glows, bobbing icons) hold still ---------- */
+  if (YS.soft && document.getAnimations) {
+    var stillLoops = function () {
+      document.getAnimations().forEach(function (a) {
+        if (a.playState === 'running' && a.animationName && a.effect && a.effect.getTiming().iterations === Infinity) a.pause();
+      });
+    };
+    if (root.classList.contains('ready')) setTimeout(stillLoops, 600); else document.addEventListener('ys:ready', function () { setTimeout(stillLoops, 600); }, { once: true });
+    document.addEventListener('ys:tile', function () { setTimeout(stillLoops, 1300); });
+    setInterval(function () { if (!document.hidden && !YS.gliding) stillLoops(); }, 4000);
+  }
 
   /* ---------- the studio's socials, on the left of every screen and every page (2026-11-13) ----------
      Visitors had to travel back to the first screen to find them. Wide screens get a slim rail in the left margin;

@@ -28,6 +28,35 @@
   YS.calm = reduced || YS.saver;
   if (YS.calm) root.classList.add('calm');
 
+  /* ---------- Chrome drawing without the graphics card ----------
+     When hardware acceleration is off (or the driver is blocked), Chrome draws every frame on the processor
+     ("Microsoft Basic Render Driver", SwiftShader, llvmpipe). Full-screen footage, canvases and endless animations
+     then drop the page to ~10 fps. Decided once per visit from what the browser itself reports, never from speed:
+     YS.soft → html.soft.lite, the opener is skipped, decorative footage keeps its poster, the waves rest.
+     ?soft / ?full force it either way (testing). */
+  function softRenderer() {
+    try {
+      var c = document.createElement('canvas');
+      var gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) return false;
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      var r = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      YS.renderer = r;
+      return /swiftshader|basic render|llvmpipe|softpipe|software rast/i.test(r);
+    } catch (e) { return false; }
+  }
+  var soft = false, q = location.search;
+  if (/[?&]soft\b/.test(q)) soft = true;
+  else if (!/[?&]full\b/.test(q)) {
+    var cached = null;
+    try { cached = sessionStorage.getItem('ys-soft'); } catch (e) {}
+    if (cached === '1' || cached === '0') soft = cached === '1';
+    else { soft = softRenderer(); try { sessionStorage.setItem('ys-soft', soft ? '1' : '0'); } catch (e) {} }
+  }
+  YS.soft = soft;
+  if (soft) { root.classList.add('soft'); root.classList.add('lite'); }
+
   /* ---------- viewport, cached ---------- */
   var view = YS.view = { w: innerWidth, h: innerHeight, y: scrollY };
   window.addEventListener('scroll', function () { view.y = scrollY; }, { passive: true });
@@ -126,7 +155,7 @@
   /* ---------- decorative video loops ---------- */
   var ambients = [];
   function syncAmbient(a) {
-    var v = a.v, want = !a.off && YS.isOnScreen(a.el) && !YS.held() && !reduced;
+    var v = a.v, want = !a.off && YS.isOnScreen(a.el) && !YS.held() && !reduced && !YS.soft;
     if (want && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     else if (!want && !v.paused) v.pause();
   }
