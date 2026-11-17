@@ -120,7 +120,8 @@
     requestAnimationFrame(frame);
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     acc += dt * 1000;
-    if (document.hidden || root.classList.contains('modal-open')) {
+    // (nothing while the loader or the opener covers the screen: they start once the first screen is showing)
+    if (document.hidden || root.classList.contains('modal-open') || root.classList.contains('loading') || YS.openerBusy) {
       if (!blank) { g.clearRect(0, 0, W, H); blank = true; }
       return;
     }

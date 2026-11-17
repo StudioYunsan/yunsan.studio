@@ -137,7 +137,9 @@
   // the hero is a pinned section, so "visible" means: we have not scrolled past it
   function heroVideoCheck() {
     if (reduced) return;
-    var on = sy < vh * 1.05 && !document.hidden && !(hero && hero.classList.contains('buried'));
+    // (and not while the opener covers the screen: decoding a full-screen video nobody can see, under ~60 starting
+    // animations, was the heaviest moment of the visit for the graphics side)
+    var on = sy < vh * 1.05 && !document.hidden && !(hero && hero.classList.contains('buried')) && !YS.openerBusy;
     heroVideos.forEach(function (v) { if (on && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!on && !v.paused) v.pause(); });
   }
   window.addEventListener('scroll', heroVideoCheck, { passive: true });
@@ -155,6 +157,9 @@
   var REEL = (YS.showreels || [])[0];   // the last cut is our showreel, and it becomes the first screen's tiles
   function opener() {
     if (!root.classList.contains('opener') || reduced) { root.classList.remove('opener'); return; }
+    // the first screen's videos wait behind the opener and start as its doors open (2.49 s), see heroVideoCheck
+    YS.openerBusy = true; heroVideoCheck(); document.dispatchEvent(new Event('ys:opener-start'));
+    setTimeout(function () { YS.openerBusy = false; heroVideoCheck(); document.dispatchEvent(new Event('ys:opener-done')); }, 2490);
     var WORDS = ['We', 'cut', 'videos', 'that', 'keep', 'them', 'watching.'];
     var el = document.createElement('div');
     el.className = 'opener-reel'; el.setAttribute('aria-hidden', 'true');
@@ -182,7 +187,7 @@
     var done = function () { fig.classList.remove('hr-wait'); };
     if (!tiles.length || !document.body.animate) return done();
     var fr = fig.getBoundingClientRect(), ch = Math.min(innerHeight * .74, 760, innerWidth * 1.5), cw = ch * 9 / 16;
-    var cx = innerWidth / 2, cy = innerHeight / 2, GRADE = 'grayscale(1) sepia(.5) contrast(1.15) brightness(.7)';
+    var cx = innerWidth / 2, cy = innerHeight / 2, GRADE = 'grayscale(1) sepia(1) saturate(1.6) hue-rotate(-6deg) contrast(1.1) brightness(.72)';
     // the reels first (middle slot out), then the empty frames, each 45 ms behind the one before
     var order = tiles.slice().sort(function (a, b) { return (a.classList.contains('is-empty') - b.classList.contains('is-empty')) || (Math.abs(+a.style.getPropertyValue('--s') - 2) - Math.abs(+b.style.getPropertyValue('--s') - 2)); });
     var last = 0, ghosts = [];
@@ -542,7 +547,7 @@
     if (root.classList.contains('lite') || reduced) return;
     var busy = false, checks = 0, strikes = 0;
     function run() {
-      if (busy || document.hidden || root.classList.contains('lite') || checks >= 12) return;
+      if (busy || document.hidden || root.classList.contains('lite') || checks >= 1) return;
       busy = true; checks++;
       var times = [], last = 0, n = 0;
       (function f(now) {
@@ -564,10 +569,13 @@
         else if (checks === 1) { try { sessionStorage.setItem('ys-lite', ''); } catch (e) {} }
       })(performance.now());
     }
+    /* One check per visit, once the opening has settled. It used to check again after every section change and
+       could switch the page to light mode in the middle of a visit: the look and movement changed under the
+       visitor (waves thinner, loops frozen mid-move), which read as the site glitching. Now the page a visitor
+       starts with is the page they keep. */
     var go = function () {
-      setTimeout(run, 2500);
-      // after each move to a new section, once the glide has settled
-      document.addEventListener('ys:tile', function (e) { if (e.detail && e.detail.changed) setTimeout(run, 1200); });
+      if (YS.openerBusy) document.addEventListener('ys:opener-done', function () { setTimeout(run, 1500); }, { once: true });
+      else setTimeout(run, 2500);
     };
     if (root.classList.contains('ready')) go(); else document.addEventListener('ys:ready', go, { once: true });
   })();

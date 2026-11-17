@@ -100,3 +100,40 @@ dialog.dlg-poly[open] { display: block; position: fixed; inset: 0; margin: auto;
    content (above only its background); never clickable, no blend mode */
 .waves { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0.9; }
 :root[data-theme="corporate"] .waves { opacity: 0.55; }
+
+/* ---------- steady graphics (2026-11-17) ----------
+   Testers on some PCs saw the site stutter at the start, and in Chrome on Windows it could freeze the whole browser
+   until the window was moved. The page's own code is light; the strain was on the graphics side, which had to
+   redraw the whole screen every frame for things nobody notices, and kept changing how it put the background video
+   on screen (layers appearing over it and blurring it). So, for everyone (not only light mode):
+   - no frosted-glass blur anywhere: each one re-blurs whatever moves behind it, every frame (solid fills instead)
+   - nothing full-screen moves forever: the colour glows behind each section and the first screen's footage hold
+     still (both moved a few percent over 26-30 s, too slow to see, but it made the whole screen redraw on every
+     refresh of the monitor, 144 times a second on a gaming screen)
+   - the first screen's background footage (decoration, not a portfolio video) is drawn by the page itself at 99%
+     opacity: Chrome on Windows otherwise hands it to the graphics card's "overlay" path and back again whenever
+     something covers it, and that switch is what some graphics drivers freeze on */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.dock-snd, .dock-dots, .snd-group { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+.dock-dots.side-dots { background: none; }
+.snd-group .dock-snd { background: none; }
+.mascots { background: color-mix(in srgb, var(--surface) 96%, transparent); }
+.crew-frame { background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%), color-mix(in srgb, var(--surface) 96%, transparent); }
+.rf-bar { background: rgba(20, 14, 11, .9); }
+.cmp-snd, .wk-g-snd, .wk-g-x { background: rgba(12, 10, 9, .86); }
+.wk-g-pp { background: rgba(8, 6, 5, .78); }
+.ch-recipe { background: color-mix(in srgb, #0c0a09 92%, transparent); }
+.lb-bar { background: var(--surface); }
+.lightbox.yp-open { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.lightbox.yp-open::backdrop { background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.nav-dd-panel { background: var(--bg); }
+html.nav-solid .site-header, body.doc-page .site-header { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+main > section[data-scheme]::before { animation: none; }
+.hero-media video, .hero-media video.blend, .hero-media video.reel, .hero-media video.city { animation: none !important; }
+.hero .hero-media video.blend, :root[data-theme="corporate"] .hero .hero-media video.blend { opacity: .99 !important; }
+/* the opener's cards: the amber tint is part of the picture's own filter now, not a colour-blend layer on top
+   (a blend layer makes the graphics side redraw each card together with everything behind it, every frame) */
+.op-cut::before { display: none; }
+.op-cut img { filter: grayscale(1) sepia(1) saturate(1.6) hue-rotate(-6deg) contrast(1.1) brightness(.72); }
+/* ?debug: the report button that stays in the corner (debug.js) */
+.ys-report-pill { position: fixed; left: 12px; bottom: 12px; z-index: 900; font-size: 11px; letter-spacing: .08em; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--accent, #f0a53a); background: var(--bg, #0c0a09); color: var(--ink, #f5efe6); cursor: pointer; }
