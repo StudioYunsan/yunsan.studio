@@ -125,15 +125,18 @@
   var view = YS.view, sy = 0, vh = 0, vw = 0;
   function sync_() { sy = view.y; vh = view.h; vw = view.w; }
   sync_();
-  function heroShown() { return !!hero && view.y < view.h * 1.05 && !document.hidden; }
+  function heroShown() { return !!hero && view.y < view.h * 1.05 && !hero.classList.contains('buried') && !document.hidden; }
   YS.heroShown = heroShown;
   var glow = document.querySelector('.hero-glow');
   var heroVideos = Array.prototype.slice.call(document.querySelectorAll('.hero-media video'));
   var tc = document.getElementById('timecode');
   // the first screen's footage is decoration: it plays only while the first screen is on screen, the tab is showing
   // and nothing covers the page (the loader, the opener). core.js decides; reduced motion keeps the poster.
-  heroVideos.forEach(function (v) { if (YS.ambient) YS.ambient(v, { el: hero }); });
-  function heroVideoCheck() {}
+  // (the first screen is pinned, so it stays "on screen" under Work: stack.js marks it .buried once covered)
+  var heroAmb = heroVideos.map(function (v) { return YS.ambient ? YS.ambient(v, { el: hero }) : null; });
+  function heroVideoCheck() { var on = !(hero && hero.classList.contains('buried')); heroAmb.forEach(function (a) { if (a) a.set(on); }); }
+  if (hero && window.MutationObserver) new MutationObserver(heroVideoCheck).observe(hero, { attributes: true, attributeFilter: ['class'] });
+  heroVideoCheck();
 
   var TALL_DIR = './assets/reel/tall/t';
   var MOMENTS = YS.reelMoments || [];   // [start in the showreel, length, what it shows] (data.js)
@@ -491,7 +494,7 @@
         if (mL) mL.style.transform = 'scaleY(' + Math.min(1, lvL).toFixed(3) + ')';
         if (mR) mR.style.transform = 'scaleY(' + Math.min(1, lvR).toFixed(3) + ')';
         // (the bars are hidden on phones and in light mode: then nothing is touched)
-        if (now - hT > 140 && histo && !histoHid.matches && true) {
+        if (now - hT > 140 && histo && !histoHid.matches) {
           hT = now;
           for (var k = 0; k < hbars.length; k++) {
             var x = k / (hbars.length - 1);
