@@ -121,6 +121,29 @@
 .fh-mail svg { width: 100%; height: 100%; }
 .fh-mail:hover, .fh-mail:focus-visible { transform: translateY(-2px); box-shadow: 0 16px 32px -12px rgba(240, 165, 58, .95); outline: none; }
 
+/* --- FOOTER, green screen (2026-11-17) ---
+   Yunsan wanted the footer to stand apart from the brown + amber site with something from video editing. It is a lit
+   chroma-key wall (#00B140) with tracking-marker crosses, ink text and a white "hi."; the timeline panel stays dark so
+   the brand-coloured clips read as before. Static colours only: no animation, no blur. Same in both themes. */
+:root .site-footer.site-footer.site-footer.site-footer.site-footer.site-footer[data-scheme],
+:root[data-theme] .site-footer.site-footer.site-footer.site-footer.site-footer.site-footer[data-scheme] {
+  --ink: #04140a; --body: #062612; --muted: rgba(4, 20, 10, .68); --faint: rgba(4, 20, 10, .45); --line: rgba(4, 20, 10, .22);
+  --hi: #ffffff; --accent: #04140a; --sec: #04140a;
+  background:
+    radial-gradient(70% 120% at 50% 0%, rgba(255, 255, 255, .2), transparent 65%),
+    radial-gradient(120% 100% at 50% 125%, rgba(0, 40, 15, .4), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150'%3E%3Cpath d='M90 66v18M81 75h18' stroke='%23062a12' stroke-opacity='.55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 180px 150px repeat,
+    #00b140;
+}
+.site-footer-hello::before { display: none; }
+.site-footer-hello .fh-title em { color: #fff; text-shadow: 0 2px 0 rgba(4, 20, 10, .35); }
+.site-footer-hello .fh-kicker::before { background: #04140a; box-shadow: none; }
+.site-footer-hello .fh-kicker::after { content: ' · Chroma key #00B140'; color: var(--muted); }
+.site-footer-hello .fh-mail { background: #04140a; color: #3dff8a; box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .6); }
+.site-footer-hello .fh-mail:hover, .site-footer-hello .fh-mail:focus-visible { box-shadow: 0 16px 32px -12px rgba(0, 0, 0, .75); }
+.site-footer-hello .foot-tl { --tl-bg: #07120b; }
+.site-footer-hello .roll > span::after { color: #fff; }
+
 /* the socials timeline: an edit panel with a ruler, one video track of clips (one per social) and a red playhead */
 .foot-hello { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; padding-bottom: clamp(26px, 3vw, 40px); }
 .fh-side { justify-self: end; width: min(100%, 360px); }
