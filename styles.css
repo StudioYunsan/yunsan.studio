@@ -4024,6 +4024,10 @@ html.wt-maxed #work { transform: none !important; filter: none !important; z-ind
 .contact .pm i svg { width: 18px; height: 18px; }
 .contact .pm b { align-self: center; font-size: .95rem; font-weight: 600; color: var(--ink); }
 .contact .pb-foot { grid-column: auto; text-align: left; font: 500 .95rem / 1.4 var(--f-sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+/* the welcome line under the payment chips: one warm sentence, then a quieter one */
+.contact .pb-foot { padding-top: 14px; border-top: 1px solid var(--line); }
+.contact .pb-foot b { display: block; margin-bottom: 3px; font-weight: 700; font-size: 1.02rem; color: var(--ink); }
+.contact .pb-foot span { color: var(--muted); }
 .contact .cx-mail { display: flex; gap: 10px; }
 .cx-addr { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: copy; transition: border-color .2s; }
 .cx-addr:hover { border-color: var(--ys-amber); }
