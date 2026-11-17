@@ -3908,6 +3908,22 @@ main > section[data-scheme]::before { opacity: .7; }
 .svc-list li { margin: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .svc-list li b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 1.05rem; }
 .svc-list li b a { text-decoration-color: var(--accent); }
+/* "Build your package" (service pages + the cost post): the core cut every edit gets, then add-on cards to pick from */
+.pack { display: grid; gap: 14px; margin: 18px 0 8px; }
+.pack .pack-k { margin: 0; font-size: 11px; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pack-core { display: grid; gap: 4px; padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--ys-amber) 45%, var(--line)); border-radius: 16px; background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--ys-amber) 12%, transparent), transparent 65%), var(--surface); }
+.pack .pack-core .pack-k { color: var(--ys-amber-ink); }
+.pack-core b { font-size: 1.2rem; color: var(--ink); }
+.pack-core p { margin: 0; color: var(--muted); }
+.pack-add { list-style: none; padding: 0 !important; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.pack-add li { position: relative; display: grid; gap: 4px; align-content: start; margin: 0; padding: 14px 16px 14px 42px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); transition: border-color .2s, transform .2s; }
+.pack-add li::marker { content: none; }
+.pack-add li::before { content: '+'; position: absolute; left: 14px; top: 14px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--ys-amber); color: #1a1208; font: 700 15px / 1 var(--f-sans); }
+.pack-add li:hover { border-color: color-mix(in srgb, var(--ys-amber) 60%, var(--line)); transform: translateY(-2px); }
+.pack-add b { color: var(--ink); font-size: 1rem; line-height: 1.3; }
+.pack-add span { color: var(--muted); font-size: .93rem; line-height: 1.45; }
+.pack .pack-foot { margin: 2px 0 0; font-weight: 600; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .pack-add li { transition: none; } .pack-add li:hover { transform: none; } }
 .steps { counter-reset: st; list-style: none; padding: 0 !important; display: grid; gap: 10px; }
 .steps li { counter-increment: st; position: relative; margin: 0; padding-left: 44px; }
 .steps li::before { content: counter(st, decimal-leading-zero); position: absolute; left: 0; top: 2px; font: 600 12px var(--f-mono, monospace); color: var(--accent); }
