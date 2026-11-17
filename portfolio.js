@@ -312,7 +312,7 @@
 
     /* ---- playing a whole video in place: tap the picture to pause, the speaker to mute, the thin bar to jump,
        ✕ to go back to the preview. A project with only a YouTube link still opens the pop-up. ---- */
-    function canInline(p) { return !!(p && isVideo(p.video_url)); }
+    function canInline(p) { return !!(p && (p.youtube_id || isVideo(p.video_url))); }
     function inView() { var r = screen.getBoundingClientRect(); return r.top >= -4 && r.bottom <= innerHeight + 4; }
     function bringUp() { if (onScreen() && inView()) return; if (YS.goto) YS.goto(workSec); else screen.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     function watch(p) {
@@ -337,7 +337,8 @@
       if (mode !== 'ring') setMode('ring');
       stopGuest(); recipeEl.hidden = true; loopV.pause();
       var tall = !!r || catOf(p).id === 'shorts', src = r ? (r.full || r.src) : p.video_url, pst = r ? r.poster : thumbUrl(p);
-      var title = r ? r.title : cleanTitle(p);
+      var title = r ? r.title : cleanTitle(p), yt = r ? r.yt : p.youtube_id;
+      if (yt) return playYouTube(p, r, yt, tall, title, d.t);
       var g = document.createElement('div');
       g.className = 'wk-guest' + (tall ? '' : ' is-wide');
       g.innerHTML = (tall && pst ? '<img class="wk-g-bg" src="' + esc(pst) + '" alt="">' : '') +
@@ -395,6 +396,38 @@
           setMax(false);
           v.pause(); if (!v.muted) announce('wk-guest', false);
           v.removeAttribute('src'); v.load(); g.remove(); screen.classList.remove('has-guest');
+          if (r && items[cur]) { caption(items[cur]); mark(rowFor(cur)); }
+        }
+      };
+    }
+    /* A video with a YouTube link plays in YouTube's own player, in place on the big screen (Yunsan, 2026-11-17:
+       "cleaner and easier for people to understand", and a fixed upload never leaves an old copy on the site).
+       YouTube's controls do pause, sound, seeking and full screen; our ✕ goes back to the preview. */
+    function playYouTube(p, r, yt, tall, title, t) {
+      var g = document.createElement('div');
+      g.className = 'wk-guest is-yt' + (tall ? '' : ' is-wide');
+      g.innerHTML = '<iframe class="wk-g-yt" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) +
+        '?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1' + (t ? '&start=' + Math.floor(t) : '') + '" title="' + esc(title) +
+        '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+        '<button type="button" class="wk-g-x" aria-label="Stop the video">&#10005;</button>';
+      screen.appendChild(g); screen.classList.add('has-guest');
+      announce('wk-guest', true);   // the site's music steps back while the video has the floor
+      g.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.wk-g-x')) { stopGuest(); sync(); } });
+      if (r) {
+        var ri = reels.indexOf(r);
+        capKind.innerHTML = esc('Showreel ' + pad2(ri + 1) + (r.len ? ' · ' + r.len : '')) + featHTML(r.yt);
+        capTitle.textContent = r.title;
+        acts.innerHTML = '<a class="wt-btn" href="https://www.youtube.com/shorts/' + encodeURIComponent(r.yt) + '" target="_blank" rel="noopener noreferrer" data-act="yt">Watch on YouTube <span aria-hidden="true">↗</span></a>' +
+          '<a class="wt-btn" href="#contact" data-goto-contact="shorts" aria-label="Brief us on a short or a showreel">Brief one like it <span aria-hidden="true">→</span></a>';
+        mark('.is-reel[data-reel="' + ri + '"]');
+      }
+      quest('watch');
+      guestOn = {
+        p: p, r: r,
+        pause: function () { var f = g.querySelector('iframe'); if (f) f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'); },
+        stop: function () {
+          setMax(false); announce('wk-guest', false);
+          g.remove(); screen.classList.remove('has-guest');
           if (r && items[cur]) { caption(items[cur]); mark(rowFor(cur)); }
         }
       };
@@ -635,7 +668,7 @@
   var current = -1;
 
   function mediaHTML(p, A) {
-    if (p.video_url) return playerHTML(p, A);
+    if (p.video_url && !p.youtube_id) return playerHTML(p, A);
     if (p.youtube_id) {
       return '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(p.youtube_id) +
         '?autoplay=1&rel=0&modestbranding=1" title="' + esc(p.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
@@ -656,8 +689,9 @@
     var single = typeof i === 'object';
     var p = single ? i : flat[current = (i + flat.length) % flat.length];
     var cat = catById[p.category] || {};
+    var own = !!p.video_url && !p.youtube_id;   // our own file plays in our player; a YouTube link plays in YouTube's
     var A = !single && p.analysis ? p.analysis : null;
-    var B = A ? breakdown(A, !!p.video_url) : null;
+    var B = A ? breakdown(A, own) : null;
     var summary = cleanSummary(p);
     if (ypStop) { ypStop(); ypStop = null; }
     lb.style.setProperty('--tone', 'var(--tone-' + (cat.tone || 'amber') + ')');
@@ -671,8 +705,8 @@
       '</div>' +
       '<div class="lb-room' + (A ? ' has-a' : '') + '">' +
         '<div class="lb-main">' +
-          '<div class="lb-stage">' + (p.video_url ? '<canvas class="yp-glow" aria-hidden="true"></canvas>' : '') + '<div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + (p.video_url ? ' has-yp' : '') + '">' + mediaHTML(p, A) + '</div></div>' +
-          (B && !p.video_url ? B.timeline : '') +
+          '<div class="lb-stage">' + (own ? '<canvas class="yp-glow" aria-hidden="true"></canvas>' : '') + '<div class="lb-media' + (p.category === 'shorts' ? ' vertical' : '') + (own ? ' has-yp' : '') + '">' + mediaHTML(p, A) + '</div></div>' +
+          (B && !own ? B.timeline : '') +
         '</div>' +
         '<aside class="lb-rail">' +
           '<div class="lb-story">' +
@@ -693,9 +727,9 @@
         '</aside>' +
       '</div>';
     if (!lb.open) {
-      lb.classList.toggle('yp-open', !!p.video_url);
+      lb.classList.toggle('yp-open', own);
       lb.showModal(); document.documentElement.classList.add('modal-open');
-      if (p.video_url && lastPoint) {   // the player grows out of whatever was tapped
+      if (own && lastPoint) {   // the player grows out of whatever was tapped
         var lr = lb.getBoundingClientRect();
         lb.style.setProperty('--ox', Math.round(lastPoint[0] - lr.left) + 'px');
         lb.style.setProperty('--oy', Math.round(lastPoint[1] - lr.top) + 'px');
