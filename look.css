@@ -109,7 +109,7 @@
   background: linear-gradient(90deg, transparent, color-mix(in srgb, #f0a53a 70%, transparent) 30%, #ffc56b 50%, color-mix(in srgb, #f0a53a 70%, transparent) 70%, transparent);
   box-shadow: 0 0 18px 2px rgba(240, 165, 58, .35);
 }
-.foot-hello { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 80px); align-items: center; padding: clamp(48px, 6vw, 88px) var(--gutter) clamp(28px, 3vw, 44px); }
+.foot-hello { display: grid; gap: clamp(28px, 5vw, 80px); padding: clamp(48px, 6vw, 88px) var(--gutter) clamp(28px, 3vw, 44px); }
 .fh-kicker { margin: 0 0 14px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--hi); }
 .fh-kicker::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 10px; border-radius: 50%; background: #e5483b; vertical-align: 1px; box-shadow: 0 0 0 3px rgba(229, 72, 59, .2); }
 .fh-title { margin: 0; font: 800 clamp(2.6rem, 6.2vw, 5.4rem)/.92 var(--f-display); letter-spacing: -.035em; text-transform: none; color: var(--ink); }
@@ -175,3 +175,44 @@ html.tiled .site-footer-hello .foot-base { padding-bottom: calc(30px + 76px + en
   .clip:hover, .clip:focus-visible { transform: none; }
 }
 @media (max-width: 380px) { .clip small { font-size: 9.5px; letter-spacing: 0; } .clip { padding: 9px 8px; column-gap: 8px; } }
+
+/* ---------- steady graphics (2026-11-17) ----------
+   Testers on some PCs saw the site stutter at the start, and in Chrome on Windows it could freeze the whole browser
+   until the window was moved. The page's own code is light; the strain was on the graphics side, which had to
+   redraw the whole screen every frame for things nobody notices, and kept changing how it put the background video
+   on screen (layers appearing over it and blurring it). So, on every page, for everyone:
+   - no frosted-glass blur anywhere: each one re-blurs whatever moves behind it, every frame (solid fills instead)
+   - nothing full-screen moves forever: the colour glows behind each section and the first screen's footage hold
+     still (both moved a few percent over 26-30 s, too slow to see, but it made the whole screen redraw on every
+     refresh of the monitor, 144 times a second on a gaming screen)
+   - the first screen's background footage (decoration, not a portfolio video) is drawn by the page itself at 99%
+     opacity: Chrome on Windows otherwise hands it to the graphics card's "overlay" path and back again whenever
+     something covers it, and that switch is what some graphics drivers freeze on */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.dock-snd, .dock-dots, .snd-group { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+.dock-dots.side-dots { background: none; }
+.snd-group .dock-snd { background: none; }
+.mascots { background: color-mix(in srgb, var(--surface) 96%, transparent); }
+.crew-frame { background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%), color-mix(in srgb, var(--surface) 96%, transparent); }
+.rf-bar { background: rgba(20, 14, 11, .9); }
+.cmp-snd, .wk-g-snd, .wk-g-x { background: rgba(12, 10, 9, .86); }
+.wk-g-pp { background: rgba(8, 6, 5, .78); }
+.ch-recipe { background: color-mix(in srgb, #0c0a09 92%, transparent); }
+.lb-bar { background: var(--surface); }
+.lightbox.yp-open { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.lightbox.yp-open::backdrop { background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.nav-dd-panel { background: var(--bg); }
+html.nav-solid .site-header, body.doc-page .site-header { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+main > section[data-scheme]::before { animation: none; }
+.hero-media video, .hero-media video.blend, .hero-media video.reel, .hero-media video.city { animation: none !important; }
+.hero .hero-media video.blend, :root[data-theme="corporate"] .hero .hero-media video.blend { opacity: .99 !important; }
+
+/* scrolling is entirely the browser's own now (stack.js), so mouse users get their scrollbar back: thin, in the page's colours */
+html.tiled { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink, #f5efe6) 26%, transparent) transparent; }
+html.tiled::-webkit-scrollbar { display: block; width: 10px; }
+html.tiled::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink, #f5efe6) 26%, transparent); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+html.tiled::-webkit-scrollbar-track { background: transparent; }
+/* shorts page: solid fills where the blur used to be */
+.sw-card-play { background: rgba(12, 10, 9, .78); }
+.sw-player { background: rgba(8, 6, 5, .82); }
+.swp-glass { background: rgb(30, 24, 20); }

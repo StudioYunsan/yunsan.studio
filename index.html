@@ -44,42 +44,9 @@
     if (location.hash === '#process') location.replace('./blog#games');
     (function () {
       var d = document.documentElement; d.classList.add('js', 'intro');
-      // light mode: slow or software-rendered computers get a lighter page (decided once per visit)
-      try {
-        var lite = sessionStorage.getItem('ys-lite');
-        if (lite === null) {
-          // the graphics chip's name is asked once per browser and remembered: starting WebGL just to ask costs
-          // a weak phone a few hundred ms on every visit (and the test context is let go straight away).
-          // Only a real graphics chip is remembered: Chrome falls back to drawing in software for a while after a
-          // graphics driver hiccup, and remembering that answer kept the page in light mode in that Chrome for good
-          // (ys-gpu2: answers saved under the old key are asked again once)
-          var gpu = null;
-          try { gpu = localStorage.getItem('ys-gpu2'); } catch (e) {}
-          if (gpu === null) {
-            var gl = document.createElement('canvas').getContext('webgl');
-            var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
-            // (Firefox drops the debug extension but names the chip in RENDERER, e.g. llvmpipe when drawing in software)
-            gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : (gl ? String(gl.getParameter(gl.RENDERER) || '') : 'none');
-            var lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-            lite = /swiftshader|llvmpipe|software|basic render|none/i.test(gpu) ? '1' : '';
-            try { if (!lite) localStorage.setItem('ys-gpu2', gpu); localStorage.removeItem('ys-gpu'); } catch (e) {}
-          }
-          lite = /swiftshader|llvmpipe|software|basic render|none/i.test(gpu) ? '1' : '';
-          var why = lite ? 'gpu ' + (gpu || 'none') : '';
-          // very low-end phones and data saver get the lighter page from the start
-          var nav = navigator, mem = nav.deviceMemory, cores = nav.hardwareConcurrency;
-          // Brave makes these up on purpose (a random number of cores from 2 up, a random amount of memory) to stop
-          // fingerprinting, so on Brave they say nothing about the device: the frame check in main.js decides instead
-          if (nav.brave) { mem = 0; cores = 0; }
-          if ((mem && mem <= 2) || (cores && cores <= 2) || (nav.connection && nav.connection.saveData)) { lite = '1'; why = why || 'low memory/cores or data saver'; }
-          // older and mid-range phones too: 4 GB of memory or less, or an Android phone with 4 cores or fewer
-          // (iPhones don't report memory and under-report cores, so they are judged by the frame check in main.js)
-          var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-          if (touch && ((mem && mem <= 4) || (/Android/i.test(nav.userAgent) && cores && cores <= 4))) { lite = '1'; why = why || 'phone with 4 GB / 4 cores or less'; }
-          if (lite) { sessionStorage.setItem('ys-lite', '1'); sessionStorage.setItem('ys-lite-why', why); }
-        }
-        if (lite === '1') d.classList.add('lite');
-      } catch (e) {}
+      // (no light-mode guess here any more: every visitor gets the same page; core.js only calms it for visitors
+      // who asked their system for reduced motion or data saver)
+      try { sessionStorage.removeItem('ys-lite'); localStorage.removeItem('ys-gpu2'); } catch (e) {}
       try { if (localStorage.getItem('ys-theme') === 'corporate') d.setAttribute('data-theme', 'corporate'); } catch (e) {}
       try {
         var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -280,7 +247,7 @@
       <div class="hero-media baked" aria-hidden="true">
         <!-- city bokeh + ink + the amber grade, baked into one file (tools/bake_hero.py), back by request after the Neon Rain city (PRs #98-#114);
              Corporate gets the -corp bake (script below). The neon city files and tools/hero_city stay in the repo to switch back. -->
-        <video class="blend" autoplay muted loop playsinline preload="auto" poster="./assets/hero-blend-poster.webp?v=4">
+        <video class="blend" muted loop playsinline preload="auto" poster="./assets/hero-blend-poster.webp?v=4">
           <source src="./assets/hero-blend.mp4?v=4" type="video/mp4">
         </video>
         <script>
@@ -585,6 +552,8 @@
       </nav>
     </div>
   </footer>
+
+  <script src="./core.js" defer></script>
 
   <script src="./data.js" defer></script>
   <script src="./cat-mesh.js" defer></script>
