@@ -166,7 +166,7 @@ lines are in `CHEER` in `process-game.js`).
 ## Payments
 
 The "We take it all" card beside the contact form (`#pay` in index.html) lists PayPal, Wise, card, bank
-transfer, UPI and crypto, with "Projects start under $100." under them. Edit the `li.pm` items to add or drop a method; `--pm` sets each card's colour.
+transfer, UPI and crypto, with a short welcome line under them (`.pb-foot`: a bold sentence, then a quieter one). Edit the `li.pm` items to add or drop a method; `--pm` sets each card's colour.
 
 ## Contact, mini games and the blog teaser
 

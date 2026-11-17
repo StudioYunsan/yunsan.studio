@@ -103,9 +103,7 @@
   };
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
-  window.YS.clients = [
-    { name: 'InFocus Animations', href: 'https://www.instagram.com/infocus.animations/', via: 'Instagram' }
-  ];
+  window.YS.clients = [];
   // the showreel's moments on their own (the opener cuts between their stills)
   window.YS.reelMoments = window.YS.clipSets[0].moments;
   window.YS.fallbackTeam = FALLBACK_TEAM;
