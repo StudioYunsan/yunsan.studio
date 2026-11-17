@@ -86,7 +86,7 @@
   --line-soft: rgba(244, 233, 219, .1); --ink: #f5ece0; --body: #e2d4c3; --muted: #b3a08c; --faint: rgba(245, 236, 224, .36);
   --accent: #f0a53a; --sec: #f0a53a; --hi: #f0a53a; --glow: rgba(240, 165, 58, .34); --glow-2: rgba(240, 120, 40, .16);
   --card: color-mix(in srgb, #271c12 88%, transparent); --card-line: #463421;
-  display: block; padding: 0; border-top: 0; color: var(--ink); overflow: hidden;
+  display: block; padding: 0; border-top: 0; color: var(--ink); overflow: clip;
   background:
     radial-gradient(70% 90% at 50% 125%, var(--glow) 0%, transparent 70%),
     radial-gradient(45% 70% at 100% 100%, var(--glow-2) 0%, transparent 70%),
@@ -120,6 +120,76 @@
 .fh-mail i { display: grid; width: 20px; height: 20px; }
 .fh-mail svg { width: 100%; height: 100%; }
 .fh-mail:hover, .fh-mail:focus-visible { transform: translateY(-2px); box-shadow: 0 16px 32px -12px rgba(240, 165, 58, .95); outline: none; }
+
+/* --- FOOTER, the end credits (2026-11-17) ---
+   Yunsan: the footer should make people go "we need to hire these guys". It ends the site like a film: a true-black
+   end card (it breaks hard from the brown + amber above, in both themes), a short credits block, a giant
+   "Your video, next." that renders in with a playhead wipe as it scrolls into view, and one big "Start a project"
+   button. The socials timeline sits under it. The wipe is scroll-linked where the browser supports it (Chrome, Edge)
+   and a one-time timed wipe elsewhere (foot-timeline.js adds .fin-play); nothing loops, no blur. */
+:root .site-footer.site-footer.site-footer.site-footer.site-footer.site-footer[data-scheme],
+:root[data-theme] .site-footer.site-footer.site-footer.site-footer.site-footer.site-footer[data-scheme] {
+  --ink: #f6f3ee; --body: #c9c4bc; --muted: #8b857c; --faint: rgba(246, 243, 238, .34); --line: rgba(255, 255, 255, .1);
+  --hi: #f0a53a; --accent: #f0a53a; --sec: #f0a53a;
+  background:
+    radial-gradient(55% 38% at 50% 0%, rgba(240, 165, 58, .14), transparent 70%),
+    radial-gradient(80% 50% at 50% 100%, rgba(240, 165, 58, .07), transparent 70%),
+    #050506;
+}
+.site-footer-fin::before { display: none; }
+.fin { position: relative; display: grid; justify-items: center; text-align: center; padding: clamp(80px, 11vw, 160px) var(--gutter) clamp(56px, 7vw, 100px); }
+.fin::before, .fin::after { content: ''; position: absolute; left: 0; right: 0; height: clamp(10px, 1.6vw, 22px); background: #000; }   /* letterbox bars */
+.fin::before { top: 0; } .fin::after { bottom: 0; display: none; }
+.fin-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 clamp(36px, 5vw, 64px); font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); }
+.fin-rec { width: 7px; height: 7px; border-radius: 50%; background: #ff4b3a; box-shadow: 0 0 10px rgba(255, 75, 58, .85); }
+.fin-pre { margin: 0 0 22px; font-size: 11px; letter-spacing: .42em; text-transform: uppercase; color: var(--body); }
+.fin-credits { display: grid; gap: 10px; margin: 0 0 clamp(48px, 7vw, 96px); }
+.fin-credits div { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: baseline; }
+.fin-credits dt { justify-self: end; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+.fin-credits dd { justify-self: start; margin: 0; font: 600 clamp(1rem, 1.5vw, 1.25rem)/1.2 var(--f-display); letter-spacing: -.005em; text-transform: none; color: var(--ink); }
+.fin-title { position: relative; display: block; margin: 0; font: 800 clamp(3.2rem, 11.4vw, 12.5rem)/.9 var(--f-display); letter-spacing: -.05em; text-transform: none; white-space: nowrap; }
+.fin-title em { font-style: normal; }
+.fin-out { display: block; color: transparent; -webkit-text-stroke: 1.5px rgba(246, 243, 238, .28); }
+.fin-out em { -webkit-text-stroke-color: rgba(240, 165, 58, .45); }
+.fin-in { position: absolute; inset: 0; display: block; color: var(--ink); clip-path: inset(0 0 0 0); }
+.fin-in em { color: #f0a53a; text-shadow: 0 0 .35em rgba(240, 165, 58, .35); }
+.fin-ph { position: absolute; top: -6%; bottom: -6%; left: 100%; width: 3px; margin-left: -1.5px; background: #ff4b3a; box-shadow: 0 0 14px rgba(255, 75, 58, .9); opacity: 0; pointer-events: none; }
+.fin-ph::before { content: ''; position: absolute; top: -10px; left: -6px; border: 7.5px solid transparent; border-top: 10px solid #ff4b3a; border-bottom: 0; }
+@keyframes finWipe { 0% { clip-path: inset(-30% 100% -30% -10%); } 99% { clip-path: inset(-30% 0% -30% -10%); } 100% { clip-path: inset(-30% -10% -30% -10%); } }
+@keyframes finHead { 0% { left: 0; opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@supports (animation-timeline: view()) {
+  .fin-in { animation: finWipe linear both; animation-timeline: view(); animation-range: cover 12% cover 46%; }
+  .fin-ph { animation: finHead linear both; animation-timeline: view(); animation-range: cover 12% cover 46%; }
+}
+@supports not (animation-timeline: view()) {
+  .fin-title.fin-wait .fin-in { clip-path: inset(-30% 100% -30% -10%); }
+  .fin-title.fin-play .fin-in { animation: finWipe 1.5s cubic-bezier(.6, 0, .25, 1) both; }
+  .fin-title.fin-play .fin-ph { animation: finHead 1.5s cubic-bezier(.6, 0, .25, 1) both; }
+}
+.fin-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 18px; margin-top: clamp(40px, 5vw, 64px); }
+.fin-go { display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 30px; border-radius: 999px; background: #f0a53a; color: #140c04; font: 700 clamp(1rem, 1.3vw, 1.15rem)/1 var(--f-sans); letter-spacing: -.005em; text-transform: none; box-shadow: 0 18px 44px -16px rgba(240, 165, 58, .75); transition: transform .4s var(--spring), box-shadow .3s; }
+.fin-go span { transition: transform .4s var(--spring); }
+.fin-go:hover, .fin-go:focus-visible { transform: translateY(-2px) scale(1.02); box-shadow: 0 24px 54px -16px rgba(240, 165, 58, .9); outline: none; }
+.fin-go:hover span, .fin-go:focus-visible span { transform: translateX(4px); }
+.site-footer-fin .fh-mail { margin-top: 0; min-height: 58px; padding: 0 22px 0 18px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.site-footer-fin .fh-mail:hover, .site-footer-fin .fh-mail:focus-visible { box-shadow: inset 0 0 0 1px #f0a53a; color: #f0a53a; transform: none; }
+.fin-soc { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin: 0 var(--gutter) 14px; padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--line); }
+.fin-soc .fh-kicker { margin: 0; }
+.fin-soc .fh-lead { max-width: none; margin: 0; font-size: 1rem; }
+.site-footer-fin .foot-tl { --tl-bg: #111113; }
+.site-footer-fin .roll > span::after { color: #f0a53a; }
+@media (max-width: 640px) {
+  .fin { padding-top: 72px; }
+  .fin-credits div { gap: 14px; }
+  .fin-title { white-space: normal; font-size: clamp(3rem, 15vw, 4.6rem); }
+  .fin-title em { display: inline-block; }
+  .fin-cta { flex-direction: column; align-items: stretch; width: 100%; }
+  .fin-go, .site-footer-fin .fh-mail { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fin-in { animation: none !important; clip-path: none !important; }
+  .fin-ph { display: none; }
+}
 
 /* the socials timeline: an edit panel with a ruler, one video track of clips (one per social) and a red playhead */
 .foot-hello { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; padding-bottom: clamp(26px, 3vw, 40px); }
