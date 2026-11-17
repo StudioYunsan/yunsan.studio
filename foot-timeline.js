@@ -4,6 +4,19 @@
    view, the playhead sweeps the track once and parks on Instagram. No loops: one transform per change. */
 (function () {
   'use strict';
+  // the end card's title renders in with a playhead wipe. Chrome/Edge tie it to the scroll in CSS; other browsers
+  // get the same wipe once, on a timer, when the title comes into view.
+  var fin = document.querySelector('.fin-title');
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fin && !still && !(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()')) && 'IntersectionObserver' in window) {
+    fin.classList.add('fin-wait');
+    var fo = new IntersectionObserver(function (en) {
+      if (!en[0].isIntersecting) return;
+      fo.disconnect();
+      fin.classList.add('fin-play');
+    }, { threshold: 0.6 });
+    fo.observe(fin);
+  }
   var box = document.querySelector('[data-foot-tl]');
   if (!box) return;
   var track = box.querySelector('.tl-track'), ph = box.querySelector('[data-tl-ph]');
