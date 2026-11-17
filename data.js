@@ -32,7 +32,7 @@
         palette: ['#574c3f', '#1c1912', '#9d7b6a', '#d4c3b3', '#258b0e', '#62b99d'],
         techniques: ['Hook under 1 s', '3D title', 'Mystery-box reveal', 'Product carousel', 'Face-tracked pixel shades', 'Captions', 'Picture-in-picture', 'Punch-in zooms', 'Glitch transitions', 'Meme inserts', 'Pop-up arrows and props'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
-    { title: 'Daisy Sue: 24-hour food challenge', category: 'irl', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and punchy pop-up captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: '53bkHcvB6Co', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false,
+    { title: 'Daisy Sue: 24-hour food challenge', category: 'irl', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and punchy pop-up captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: 'PGdjDl4ph8E', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false,
       analysis: { runtime: '00:16', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 24, beat_every_s: 0.7, hard_cuts: 2, first_change_s: 0.07,
         loudness_lufs: -9.5, lra_lu: 3.2, true_peak_db: 0.3, bin_seconds: 2, pace_bins: [5, 3, 3, 3, 3, 2, 4, 1],
         palette: ['#221b1f', '#6c4641', '#fbfaf8', '#b8898d', '#738694', '#d3c6c0'],
@@ -79,7 +79,7 @@
     { from: 'Minecraft unboxing', yt: '9CmDnpDmmQI', video: './assets/reel/showreel-1080.mp4', clip: './assets/shorts/s', still: './assets/reel/tall/t',
       moments: [[0.3, 1.9, 'Hook in 1 s', 1], [2.2, 3, 'Mystery box', 2], [6.2, 3, 'Product carousel', 3], [10.3, 1.9, 'Pixel shades', 4],
         [12.2, 2, 'Pop-up count', 5], [27.2, 2, 'Punch-in zoom', 8], [29.2, 3, 'Arrows and props', 9]] },
-    { from: 'Daisy Sue', yt: '53bkHcvB6Co', video: './assets/work/daisy-sue-1080.mp4', clip: './assets/shorts/d', still: './assets/shorts/tall/d',
+    { from: 'Daisy Sue', yt: 'PGdjDl4ph8E', video: './assets/work/daisy-sue-1080.mp4', clip: './assets/shorts/d', still: './assets/shorts/tall/d',
       moments: [[0, 1.3, 'Neon hello', 1], [1.5, 1.9, 'Type-on title', 2], [3.4, 1, 'Food props pop', 3], [4.4, 1.6, 'Paint-stroke wipe', 4],
         [7.8, 3.2, 'Subscribe pop-up', 5], [12.3, 1.5, 'Pop-up captions', 6], [13.8, 1, 'Colour flash', 7]] }
   ];
@@ -93,12 +93,12 @@
   ];
   /* The video the Work screen opens on, and the first one in its lists (by its YouTube id). Yunsan, 2026-11-16:
      Daisy Sue first. Change it here; the rest keep their usual order. */
-  window.YS.workFirst = '53bkHcvB6Co';
+  window.YS.workFirst = 'PGdjDl4ph8E';
   /* Who is on camera in each video (by YouTube id), shown as "ft. Name ↗" in the Work player and linked to their channel.
      Featured, not clients: BrentTV and Daisy Sue are the creators in our two portfolio edits (Yunsan, 2026-11-16). */
   window.YS.featuring = {
     '9CmDnpDmmQI': { name: 'BrentTV', href: 'https://www.youtube.com/@brenttv' },
-    '53bkHcvB6Co': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
+    'PGdjDl4ph8E': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
     'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' }
   };
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
