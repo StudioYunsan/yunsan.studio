@@ -283,7 +283,7 @@
     cut.querySelector('b').textContent = String(secIdx + 1).padStart(2, '0') + ' / ' + String(secs.length).padStart(2, '0');
     cut.querySelector('em').textContent = s.getAttribute('data-title') || s.id;
     // reduced motion: no sweep and no flying facets, just the section's name fading in and out where it lands
-    if (reduced) { cut.classList.add('calm', 'show'); clearTimeout(calmT); calmT = setTimeout(function () { cut.classList.remove('show'); }, 900); return; }
+    if (reduced || YS.soft) { cut.classList.add('calm', 'show'); clearTimeout(calmT); calmT = setTimeout(function () { cut.classList.remove('show'); }, 900); return; }
     // restart the title's animation without forcing a layout of the whole page: a change that lands while the
     // last one still runs swaps to an identical twin keyframe, which the browser starts fresh
     if (cut.classList.contains('run')) cut.classList.toggle('alt');

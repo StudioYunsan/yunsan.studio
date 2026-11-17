@@ -70,6 +70,7 @@
       ['Screen', screen.width + '×' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x, window ' + innerWidth + '×' + innerHeight],
       ['Device', (n.deviceMemory ? n.deviceMemory + ' GB, ' : '') + (n.hardwareConcurrency || '?') + ' cores, ' + (matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse')],
       ['Graphics', gpu()],
+      ['Drawing', (window.YS && YS.soft) ? 'WITHOUT the graphics card (hardware acceleration off?): lighter version' : 'graphics card'],
       ['Calm mode', (window.YS && YS.calm) ? 'on (' + (YS.reduced ? 'reduced motion' : 'data saver') + ')' : 'off'],
       ['Look', (root.getAttribute('data-theme') || 'dark') + (matchMedia('(prefers-reduced-motion: reduce)').matches ? ', reduced motion' : '')],
       ['3D mascot', document.querySelector('.cat-gl') ? 'WebGL model' : 'drawn version'],

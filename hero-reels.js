@@ -127,7 +127,15 @@
   /* pause everything once the first screen is covered (stack.js marks covered sections .buried) */
   var hero = document.getElementById('top');
   // (also off while the opener covers the screen: main.js sets YS.openerBusy until its doors open)
-  function heroOn() { return (!hero || !hero.classList.contains('buried')) && !YS.openerBusy; }
+  // (and not while the loader/gate or the opener cover the page (YS.held), and not until a beat after they lift: the
+  // first screen's footage starts first, the reel cards follow, so the video decoders don't all spin up in one frame)
+  var heldUntil = 0, wasHeld = true;
+  function heroOn() { return !YS.soft && (!hero || !hero.classList.contains('buried')) && !YS.openerBusy && !(YS.held && YS.held()) && performance.now() >= heldUntil; }
+  document.addEventListener('ys:hold', function () {
+    var h = YS.held && YS.held();
+    if (wasHeld && !h) { heldUntil = performance.now() + 900; setTimeout(sync, 920); }
+    wasHeld = h; sync();
+  });
   function sync() {
     var on = heroOn();
     tiles.forEach(function (x) { var v = x.querySelector('video'); if (on && v.getAttribute('src') && (!(phone || document.documentElement.classList.contains('lite')) || x.classList.contains('is-spot'))) play(v); else v.pause(); });
