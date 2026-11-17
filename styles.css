@@ -3865,6 +3865,14 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-shorts { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; transition: border-color .2s, color .2s, background .2s; }
 #work .wt-shorts:hover, #work .wt-shorts:focus-visible { border-color: var(--ys-amber); color: var(--ys-amber-ink); background: var(--ys-amber); }
 @media (min-width: 901px) { #work .wt-cat .wt-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(260px, 19vw, 420px), 1fr)); } }
+/* Shorts are tall, so their row is tall cards (9:16) the shape of the video: the whole frame shows, no blurred
+   bars at the sides and nothing cropped. Narrower columns keep a card about as tall as the wide tiles above it. */
+#work .wt-cat[data-cat-row="shorts"] .wt-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(170px, 11.5vw, 250px), 1fr)); gap: 32px 20px; }
+#work .wt-cat[data-cat-row="shorts"] .wt-th { aspect-ratio: 9 / 16; }
+#work .wt-cat[data-cat-row="shorts"] .wt-th.is-tall img, #work .wt-cat[data-cat-row="shorts"] .wt-th.is-tall video { object-fit: cover; }
+#work .wt-cat[data-cat-row="shorts"] .wt-th-bg { display: none; }
+#work .wt-cat[data-cat-row="shorts"] .wt-tx > span { -webkit-line-clamp: 3; }   /* the narrower card still shows the whole line */
+@media (max-width: 540px) { #work .wt-cat[data-cat-row="shorts"] .wt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; } }
 @media (max-width: 600px) {
   #work .wt-cat .wt-soon { display: none; }       /* phones: just the videos under each heading */
   #work .wt-cat .wt-soon.is-empty:first-child { display: grid; }   /* ...or one labelled empty frame */
