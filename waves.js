@@ -21,7 +21,7 @@
   var main = document.querySelector('main[data-tiles]');
   if (!main) return;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function lite() { return false; }     // (no light mode any more; kept so the drawing code below reads the same)
+  function lite() { return root.classList.contains('lite'); }
 
   var TRACK = { src: 'music.mp3?v=3', fps: 30, dur: 61.936, beat0: 0.476, bpm: 124,
     bass: 'WqfgU6040003HJJwuogZQHC003CC0XqngZSKMjnkV002nqjeZTMG720000f_-xjRbG6000029xwpibSKPkQWZJHYunhaSLGXILP708wvphdXRaZUQNI0d_q__zrXD003FD8pqjdWNFQUNIC50TsogZRJAFLOTVNLlrmfaSKHOMKJJAivSrhlRL500DWWPswnhZRJMdYTXRHVxtldUMDQDH6000qwqjkidaQHA600PsueadcN500AbbWuxqhaSJDVfgaPDSwslfXOF0CRZVG9msmhjfaTOF9510DyvsyWaV0000000kvphaSLZoWieWXQxvngYPHhkSifZXZtoicVPLPLFD80AntULD100002D90hsleXPIDFJMOPLOvqjbULC017TgbZrytkfbVYhfcbZTP_otjiRPA000887mzskdVMFQFAC303srjcVOGMDE9KNMjxphcXQNVQMJF7FzvMB2SXN600000fumeXQJDTfieXOEmpicUMEeiYOH96XqlffjfbhZUPLHBzpoNuo8J000caYjwpjcULF9OG8E30mqkdVNFWYDWbYVWuslghcYN920000nyUYYRC0000ZaYiypiaTLCMSVVWUBnrkdVOIkrolnhclttldXQPYWVVVR7j_yknlPH100LTRfvtnfXOISIEH860uyrjdVKKEF7KFBOvqmfaTOTTSPMH6rxmlS5DD710ZcXf_pjbSLC1EKI900qxqjaTLFEPWH00LtqjcYRLFC41000l_u_rRkF000020QysleWOGSRhUUaGpvqiaSJRV2NRVWbtrkcWOHGC84000gyfkkdR8000GNKLsuofZRJVUPHB80htngZQJIMHDFILYztmcidabXTRQQAfskpbYPB300NVTTpqkdVNEQebWZUIgxtleVOOjcZa91JusmfhebjdYVVQ6dxYTB2JI800HMIFpvpgYSLUSC0010exskcUMXlePTXUTvrlidXRSQNKIG6ayLazjQW000DIHEtuohaSLUDRQ9O5XtpiaSKCKiZWYIGtwpjljfaXNJE90Xzy___vbG00AYYUtumeWOFJIA2000XysleXPH0000HEHqtlbgaVcYTQKG3TzqsedRG500AXXUqqldVOFBD25000PwtlfXPHFXPTfYXuvphomjfhbXVSHVxfnhA0FC10DPMLjupiaTJBYhhaQBOvrleWPIJQTSeaXdsnfaRJSdbYWTGFs_yfUhF6000500lskcUOGF69F0B5AooibUMFI05AYaZtzsleXPKRPLIE6JvsjrqiN6003IE9lxpibSKNefedcVIqqkcTLFTaaaM70hsldYVPVlkjjicRn_tedcJD000OPMbtngYQIEGB36002prjcVMFeXaYL80itoigdXSH300000nujbZZPA00Jgjgp-snfXPJI000320rsldWOGMF64000WtnggjgmhZWUQJBw__vMoW0200PRMXsmhZSJEK9UAEH2nqkcTMD7L05aYVbtrkdVPJLJFEDA2rvqXMGA4000100XvphaTLFHA65442twqjcTKA004chfm_smeeYVdaVVUQ7q-qjdZIC100000OwrkdVNDUOTKJL2oupibSKWiZdQ80IvsmggaXQHA6300o_pWitkQ304edTY_tnfXPIUhkfXN8mtlgZQIPheWOJGSvpjnjgdcRMIHE0jy_tTcZ4300000JurleWNEObBPM82kwoibULP8RN000IwslfaTNNJHECA0mwnVJA00000000CstmfXPHBIEDEG7jwrkdULXmlgZC0FwvofnjgeaWVSPAbwufmfRJ1000002ppjcVMF6H76500fxrkbVNSicWbZYesrjdXQJRXWUSPD',
@@ -117,10 +117,10 @@
   var kick = 0, swell = 0, sBass = 0, sMid = 0, sHigh = 0, gainMax = 0.0001;
   var last = performance.now(), t = still ? 7 : 0, acc = 0, blank = false;
   function frame(now) {
+    requestAnimationFrame(frame);
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     acc += dt * 1000;
-    // (nothing while the loader or the opener covers the screen: they start once the first screen is showing)
-    if (document.hidden || root.classList.contains('modal-open') || root.classList.contains('loading') || (YS.held && YS.held())) {
+    if (document.hidden || root.classList.contains('modal-open')) {
       if (!blank) { g.clearRect(0, 0, W, H); blank = true; }
       return;
     }
@@ -172,6 +172,5 @@
     }
     g.restore();
   }
-  // on the shared frame loop (core.js): nothing runs while the tab is hidden
-  if (YS.loop) YS.loop(frame, { fps: 30 }); else (function f(n) { frame(n); requestAnimationFrame(f); })(performance.now());
+  requestAnimationFrame(frame);
 })();

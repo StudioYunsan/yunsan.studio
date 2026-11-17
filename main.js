@@ -121,19 +121,30 @@
 
   /* ---------- hero: glow, video and running timecode ---------- */
   var hero = document.querySelector('.hero');
-  // scroll position and size as of the last event (core.js): never asked of the browser inside a frame
-  var view = YS.view, sy = 0, vh = 0, vw = 0;
-  function sync_() { sy = view.y; vh = view.h; vw = view.w; }
-  sync_();
-  function heroShown() { return !!hero && view.y < view.h * 1.05 && !document.hidden; }
+  // scroll position as of the last scroll event: reading scrollY inside a frame, after other code has
+  // changed styles, makes the browser redo the page layout first
+  // (innerHeight too: Chrome brings layout up to date before answering)
+  var sy = scrollY, vh = innerHeight, vw = innerWidth;
+  window.addEventListener('scroll', function () { sy = scrollY; }, { passive: true });
+  window.addEventListener('resize', function () { vh = innerHeight; vw = innerWidth; sy = scrollY; });
+  function heroShown() { return !!hero && sy < vh * 1.05 && !hero.classList.contains('buried') && !document.hidden; }
   YS.heroShown = heroShown;
   var glow = document.querySelector('.hero-glow');
   var heroVideos = Array.prototype.slice.call(document.querySelectorAll('.hero-media video'));
+  var video = heroVideos[0];
   var tc = document.getElementById('timecode');
-  // the first screen's footage is decoration: it plays only while the first screen is on screen, the tab is showing
-  // and nothing covers the page (the loader, the opener). core.js decides; reduced motion keeps the poster.
-  heroVideos.forEach(function (v) { if (YS.ambient) YS.ambient(v, { el: hero }); });
-  function heroVideoCheck() {}
+  if (reduced) heroVideos.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+  // the hero is a pinned section, so "visible" means: we have not scrolled past it
+  function heroVideoCheck() {
+    if (reduced) return;
+    var on = sy < vh * 1.05 && !document.hidden && !(hero && hero.classList.contains('buried'));
+    heroVideos.forEach(function (v) { if (on && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!on && !v.paused) v.pause(); });
+  }
+  window.addEventListener('scroll', heroVideoCheck, { passive: true });
+  document.addEventListener('visibilitychange', heroVideoCheck);
+  // the glide onto Work ends before stack.js marks the first screen covered (.buried), so no scroll event follows:
+  // without this the full-screen city kept decoding under every other section
+  if (hero && window.MutationObserver) new MutationObserver(heroVideoCheck).observe(hero, { attributes: true, attributeFilter: ['class'] });
 
   var TALL_DIR = './assets/reel/tall/t';
   var MOMENTS = YS.reelMoments || [];   // [start in the showreel, length, what it shows] (data.js)
@@ -144,9 +155,6 @@
   var REEL = (YS.showreels || [])[0];   // the last cut is our showreel, and it becomes the first screen's tiles
   function opener() {
     if (!root.classList.contains('opener') || reduced) { root.classList.remove('opener'); return; }
-    // the first screen's videos wait behind the opener and start as its doors open (2.49 s), see heroVideoCheck
-    YS.openerBusy = true; if (YS.hold) YS.hold('opener', true); document.dispatchEvent(new Event('ys:opener-start'));
-    setTimeout(function () { YS.openerBusy = false; if (YS.hold) YS.hold('opener', false); document.dispatchEvent(new Event('ys:opener-done')); }, 2490);
     var WORDS = ['We', 'cut', 'videos', 'that', 'keep', 'them', 'watching.'];
     var el = document.createElement('div');
     el.className = 'opener-reel'; el.setAttribute('aria-hidden', 'true');
@@ -174,7 +182,7 @@
     var done = function () { fig.classList.remove('hr-wait'); };
     if (!tiles.length || !document.body.animate) return done();
     var fr = fig.getBoundingClientRect(), ch = Math.min(innerHeight * .74, 760, innerWidth * 1.5), cw = ch * 9 / 16;
-    var cx = innerWidth / 2, cy = innerHeight / 2, GRADE = 'grayscale(1) sepia(1) saturate(1.6) hue-rotate(-6deg) contrast(1.1) brightness(.72)';
+    var cx = innerWidth / 2, cy = innerHeight / 2, GRADE = 'grayscale(1) sepia(.5) contrast(1.15) brightness(.7)';
     // the reels first (middle slot out), then the empty frames, each 45 ms behind the one before
     var order = tiles.slice().sort(function (a, b) { return (a.classList.contains('is-empty') - b.classList.contains('is-empty')) || (Math.abs(+a.style.getPropertyValue('--s') - 2) - Math.abs(+b.style.getPropertyValue('--s') - 2)); });
     var last = 0, ghosts = [];
@@ -221,10 +229,8 @@
     var gx = vw * 0.62, gy = vh * 0.4, lastTc = 0, tcY = -1, lastMx = '', lastMy = '';
     // the drift is set on the headline itself, not the whole first screen: only its two lines restyle as the cursor moves
     var heroTitle = hero.querySelector('.hero-title') || hero;
-    // one task on the shared frame loop (core.js): runs only while the first screen is on screen and the tab shows
-    YS.loop(function (now) {
-      sync_();
-      if (heroShown() && !YS.held()) {
+    (function loop(now) {
+      if (heroShown()) {
         if (glow) {
           var tx = finePointer && !reduced ? pointer.x : vw * 0.62;
           // the hero is pinned (sticky at --stick), so its top is known without reading layout
@@ -248,7 +254,8 @@
           tc.textContent = pad(Math.floor(f / 86400)) + ':' + pad(Math.floor(f / 1440) % 60) + ':' + pad(Math.floor(f / 24) % 60) + ':' + pad(f % 24);
         }
       }
-    }, { el: hero });
+      requestAnimationFrame(loop);
+    })(performance.now());
   }
 
   /* ---------- cursor ----------
@@ -472,8 +479,8 @@
     document.addEventListener('ys:ready', function () { recStart = performance.now(); }, { once: true });
     function p2(n) { return (n < 10 ? '0' : '') + n; }
     function hudFrame(now) {
-      sync_();
-      if (!heroShown() || YS.held()) return;
+      requestAnimationFrame(hudFrame);
+      if (!heroShown()) return;
       var s = Math.floor((now - recStart) / 1000);
       if (recEl && s !== recS) { recS = s; recEl.textContent = p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60); }
       // "audio": movement and scrolling make the meters jump
@@ -491,7 +498,7 @@
         if (mL) mL.style.transform = 'scaleY(' + Math.min(1, lvL).toFixed(3) + ')';
         if (mR) mR.style.transform = 'scaleY(' + Math.min(1, lvR).toFixed(3) + ')';
         // (the bars are hidden on phones and in light mode: then nothing is touched)
-        if (now - hT > 140 && histo && !histoHid.matches && true) {
+        if (now - hT > 140 && histo && !histoHid.matches && !root.classList.contains('lite')) {
           hT = now;
           for (var k = 0; k < hbars.length; k++) {
             var x = k / (hbars.length - 1);
@@ -525,11 +532,51 @@
         af.classList.toggle('lock', lock);
       }
     }
-    YS.loop(hudFrame, { el: hud, fps: 30 });     // the meters and autofocus: 30 fps is plenty, on screen only
+    requestAnimationFrame(hudFrame);
   }
 
-  /* (light mode is gone: core.js decides once, from the visitor's own reduced-motion / data saver settings) */
-  YS.goLite = function () {};
+  /* ---------- light mode by measurement: if frames are slow after the intro, lighten the page ----------
+     Checks ~1.5s of frames shortly after the intro, then again on every move to another section (the heavy
+     parts are spread around the page), and switches to light mode for the rest of the visit when it stutters. */
+  (function probe() {
+    if (root.classList.contains('lite') || reduced) return;
+    var busy = false, checks = 0, strikes = 0;
+    function run() {
+      if (busy || document.hidden || root.classList.contains('lite') || checks >= 12) return;
+      busy = true; checks++;
+      var times = [], last = 0, n = 0;
+      (function f(now) {
+        if (last) times.push(now - last);
+        last = now;
+        if (++n < 90 && !document.hidden) { requestAnimationFrame(f); return; }
+        busy = false;
+        if (times.length < 60) return;
+        times.sort(function (a, b) { return a - b; });
+        /* Judged against the steadiest frames this browser gives us, not against 60 fps: Chrome's Energy Saver (on by
+           default on laptops on battery, and "always on" for some people) caps every page at 30 fps, and a 30 Hz or
+           capped screen does the same. Those frames are slow but perfectly even, and the page is not struggling, so it
+           must not flip to light mode (it did, in Chrome only, which made the site look and move differently there
+           than in Firefox). A struggling page has frames well behind its own best ones. */
+        var base = times[Math.floor(times.length * 0.1)], median = times[Math.floor(times.length / 2)];
+        var late = Math.max(34, base * 1.9), slow = times.filter(function (t) { return t > late; }).length / times.length;
+        // clearly slow → light now; borderline twice → light too
+        if (median > Math.max(24, base * 1.45) || median > 45 || slow > 0.25 || (slow > 0.12 && ++strikes >= 2)) YS.goLite();
+        else if (checks === 1) { try { sessionStorage.setItem('ys-lite', ''); } catch (e) {} }
+      })(performance.now());
+    }
+    var go = function () {
+      setTimeout(run, 2500);
+      // after each move to a new section, once the glide has settled
+      document.addEventListener('ys:tile', function (e) { if (e.detail && e.detail.changed) setTimeout(run, 1200); });
+    };
+    if (root.classList.contains('ready')) go(); else document.addEventListener('ys:ready', go, { once: true });
+  })();
+  YS.goLite = function () {
+    if (root.classList.contains('lite')) return;
+    root.classList.add('lite');
+    try { sessionStorage.setItem('ys-lite', '1'); sessionStorage.setItem('ys-lite-why', 'frames were dropping'); } catch (e) {}
+    document.dispatchEvent(new Event('ys:lite'));
+  };
 
   /* ---------- the studio's socials, on the left of every screen and every page (2026-11-13) ----------
      Visitors had to travel back to the first screen to find them. Wide screens get a slim rail in the left margin;
@@ -569,4 +616,16 @@
     document.addEventListener('ys:tile', function () { setOpen(false); });
   })();
 
+  /* ---------- light mode: looping CSS animations (glows, bobbing icons, blinking dots) hold still ---------- */
+  function stillLoops() {
+    if (!root.classList.contains('lite') || !document.getAnimations) return;
+    document.getAnimations().forEach(function (a) {
+      if (a.playState === 'running' && a.animationName && a.effect && a.effect.getTiming().iterations === Infinity) a.pause();
+    });
+  }
+  document.addEventListener('ys:lite', stillLoops);
+  // (it walks every animation on the page, so it waits until a section change has finished gliding)
+  document.addEventListener('ys:tile', function () { setTimeout(stillLoops, 1300); });
+  if (root.classList.contains('ready')) setTimeout(stillLoops, 600); else document.addEventListener('ys:ready', function () { setTimeout(stillLoops, 600); }, { once: true });
+  setInterval(function () { if (!document.hidden && !YS.gliding) stillLoops(); }, 4000);
 })();

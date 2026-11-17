@@ -126,13 +126,9 @@
 
   /* pause everything once the first screen is covered (stack.js marks covered sections .buried) */
   var hero = document.getElementById('top');
-  // (also off while the opener covers the screen: main.js sets YS.openerBusy until its doors open)
-  function heroOn() { return (!hero || !hero.classList.contains('buried')) && !YS.openerBusy; }
-  function sync() {
+  function heroOn() { return !hero || !hero.classList.contains('buried'); }
+  if (hero && window.MutationObserver) new MutationObserver(function () {
     var on = heroOn();
     tiles.forEach(function (x) { var v = x.querySelector('video'); if (on && v.getAttribute('src') && (!(phone || document.documentElement.classList.contains('lite')) || x.classList.contains('is-spot'))) play(v); else v.pause(); });
-  }
-  if (hero && window.MutationObserver) new MutationObserver(sync).observe(hero, { attributes: true, attributeFilter: ['class'] });
-  document.addEventListener('ys:opener-start', sync);
-  document.addEventListener('ys:opener-done', sync);
+  }).observe(hero, { attributes: true, attributeFilter: ['class'] });
 })();

@@ -100,6 +100,7 @@ body.cr .site-header { background: color-mix(in srgb, var(--bg) 88%, transparent
 @keyframes cr-play { from { transform: translateX(0); } to { transform: translateX(calc(100vw - 2 * var(--gutter))); } }
 @media (max-width: 600px) { .cr-tc b:nth-child(even) { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .cr-head-mark { animation: none; left: 38%; } .cr-rec { animation: none; } }
+html.lite .cr-head-mark { animation: none; left: 38%; }
 
 /* ---------- posts: topic chips, then the cards ---------- */
 .cr-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }

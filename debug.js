@@ -23,37 +23,13 @@
     var name = b || (m ? { Edg: 'Edge', OPR: 'Opera', SamsungBrowser: 'Samsung Internet', FxiOS: 'Firefox (iOS)', CriOS: 'Chrome (iOS)', Version: 'Safari' }[m[1]] || m[1] : 'unknown');
     return name + (m ? ' ' + m[2].split('.')[0] : '');
   }
-  var gpuName = null;
   function gpu() {
-    if (gpuName) return gpuName;
     try {
       var gl = document.createElement('canvas').getContext('webgl');
-      if (!gl) return (gpuName = 'no WebGL');
+      if (!gl) return 'no WebGL';
       var dbg = gl.getExtension('WEBGL_debug_renderer_info');
-      gpuName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER) || 'WebGL (renderer hidden)');
-      var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();   // let the test context go straight away
-      return gpuName;
+      return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : 'WebGL (renderer hidden)';
     } catch (e) { return 'WebGL error: ' + e.message; }
-  }
-
-  /* Frame log: kept by core.js's shared frame loop from the start of the visit (fps for each second while anything
-     moves, every freeze longer than 0.25 s and what was on screen then, long script runs in Chrome/Edge) */
-  var t0 = (window.YS && YS.frames) ? YS.frames().t0 : performance.now();
-  function frameLog() {
-    if (!window.YS || !YS.frames) return 'not available';
-    var F = YS.frames(), secs = F.secs, stalls = F.stalls, longs = F.longs;
-    var done = secs.filter(function (x) { return x[0] > 0; }).map(function (x) { return x[1]; });
-    if (!done.length) return 'not enough frames yet';
-    var sorted = done.slice().sort(function (a, b) { return a - b; });
-    var out = 'median ' + sorted[Math.floor(sorted.length / 2)] + ' fps, slowest second ' + sorted[0] + ' fps, best ' + sorted[sorted.length - 1] + ' fps';
-    out += '\n  per second: ' + secs.slice(-60).map(function (x) { return x[1]; }).join(' ');
-    out += '\n  freezes (>0.25 s): ' + (stalls.length ? stalls.map(function (x) { return (x[0] / 1000).toFixed(1) + 's ' + x[1] + 'ms (' + x[2] + ')'; }).join(', ') : 'none');
-    if (longs.length) out += '\n  long script runs: ' + longs.slice(-12).map(function (x) { return (x[0] / 1000).toFixed(1) + 's ' + x[1] + 'ms'; }).join(', ');
-    return out;
-  }
-  function videos() {
-    var v = Array.prototype.filter.call(document.querySelectorAll('video'), function (x) { return x.currentSrc; });
-    return v.length ? v.map(function (x) { return x.currentSrc.split('/').pop().split('?')[0] + (x.paused ? ' paused' : ' playing'); }).join(', ') : 'none loaded';
   }
   function store(k, s) { try { return (s ? sessionStorage : localStorage).getItem(k); } catch (e) { return 'blocked'; } }
   function music() {
@@ -61,7 +37,7 @@
     return e ? 'loaded ' + Math.round((e.encodedBodySize || e.transferSize || 0) / 1024) + ' KB' : 'not loaded yet';
   }
   function report() {
-    var n = navigator;
+    var n = navigator, lite = root.classList.contains('lite');
     var rows = [
       ['Page', location.href],
       ['Time', new Date().toISOString()],
@@ -70,14 +46,11 @@
       ['Screen', screen.width + '×' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x, window ' + innerWidth + '×' + innerHeight],
       ['Device', (n.deviceMemory ? n.deviceMemory + ' GB, ' : '') + (n.hardwareConcurrency || '?') + ' cores, ' + (matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse')],
       ['Graphics', gpu()],
-      ['Calm mode', (window.YS && YS.calm) ? 'on (' + (YS.reduced ? 'reduced motion' : 'data saver') + ')' : 'off'],
+      ['Light mode', lite ? 'on (' + (store('ys-lite-why', true) || 'earlier in this tab') + ')' : 'off'],
       ['Look', (root.getAttribute('data-theme') || 'dark') + (matchMedia('(prefers-reduced-motion: reduce)').matches ? ', reduced motion' : '')],
       ['3D mascot', document.querySelector('.cat-gl') ? 'WebGL model' : 'drawn version'],
       ['Sound', (store('ys-sound') || 'not chosen') + ', music ' + music()],
       ['Page state', root.className],
-      ['Time on page', ((performance.now() - t0) / 1000).toFixed(1) + ' s'],
-      ['Frames', frameLog()],
-      ['Videos', videos()],
       ['Errors', (window.YS_ERR || []).length ? '' : 'none']
     ];
     var text = rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
@@ -102,8 +75,7 @@
         if (e.target === dlg || e.target.closest('[data-close]')) dlg.close();
         else if (e.target.closest('[data-reset]')) reset();
         else if (e.target.closest('[data-copy]')) {
-          var b = e.target.closest('[data-copy]'), t = report();
-          dlg.querySelector('pre').textContent = t;
+          var b = e.target.closest('[data-copy]'), t = dlg.querySelector('pre').textContent;
           var ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy report'; }, 1600); };
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { select(); });
           else select();
@@ -115,16 +87,8 @@
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-report]')) { e.preventDefault(); open(); } });
-  /* ?debug: a small "Report" button stays in the corner while the tester uses the site, so the report can be taken
-     right when something goes wrong (it used to open at once, before the opener and the first screen had even run) */
   if (/[?&]debug\b/.test(location.search)) {
-    var pill = function () {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'ys-report-pill mono'; b.setAttribute('data-report', '');
-      b.textContent = 'Something wrong? Report';
-      document.body.appendChild(b);
-    };
-    if (document.body) pill(); else document.addEventListener('DOMContentLoaded', pill);
+    if (root.classList.contains('ready')) open(); else document.addEventListener('ys:ready', open, { once: true });
   }
   window.YS = window.YS || {};
   window.YS.report = report;
