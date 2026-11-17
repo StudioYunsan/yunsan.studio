@@ -80,7 +80,7 @@
         <p class="sw-sub" data-cat-desc>Vertical cuts with hooks and captions.</p>
         <div class="sw-acts">
           <a class="send" href="#list" data-play-first>Watch them <span class="arrow" aria-hidden="true">▶</span></a>
-          <a class="chip-link mono" href="#list">See the list ↓</a>
+          <a class="chip-link mono" href="#packages">See packages ↓</a>
         </div>
         <p class="sw-stat mono" data-stat></p>
       </div>
@@ -98,10 +98,66 @@
       </div>
     </section>
 
-    <section class="sw-cta" aria-label="Start a project">
-      <h2 class="sec-title">One long video in. <em>A month of shorts out.</em></h2>
-      <p>Send us a stream, a podcast or a vlog. We find the moments, cut them tall, hook the first second and caption every word.</p>
-      <a class="send" href="./#contact">Brief us on your shorts <span class="arrow" aria-hidden="true">→</span></a>
+    <!-- shorts packages: what you can order. No prices here on purpose: you get a fixed price in writing before we start.
+         Each "Pick" button carries its package to the brief on the home page (shorts.js). -->
+    <section class="sw-packs" id="packages" aria-labelledby="packs-h">
+      <div class="sw-packs-head">
+        <p class="label mono">Shorts packages</p>
+        <h2 class="sec-title" id="packs-h">Pick how many. <em>We cut them tall.</em></h2>
+        <p>Send us a stream, a podcast, a vlog or a video you&#8217;ve already posted. We find the moments, cut them 9:16, hook the first second and caption every word.</p>
+      </div>
+      <div class="sw-packs-row">
+        <article class="sw-pack" data-pack="Single Short">
+          <p class="sp-kick mono">Try us</p>
+          <p class="sp-n" aria-hidden="true">1</p>
+          <h3 class="sp-name">Single Short</h3>
+          <p class="sp-what">One short from your video. The easy way to see how we cut.</p>
+          <a class="sp-pick mono" href="./#contact" data-pick>Pick this <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="sw-pack" data-pack="Shorts Pack" data-size="10">
+          <p class="sp-kick mono">In a batch</p>
+          <p class="sp-n" aria-hidden="true" data-size-n>10</p>
+          <h3 class="sp-name">Shorts Pack</h3>
+          <div class="sp-sizes mono" role="group" aria-label="How many shorts">
+            <button type="button" data-size-btn="5" aria-pressed="false">5</button>
+            <button type="button" data-size-btn="10" aria-pressed="true">10</button>
+            <button type="button" data-size-btn="20" aria-pressed="false">20</button>
+          </div>
+          <p class="sp-what">A batch of shorts from your long videos, delivered together.</p>
+          <a class="sp-pick mono" href="./#contact" data-pick>Pick this <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="sw-pack sp-daily" data-pack="Daily Shorts">
+          <p class="sp-kick mono">Monthly</p>
+          <p class="sp-n" aria-hidden="true">1<small>/day</small></p>
+          <h3 class="sp-name">Daily Shorts</h3>
+          <p class="sp-week mono" aria-hidden="true"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></p>
+          <p class="sp-what">A short for every day, about 30 a month, sent ahead in weekly batches. Stop any month.</p>
+          <a class="sp-pick mono" href="./#contact" data-pick>Pick this <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="sw-pack" data-pack="Video + Shorts">
+          <p class="sp-kick mono">The full edit</p>
+          <p class="sp-n" aria-hidden="true">1<small>+</small></p>
+          <h3 class="sp-name">Video + Shorts</h3>
+          <p class="sp-what">We edit your full YouTube video, then cut shorts from the same footage.</p>
+          <a class="sp-pick mono" href="./#contact" data-pick>Pick this <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <a class="sw-pack-custom" href="./#contact" data-pack="Custom shorts" data-pick>
+        <span><b>Something else?</b> Streams, podcasts, a few channels at once. Tell us and we&#8217;ll shape it.</span>
+        <span class="mono">Ask us <span aria-hidden="true">→</span></span>
+      </a>
+      <div class="sw-packs-all">
+        <p class="label mono">In every package</p>
+        <ul class="sp-incl mono">
+          <li>Hook in the first second</li>
+          <li>Captions on every word</li>
+          <li>Music and sound effects</li>
+          <li>9:16 for Shorts, TikTok and Reels</li>
+          <li>2 rounds of changes</li>
+          <li>Files ready to post</li>
+        </ul>
+        <p class="sp-price">You get a fixed price in writing before we start.</p>
+      </div>
     </section>
   </main>
 

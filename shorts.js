@@ -36,9 +36,9 @@
     var sources = items.reduce(function (a, it) { if (it.p && a.indexOf(it.p) < 0) a.push(it.p); return a; }, []);
     var clients = sources.map(clientOf).filter(Boolean);
     var stat = document.querySelector('[data-stat]');
-    // honest numbers: moments cut from a video are clips, not shorts
-    var nClips = items.filter(function (it) { return it.moment; }).length, nShorts = items.length - nClips;
-    if (stat) stat.textContent = (nShorts ? nShorts + (nShorts === 1 ? ' short · ' : ' shorts · ') : '') + nClips + ' clips cut from ' + (srcs.length === 1 ? 'one video' : srcs.length + ' videos') + (clients.length ? ' · for ' + clients.join(', ') : '');
+    // say where the samples come from, not a count (Yunsan, 2026-11-17: "14 clips cut from 2 videos" read like a package)
+    var froms = (YS.clipSets || []).map(function (c) { return c.from; }).filter(Boolean);
+    if (stat && froms.length) stat.textContent = 'Samples cut from our own edits: ' + froms.join(' · ') + (clients.length ? ' · for ' + clients.join(', ') : '');
     var line = document.querySelector('[data-src-line]');
     if (line && srcs.length) {
       line.innerHTML = 'Cut tall from ' + (srcs.length === 1 ? 'one edit' : 'our edits') + ': ' + srcs.map(function (p) {
@@ -54,6 +54,31 @@
     var want = /^#s(\d+)$/.exec(location.hash), wk = want ? +want[1] - 1 : -1;
     if (items[wk]) setTimeout(function () { open(wk); }, 700);
   }
+
+  /* ---------- shorts packages: the size toggle, and "Pick this" carries the package to the brief ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.sw-pack[data-size]'), function (card) {
+    var n = card.querySelector('[data-size-n]');
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-size-btn]');
+      if (!b) return;
+      var v = b.getAttribute('data-size-btn');
+      card.setAttribute('data-size', v);
+      Array.prototype.forEach.call(card.querySelectorAll('[data-size-btn]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      if (n) { n.textContent = v; n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
+      if (YS.sfx) YS.sfx('tick');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-pick]');
+    if (!a) return;
+    var card = a.closest('[data-pack]'), name = card && card.getAttribute('data-pack');
+    if (!name) return;
+    var size = card.getAttribute('data-size');
+    var line = /custom/i.test(name) ? 'Hi Yunsan Studio! I’m after shorts, but something custom: '
+      : 'Hi Yunsan Studio! I’d like the ' + name + (size ? ' with ' + size + ' shorts. ' : ' package. ');
+    // the home page's brief picks this up (quest.js) and starts the message for them
+    try { sessionStorage.setItem('ys-idea', JSON.stringify({ type: 'shorts', line: line })); } catch (err) {}
+  });
 
   /* ---------- the wall ---------- */
   var C, R = 6;   // columns, rows in one copy of a column (each column holds two copies, so its drift loops)
