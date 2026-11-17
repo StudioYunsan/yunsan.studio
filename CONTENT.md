@@ -179,3 +179,11 @@ transfer, UPI and crypto, with a short welcome line under them (`.pb-foot`: a bo
   Each pull gets one to three stars; three stars is a jackpot. Lines are in `LINES`.
 - **Blog**: the card at the end of Contact (`.blog-soon.blog-live`, `#home-posts`, filled by people.js from blog-data.js).
 - **Background:** nothing floats over the page any more: the music-reactive wave lines and then the floating crew (`flow.js`) were removed, the first because it rendered badly, the second because it slowed weaker computers.
+
+## Packages (no price list)
+
+The service pages and the cost post show **Build your package** (`.pack` in the HTML, CSS block "Build your package" in
+styles.css): "The core cut" every edit gets, then add-on cards (Entry hook, Captions, Motion graphics, Advanced animations,
+Color grading, Sound design, Punch-ins and face effects, Shorts from your video). The same block is copied into
+`youtube-video-editing.html`, `talking-head-video-editing.html` and `blog/youtube-editor-cost.html`; change all three.
+No starting price is shown anywhere (Yunsan, 2026-11-17): the price comes in writing before we start.
