@@ -132,7 +132,7 @@
   background:
     radial-gradient(70% 120% at 50% 0%, rgba(255, 255, 255, .2), transparent 65%),
     radial-gradient(120% 100% at 50% 125%, rgba(0, 40, 15, .4), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150'%3E%3Cpath d='M90 66v18M81 75h18' stroke='%23062a12' stroke-opacity='.55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 180px 150px repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150'%3E%3Cpath d='M90 66v18M81 75h18' stroke='%23062a12' stroke-opacity='.4' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 180px 150px repeat,
     #00b140;
 }
 .site-footer-hello::before { display: none; }
