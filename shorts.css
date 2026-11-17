@@ -176,7 +176,6 @@
   .sw-track, .sw-card { animation: none; }
   .sw-cam { transition: none; }
 }
-:root.lite .sw-tile { transition: none; }
 
 /* Corporate: the same wall, inverted — cream stage and scrim, ink headline, the tiles keep their colour */
 :root[data-theme="corporate"] .sw-stage { background: var(--bg); color: var(--ink); }

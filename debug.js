@@ -36,27 +36,12 @@
     } catch (e) { return 'WebGL error: ' + e.message; }
   }
 
-  /* Frame log: how smoothly this browser is actually drawing the page, kept from the start of the visit so the report
-     shows what happened before the tester pressed the button. Frames per second for each second (last 2 minutes),
-     every freeze longer than 0.25 s while the tab was showing, and long script runs (Chrome/Edge only). One tiny
-     callback per frame; it costs nothing measurable. */
-  var t0 = performance.now(), secs = [], cur = 0, curSec = 0, lastF = 0, stalls = [], longs = [], hiddenAt = -1;
-  function fr(now) {
-    var s = Math.floor((now - t0) / 1000);
-    if (s !== curSec) { secs.push([curSec, cur]); if (secs.length > 120) secs.shift(); curSec = s; cur = 0; }
-    cur++;
-    if (lastF && now - lastF > 250 && hiddenAt < 0 && stalls.length < 40) stalls.push([Math.round(lastF - t0), Math.round(now - lastF), stateNow()]);
-    lastF = now;
-    requestAnimationFrame(fr);
-  }
-  requestAnimationFrame(fr);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) hiddenAt = performance.now(); else { hiddenAt = -1; lastF = 0; } });
-  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (longs.length < 40) longs.push([Math.round(e.startTime - t0), Math.round(e.duration)]); }); }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
-  function stateNow() {
-    var c = root.classList;
-    return c.contains('loading') ? 'loading' : (window.YS && YS.openerBusy) ? 'opener' : (window.YS && YS.gliding) ? 'cut' : 'page';
-  }
+  /* Frame log: kept by core.js's shared frame loop from the start of the visit (fps for each second while anything
+     moves, every freeze longer than 0.25 s and what was on screen then, long script runs in Chrome/Edge) */
+  var t0 = (window.YS && YS.frames) ? YS.frames().t0 : performance.now();
   function frameLog() {
+    if (!window.YS || !YS.frames) return 'not available';
+    var F = YS.frames(), secs = F.secs, stalls = F.stalls, longs = F.longs;
     var done = secs.filter(function (x) { return x[0] > 0; }).map(function (x) { return x[1]; });
     if (!done.length) return 'not enough frames yet';
     var sorted = done.slice().sort(function (a, b) { return a - b; });
@@ -76,7 +61,7 @@
     return e ? 'loaded ' + Math.round((e.encodedBodySize || e.transferSize || 0) / 1024) + ' KB' : 'not loaded yet';
   }
   function report() {
-    var n = navigator, lite = root.classList.contains('lite');
+    var n = navigator;
     var rows = [
       ['Page', location.href],
       ['Time', new Date().toISOString()],
@@ -85,7 +70,7 @@
       ['Screen', screen.width + '×' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x, window ' + innerWidth + '×' + innerHeight],
       ['Device', (n.deviceMemory ? n.deviceMemory + ' GB, ' : '') + (n.hardwareConcurrency || '?') + ' cores, ' + (matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse')],
       ['Graphics', gpu()],
-      ['Light mode', lite ? 'on (' + (store('ys-lite-why', true) || 'earlier in this tab') + ')' : 'off'],
+      ['Calm mode', (window.YS && YS.calm) ? 'on (' + (YS.reduced ? 'reduced motion' : 'data saver') + ')' : 'off'],
       ['Look', (root.getAttribute('data-theme') || 'dark') + (matchMedia('(prefers-reduced-motion: reduce)').matches ? ', reduced motion' : '')],
       ['3D mascot', document.querySelector('.cat-gl') ? 'WebGL model' : 'drawn version'],
       ['Sound', (store('ys-sound') || 'not chosen') + ', music ' + music()],
