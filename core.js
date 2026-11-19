@@ -52,7 +52,7 @@
     var cached = null;
     try { cached = sessionStorage.getItem('ys-soft'); } catch (e) {}
     if (cached === '1' || cached === '0') soft = cached === '1';
-    else { soft = softRenderer(); try { sessionStorage.setItem('ys-soft', soft ? '1' : '0'); } catch (e) {} }
+    else { soft = softRenderer(); try { sessionStorage.setItem('ys-soft', soft ? '1' : '0'); if (YS.renderer) sessionStorage.setItem('ys-renderer', YS.renderer); } catch (e) {} }
   }
   YS.soft = soft;
   if (soft) { root.classList.add('soft'); root.classList.add('lite'); }

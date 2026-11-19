@@ -26,6 +26,9 @@
   var gpuName = null;
   function gpu() {
     if (gpuName) return gpuName;
+    // (core.js already asked once this visit: creating another WebGL context next to the page's own can stall)
+    var known = (window.YS && YS.renderer) || store('ys-renderer', true);
+    if (known && known !== 'blocked') return (gpuName = known);
     try {
       var gl = document.createElement('canvas').getContext('webgl');
       if (!gl) return (gpuName = 'no WebGL');
@@ -34,6 +37,65 @@
       var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();   // let the test context go straight away
       return gpuName;
     } catch (e) { return 'WebGL error: ' + e.message; }
+  }
+
+  /* ?debug stays on for the rest of the tab (reloads and other pages too), so a tester who has to reload after a
+     freeze can still send a report that covers it */
+  var debugOn = /[?&]debug\b/.test(location.search);
+  try { if (debugOn) sessionStorage.setItem('ys-debug', '1'); else debugOn = sessionStorage.getItem('ys-debug') === '1'; } catch (e) {}
+
+  /* Diary (debug mode only): slow clicks and key presses, wheel turns the page ignored, and every 2 s a note of where
+     the visit is, saved in this tab. After a reload the report shows how the previous visit ended. */
+  var diary = { slow: [], ignored: [], beats: [] }, prevVisit = null;
+  if (debugOn) {
+    try { prevVisit = JSON.parse(sessionStorage.getItem('ys-diary') || 'null'); } catch (e) {}
+    try {
+      new PerformanceObserver(function (l) {
+        l.getEntries().forEach(function (e) {
+          if (diary.slow.length < 30) diary.slow.push([Math.round(e.startTime), e.name, Math.round(e.duration), (e.target && (e.target.className || e.target.tagName) || '').toString().slice(0, 30)]);
+        });
+      }).observe({ type: 'event', durationThreshold: 120, buffered: true });
+    } catch (e) {}
+    // the wheel turned but the page didn't move for over a second (and nothing was gliding or covering it)
+    var wFirst = 0, wY = -1, wLast = 0;
+    window.addEventListener('wheel', function (e) {
+      var now = performance.now();
+      if (Math.abs(scrollY - wY) > 2 || now - wLast > 600) { wFirst = now; wY = scrollY; }
+      wLast = now;
+      if (now - wFirst > 1200 && diary.ignored.length < 20) {
+        diary.ignored.push([Math.round(wFirst), Math.round(now - wFirst), Math.round(scrollY), root.className.replace(/\b(js|intro|tiled|ready)\b\s*/g, '').trim(), e.defaultPrevented ? 'held by the page' : 'not held']);
+        wFirst = now;
+      }
+    }, { passive: true });
+    var beat = function () {
+      var F = (window.YS && YS.frames) ? YS.frames() : null, sec = window.YS && YS.sections && YS.currentIndex ? YS.sections[YS.currentIndex()] : null;
+      diary.beats.push([Math.round(performance.now()), Math.round(scrollY), sec ? sec.id : '', F && F.secs.length ? F.secs[F.secs.length - 1][1] : 0]);
+      if (diary.beats.length > 10) diary.beats.shift();
+      try { sessionStorage.setItem('ys-diary', JSON.stringify({ at: Date.now(), page: location.pathname, stalls: F ? F.stalls.slice(-10) : [], longs: F ? F.longs.slice(-10) : [], slow: diary.slow.slice(-10), ignored: diary.ignored.slice(-10), beats: diary.beats, state: root.className })); } catch (e) {}
+    };
+    setInterval(beat, 2000);
+    // keep the frame log running on every screen (it normally rests when nothing moves), so a freeze anywhere is caught
+    if (window.YS && YS.loop) YS.loop(function () {});
+    window.addEventListener('pagehide', beat);
+  }
+  function diaryText() {
+    var out = '';
+    if (diary.slow.length) out += '\n  slow clicks/keys (>0.12 s): ' + diary.slow.slice(-10).map(function (x) { return (x[0] / 1000).toFixed(1) + 's ' + x[1] + ' ' + x[2] + 'ms on ' + x[3]; }).join(', ');
+    if (diary.ignored.length) out += '\n  wheel turned but page didn\u2019t move: ' + diary.ignored.map(function (x) { return (x[0] / 1000).toFixed(1) + 's for ' + (x[1] / 1000).toFixed(1) + 's at y=' + x[2] + ' [' + x[3] + '] ' + x[4]; }).join(', ');
+    return out;
+  }
+  function prevText() {
+    var p = prevVisit;
+    if (!p || !p.beats || !p.beats.length) return '';
+    var last = p.beats[p.beats.length - 1];
+    var out = '\nBefore the last reload (' + Math.round((Date.now() - p.at) / 1000) + ' s ago, ' + p.page + '): last seen at ' + (last[0] / 1000).toFixed(1) + 's, y=' + last[1] + ' on ' + (last[2] || '?') + ', ' + last[3] + ' fps';
+    out += '\n  fps every 2 s: ' + p.beats.map(function (b) { return b[3]; }).join(' ');
+    if (p.stalls && p.stalls.length) out += '\n  freezes: ' + p.stalls.map(function (x) { return (x[0] / 1000).toFixed(1) + 's ' + x[1] + 'ms (' + x[2] + ')'; }).join(', ');
+    if (p.longs && p.longs.length) out += '\n  long script runs: ' + p.longs.map(function (x) { return (x[0] / 1000).toFixed(1) + 's ' + x[1] + 'ms'; }).join(', ');
+    if (p.slow && p.slow.length) out += '\n  slow clicks/keys: ' + p.slow.map(function (x) { return (x[0] / 1000).toFixed(1) + 's ' + x[1] + ' ' + x[2] + 'ms'; }).join(', ');
+    if (p.ignored && p.ignored.length) out += '\n  wheel ignored: ' + p.ignored.map(function (x) { return (x[0] / 1000).toFixed(1) + 's for ' + (x[1] / 1000).toFixed(1) + 's [' + x[3] + ']'; }).join(', ');
+    out += '\n  page state: ' + p.state;
+    return out;
   }
 
   /* Frame log: kept by core.js's shared frame loop from the start of the visit (fps for each second while anything
@@ -49,7 +111,7 @@
     out += '\n  per second: ' + secs.slice(-60).map(function (x) { return x[1]; }).join(' ');
     out += '\n  freezes (>0.25 s): ' + (stalls.length ? stalls.map(function (x) { return (x[0] / 1000).toFixed(1) + 's ' + x[1] + 'ms (' + x[2] + ')'; }).join(', ') : 'none');
     if (longs.length) out += '\n  long script runs: ' + longs.slice(-12).map(function (x) { return (x[0] / 1000).toFixed(1) + 's ' + x[1] + 'ms'; }).join(', ');
-    return out;
+    return out + diaryText();
   }
   function videos() {
     var v = Array.prototype.filter.call(document.querySelectorAll('video'), function (x) { return x.currentSrc; });
@@ -83,6 +145,7 @@
     ];
     var text = rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
     (window.YS_ERR || []).forEach(function (e) { text += '\n  ' + (e.t / 1000).toFixed(1) + 's ' + e.m + (e.at ? ' (' + e.at + ')' : ''); });
+    text += prevText();
     return text;
   }
 
@@ -94,7 +157,7 @@
       dlg.setAttribute('aria-label', 'Something broken?');
       dlg.innerHTML =
         '<h2>Something broken?</h2>' +
-        '<p>Copy this and send it to us with a line on what went wrong. It says which browser and device you’re on and any errors the page hit. Nothing personal is in it.</p>' +
+        '<p>Copy this and send it to us with a line on what went wrong. It says which browser and device you’re on and any errors the page hit. Nothing personal is in it. Best taken right after the problem; if you had to reload, it still covers the visit before.</p>' +
         '<pre tabindex="0"></pre>' +
         '<div class="ysr-acts"><button type="button" data-copy>Copy report</button><button type="button" data-reset>Reset site in this browser</button><button type="button" data-close>Close</button></div>' +
         '<p class="ysr-note">Reset clears what the site saved here (sound, look, light mode) and reloads the newest version.</p>';
@@ -118,7 +181,7 @@
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-report]')) { e.preventDefault(); open(); } });
   /* ?debug: a small "Report" button stays in the corner while the tester uses the site, so the report can be taken
      right when something goes wrong (it used to open at once, before the opener and the first screen had even run) */
-  if (/[?&]debug\b/.test(location.search)) {
+  if (debugOn) {
     var pill = function () {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'ys-report-pill mono'; b.setAttribute('data-report', '');
