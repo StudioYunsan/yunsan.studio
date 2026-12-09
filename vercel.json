@@ -74,6 +74,15 @@
           "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
+    },
+    {
+      "source": "/for/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -127,6 +136,14 @@
     {
       "source": "/googlef77e258aab465a54",
       "destination": "/googlef77e258aab465a54.txt"
+    },
+    {
+      "source": "/before-after",
+      "destination": "/re-edit"
+    },
+    {
+      "source": "/for/:slug",
+      "destination": "/re-edit"
     }
   ]
 }
