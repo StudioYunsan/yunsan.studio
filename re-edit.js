@@ -14,18 +14,18 @@
   function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
 
   // one shared page: /before-after shows the first pair that has its raw; #<slug> picks another (e.g. #daisysue)
-  var keys = Object.keys(ALL);
+  var keys = Object.keys(ALL).filter(function (k) { return !ALL[k].pending; });
   var slug = (location.hash.slice(1) || '').toLowerCase();
-  if (!ALL[slug]) slug = keys.filter(function (k) { return !ALL[k].pending; })[0] || keys[0];
+  if (keys.indexOf(slug) < 0) slug = keys[0];
   var item = ALL[slug];
   if (!item) return;
-  window.addEventListener('hashchange', function () { if (ALL[location.hash.slice(1)]) location.reload(); });
+  window.addEventListener('hashchange', function () { if (keys.indexOf(location.hash.slice(1)) >= 0) location.reload(); });
 
-  /* ---- copy ------------------------------------------------------------------------------ */
-  var by = item.creator ? ' ft. <a href="' + esc(item.creatorUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(item.creator) + '</a>' : '';
-  document.getElementById('re-kicker').innerHTML = '<a href="./#work">Work</a> · Before &amp; after · ' + esc(item.title) + by;
-  document.title = item.title + ': raw vs our cut — Yunsan Studio';
-  document.getElementById('re-blurb').innerHTML = esc(item.blurb);
+  document.title = 'Before / after: ' + item.creator + ' — Yunsan Studio';
+  var pick = document.getElementById('re-pick');
+  if (keys.length < 2) pick.remove(); else pick.innerHTML = keys.map(function (k) {
+    return '<a href="./before-after#' + esc(k) + '"' + (k === slug ? ' aria-current="true"' : '') + '>' + esc(ALL[k].creator) + '</a>';
+  }).join('');
 
   /* ---- players ----------------------------------------------------------------------------- */
   var stage = document.getElementById('re-stage');
@@ -35,10 +35,10 @@
   function sideHTML(k) {
     var s = sides[k];
     return '<figure class="re-side" data-side="' + k + '">' +
-      '<figcaption class="mono"><b>' + esc(s.label || (k === 'before' ? 'Before' : 'After')) + '</b><small>' + esc(s.sub || '') + '</small>' +
-      (s.yt || s.src ? '<button type="button" class="re-hear" data-hear="' + k + '" aria-pressed="false"><i aria-hidden="true"></i>Hear this</button>' : '') + '</figcaption>' +
+      '<figcaption class="mono"><b>' + (k === 'before' ? 'Before' : 'After') + '</b>' +
+      (s.yt || s.src ? '<button type="button" class="re-hear" data-hear="' + k + '" aria-pressed="false"><i aria-hidden="true"></i>Sound</button>' : '') + '</figcaption>' +
       '<div class="re-frame"><div class="re-host" id="re-host-' + k + '"></div>' +
-      (!s.yt && !s.src ? '<p class="re-missing mono"><b>Raw footage</b><small>Not uploaded yet. We only show the real thing.</small></p>' : '') +
+      (!s.yt && !s.src ? '<p class="re-missing mono"><small>Coming soon</small></p>' : '') +
       '</div></figure>';
   }
   stage.innerHTML = '<div class="re-tabs mono" role="tablist">' +
@@ -68,7 +68,7 @@
       var on = b.dataset.hear === k;
       b.setAttribute('aria-pressed', String(on));
       b.closest('.re-side').classList.toggle('is-heard', on);
-      b.lastChild.textContent = on ? 'Listening' : 'Hear this';
+      
     });
   }
   stage.querySelectorAll('[data-hear]').forEach(function (b) { b.addEventListener('click', function () { setHear(b.dataset.hear); }); });
@@ -186,24 +186,4 @@
     if (d && t >= d - 0.2 && !L.playing()) ended();
   }, 250);
 
-  /* ---- what changed + facts + more pairs ---------------------------------------------------- */
-  var ch = document.getElementById('re-changes');
-  ch.innerHTML = (item.changes || []).map(function (c, i) {
-    return '<li><span class="mono">' + ('0' + (i + 1)).slice(-2) + '</span><b>' + esc(c[0]) + '</b><p>' + esc(c[1]) + '</p></li>';
-  }).join('');
-  var facts = document.getElementById('re-facts');
-  if (item.facts && item.facts.length) facts.innerHTML = item.facts.map(function (f) { return '<div><dt class="mono">' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('');
-  else facts.remove();
-  var full = document.getElementById('re-full');
-  if (item.work) full.href = item.work; else full.remove();
-
-  var more = document.getElementById('re-more');
-  var others = keys.filter(function (k) { return k !== slug; });
-  if (others.length) {
-    more.querySelector('ul').innerHTML = others.map(function (k) {
-      var o = ALL[k], th = o.after && o.after.yt ? 'https://i.ytimg.com/vi/' + encodeURIComponent(o.after.yt) + '/mqdefault.jpg' : (o.after && o.after.poster) || '';
-      return '<li><a href="./before-after#' + esc(k) + '"><span class="re-thumb">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '') + '</span>' +
-        '<b>' + esc(o.title) + '</b><small class="mono">' + esc(o.creator ? 'ft. ' + o.creator : '') + (o.pending ? ' · raw coming soon' : ' · raw vs our cut') + '</small></a></li>';
-    }).join('');
-  } else more.remove();
 })();
