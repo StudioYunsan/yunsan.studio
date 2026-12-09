@@ -4,11 +4,13 @@
 .re-page { --re-amber: var(--ys-amber-ink, #f0a53a); }
 .re-page .page-hero { padding-bottom: 18px; }
 /* smaller headline than other pages, so the players show without scrolling on a laptop */
-.re-page .sec-title { font-size: clamp(2.3rem, 5.2vw, 4.6rem); }
+.re-page .sec-title { font-size: clamp(2rem, 4.4vw, 3.8rem); }
+.re-pick { display: flex; gap: 8px; margin-top: 18px; }
+.re-pick a { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.re-pick a[aria-current] { border-color: var(--re-amber); color: var(--ink); }
 /* the players get the whole page width on big screens; the text below keeps the 760px reading column */
 .re-page .legal.post { max-width: calc(1180px + 2 * var(--gutter)); }
 .re-page .legal.post > :not(.re-stage) { max-width: 760px; }
-.re-page .legal.post > .re-more { max-width: none; }
 .re-stage { margin: 0 0 8px; }
 .re-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.6vw, 18px); }
 .re-stage.is-single .re-pair { grid-template-columns: .55fr 1fr; }
@@ -39,20 +41,7 @@
 .re-scrub { flex: 1; min-width: 60px; accent-color: var(--re-amber); }
 .re-time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.re-page .re-changes { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.re-changes li { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
-.re-changes li span { display: block; font-size: 10px; color: var(--re-amber); margin-bottom: 6px; }
-.re-changes li b { display: block; color: var(--ink); margin-bottom: 4px; }
-.re-changes li p { margin: 0; font-size: 14px; line-height: 1.5; }
 
-.re-more { margin-top: 48px; }
-.re-page .re-more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.re-more a { display: block; text-decoration: none; color: inherit; }
-.re-more .re-thumb { display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; margin-bottom: 8px; }
-.re-more img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.re-more b { display: block; color: var(--ink); }
-.re-more small { font-size: 10.5px; color: var(--muted); }
-.re-more a:hover b { color: var(--re-amber); }
 
 /* phones: one side at a time, Before / After tabs; the hidden side keeps playing so a switch is instant */
 @media (max-width: 760px) {
@@ -61,7 +50,7 @@
   .re-tabs button[aria-selected="true"] { background: var(--re-amber); color: #0e0f11; }
   .re-pair, .re-stage.is-single .re-pair { grid-template-columns: 1fr; position: relative; }
   .re-pair[data-show="after"] .re-side[data-side="before"], .re-pair[data-show="before"] .re-side[data-side="after"] { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; }
-  .re-hear { display: none; }
+  .re-hear, .re-side figcaption { display: none; }
   .re-transport { gap: 10px; }
   .re-play b { display: none; }
 }
