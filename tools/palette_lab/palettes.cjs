@@ -15,8 +15,8 @@ module.exports = {
     accent: { l: 0.84, h: 116, ck: 0.62, cmax: 0.115, lk: 1 },
     neutral: { h: 150, c: 0.012 },
     tokens: `
-:root[data-palette="darkroom"] { --cool-0: #d6e3cf; --cool-1: #9db896; --cool-2: #7a9a78; --cool-3: #5e7f62; --cool-4: #48654d; --cool-ink: #0c120e; }
-:root[data-palette="darkroom"][data-theme="corporate"] { --cool-0: #a9c0a3; --cool-1: #86a383; --cool-2: #6a8a6a; --cool-3: #557558; --cool-4: #435e47; }`
+:root[data-palette="darkroom"] { --slate: #86a08f; --cool-0: #d6e3cf; --cool-1: #9db896; --cool-2: #7a9a78; --cool-3: #5e7f62; --cool-4: #48654d; --cool-ink: #0c120e; }
+:root[data-palette="darkroom"][data-theme="corporate"] { --slate: #4d6a58; --cool-0: #a9c0a3; --cool-1: #86a383; --cool-2: #6a8a6a; --cool-3: #557558; --cool-4: #435e47; }`
   },
   grade: {
     label: 'Cold grade: blue-steel ink, fog grey, an ice blue',
