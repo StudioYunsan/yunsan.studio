@@ -14,7 +14,7 @@
     insaan: { name: 'Insaan', role: 'Co-founder', photo: './assets/insaan-face.webp', profile: 'Insaan',
       line: 'Edits, and keeps every project on plan from brief to delivery.',
       links: { instagram: 'https://www.instagram.com/insaanhd/', x: 'https://x.com/InsaanHD', linktree: 'https://linktr.ee/insaanHD' } },
-    valkyrie: { name: 'Valkyrie', role: 'Co-founder', photo: './assets/valkyrie-face.webp', profile: 'Valkyrie',
+    yuna: { name: 'Yuna', role: 'Co-founder', photo: './assets/yuna-face.webp', profile: 'Yuna',
       line: 'Lives in the timeline. Pacing, motion, the first three seconds.' }
   };
 
@@ -26,13 +26,13 @@
   };
 
   var POSTS = [
-    { slug: 'youtube-editor-cost', title: 'How much does a YouTube video editor cost?', short: 'What editing costs', date: '2026-11-07', author: 'valkyrie', minutes: 3, topic: 'business',
+    { slug: 'youtube-editor-cost', title: 'How much does a YouTube video editor cost?', short: 'What editing costs', date: '2026-11-07', author: 'yuna', minutes: 3, topic: 'business',
       tags: ['Pricing'], thumb: './assets/og/blog-youtube-editor-cost.jpg',
       summary: 'Real rates from Upwork and the BLS, a sum you can do yourself, and how our packages work.' },
-    { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', short: 'Types of cuts', date: '2026-10-29', author: 'valkyrie', minutes: 3, topic: 'craft',
+    { slug: 'types-of-cuts', title: 'Types of cuts, explained simply', short: 'Types of cuts', date: '2026-10-29', author: 'yuna', minutes: 3, topic: 'craft',
       tags: ['Editing basics', 'With data'], thumb: './assets/blog/montage.webp',
       summary: 'Ten cuts, with clips and measured numbers from our Daisy Sue and unboxing edits.' },
-    { slug: 'hello', title: 'Hello from Yunsan Studio', short: 'Hello from the studio', date: '2026-10-29', author: 'valkyrie', minutes: 1, topic: 'studio',
+    { slug: 'hello', title: 'Hello from Yunsan Studio', short: 'Hello from the studio', date: '2026-10-29', author: 'yuna', minutes: 1, topic: 'studio',
       tags: ['Studio'], thumb: './assets/reel/showreel-poster.webp',
       summary: 'Why we started a blog, and what you’ll find here.' }
   ];

@@ -91,13 +91,13 @@ const CARDS = [
   { out: 'og/blog.jpg', kicker: 'The Cutting Room · blog', title: 'Notes from the <em>edit bay.</em>', line: 'Editing tips with clips from real work', url: 'yunsan.studio/blog', frames: [F('r-axe'), F('d-burger')] },
   { out: 'og/shorts.jpg', kicker: 'Shorts &amp; Reels', title: 'Hooks in <em>three seconds.</em>', line: 'Vertical cuts, captions, punch-ins', url: 'yunsan.studio/shorts', tall: ['assets/reel/tall/t1.webp', 'assets/reel/tall/t3.webp', 'assets/reel/tall/t8.webp'] },
   { out: 'og/legal.jpg', kicker: 'Terms &amp; privacy', title: 'The fine <em>print.</em>', line: 'How we work together, in plain words', url: 'yunsan.studio/legal', frames: [F('r-q'), F('d-sub')] },
-  { out: 'og/blog-types-of-cuts.jpg', kicker: 'Editing basics · 3 min', title: 'Types of cuts, <em>explained.</em>', line: 'By Valkyrie, with clips from our edits', url: 'yunsan.studio/blog', frames: ['assets/blog/montage.webp', F('r-box')] },
+  { out: 'og/blog-types-of-cuts.jpg', kicker: 'Editing basics · 3 min', title: 'Types of cuts, <em>explained.</em>', line: 'By Yuna, with clips from our edits', url: 'yunsan.studio/blog', frames: ['assets/blog/montage.webp', F('r-box')] },
   { out: 'og/youtube-video-editing.jpg', kicker: 'YouTube video editing', title: 'Edits that keep them <em>watching.</em>', line: 'IRL, talking head, docs, 2D, 3D and Shorts', url: 'yunsan.studio', frames: [F('d-wassup'), F('b-fox')] },
   { out: 'og/talking-head-video-editing.jpg', kicker: 'IRL &amp; talking head', title: 'Talk to camera, <em>we cut the rest.</em>', line: 'Unboxings, challenges and pop-ups', url: 'yunsan.studio', frames: [F('b-shades'), F('d-x')] },
   { out: 'og/work-minecraft-plush-unboxing.jpg', kicker: 'Work · ft. BrentTV · 0:34', title: 'Minecraft plush <em>unboxing.</em>', line: 'See how it was cut', url: 'yunsan.studio/work', frames: [F('b-fox'), F('b-today')] },
   { out: 'og/work-daisy-sue-intro.jpg', kicker: 'Work · ft. Daisy Sue · 0:16', title: '24-hour challenge <em>intro.</em>', line: 'See how it was made', url: 'yunsan.studio/work', frames: [F('d-burger'), F('d-24')] },
-  { out: 'og/blog-youtube-editor-cost.jpg', kicker: 'Pricing · 3 min', title: 'YouTube editor <em>prices.</em>', line: 'By Valkyrie: what editors really cost', url: 'yunsan.studio/blog', frames: [F('r-box'), F('d-24h')] },
-  { out: 'og/blog-hello.jpg', kicker: 'Studio · 1 min', title: 'Hello from <em>Yunsan.</em>', line: 'By Valkyrie: who we are, what we cut', url: 'yunsan.studio/blog', frames: [F('d-sub'), F('b-today')] },
+  { out: 'og/blog-youtube-editor-cost.jpg', kicker: 'Pricing · 3 min', title: 'YouTube editor <em>prices.</em>', line: 'By Yuna: what editors really cost', url: 'yunsan.studio/blog', frames: [F('r-box'), F('d-24h')] },
+  { out: 'og/blog-hello.jpg', kicker: 'Studio · 1 min', title: 'Hello from <em>Yunsan.</em>', line: 'By Yuna: who we are, what we cut', url: 'yunsan.studio/blog', frames: [F('d-sub'), F('b-today')] },
 ];
 
 // the icon on its own: the amber cat on a dark rounded tile (pad = room around the cat, for maskable icons)
