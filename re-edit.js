@@ -1,4 +1,4 @@
-/* Yunsan Studio — the before/after re-edit page (re-edit.html, served at /before-after and /for/<slug>).
+/* Yunsan Studio — the before/after re-edit page (re-edit.html, served at /before-after).
    Two players, one transport: press play once and both sides run together; the "Hear" switch picks
    whose sound you get. Phones show one side at a time (Before / After tabs) and keep both in sync.
    Each side is a YouTube embed (IFrame API) or a self-hosted <video>; both sit behind the same
@@ -13,25 +13,19 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
 
-  // /for/<slug> → that pair; /before-after (or an unknown slug) → the first public example, others listed below
-  var m = location.pathname.match(/\/for\/([a-z0-9-]+)/i), q = new URLSearchParams(location.search).get('for');
-  var slug = (m && m[1] || q || '').toLowerCase();
-  var personal = !!(slug && ALL[slug]);
-  var examples = Object.keys(ALL).filter(function (k) { return ALL[k].kind === 'example'; });
-  if (!personal) slug = examples.filter(function (k) { return !ALL[k].pending; })[0] || examples[0];
+  // one shared page: /before-after shows the first pair that has its raw; #<slug> picks another (e.g. #daisysue)
+  var keys = Object.keys(ALL);
+  var slug = (location.hash.slice(1) || '').toLowerCase();
+  if (!ALL[slug]) slug = keys.filter(function (k) { return !ALL[k].pending; })[0] || keys[0];
   var item = ALL[slug];
   if (!item) return;
+  window.addEventListener('hashchange', function () { if (ALL[location.hash.slice(1)]) location.reload(); });
 
   /* ---- copy ------------------------------------------------------------------------------ */
   var by = item.creator ? ' ft. <a href="' + esc(item.creatorUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(item.creator) + '</a>' : '';
-  document.getElementById('re-kicker').innerHTML = item.kind === 'prospect'
-    ? 'Made for ' + esc(item.hi || item.creator)
-    : (personal ? 'Before &amp; after' : '<a href="./#work">Work</a> · Before &amp; after') + ' · ' + esc(item.title) + by;
-  if (item.kind === 'prospect') {
-    document.getElementById('re-title').innerHTML = 'Hey ' + esc(item.hi || item.creator) + ', here’s <em>your re-edit.</em>';
-    document.title = 'A re-edit for ' + (item.hi || item.creator) + ' — Yunsan Studio';
-  } else document.title = item.title + ': raw vs our cut — Yunsan Studio';
-  document.getElementById('re-blurb').innerHTML = esc(item.note || item.blurb);
+  document.getElementById('re-kicker').innerHTML = '<a href="./#work">Work</a> · Before &amp; after · ' + esc(item.title) + by;
+  document.title = item.title + ': raw vs our cut — Yunsan Studio';
+  document.getElementById('re-blurb').innerHTML = esc(item.blurb);
 
   /* ---- players ----------------------------------------------------------------------------- */
   var stage = document.getElementById('re-stage');
@@ -140,7 +134,7 @@
       if (s.src) { need++; players[k] = htmlPlayer(host, s); }
       else if (s.yt) { need++; players[k] = ytPlayer(host, s); }
     });
-    if (!players.before) stage.classList.add('is-single');
+    if (!players.before) { stage.classList.add('is-single'); playBtn.querySelector('b').textContent = 'Play'; }
   }
   function once() {
     if (++ready < need) return;
@@ -157,7 +151,7 @@
   var lead = function () { return players.after || players.before; };
   var on = false, dragging = false;
   function each(fn) { Object.keys(players).forEach(function (k) { fn(players[k], k); }); }
-  function setOn(v) { on = v; stage.classList.toggle('is-playing', v); playBtn.querySelector('b').textContent = v ? 'Pause' : 'Play both'; playBtn.setAttribute('aria-label', v ? 'Pause both' : 'Play both'); }
+  function setOn(v) { on = v; stage.classList.toggle('is-playing', v); playBtn.querySelector('b').textContent = v ? 'Pause' : (players.before ? 'Play both' : 'Play'); playBtn.setAttribute('aria-label', v ? 'Pause both' : 'Play both'); }
   function ended() { if (!lead() || lead().time() >= lead().duration() - 0.3) { each(function (p) { p.pause(); }); setOn(false); } }
   playBtn.addEventListener('click', function () {
     if (!built) build();
@@ -204,11 +198,11 @@
   if (item.work) full.href = item.work; else full.remove();
 
   var more = document.getElementById('re-more');
-  var others = item.kind === 'prospect' ? examples : examples.filter(function (k) { return k !== slug; });
+  var others = keys.filter(function (k) { return k !== slug; });
   if (others.length) {
     more.querySelector('ul').innerHTML = others.map(function (k) {
       var o = ALL[k], th = o.after && o.after.yt ? 'https://i.ytimg.com/vi/' + encodeURIComponent(o.after.yt) + '/mqdefault.jpg' : (o.after && o.after.poster) || '';
-      return '<li><a href="./for/' + esc(k) + '"><span class="re-thumb">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '') + '</span>' +
+      return '<li><a href="./before-after#' + esc(k) + '"><span class="re-thumb">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '') + '</span>' +
         '<b>' + esc(o.title) + '</b><small class="mono">' + esc(o.creator ? 'ft. ' + o.creator : '') + (o.pending ? ' · raw coming soon' : ' · raw vs our cut') + '</small></a></li>';
     }).join('');
   } else more.remove();

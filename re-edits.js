@@ -1,21 +1,16 @@
 /* Yunsan Studio — before/after pairs for the re-edit page (re-edit.html).
-   Served at /before-after (every public pair) and /for/<slug> (one pair, linked from an outreach email).
+   Served at /before-after (one shared page for outreach emails); #<slug> opens a given pair, e.g. /before-after#daisysue.
 
    HONESTY RULES (Yunsan's): real footage only. "before" is the footage exactly as we got it, "after" is our cut.
    Never fill a side with a stand-in clip, and never draw anything over either video (they stay fully opaque).
 
    Each side is either a YouTube id ({ yt: '…' }) or a self-hosted file ({ src: './assets/…mp4', poster: '…' }).
-   When BOTH sides are self-hosted and the same length, the page also offers a drag-to-compare wipe.
 
-   kind: 'example'  = one of our portfolio pieces, listed on /before-after.
-         'prospect' = a re-edit made for someone we're emailing; only reachable by its /for/<slug> link
-                      (never listed, never indexed). Give it `hi` (who it's for) and a short `note`.
    pending: true   = the "before" footage isn't on the site yet; the page shows the final cut and says so.  */
 (function () {
   var YS = window.YS = window.YS || {};
   YS.reEdits = {
     brenttv: {
-      kind: 'example',
       title: 'Minecraft plush unboxing',
       creator: 'BrentTV', creatorUrl: 'https://www.youtube.com/@brenttv',
       work: './work/minecraft-plush-unboxing',
@@ -31,7 +26,7 @@
       facts: [['Visual beats', '32'], ['Hard cuts', '10'], ['First change', '0.97 s']]
     },
     daisysue: {
-      kind: 'example', pending: true,
+      pending: true,
       title: '24-hour food challenge intro',
       creator: 'Daisy Sue', creatorUrl: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg',
       work: './work/daisy-sue-intro',
