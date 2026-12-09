@@ -127,6 +127,10 @@
     {
       "source": "/googlef77e258aab465a54",
       "destination": "/googlef77e258aab465a54.txt"
+    },
+    {
+      "source": "/before-after",
+      "destination": "/re-edit"
     }
   ]
 }
