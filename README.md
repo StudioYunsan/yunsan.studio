@@ -71,6 +71,6 @@ Have a project in mind? Send a brief on the [site](https://yunsan.studio) or ema
 
 ## Credits
 
-Made by the Yunsan Studio team: Valkyrie and Insaan. Mascots modelled in Blender, music composed in-house, fonts by Google Fonts (Archivo, Inter, JetBrains Mono) and Borg for the wordmark.
+Made by the Yunsan Studio team: Yuna and Insaan. Mascots modelled in Blender, music composed in-house, fonts by Google Fonts (Archivo, Inter, JetBrains Mono) and Borg for the wordmark.
 
 © Yunsan Studio. All rights reserved.

@@ -27,7 +27,7 @@ export function replyMailto(r) {
     'If you can, share a link to your footage or a recent video you liked, so we can come prepared.',
     '',
     'Talk soon,',
-    'Valkyrie & Insaan',
+    'Yuna & Insaan',
     'Yunsan Studio',
   ].join('\n');
   return `mailto:${encodeURIComponent(r.contact || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -109,7 +109,7 @@ export function clientEmail(r) {
 <h1 style="margin:18px 0 10px;font:800 24px/1.2 ${FONT}">Thanks, ${esc(first)}.</h1>
 <p style="margin:0 0 14px">We have your brief (reference <b>${esc(r.ref)}</b>) and one of us will reply personally to set up a short intro call.</p>
 <p style="margin:0 0 14px;color:${C.muted}">What happens next: a short call → a written proposal with scope, review rounds, schedule and a fixed price → we start editing.</p>
-<p style="margin:0">— Valkyrie &amp; Insaan, Yunsan Studio</p>
+<p style="margin:0">— Yuna &amp; Insaan, Yunsan Studio</p>
 </td></tr></table></td></tr></table></body></html>`;
-  return { subject, html, text: `Thanks, ${first}. We have your brief (${r.ref}) and will reply personally to set up a short intro call.\n\n— Valkyrie & Insaan, Yunsan Studio` };
+  return { subject, html, text: `Thanks, ${first}. We have your brief (${r.ref}) and will reply personally to set up a short intro call.\n\n— Yuna & Insaan, Yunsan Studio` };
 }

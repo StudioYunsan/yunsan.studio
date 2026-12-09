@@ -107,6 +107,16 @@
       "source": "/gaming-video-editing.html",
       "destination": "/talking-head-video-editing",
       "permanent": true
+    },
+    {
+      "source": "/assets/valkyrie.webp",
+      "destination": "/assets/yuna.webp",
+      "permanent": true
+    },
+    {
+      "source": "/assets/valkyrie-face.webp",
+      "destination": "/assets/yuna-face.webp",
+      "permanent": true
     }
   ],
   "rewrites": [
