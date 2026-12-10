@@ -1,0 +1,26 @@
+/* CUT: an edit suite, not a landing page. Square 2px corners, hairline rules, flat fills, no glow.
+   Type is IBM Plex: condensed caps for titles, plain Plex for reading, Plex Mono for every label and button. */
+:root[data-shape="cut"] {
+  --f-display: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+  --f-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --display-weight: 700; --display-track: -0.01em;
+}
+:root[data-shape="cut"] body { font-family: var(--f-sans); }
+/* the serif italic word goes: one family for the whole headline, amber does the work */
+:root[data-shape="cut"] .hero-title .rot > *, :root[data-shape="cut"] .hero-title .line .ch.ff1 {
+  font-family: var(--f-display) !important; font-style: normal !important; font-weight: 700 !important; text-transform: uppercase !important; font-size: 1em !important; top: 0 !important; color: var(--ys-amber-ink) !important; }
+:root[data-shape="cut"] .hero-title { text-transform: uppercase; }
+/* buttons: rectangles with mono caps, a 1px frame, amber only as a flat fill */
+:root[data-shape="cut"] :is(.send, .fin-go, .ld-enter, .wt-btn, .fb-cta, .fh-mail, .nt-btn) {
+  border-radius: 2px !important; font-family: var(--f-mono) !important; font-weight: 500 !important; text-transform: uppercase; letter-spacing: .08em; font-size: 13px !important;
+  box-shadow: none !important; filter: none !important; }
+:root[data-shape="cut"] :is(.send, .fin-go, .ld-enter):hover { transform: none !important; outline: 1px solid var(--ys-amber); outline-offset: 3px; }
+:root[data-shape="cut"] :is(.wt-btn, .fh-mail, .fb-cta):not(.is-go) { background: transparent !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
+:root[data-shape="cut"] :is(.wt-btn, .fh-mail, .fb-cta):not(.is-go):hover { box-shadow: inset 0 0 0 1px var(--ink) !important; }
+:root[data-shape="cut"] .theme-switch { border-radius: 2px !important; }
+:root[data-shape="cut"] .theme-switch > * { border-radius: 1px !important; }
+/* section titles: condensed caps, smaller, a hairline under */
+:root[data-shape="cut"] .sec-title { text-transform: uppercase; letter-spacing: -0.005em; }
+/* nothing breathes or floats */
+:root[data-shape="cut"] .hero-glow { display: none !important; }

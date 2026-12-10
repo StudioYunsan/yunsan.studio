@@ -105,8 +105,7 @@
     return gr;
   }
   function readColours() {
-    var theme = root.getAttribute('data-theme') === 'corporate' ? 'corporate' : 'dark', test = window.ysPaletteWaves && window.ysPaletteWaves();
-    var pal = (test || PAL)[theme];
+    var pal = PAL[root.getAttribute('data-theme') === 'corporate' ? 'corporate' : 'dark'];
     grads = pal.map(function (c) { return [ribbonPaint(c[0]), ribbonPaint(c[1])]; });
     dirty = true;
   }
