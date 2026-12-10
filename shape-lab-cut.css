@@ -2703,6 +2703,9 @@
 :root[data-shape="cut"] .cr-site .bn-key.r {
     background: var(--cr-red)
 }
+:root[data-shape="cut"] .re-pick a {
+    border-radius: 2px
+}
 :root[data-shape="cut"] .re-hear {
     border-radius: 2px;
     background: transparent
@@ -2733,14 +2736,6 @@
 :root[data-shape="cut"] .re-play {
     border-radius: 2px;
     background: var(--re-amber)
-}
-:root[data-shape="cut"] .re-changes li {
-    border-radius: 2px;
-    background: var(--surface)
-}
-:root[data-shape="cut"] .re-more .re-thumb {
-    border-radius: 10px;
-    background: #000
 }
 @media (max-width: 760px) {
     :root[data-shape="cut"] .re-tabs {
