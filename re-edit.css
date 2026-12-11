@@ -5,13 +5,12 @@
 .re-page .page-hero { padding-bottom: 18px; }
 /* smaller headline than other pages, so the players show without scrolling on a laptop */
 .re-page .sec-title { font-size: clamp(2rem, 4.4vw, 3.8rem); }
-.re-pick { display: flex; gap: 8px; margin-top: 18px; }
-.re-pick a { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
-.re-pick a[aria-current] { border-color: var(--re-amber); color: var(--ink); }
 /* the players get the whole page width on big screens; the text below keeps the 760px reading column */
 .re-page .legal.post { max-width: calc(1180px + 2 * var(--gutter)); }
 .re-page .legal.post > :not(.re-stage) { max-width: 760px; }
 .re-stage { margin: 0 0 8px; }
+.re-stage + .re-stage { margin-top: 64px; }
+.re-page .re-who { margin: 0 0 14px; font-size: clamp(1.3rem, 2.2vw, 1.8rem); }
 .re-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.6vw, 18px); }
 .re-stage.is-single .re-pair { grid-template-columns: .55fr 1fr; }
 .re-side { margin: 0; min-width: 0; }
