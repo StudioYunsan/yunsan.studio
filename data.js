@@ -14,7 +14,7 @@
   };
 
   var CATEGORIES = [
-    /* IRL & talking head: real-life and talk-to-camera videos (unboxings, challenges, vlogs). Both of our real
+    /* IRL & talking head: real-life and talk-to-camera videos (unboxings, challenges, vlogs). All of our real
        edits are this kind; we have no gaming edits, so there is no Gaming type (Yunsan, 2026-11-15). */
     { id: 'irl', label: 'IRL & Talking Head', noun: 'talking-head', tone: 'amber', desc: 'Unboxings, challenges and talk-to-camera videos, with a hook, captions and pop-ups.' },
     { id: 'documentary', label: 'Documentary', tone: 'ember', desc: 'Long-form stories with research, pacing and voiceover.' },
@@ -26,18 +26,19 @@
 
   // Shown only if Supabase can't be reached. Real work only, the same rows the database publishes.
   var FALLBACK_PROJECTS = [
-    { title: 'Minecraft plush unboxing', category: 'irl', client: '', year: 2026, runtime: '00:34', summary: 'A 34-second Minecraft blind-box unboxing reel, made for our portfolio: a mystery-box intro, a slide-by-slide look at all seven Series 2 clip-on plushies, then one opened on camera to reveal the fox.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: '9CmDnpDmmQI', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/reel/showreel-poster.webp', is_sample: false,
+    { title: 'Opening Minecraft Mystery Plushies!', category: 'irl', client: '', year: 2026, runtime: '00:34', summary: 'A 34-second Minecraft blind-box unboxing reel, made for our portfolio: a mystery-box intro, a slide-by-slide look at all seven Series 2 clip-on plushies, then one opened on camera to reveal the fox.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/reel/showreel-1080.mp4', youtube_id: '9CmDnpDmmQI', raw_youtube_id: '5KiPxFdAcLQ', preview_url: './assets/reel/showreel-loop-720a.mp4', thumbnail_url: './assets/work/thumbs/minecraft-plush-unboxing.webp', is_sample: false,
       analysis: { runtime: '00:34', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 32, beat_every_s: 1.1, hard_cuts: 10, first_change_s: 0.97,
         loudness_lufs: -15.8, lra_lu: 1.7, true_peak_db: -3.9, bin_seconds: 2, pace_bins: [3, 2, 3, 2, 3, 2, 2, 3, 1, 2, 2, 1, 1, 1, 1, 1, 2],
         palette: ['#574c3f', '#1c1912', '#9d7b6a', '#d4c3b3', '#258b0e', '#62b99d'],
         techniques: ['Hook under 1 s', '3D title', 'Mystery-box reveal', 'Product carousel', 'Face-tracked pixel shades', 'Captions', 'Picture-in-picture', 'Punch-in zooms', 'Glitch transitions', 'Meme inserts', 'Pop-up arrows and props'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
-    { title: 'Daisy Sue: 24-hour food challenge', category: 'irl', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and punchy pop-up captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: './assets/work/daisy-sue-1080.mp4', youtube_id: 'PGdjDl4ph8E', preview_url: './assets/work/daisy-sue-loop-720.mp4', thumbnail_url: './assets/work/daisy-sue-poster.webp', is_sample: false,
+    { title: "Eating Fast Food Items I've NEVER TRIED BEFORE For 24 HOURS!!", category: 'irl', client: '', year: 2026, runtime: '00:16', summary: 'A 16-second vlog intro: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D “24 HOURS” title, an animated subscribe pop-up and punchy pop-up captions.', services: ['Editing', 'Motion graphics', 'Captions'], video_url: null, youtube_id: 'PGdjDl4ph8E', preview_url: null,   /* our loop + file were cut from the old edit with the error (Yunsan, 2026-12-11): the still shows until there's an export of the fixed one */ thumbnail_url: './assets/work/thumbs/daisy-sue-intro.webp', is_sample: false,
       analysis: { runtime: '00:16', fps: 30, resolution: '1920×1080', aspect: '16:9', beats: 24, beat_every_s: 0.7, hard_cuts: 2, first_change_s: 0.07,
         loudness_lufs: -9.5, lra_lu: 3.2, true_peak_db: 0.3, bin_seconds: 2, pace_bins: [5, 3, 3, 3, 3, 2, 4, 1],
         palette: ['#221b1f', '#6c4641', '#fbfaf8', '#b8898d', '#738694', '#d3c6c0'],
         techniques: ['Hook under 1 s', 'Neon title pop-in', 'Illustrated 2D scene', 'Food props popping in', 'Kinetic type', 'Paint-stroke wipe', 'Colour flashes', 'Pop-up stickers', '3D title', 'Animated subscribe button', 'Pop-up captions'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
+    { title: '24 Hours in a Free Candy Van', category: 'irl', client: '', year: 2026, runtime: '00:29', summary: 'A 29-second re-edit of MindSquire’s “24 Hours in a Free Candy Van”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'okbCxUhQ0u8', thumbnail_url: './assets/work/thumbs/mindsquire-candy-van.webp', raw_youtube_id: '9zZAoDGlw6E', is_sample: false },
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
@@ -83,27 +84,55 @@
       moments: [[0, 1.3, 'Neon hello', 1], [1.5, 1.9, 'Type-on title', 2], [3.4, 1, 'Food props pop', 3], [4.4, 1.6, 'Paint-stroke wipe', 4],
         [7.8, 3.2, 'Subscribe pop-up', 5], [12.3, 1.5, 'Pop-up captions', 6], [13.8, 1, 'Colour flash', 7]] }
   ];
-  /* Our vertical portfolio showreels, newest first. The first screen stands them up as its tiles (the middle one
+  /* Our vertical portfolio showreels, in the order to show them (Yunsan, 2026-12-11: Daisy Sue first, the new one second, the third one third). The first screen stands them up as its tiles (the middle one
      first), and a tile with no showreel yet runs the shorts above. Add a reel here and it takes the next slot.
-     src is the small loop for tiles; full (optional) is the sharper file the player opens; line is one honest sentence;
+     src is the small loop for tiles (a reel without one yet shows its poster still); full (optional) is the sharper file the player opens; line is one honest sentence;
      yt (optional) is the reel's own YouTube Short, linked from the player. */
   window.YS.showreels = [
     { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
-      full: './assets/hero/daisy-showreel-1080.mp4', yt: 'sGYkuRkoD5c', line: 'A vertical showreel cut from our Daisy Sue video.' }
+      full: './assets/hero/daisy-showreel-1080.mp4', yt: 'sGYkuRkoD5c', line: 'A vertical showreel cut from our Daisy Sue video.' },
+    /* 2026-12-11 new showreel (Yunsan calls it the Brent showreel). The site uses the 4K upload (YouTube picks the quality per screen); the 1080p one,
+       wg7hWTt42nI, is for Instagram and other socials. No self-hosted loop yet: until Yunsan's export is cut into
+       src/full, the tiles show YouTube's own thumbnail of it (still), and it plays in YouTube's player. */
+    { title: 'BrentTV showreel', poster: 'https://i.ytimg.com/vi/HungFYNeRHQ/oardefault.jpg', yt: 'HungFYNeRHQ',
+      line: 'Our newest vertical showreel.' },
+    /* 2026-12-11 third showreel: the site uses the 4K upload; the other one, mvcpGUbKuZk, goes public on 2026-12-12
+       for socials. Same as the one above: a YouTube thumbnail still until there's an export to cut a loop from. */
+    { title: 'MindSquire showreel', poster: 'https://i.ytimg.com/vi/zBoZMI20wlQ/oardefault.jpg', yt: 'zBoZMI20wlQ',
+      line: 'Our third vertical showreel.' }
   ];
   /* The video the Work screen opens on, and the first one in its lists (by its YouTube id). Yunsan, 2026-11-16:
      Daisy Sue first. Change it here; the rest keep their usual order. */
   window.YS.workFirst = 'PGdjDl4ph8E';
   /* Who is on camera in each video (by YouTube id), shown as "ft. Name ↗" in the Work player and linked to their channel.
-     Featured, not clients: BrentTV and Daisy Sue are the creators in our two portfolio edits (Yunsan, 2026-11-16). */
+     Featured, not clients: BrentTV, Daisy Sue and MindSquire are the creators on camera in our edits (Yunsan, 2026-11-16 and 2026-12-11). */
   window.YS.featuring = {
     '9CmDnpDmmQI': { name: 'BrentTV', href: 'https://www.youtube.com/@brenttv' },
     'PGdjDl4ph8E': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
-    'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' }
+    'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
+    'okbCxUhQ0u8': { name: 'MindSquire', href: 'https://www.youtube.com/@MindSquire' }
   };
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
   window.YS.clients = [];
+  /* YouTube thumbnails for the showreels that have no poster of our own yet. YouTube doesn't make the tall one
+     (oardefault) for every upload, and a missing thumbnail often comes back as a small grey placeholder (120x90) with
+     no error at all, so a picture that fails OR loads that small steps down: oardefault, then hqdefault (always made
+     once the video is processed; a tall video sits in its middle, so object-fit: cover shows just the frame), then
+     the same two for the other upload of the same reel (ytTwin: the 1080p copies for socials). */
+  window.YS.ytTwin = { 'HungFYNeRHQ': 'wg7hWTt42nI', 'zBoZMI20wlQ': 'mvcpGUbKuZk' };
+  function ytStep(t) {
+    var m = t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/([^/]+)\/(oardefault|hqdefault)\.jpg/.exec(t.currentSrc || t.src);
+    if (!m) return;
+    var orig = t.getAttribute('data-yt0') || m[1];
+    t.setAttribute('data-yt0', orig);
+    var twin = window.YS.ytTwin[orig];
+    var next = m[2] === 'oardefault' ? 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg'
+      : (twin && m[1] !== twin ? 'https://i.ytimg.com/vi/' + twin + '/oardefault.jpg' : '');
+    if (next) t.src = next;
+  }
+  document.addEventListener('error', function (e) { ytStep(e.target); }, true);
+  document.addEventListener('load', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.naturalWidth && t.naturalWidth <= 120) ytStep(t); }, true);
   // the showreel's moments on their own (the opener cuts between their stills)
   window.YS.reelMoments = window.YS.clipSets[0].moments;
   window.YS.fallbackTeam = FALLBACK_TEAM;
