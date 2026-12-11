@@ -18,11 +18,10 @@
       after: { yt: '9CmDnpDmmQI' },
     },
     daisysue: {
-      pending: true,
       title: '24-hour food challenge intro',
       creator: 'Daisy Sue', creatorUrl: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg',
       work: './work/daisy-sue-intro',
-      before: {},
+      before: { yt: 'xL8GPcie9C0' },
       after: { yt: 'PGdjDl4ph8E' },
     }
   };
