@@ -88,25 +88,15 @@
     renderTheatre(real, feat);
   }
 
-  /* ---- Work, on one screen: the big player plays every video right here (never in a pop-up), and the list
-     beside it ("Up next") holds everything there is to watch, filtered by video type, then one open slot.
-     While Work is on screen the player loops the chosen video's preview without sound; Watch, a tap on the
-     picture or a row in the list plays the whole video in place, with sound. "How we cut it" opens the measured
-     breakdown when a video has one, otherwise the short recipe below. ---- */
-  var RECIPE = {
-    irl: ['Open on the moment, a hook in the first second', 'Cut the pauses between lines', 'Punch-ins and pop-up captions on the key words', 'Props, stickers and sound effects on the beat'],
-    documentary: ['Script and scratch voiceover', 'Archive pull, maps and stills', 'Pace the story to the voice', 'Colour and a quiet score to finish'],
-    animation: ['Storyboard and animatic', 'Characters and kinetic type', 'Motion timed to the voice', 'Sound design and a final polish'],
-    '3d': ['Model and light in Blender', 'Camera moves that sell the shape', 'Render passes and a grade', 'Cut to music for the final loop'],
-    shorts: ['A hook in the first second', 'Reframed for 9:16, face always in shot', 'Captions on every word', 'A loop point that begs a replay']
-  };
+  /* ---- Work, on one screen: the big player plays every video right here (never in a pop-up), with arrows on
+     either side to step through them. While Work is on screen the player loops the chosen video's preview without
+     sound; Watch, a tap on the picture or a tile below plays the whole video in place, with sound. (The "How we cut
+     it" breakdown on this screen was removed: Yunsan, 2026-12-11.) ---- */
   function pad2(n) { return String(n).padStart(2, '0'); }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   // a row's one line: what is in the edit, from the measured techniques (every video has a hook, so that one is skipped)
-  function rowLine(p) {
-    var t = ((p.analysis && p.analysis.techniques) || []).filter(function (s) { return !/^hook/i.test(s); }).slice(0, 3);
-    return (t.length ? t : (p.services || [])).join(', ');
-  }
+  /* (each tile used to list the video's kind and a few techniques under its title; the kind is the section heading
+     and the list read as random text, so tiles show only the title now: Yunsan, 2026-12-11) */
   function kindName(c) { return c.noun || (c.id === '3d' ? '3D' : String(c.label || '').toLowerCase()); }
 
   function renderTheatre(real, feat) {
@@ -129,12 +119,15 @@
     /* ---- the player ---- */
     host.innerHTML =
       '<div class="wt-stage">' +
+        '<div class="wt-frame">' +
+        '<button class="wt-side" type="button" data-step="-1" aria-label="Previous video"><span aria-hidden="true">&larr;</span></button>' +
         '<div class="wt-screen">' +
           '<img class="wt-poster" alt="" decoding="async">' +
           '<video class="wt-loop" muted loop playsinline preload="none" aria-hidden="true"></video>' +
           '<button type="button" class="wt-big"><span class="wt-badge" aria-hidden="true">' + PLAY_TRI + '</span><span class="wt-big-l mono"></span></button>' +
-          '<div class="ch-recipe" hidden></div>' +
           '<button type="button" class="wt-maxbtn" aria-label="Play full screen">' + MAXI + '</button>' +
+        '</div>' +
+        '<button class="wt-side" type="button" data-step="1" aria-label="Next video"><span aria-hidden="true">&rarr;</span></button>' +
         '</div>' +
         '<div class="wt-cap"><div class="wt-id"><small class="mono"></small><h3></h3></div>' +
           '<div class="arrows wt-nav" role="group" aria-label="Step through our videos">' +
@@ -144,7 +137,7 @@
           '<div class="wt-acts"></div></div>' +
       '</div>';
     var stage = host.firstChild, screen = stage.querySelector('.wt-screen'), poster = screen.querySelector('.wt-poster');
-    var loopV = screen.querySelector('.wt-loop'), big = screen.querySelector('.wt-big'), recipeEl = screen.querySelector('.ch-recipe');
+    var loopV = screen.querySelector('.wt-loop'), big = screen.querySelector('.wt-big');
     var capKind = stage.querySelector('.wt-id small'), capTitle = stage.querySelector('.wt-id h3'), acts = stage.querySelector('.wt-acts');
     var countEl = stage.querySelector('.wt-count'), navEl = stage.querySelector('.wt-nav');
     var mode = 'ring', cur = -1, guestOn = null;
@@ -162,7 +155,7 @@
       return '<button type="button" class="wt-row" data-k="' + k + '" data-cat="' + esc(c.id) + '"' + (clip ? ' data-clip="' + esc(clip) + '"' : '') + '>' +
         '<span class="wt-th' + (c.id === 'shorts' ? ' is-tall' : '') + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
           (p.runtime ? '<small class="mono">' + esc(p.runtime) + '</small>' : '') + '</span>' +
-        '<span class="wt-tx"><small class="mono">' + esc(c.label) + '<em> · Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b><span>' + esc(rowLine(p)) + '</span></span></button>';
+        '<span class="wt-tx"><small class="mono wt-now"><em>Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b></span></button>';
     }).join('');
     var reelsHTML = reels.length ? '<p class="wt-sub mono" data-cat="shorts">Showreels</p>' + reels.map(function (r, i) {
       return '<button type="button" class="wt-row is-reel" data-reel="' + i + '" data-cat="shorts" data-clip="' + esc(r.src) + '">' +
@@ -192,7 +185,7 @@
         return '<button type="button" class="wt-tile" data-k="' + k + '" data-cat="' + esc(c.id) + '"' + (clip ? ' data-clip="' + esc(clip) + '"' : '') + '>' +
           '<span class="wt-th' + (c.id === 'shorts' ? ' is-tall' : '') + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
             '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (p.runtime ? '<small class="mono">' + esc(p.runtime) + '</small>' : '') + '</span>' +
-          '<span class="wt-tx"><small class="mono">' + esc(c.label) + '<em> · Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b><span>' + esc(rowLine(p)) + '</span></span></button>';
+          '<span class="wt-tx"><small class="mono wt-now"><em>Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b></span></button>';
       };
       var soonFor = function (what) {
         return '<span class="wt-tile wt-soon" aria-hidden="true"><span class="wt-th"><b>Coming soon</b></span>' +
@@ -213,11 +206,11 @@
         return '<button type="button" class="wt-tile is-reel" data-reel="' + i + '" data-cat="shorts" data-clip="' + esc(r.src) + '">' +
           '<span class="wt-th is-tall"><img class="wt-th-bg" src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async"><img src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async">' +
             '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (r.len ? '<small class="mono">' + esc(r.len) + '</small>' : '') + '</span>' +
-          '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b>' + (r.line ? '<span>' + esc(r.line) + '</span>' : '') + '</span></button>';
+          '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b></span></button>';
       };
       var emptyFor = function (c) {
         return '<span class="wt-tile wt-soon is-empty" aria-hidden="true"><span class="wt-th"><b>Coming soon</b></span>' +
-          '<span class="wt-tx"><small class="mono">' + esc(c.label) + '</small><b>Nothing here yet</b></span></span>';
+          '<span class="wt-tx"><b>Nothing here yet</b></span></span>';
       };
       var html = cats.map(function (c) {
         var mine = items.filter(function (p) { return catOf(p).id === c.id; });
@@ -258,13 +251,12 @@
       var hasRaw = rawEl && ((p.before_url && p.after_url) || p.raw_url || p.raw_youtube_id);
       acts.innerHTML = '<button class="wt-btn is-go" type="button" data-act="watch">Watch <span aria-hidden="true">▶</span></button>' +
         (hasRaw ? '<button class="wt-btn" type="button" data-act="raw">Raw vs final</button>' : '') +
-        '<button class="wt-btn" type="button" data-act="how">How we cut it</button>' +
         '<a class="wt-btn" href="#contact" data-goto-contact="' + esc(c.id) + '" aria-label="Brief us on a ' + esc(kindName(c)) + ' video">Brief one like it <span aria-hidden="true">→</span></a>';
     }
     function show(i, quiet) {
       var p = items[i]; if (!p) return;
       stopGuest();
-      cur = i; recipeEl.hidden = true;
+      cur = i;
       var t = thumbUrl(p);
       screen.classList.toggle('is-tall', catOf(p).id === 'shorts');
       if (t) poster.src = t; else poster.removeAttribute('src');
@@ -285,7 +277,7 @@
     function sync() {
       if (guestOn && !onScreen()) stopGuest();   // the page moved off Work: a video playing aloud here stops
       var src = loopSrc(items[cur]);
-      var want = !!src && mode === 'ring' && !guestOn && recipeEl.hidden && onScreen() && !document.hidden &&
+      var want = !!src && mode === 'ring' && !guestOn && onScreen() && !document.hidden &&
         !document.documentElement.classList.contains('modal-open') && !lowEndNow();
       if (!want) { if (!loopV.paused) loopV.pause(); return; }
       if (loopV.getAttribute('src') !== src) { loopV.src = src; screen.classList.remove('is-looping'); }
@@ -320,7 +312,7 @@
         if (k !== cur) show(k, true);
       }
       if (mode !== 'ring') setMode('ring');
-      stopGuest(); recipeEl.hidden = true; loopV.pause();
+      stopGuest(); loopV.pause();
       var tall = !!r || catOf(p).id === 'shorts', src = r ? (r.full || r.src) : p.video_url, pst = r ? r.poster : thumbUrl(p);
       var title = r ? r.title : cleanTitle(p), yt = r ? r.yt : p.youtube_id;
       if (yt) return playYouTube(p, r, yt, tall, title, d.t);
@@ -466,9 +458,30 @@
       if (k >= items.length) { play({ reel: reels[k - items.length] }); return; }
       if (wasOn) play({ p: items[k] }); else show(k, true);
     }
-    if (navEl) {
-      if (items.length + reels.length < 2) navEl.hidden = true;
-      navEl.addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) { e.stopPropagation(); step(+b.getAttribute('data-step')); } });
+    if (navEl && items.length + reels.length < 2) { navEl.hidden = true; stage.classList.add('is-single'); }
+    // the big buttons either side of the player (desktop) and the small ones in the caption (phones) both step
+    stage.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-step]'); if (!b || !stage.contains(b)) return;
+      e.stopPropagation(); step(+b.getAttribute('data-step'));
+      if (b.classList.contains('wt-side')) { b.classList.remove('is-kick'); void b.offsetWidth; b.classList.add('is-kick'); }
+    });
+    /* "a bit of pull" (Yunsan, 2026-12-11): as the pointer comes near, the side button leans towards it, like a magnet.
+       Only on devices with a real pointer; the button never moves onto the video (it leans at most a few px). */
+    if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      Array.prototype.forEach.call(stage.querySelectorAll('.wt-side'), function (b) {
+        var away = +b.getAttribute('data-step'), raf = 0, px = 0, py = 0;
+        function lean() {
+          raf = 0; var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          var dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy), reach = 150;
+          if (d > reach) { b.style.removeProperty('--px'); b.style.removeProperty('--py'); return; }
+          var k = (1 - d / reach) * 0.35;
+          // towards the pointer, but only outwards on x so it can't drift over the screen
+          var tx = dx * k; tx = away < 0 ? Math.min(tx, 4) : Math.max(tx, -4);
+          b.style.setProperty('--px', tx.toFixed(1) + 'px'); b.style.setProperty('--py', (dy * k).toFixed(1) + 'px');
+        }
+        stage.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(lean); });
+        stage.addEventListener('pointerleave', function () { b.style.removeProperty('--px'); b.style.removeProperty('--py'); });
+      });
     }
     document.addEventListener('keydown', function (e) {
       if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -482,25 +495,12 @@
       setMax(true);
     });
     screen.addEventListener('dblclick', function (e) { if (guestOn && e.target.closest('.wk-guest') && !e.target.closest('button, .wk-g-bar')) setMax(!maxOn); });
-    function howWeCut() {
-      var p = items[cur]; if (!p) return;
-      if (p.analysis) { var i = flat.indexOf(p); openLightbox(i > -1 ? i : p, i > -1 ? { breakdown: true } : { single: true }); return; }
-      var c = catOf(p), steps = RECIPE[c.id] || p.services || [];
-      stopGuest();
-      recipeEl.innerHTML = '<button type="button" class="ch-rx-x" aria-label="Close">✕</button>' +
-        '<p class="label mono">How we cut ' + esc(kindName(c)) + '</p>' +
-        '<ol>' + steps.map(function (t, k) { return '<li style="--k:' + k + '">' + esc(t) + '</li>'; }).join('') + '</ol>';
-      recipeEl.hidden = false;
-      quest('breakdown'); sync();
-    }
-    recipeEl.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.ch-rx-x') || e.target === recipeEl) { recipeEl.hidden = true; sync(); } });
     big.addEventListener('click', function () { if (items[cur]) watch(items[cur]); });
     acts.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.getAttribute('data-act');
       if (a === 'watch') watch(items[cur]);
       else if (a === 'raw') { setMode('raw'); if (YS.sfx) YS.sfx('tick'); }
-      else if (a === 'how') howWeCut();
       else if (a === 'yt' && guestOn) guestOn.pause();   // off to YouTube: don't keep playing here
     });
 

@@ -19,14 +19,14 @@
     </video:video>
     <video:video>
       <video:thumbnail_loc>https://i.ytimg.com/vi/HungFYNeRHQ/hqdefault.jpg</video:thumbnail_loc>
-      <video:title>Yunsan Studio showreel</video:title>
+      <video:title>BrentTV showreel</video:title>
       <video:description>Our newest vertical showreel, cut by Yunsan Studio.</video:description>
       <video:player_loc>https://www.youtube.com/embed/HungFYNeRHQ</video:player_loc>
       <video:publication_date>2026-12-11</video:publication_date>
     </video:video>
     <video:video>
       <video:thumbnail_loc>https://i.ytimg.com/vi/zBoZMI20wlQ/hqdefault.jpg</video:thumbnail_loc>
-      <video:title>Yunsan Studio showreel 03</video:title>
+      <video:title>MindSquire showreel</video:title>
       <video:description>Our third vertical showreel, cut by Yunsan Studio.</video:description>
       <video:player_loc>https://www.youtube.com/embed/zBoZMI20wlQ</video:player_loc>
       <video:publication_date>2026-12-11</video:publication_date>
@@ -123,7 +123,7 @@
     <image:image><image:loc>https://yunsan.studio/assets/og/shorts.jpg</image:loc></image:image>
     <video:video>
       <video:thumbnail_loc>https://i.ytimg.com/vi/HungFYNeRHQ/hqdefault.jpg</video:thumbnail_loc>
-      <video:title>Yunsan Studio showreel</video:title>
+      <video:title>BrentTV showreel</video:title>
       <video:description>Our newest vertical showreel, cut by Yunsan Studio.</video:description>
       <video:player_loc>https://www.youtube.com/embed/HungFYNeRHQ</video:player_loc>
       <video:publication_date>2026-12-11</video:publication_date>
