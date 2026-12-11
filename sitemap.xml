@@ -11,7 +11,7 @@
     <image:image><image:loc>https://yunsan.studio/assets/yuna-face.webp</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/insaan-face.webp</image:loc></image:image>
     <video:video>
-      <video:thumbnail_loc>https://yunsan.studio/assets/work/daisy-sue-poster.webp</video:thumbnail_loc>
+      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/daisy-sue-intro.webp</video:thumbnail_loc>
       <video:title>Daisy Sue: 24-hour food challenge intro · Yunsan Studio</video:title>
       <video:description>A 16-second vlog intro cut by Yunsan Studio: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D 24 HOURS title, an animated subscribe pop-up and punchy pop-up captions.</video:description>
       <video:duration>16</video:duration>
@@ -40,7 +40,7 @@
       <video:publication_date>2026-11-03</video:publication_date>
     </video:video>
     <video:video>
-      <video:thumbnail_loc>https://yunsan.studio/assets/reel/showreel-poster.webp</video:thumbnail_loc>
+      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/minecraft-plush-unboxing.webp</video:thumbnail_loc>
       <video:title>Minecraft plush unboxing ft. BrentTV · Yunsan Studio</video:title>
       <video:description>A 34-second Minecraft blind-box unboxing reel featuring BrentTV, cut by Yunsan Studio: a mystery-box intro, all seven Series 2 clip-on plushies, then one opened on camera.</video:description>
       <video:content_loc>https://yunsan.studio/assets/reel/showreel-1080.mp4</video:content_loc>
@@ -52,22 +52,22 @@
     <loc>https://yunsan.studio/youtube-video-editing</loc>
     <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/youtube-video-editing.jpg</image:loc></image:image>
-    <image:image><image:loc>https://yunsan.studio/assets/reel/showreel-poster.webp</image:loc></image:image>
-    <image:image><image:loc>https://yunsan.studio/assets/work/daisy-sue-poster.webp</image:loc></image:image>
+    <image:image><image:loc>https://yunsan.studio/assets/work/thumbs/minecraft-plush-unboxing.webp</image:loc></image:image>
+    <image:image><image:loc>https://yunsan.studio/assets/work/thumbs/daisy-sue-intro.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://yunsan.studio/talking-head-video-editing</loc>
     <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/talking-head-video-editing.jpg</image:loc></image:image>
     <video:video>
-      <video:thumbnail_loc>https://yunsan.studio/assets/work/daisy-sue-poster.webp</video:thumbnail_loc>
+      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/daisy-sue-intro.webp</video:thumbnail_loc>
       <video:title>Daisy Sue: 24-hour food challenge intro · Yunsan Studio</video:title>
       <video:description>A 16-second vlog intro by Yunsan Studio: a hand-drawn burger shack, a paint-stroke wipe, a pink 3D 24 HOURS title and pop-up captions.</video:description>
       <video:player_loc>https://www.youtube.com/embed/PGdjDl4ph8E</video:player_loc>
       <video:duration>16</video:duration>
     </video:video>
     <video:video>
-      <video:thumbnail_loc>https://yunsan.studio/assets/reel/showreel-poster.webp</video:thumbnail_loc>
+      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/minecraft-plush-unboxing.webp</video:thumbnail_loc>
       <video:title>Minecraft plush unboxing ft. BrentTV · Yunsan Studio</video:title>
       <video:description>A 34-second Minecraft blind-box unboxing featuring BrentTV, edited by Yunsan Studio: 3D title, mystery-box intro, plush carousel, face-tracked shades and captions.</video:description>
       <video:content_loc>https://yunsan.studio/assets/reel/showreel-1080.mp4</video:content_loc>
@@ -78,9 +78,9 @@
   <url>
     <loc>https://yunsan.studio/work/mindsquire-candy-van</loc>
     <lastmod>2026-12-11</lastmod>
-    <image:image><image:loc>https://i.ytimg.com/vi/okbCxUhQ0u8/hqdefault.jpg</image:loc></image:image>
+    <image:image><image:loc>https://yunsan.studio/assets/work/thumbs/mindsquire-candy-van.webp</image:loc></image:image>
     <video:video>
-      <video:thumbnail_loc>https://i.ytimg.com/vi/okbCxUhQ0u8/hqdefault.jpg</video:thumbnail_loc>
+      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/mindsquire-candy-van.webp</video:thumbnail_loc>
       <video:title>24 Hours in a Free Candy Van ft. MindSquire (re-edit) · Yunsan Studio</video:title>
       <video:description>A 29-second re-edit of MindSquire’s 24 Hours in a Free Candy Van by Yunsan Studio, cut from the same raw footage.</video:description>
       <video:player_loc>https://www.youtube.com/embed/okbCxUhQ0u8</video:player_loc>
@@ -92,7 +92,7 @@
     <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/work-minecraft-plush-unboxing.jpg</image:loc></image:image>
     <video:video>
-      <video:thumbnail_loc>https://yunsan.studio/assets/reel/showreel-poster.webp</video:thumbnail_loc>
+      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/minecraft-plush-unboxing.webp</video:thumbnail_loc>
       <video:title>Minecraft plush unboxing ft. BrentTV · Yunsan Studio</video:title>
       <video:description>A 34-second Minecraft blind-box unboxing featuring BrentTV, edited by Yunsan Studio: 3D title, mystery-box intro, plush carousel, face-tracked shades and captions.</video:description>
       <video:content_loc>https://yunsan.studio/assets/reel/showreel-1080.mp4</video:content_loc>
@@ -105,7 +105,7 @@
     <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/work-daisy-sue-intro.jpg</image:loc></image:image>
     <video:video>
-      <video:thumbnail_loc>https://yunsan.studio/assets/work/daisy-sue-poster.webp</video:thumbnail_loc>
+      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/daisy-sue-intro.webp</video:thumbnail_loc>
       <video:title>Daisy Sue: 24-hour food challenge intro · Yunsan Studio</video:title>
       <video:description>A 16-second vlog intro by Yunsan Studio: a hand-drawn burger shack, a paint-stroke wipe, a pink 3D 24 HOURS title and pop-up captions.</video:description>
       <video:player_loc>https://www.youtube.com/embed/PGdjDl4ph8E</video:player_loc>
