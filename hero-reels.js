@@ -52,9 +52,10 @@
   var tiles = Array.prototype.slice.call(fig.querySelectorAll('.hr-slot:not(.is-empty)'));
   var rail = fig.querySelector('.hr-rail i');
 
-  /* ---- the spotlight: one tile at a time, in slot order, every SPOT seconds; hovering a tile holds it there ---- */
-  var SPOT = 4, held = null;
-  // the spotlight starts on the first reel in YS.showreels ( in the middle slot), then walks the slots in order
+  /* ---- the spotlight: it rests on the first reel in YS.showreels (the middle slot) and only moves when the visitor
+     hovers, focuses or taps a tile. (It used to walk the tiles every 4 s; Yunsan, 2026-12-11: too slow, it threw
+     people off.) ---- */
+  var held = null;
   var at = tiles.indexOf(fig.querySelector('.hr-slot[data-slot="' + FILL[0] + '"]')) - 1;
   function spot(t) {
     tiles.forEach(function (x) { x.classList.toggle('is-spot', x === t); });
@@ -79,7 +80,6 @@
   step();
   // light mode can switch on later (main.js sees frames dropping): from then on only the spotlit tile plays
   document.addEventListener('ys:lite', function () { if (tiles[at]) spot(tiles[at]); });
-  if (tiles.length > 1 && !reduce) setInterval(function () { if (!document.hidden && heroOn()) step(); }, SPOT * 1000);
 
   /* ---- the link down: the tile lifts off, the page goes to Work, and it lands on the big screen there ---- */
   function fly(t) {
