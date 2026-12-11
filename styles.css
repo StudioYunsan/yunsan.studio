@@ -4107,32 +4107,23 @@ html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid va
 #work .wt-nav[hidden] { display: none; }
 #work .wt-count { min-width: 5.5ch; text-align: center; font-size: 11px; letter-spacing: .12em; color: var(--muted); }
 @media (max-width: 760px) { #work .wt-nav { justify-content: space-between; } }
-/* ---- big prev/next buttons either side of the player (Yunsan, 2026-12-11: the arrows were "very hidden"; put them
-   "to the sides of the video and make them have a bit of pull"). They sit in their own columns next to the screen,
-   never over the video. The pull: the arrow inside nudges outwards now and then, and on a mouse the whole button
-   leans towards the pointer as it comes near (portfolio.js sets --px/--py). Phones keep the small ones in the caption. ---- */
+/* ---- big prev/next buttons either side of the player (Yunsan, 2026-12-11: the arrows were "very hidden"). They sit
+   in their own columns next to the screen, never over the video. Plain buttons: size and contrast make them visible,
+   a simple hover, no motion of their own (Yunsan: no wiggle). Phones keep the small ones in the caption. ---- */
 #work .wt-frame { min-width: 0; display: grid; }
 #work .wt-side { display: none; }
 @media (min-width: 901px) {
-  #work:has(.wt-wall:not(:empty)) .wt-frame { grid-template-columns: 64px minmax(0, calc(var(--wt-ph) * 16 / 9)) 64px; justify-content: center; align-items: center; gap: clamp(14px, 2vw, 30px); }
+  #work:has(.wt-wall:not(:empty)) .wt-frame { grid-template-columns: 56px minmax(0, calc(var(--wt-ph) * 16 / 9)) 56px; justify-content: center; align-items: center; gap: clamp(14px, 2vw, 28px); }
   #work:has(.wt-wall:not(:empty)) .wt-frame .wt-screen { width: 100%; }
-  #work:has(.wt-wall:not(:empty)) .wt-side { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; cursor: pointer;
-    border: 1.5px solid color-mix(in srgb, var(--accent) 70%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--ink);
-    font-size: 24px; line-height: 1; transform: translate(var(--px, 0px), var(--py, 0px));
-    transition: transform .45s var(--spring), background .25s, color .25s, border-color .25s, box-shadow .25s; }
-  #work:has(.wt-wall:not(:empty)) .wt-side > span { display: block; animation: wt-pull 3.2s var(--ease) infinite; }
-  #work:has(.wt-wall:not(:empty)) .wt-side[data-step="-1"] > span { --dir: -1; }
-  #work:has(.wt-wall:not(:empty)) .wt-side:hover, #work:has(.wt-wall:not(:empty)) .wt-side:focus-visible { background: var(--accent); color: var(--on-accent); border-color: var(--accent); box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 80%, transparent); }
-  #work:has(.wt-wall:not(:empty)) .wt-side:hover > span { animation: none; transform: translateX(calc(var(--dir, 1) * 3px)); transition: transform .3s var(--spring); }
-  #work:has(.wt-wall:not(:empty)) .wt-side:active { transition-duration: .1s; }
-  #work:has(.wt-wall:not(:empty)) .wt-side.is-kick > span { animation: wt-kick .35s var(--spring); }
+  #work:has(.wt-wall:not(:empty)) .wt-side { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink);
+    font-size: 22px; line-height: 1; transition: background .2s, color .2s, border-color .2s; }
+  #work:has(.wt-wall:not(:empty)) .wt-side:hover, #work:has(.wt-wall:not(:empty)) .wt-side:focus-visible { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  #work:has(.wt-wall:not(:empty)) .wt-side:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   #work .wt-stage.is-single .wt-side { visibility: hidden; }
   /* the caption keeps the 01/06 count; the big buttons do the stepping */
   #work:has(.wt-wall:not(:empty)) .wt-nav .arrow-btn { display: none; }
 }
-@keyframes wt-pull { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(calc(var(--dir, 1) * 6px)); } 90% { transform: translateX(calc(var(--dir, 1) * -1px)); } }
-@keyframes wt-kick { 40% { transform: translateX(calc(var(--dir, 1) * 10px)); } }
-@media (prefers-reduced-motion: reduce) { #work .wt-side > span { animation: none !important; } #work .wt-side { transform: none !important; } }
 
 /* ===== CONTACT, playful (2026-11-15). Yunsan: the form was "a bit bland, more colors or flashes... maybe the ability
    to draw". contact-play.js adds a mini edit timeline on top of the form (one warm clip per field, a playhead, a cut
