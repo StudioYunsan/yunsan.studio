@@ -54,7 +54,7 @@
 
   /* ---- the spotlight: one tile at a time, in slot order, every SPOT seconds; hovering a tile holds it there ---- */
   var SPOT = 4, held = null;
-  // the spotlight starts on the newest reel (the first in YS.showreels, in the middle slot), then walks the slots in order
+  // the spotlight starts on the first reel in YS.showreels ( in the middle slot), then walks the slots in order
   var at = tiles.indexOf(fig.querySelector('.hr-slot[data-slot="' + FILL[0] + '"]')) - 1;
   function spot(t) {
     tiles.forEach(function (x) { x.classList.toggle('is-spot', x === t); });
