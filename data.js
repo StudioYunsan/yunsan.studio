@@ -84,18 +84,18 @@
       moments: [[0, 1.3, 'Neon hello', 1], [1.5, 1.9, 'Type-on title', 2], [3.4, 1, 'Food props pop', 3], [4.4, 1.6, 'Paint-stroke wipe', 4],
         [7.8, 3.2, 'Subscribe pop-up', 5], [12.3, 1.5, 'Pop-up captions', 6], [13.8, 1, 'Colour flash', 7]] }
   ];
-  /* Our vertical portfolio showreels, newest first. The first screen stands them up as its tiles (the middle one
+  /* Our vertical portfolio showreels, in the order to show them (Yunsan, 2026-12-11: Daisy Sue first, the new one second). The first screen stands them up as its tiles (the middle one
      first), and a tile with no showreel yet runs the shorts above. Add a reel here and it takes the next slot.
      src is the small loop for tiles (a reel without one yet shows its poster still); full (optional) is the sharper file the player opens; line is one honest sentence;
      yt (optional) is the reel's own YouTube Short, linked from the player. */
   window.YS.showreels = [
-    /* 2026-12-11 new showreel. The site uses the 4K upload (YouTube picks the quality per screen); the 1080p one,
+    { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
+      full: './assets/hero/daisy-showreel-1080.mp4', yt: 'sGYkuRkoD5c', line: 'A vertical showreel cut from our Daisy Sue video.' },
+    /* 2026-12-11 new showreel (Yunsan calls it the Brent showreel). The site uses the 4K upload (YouTube picks the quality per screen); the 1080p one,
        wg7hWTt42nI, is for Instagram and other socials. No self-hosted loop yet: until Yunsan's export is cut into
        src/full, the tiles show YouTube's own thumbnail of it (still), and it plays in YouTube's player. */
     { title: 'Yunsan Studio showreel', poster: 'https://i.ytimg.com/vi/HungFYNeRHQ/oardefault.jpg', yt: 'HungFYNeRHQ',
-      line: 'Our newest vertical showreel.' },
-    { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
-      full: './assets/hero/daisy-showreel-1080.mp4', yt: 'sGYkuRkoD5c', line: 'A vertical showreel cut from our Daisy Sue video.' }
+      line: 'Our newest vertical showreel.' }
   ];
   /* The video the Work screen opens on, and the first one in its lists (by its YouTube id). Yunsan, 2026-11-16:
      Daisy Sue first. Change it here; the rest keep their usual order. */
