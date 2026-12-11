@@ -136,11 +136,17 @@
           '<div class="ch-recipe" hidden></div>' +
           '<button type="button" class="wt-maxbtn" aria-label="Play full screen">' + MAXI + '</button>' +
         '</div>' +
-        '<div class="wt-cap"><div class="wt-id"><small class="mono"></small><h3></h3></div><div class="wt-acts"></div></div>' +
+        '<div class="wt-cap"><div class="wt-id"><small class="mono"></small><h3></h3></div>' +
+          '<div class="arrows wt-nav" role="group" aria-label="Step through our videos">' +
+            '<button class="arrow-btn" type="button" data-step="-1" aria-label="Previous video">&larr;</button>' +
+            '<span class="mono wt-count" aria-live="polite"></span>' +
+            '<button class="arrow-btn" type="button" data-step="1" aria-label="Next video">&rarr;</button></div>' +
+          '<div class="wt-acts"></div></div>' +
       '</div>';
     var stage = host.firstChild, screen = stage.querySelector('.wt-screen'), poster = screen.querySelector('.wt-poster');
     var loopV = screen.querySelector('.wt-loop'), big = screen.querySelector('.wt-big'), recipeEl = screen.querySelector('.ch-recipe');
     var capKind = stage.querySelector('.wt-id small'), capTitle = stage.querySelector('.wt-id h3'), acts = stage.querySelector('.wt-acts');
+    var countEl = stage.querySelector('.wt-count'), navEl = stage.querySelector('.wt-nav');
     var mode = 'ring', cur = -1, guestOn = null;
 
     /* ---- the list ---- */
@@ -227,32 +233,9 @@
       html += section('yours', 'Yours next', 'Open slot',
         '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
         '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a>');
-      /* a slow moving strip of the real videos and showreels above the sections (Yunsan, 2026-11-14: "I liked the
-         other videos showing in a slideshow"). The same few real items loop round; the copies are hidden from screen
-         readers and the keyboard. The motion is one CSS transform, paused off screen, on hover and for reduced motion. */
-      var slideFor = function (thumb, attrs, label, title, len, tall) {
-        return '<button type="button" class="wt-slide"' + attrs + '><span class="wt-sth' + (tall ? ' is-tall' : '') + '">' +
-          (tall ? '<img class="wt-th-bg" src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async">' : '') +
-          '<img src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async">' + (len ? '<small class="mono">' + esc(len) + '</small>' : '') + '</span>' +
-          '<span class="wt-stx"><small class="mono">' + esc(label) + '</small><b>' + esc(title) + '</b></span></button>';
-      };
-      var slides = items.filter(function (p) { return thumbUrl(p); }).map(function (p) {
-        return slideFor(thumbUrl(p), ' data-k="' + items.indexOf(p) + '"', catOf(p).label, cleanTitle(p), p.runtime, false);
-      }).concat(reels.map(function (r, i) {
-        return slideFor(r.poster, ' data-reel="' + i + '"', 'Showreel', r.title, r.len, true);
-      }));
-      if (slides.length > 1) {
-        var setHTML = slides.join(''), reps = Math.max(1, Math.ceil(8 / slides.length)), half = '';
-        for (var ri = 0; ri < reps; ri++) half += setHTML;
-        var copy = half.replace(/<button /g, '<button tabindex="-1" ');
-        html = '<div class="wt-strip" aria-label="Our videos"><div class="wt-strack" style="--wt-n:' + (slides.length * reps) + '">' +
-          '<div class="wt-sset">' + half + '</div><div class="wt-sset" aria-hidden="true">' + copy + '</div></div></div>' + html;
-      }
+      /* (the moving strip of videos that sat under the player is gone: Yunsan, 2026-12-11, it looked "super weird"
+         with the tall showreels in it. The arrows beside the caption step through the videos instead.) */
       wallEl.innerHTML = html;
-      var strip = wallEl.querySelector('.wt-strip');
-      if (strip && 'IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) { es.forEach(function (e) { strip.classList.toggle('is-off', !e.isIntersecting); }); }).observe(strip);
-      }
       wallBox = wallEl;
     }
     var boxes = [rowsBox].concat(wallBox ? [wallBox] : []);
@@ -261,6 +244,8 @@
     var slots = all('.is-slot'), empties = all('.wt-empty');
 
     function mark(sel) {   // what is on the big screen, in the list and the grid alike
+      var m = /data-(k|reel)="(\d+)"/.exec(sel || '');
+      if (m && countEl) countEl.textContent = pad2((m[1] === 'k' ? 0 : items.length) + +m[2] + 1) + ' / ' + pad2(items.length + reels.length);
       rows.forEach(function (r) { var on = !!sel && r.matches(sel); r.classList.toggle('is-on', on); if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
     }
     function rowFor(i) { return '[data-k="' + i + '"]'; }
@@ -468,6 +453,29 @@
     }
     function fsChange() { if (maxOn && fsEl() !== screen && !screen.classList.contains('is-max')) setMax(false); }
     document.addEventListener('fullscreenchange', fsChange); document.addEventListener('webkitfullscreenchange', fsChange);
+
+    /* ---- the arrows: step through every video, then the showreels, and round again (Yunsan, 2026-12-11: "add arrow
+       keys to scroll through videos again"). The buttons sit beside the caption; ← and → do the same while Work is up.
+       A video that was playing hands over to the next one playing; otherwise the next one's preview comes up.
+       A showreel only plays (it has no preview of its own), so stepping onto one starts it. ---- */
+    function at() { return guestOn && guestOn.r ? items.length + reels.indexOf(guestOn.r) : cur; }
+    function step(d) {
+      var n = items.length + reels.length; if (n < 2) return;
+      var k = ((at() < 0 ? 0 : at()) + d + n) % n, wasOn = !!guestOn;
+      if (YS.sfx) YS.sfx('tick');
+      if (k >= items.length) { play({ reel: reels[k - items.length] }); return; }
+      if (wasOn) play({ p: items[k] }); else show(k, true);
+    }
+    if (navEl) {
+      if (items.length + reels.length < 2) navEl.hidden = true;
+      navEl.addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) { e.stopPropagation(); step(+b.getAttribute('data-step')); } });
+    }
+    document.addEventListener('keydown', function (e) {
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (maxOn || mode !== 'ring' || !onScreen() || document.documentElement.classList.contains('modal-open')) return;
+      var t = e.target; if (t && t.closest && t.closest('input, textarea, select, [contenteditable], .wk-g-bar, #ch-raw')) return;
+      e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
+    });
     screen.querySelector('.wt-maxbtn').addEventListener('click', function (e) {
       e.stopPropagation();
       if (!guestOn) { var p = items[cur]; if (!p) return; if (!canInline(p)) return watchProject(p); play({ p: p }); }
