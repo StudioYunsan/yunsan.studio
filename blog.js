@@ -10,7 +10,7 @@
   var esc = YS.escape || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var STUDIO_LINKS = { instagram: 'https://instagram.com/Yunsan_Studio', youtube: 'https://youtube.com/@Yunsan_Studio', x: 'https://x.com/Yunsan_Studio', discord: 'https://discord.gg/vTcVBp5ngj', linkedin: 'https://www.linkedin.com/company/yunsan', github: 'https://github.com/StudioYunsan' };
+  var STUDIO_LINKS = { instagram: 'https://instagram.com/Yunsan_Studio', youtube: 'https://youtube.com/@Yunsan_Studio', x: 'https://x.com/Yunsan_Studio', discord: 'https://discord.gg/gkJB4z4kXd', linkedin: 'https://www.linkedin.com/company/yunsan', github: 'https://github.com/StudioYunsan' };
   var LABEL = { instagram: 'Instagram', youtube: 'YouTube', x: 'X', discord: 'Discord', linkedin: 'LinkedIn', github: 'GitHub', linktree: 'Linktree' };
 
   function day(iso) { var d = new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
