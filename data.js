@@ -14,7 +14,7 @@
   };
 
   var CATEGORIES = [
-    /* IRL & talking head: real-life and talk-to-camera videos (unboxings, challenges, vlogs). Both of our real
+    /* IRL & talking head: real-life and talk-to-camera videos (unboxings, challenges, vlogs). All of our real
        edits are this kind; we have no gaming edits, so there is no Gaming type (Yunsan, 2026-11-15). */
     { id: 'irl', label: 'IRL & Talking Head', noun: 'talking-head', tone: 'amber', desc: 'Unboxings, challenges and talk-to-camera videos, with a hook, captions and pop-ups.' },
     { id: 'documentary', label: 'Documentary', tone: 'ember', desc: 'Long-form stories with research, pacing and voiceover.' },
@@ -38,6 +38,7 @@
         palette: ['#221b1f', '#6c4641', '#fbfaf8', '#b8898d', '#738694', '#d3c6c0'],
         techniques: ['Hook under 1 s', 'Neon title pop-in', 'Illustrated 2D scene', 'Food props popping in', 'Kinetic type', 'Paint-stroke wipe', 'Colour flashes', 'Pop-up stickers', '3D title', 'Animated subscribe button', 'Pop-up captions'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
+    { title: 'MindSquire: 24 hours in a free candy van', category: 'irl', client: '', year: 2026, runtime: '00:29', summary: 'A 29-second re-edit of MindSquire’s “24 Hours in a Free Candy Van”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'okbCxUhQ0u8', raw_youtube_id: '9zZAoDGlw6E', is_sample: false },
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
@@ -95,11 +96,12 @@
      Daisy Sue first. Change it here; the rest keep their usual order. */
   window.YS.workFirst = 'PGdjDl4ph8E';
   /* Who is on camera in each video (by YouTube id), shown as "ft. Name ↗" in the Work player and linked to their channel.
-     Featured, not clients: BrentTV and Daisy Sue are the creators in our two portfolio edits (Yunsan, 2026-11-16). */
+     Featured, not clients: BrentTV, Daisy Sue and MindSquire are the creators on camera in our edits (Yunsan, 2026-11-16 and 2026-12-11). */
   window.YS.featuring = {
     '9CmDnpDmmQI': { name: 'BrentTV', href: 'https://www.youtube.com/@brenttv' },
     'PGdjDl4ph8E': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
-    'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' }
+    'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
+    'okbCxUhQ0u8': { name: 'MindSquire', href: 'https://www.youtube.com/@MindSquire' }
   };
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */

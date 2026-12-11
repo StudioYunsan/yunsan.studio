@@ -10,6 +10,15 @@
 (function () {
   var YS = window.YS = window.YS || {};
   YS.reEdits = {
+    /* newest first: a bare /before-after opens this one. original = the creator's own published video (not shown on the page). */
+    mindsquire: {
+      title: '24 hours in a free candy van',
+      creator: 'MindSquire', creatorUrl: 'https://www.youtube.com/@MindSquire',
+      work: './work/mindsquire-candy-van',
+      original: { yt: 'gqSy27VBlUU' },
+      before: { yt: '9zZAoDGlw6E' },
+      after: { yt: 'okbCxUhQ0u8' },
+    },
     brenttv: {
       title: 'Minecraft plush unboxing',
       creator: 'BrentTV', creatorUrl: 'https://www.youtube.com/@brenttv',
