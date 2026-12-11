@@ -1,0 +1,33 @@
+/* PRINT: a poster / zine. No rounding at all, heavy black type, thick ink rules and hard offset shadows instead of
+   soft ones. Bricolage Grotesque heavy for titles, Public Sans for reading, DM Mono for small labels. */
+:root[data-shape="print"] {
+  --f-display: 'Bricolage Grotesque', 'Arial Black', sans-serif;
+  --f-sans: 'Public Sans', system-ui, sans-serif;
+  --f-mono: 'DM Mono', ui-monospace, monospace;
+  --display-weight: 800; --display-track: -0.045em;
+  --hard: #000;
+}
+:root[data-shape="print"][data-theme="corporate"] { --hard: var(--ink); }
+:root[data-shape="print"] body { font-family: var(--f-sans); }
+:root[data-shape="print"] .hero-title { text-transform: none; }
+:root[data-shape="print"] .hero-title .rot > *, :root[data-shape="print"] .hero-title .line .ch.ff1 {
+  font-family: var(--f-display) !important; font-style: normal !important; font-weight: 800 !important; font-size: 1em !important; top: 0 !important; text-transform: lowercase !important;
+  color: var(--ys-amber-ink) !important; }
+/* buttons: solid blocks with a 2px ink edge and a hard shadow that presses in on hover */
+:root[data-shape="print"] :is(.send, .fin-go, .ld-enter) {
+  border-radius: 0 !important; border: 2px solid var(--hard) !important; box-shadow: 5px 5px 0 0 var(--hard) !important; filter: none !important;
+  font-family: var(--f-sans) !important; font-weight: 800 !important; letter-spacing: -0.01em; transition: transform .12s, box-shadow .12s !important; }
+:root[data-shape="print"]:not([data-theme="corporate"]) :is(.send, .fin-go, .ld-enter) { box-shadow: 5px 5px 0 0 var(--ink) !important; border-color: var(--ink) !important; }
+:root[data-shape="print"] :is(.send, .fin-go, .ld-enter):hover { transform: translate(3px, 3px) !important; box-shadow: 2px 2px 0 0 var(--ink) !important; }
+:root[data-shape="print"] :is(.wt-btn, .fh-mail, .fb-cta) { border-radius: 0 !important; box-shadow: inset 0 0 0 2px currentColor !important; background: transparent !important; filter: none !important; }
+:root[data-shape="print"] .wt-btn.is-go { background: var(--ys-amber) !important; color: #140c04 !important; box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 0 var(--ink) !important; }
+:root[data-shape="print"] .theme-switch, :root[data-shape="print"] .theme-switch > * { border-radius: 0 !important; }
+:root[data-shape="print"] .theme-switch { box-shadow: inset 0 0 0 2px var(--ink) !important; }
+/* section titles: big, heavy, sentence case */
+:root[data-shape="print"] .sec-title { text-transform: none; letter-spacing: -0.04em; font-weight: 800; }
+/* the player and cards get a solid ink edge */
+:root[data-shape="print"] #work .wt-screen { box-shadow: 0 0 0 2px var(--ink), 8px 8px 0 0 var(--ys-amber) !important; }
+:root[data-shape="print"] .hero-glow { display: none !important; }
+/* the dock's next button: an amber square with a hard edge */
+:root[data-shape="print"] .nt-btn { border-radius: 0 !important; background: var(--ys-amber) !important; color: #140c04 !important; box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 0 var(--ink) !important; }
+:root[data-shape="print"][data-theme="corporate"] .nt-btn { box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 0 var(--ink) !important; }

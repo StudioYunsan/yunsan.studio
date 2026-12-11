@@ -501,17 +501,16 @@
     })();
   }
 
-  /* ---------- hero viewfinder: REC timer, audio meters, histogram, autofocus box ---------- */
+  /* ---------- hero viewfinder: REC timer, audio meters, histogram ---------- */
   var hud = document.querySelector('.hero-hud');
   if (hud) {
     var recEl = document.getElementById('rec-time'), mL = document.getElementById('meter-l'), mR = document.getElementById('meter-r');
-    var histo = document.getElementById('histo'), af = document.getElementById('af');
+    var histo = document.getElementById('histo');
     var heroEl = hud.closest('.hero');
     if (histo) for (var hb = 0; hb < 16; hb++) histo.appendChild(document.createElement('b'));
     var hbars = histo ? histo.children : [];
     var histoHid = window.matchMedia('(max-width: 720px)');   // styles.css hides the histogram there
     var recStart = performance.now(), lvL = 0.2, lvR = 0.2, energy = 0, lastPX = null, lastPY = null, lastSY = scrollY, hT = 0, recS = -1;
-    var afX = 0, afY = 0, afW = 120, afH = 80, afReady = false, afAt = 0, afHit = null, afRect = null, afHitRect = null;
     document.addEventListener('ys:ready', function () { recStart = performance.now(); }, { once: true });
     function p2(n) { return (n < 10 ? '0' : '') + n; }
     function hudFrame(now) {
@@ -543,32 +542,8 @@
           }
         }
       }
-      // autofocus: follows the cursor, locks onto whatever you hover in the hero
-      if (af && finePointer && !reduced) {
-        var tx, ty, tw = 120, th = 80, lock = false;
-        if (now - afAt > 80 || !afRect) {
-          afAt = now;
-          var under = pointer.x != null ? document.elementFromPoint(pointer.x, pointer.y) : null;
-          afHit = under && under.closest && heroEl && heroEl.contains(under) ? under.closest('.hero-title .line, .hero-line, .hero-foot p, a, button') : null;
-          afRect = hud.getBoundingClientRect(); afHitRect = afHit ? afHit.getBoundingClientRect() : null;
-        }
-        var hr = afRect, hit = afHit;
-        if (hit) {
-          var r = afHitRect;
-          tx = r.left - hr.left - 10; ty = r.top - hr.top - 10; tw = r.width + 20; th = r.height + 20; lock = true;
-        } else if (pointer.x != null && pointer.y > hr.top && pointer.y < hr.bottom) {
-          tx = pointer.x - hr.left - tw / 2; ty = pointer.y - hr.top - th / 2;
-        } else {
-          tx = hr.width * 0.5 - tw / 2; ty = hr.height * 0.5 - th / 2;
-        }
-        if (!afReady) { afX = tx; afY = ty; afReady = true; }
-        afX += (tx - afX) * 0.16; afY += (ty - afY) * 0.16; afW += (tw - afW) * 0.2; afH += (th - afH) * 0.2;
-        af.style.setProperty('--ax', afX.toFixed(1) + 'px'); af.style.setProperty('--ay', afY.toFixed(1) + 'px');
-        af.style.setProperty('--aw', afW.toFixed(1) + 'px'); af.style.setProperty('--ah', afH.toFixed(1) + 'px');
-        af.classList.toggle('lock', lock);
-      }
     }
-    YS.loop(hudFrame, { el: hud, fps: 30 });     // the meters and autofocus: 30 fps is plenty, on screen only
+    YS.loop(hudFrame, { el: hud, fps: 30 });     // the meters: 30 fps is plenty, on screen only
   }
 
   /* (light mode is gone: core.js decides once, from the visitor's own reduced-motion / data saver settings) */
