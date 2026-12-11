@@ -62,6 +62,18 @@
     </video:video>
   </url>
   <url>
+    <loc>https://yunsan.studio/work/mindsquire-candy-van</loc>
+    <lastmod>2026-12-11</lastmod>
+    <image:image><image:loc>https://i.ytimg.com/vi/okbCxUhQ0u8/hqdefault.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/okbCxUhQ0u8/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>24 Hours in a Free Candy Van ft. MindSquire (re-edit) · Yunsan Studio</video:title>
+      <video:description>A 29-second re-edit of MindSquire’s 24 Hours in a Free Candy Van by Yunsan Studio, cut from the same raw footage.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/okbCxUhQ0u8</video:player_loc>
+      <video:duration>29</video:duration>
+    </video:video>
+  </url>
+  <url>
     <loc>https://yunsan.studio/work/minecraft-plush-unboxing</loc>
     <lastmod>2026-11-16</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/work-minecraft-plush-unboxing.jpg</image:loc></image:image>
