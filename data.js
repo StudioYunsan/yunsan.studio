@@ -86,9 +86,14 @@
   ];
   /* Our vertical portfolio showreels, newest first. The first screen stands them up as its tiles (the middle one
      first), and a tile with no showreel yet runs the shorts above. Add a reel here and it takes the next slot.
-     src is the small loop for tiles; full (optional) is the sharper file the player opens; line is one honest sentence;
+     src is the small loop for tiles (a reel without one yet shows its poster still); full (optional) is the sharper file the player opens; line is one honest sentence;
      yt (optional) is the reel's own YouTube Short, linked from the player. */
   window.YS.showreels = [
+    /* 2026-12-11 new showreel. The site uses the 4K upload (YouTube picks the quality per screen); the 1080p one,
+       wg7hWTt42nI, is for Instagram and other socials. No self-hosted loop yet: until Yunsan's export is cut into
+       src/full, the tiles show YouTube's own thumbnail of it (still), and it plays in YouTube's player. */
+    { title: 'Yunsan Studio showreel', poster: 'https://i.ytimg.com/vi/HungFYNeRHQ/oardefault.jpg', yt: 'HungFYNeRHQ',
+      line: 'Our newest vertical showreel.' },
     { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
       full: './assets/hero/daisy-showreel-1080.mp4', yt: 'sGYkuRkoD5c', line: 'A vertical showreel cut from our Daisy Sue video.' }
   ];
@@ -106,6 +111,12 @@
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
   window.YS.clients = [];
+  /* YouTube's tall thumbnail (oardefault) isn't made for every upload: where it's missing, fall back to hqdefault,
+     which always exists (a tall video sits in its middle, so object-fit: cover shows just the frame) */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/[^/]+\/oardefault\.jpg/.test(t.src)) t.src = t.src.replace('oardefault', 'hqdefault');
+  }, true);
   // the showreel's moments on their own (the opener cuts between their stills)
   window.YS.reelMoments = window.YS.clipSets[0].moments;
   window.YS.fallbackTeam = FALLBACK_TEAM;

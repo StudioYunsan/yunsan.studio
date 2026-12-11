@@ -3226,7 +3226,7 @@ html.nav-solid .site-header { transition: background .3s; }
 .hr-slot:nth-child(3) { --x: 30.4%; --y: 12%; --rot: -2deg; --z: 5; }
 .hr-slot:nth-child(4) { --x: 45.6%; --y: 23%; --rot: 6deg;  --z: 4; }
 .hr-slot:nth-child(5) { --x: 60.8%; --y: 1%;  --rot: -5deg; --z: 2; }
-.hr-slot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hr-slot video, .hr-slot .hr-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hr-slot:not(.is-empty) { filter: brightness(.72) saturate(.85); }
 .hr-slot.is-spot { z-index: 10; transform: rotate(0deg) scale(1.1); filter: none; border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent), 0 0 50px -8px color-mix(in srgb, var(--accent) 60%, transparent), 0 40px 80px -28px rgba(0, 0, 0, .9); }

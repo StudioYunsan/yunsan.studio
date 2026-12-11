@@ -97,6 +97,14 @@
 .sw-skip { display: none; position: absolute; right: var(--edge); bottom: 24px; z-index: 4; padding: 8px 14px; border: 1px solid rgba(245, 239, 230, .3); border-radius: 999px; background: rgba(10, 8, 7, .5); color: #f5efe6; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
 .sw-run:not(.sw-done) .sw-skip { display: block; }
 
+/* ---------- our showreel: words on the left, the tall YouTube player on the right ---------- */
+.sw-reel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(28px, 5vw, 80px); padding: clamp(80px, 9vw, 130px) var(--gutter) 0; }
+.sw-reel-yt { display: inline-block; margin-top: 22px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; transition: border-color .3s, color .3s; }
+.sw-reel-yt:hover, .sw-reel-yt:focus-visible { border-color: var(--accent); color: var(--accent); }
+.sw-reel-play { margin: 0; }
+.sw-reel-play iframe { display: block; height: min(78vh, 720px); aspect-ratio: 9 / 16; border: 1px solid var(--line); border-radius: 14px; background: #000; }
+@media (max-width: 760px) { .sw-reel { grid-template-columns: 1fr; } .sw-reel-play iframe { width: 100%; height: auto; max-height: 82vh; margin: 0 auto; } }
+
 /* ---------- the list ---------- */
 .sw-list { padding: clamp(80px, 9vw, 130px) var(--gutter); }
 .sw-list-head { margin-bottom: clamp(30px, 4vw, 54px); }

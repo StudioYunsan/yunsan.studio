@@ -4,7 +4,7 @@
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://yunsan.studio/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/home.jpg</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/brand/yunsan-logo-512.png</image:loc></image:image>
     <image:image><image:loc>https://yunsan.studio/assets/room-poster.webp</image:loc></image:image>
@@ -16,6 +16,13 @@
       <video:description>A 16-second vlog intro cut by Yunsan Studio: a hand-drawn burger shack that comes alive, a paint-stroke wipe into the car, a pink 3D 24 HOURS title, an animated subscribe pop-up and punchy pop-up captions.</video:description>
       <video:duration>16</video:duration>
       <video:publication_date>2026-10-31</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/HungFYNeRHQ/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>Yunsan Studio showreel</video:title>
+      <video:description>Our newest vertical showreel, cut by Yunsan Studio.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/HungFYNeRHQ</video:player_loc>
+      <video:publication_date>2026-12-11</video:publication_date>
     </video:video>
     <video:video>
       <video:thumbnail_loc>https://yunsan.studio/assets/hero/daisy-showreel-poster.webp</video:thumbnail_loc>
@@ -105,8 +112,15 @@
   </url>
   <url>
     <loc>https://yunsan.studio/shorts</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/og/shorts.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/HungFYNeRHQ/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>Yunsan Studio showreel</video:title>
+      <video:description>Our newest vertical showreel, cut by Yunsan Studio.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/HungFYNeRHQ</video:player_loc>
+      <video:publication_date>2026-12-11</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://yunsan.studio/blog</loc>

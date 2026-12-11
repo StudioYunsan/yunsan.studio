@@ -39,7 +39,8 @@
     var r = bySlot[s], n = String(FILL.indexOf(s) + 1).padStart(2, '0');   // numbered in the order reels fill them
     html += r
       ? '<button class="hr-tile hr-slot" type="button" style="--s:' + s + '" data-slot="' + s + '" aria-label="Play ' + esc(r.title) + ' on the Work screen">' +
-          '<video muted loop playsinline preload="none" poster="' + esc(r.poster) + '" data-src="' + esc(r.src) + '"></video>' +
+          (r.src ? '<video muted loop playsinline preload="none" poster="' + esc(r.poster) + '" data-src="' + esc(r.src) + '"></video>'
+            : '<img class="hr-still" src="' + esc(r.poster) + '" alt="" decoding="async">') +   // no loop cut yet: its poster, still
           '<span class="hr-num mono">' + n + '</span>' +
           '<span class="hr-tag mono"><b>Showreel</b><span>' + esc(r.title.replace(/ showreel$/i, '')) + (r.len ? ' · ' + esc(r.len) : '') + '</span></span>' +
           '<span class="hr-go mono" aria-hidden="true"><i>&#9654;</i>Play on Work</span>' +
@@ -52,14 +53,17 @@
   var rail = fig.querySelector('.hr-rail i');
 
   /* ---- the spotlight: one tile at a time, in slot order, every SPOT seconds; hovering a tile holds it there ---- */
-  var SPOT = 4, at = -1, held = null;
+  var SPOT = 4, held = null;
+  // the spotlight starts on the newest reel (the first in YS.showreels, in the middle slot), then walks the slots in order
+  var at = tiles.indexOf(fig.querySelector('.hr-slot[data-slot="' + FILL[0] + '"]')) - 1;
   function spot(t) {
     tiles.forEach(function (x) { x.classList.toggle('is-spot', x === t); });
-    if (rail && t) rail.textContent = String(tiles.indexOf(t) + 1).padStart(2, '0') + ' / ' + String(tiles.length).padStart(2, '0');   // real reels only
+    if (rail && t) rail.textContent = t.querySelector('.hr-num').textContent + ' / ' + String(tiles.length).padStart(2, '0');   // the tile's own number, out of the real reels
     // phones and light mode (weak or software-drawn graphics) play only the tile in the spotlight; the rest hold their poster
     var one = phone || document.documentElement.classList.contains('lite');
     tiles.forEach(function (x) {
       var v = x.querySelector('video');
+      if (!v) return;
       if (!one || x === t) { if (!v.getAttribute('src') && !slow) v.src = v.dataset.src; if (heroOn()) play(v); }
       else v.pause();
     });
@@ -81,7 +85,7 @@
   function fly(t) {
     var r = bySlot[+t.getAttribute('data-slot')], work = document.getElementById('work');
     if (!r || !work) return;
-    var v = t.querySelector('video'), from = t.getBoundingClientRect(), at0 = v.currentTime || 0;
+    var v = t.querySelector('video') || t.querySelector('img'), from = t.getBoundingClientRect(), at0 = (v && v.currentTime) || 0;
     var go = function () { document.dispatchEvent(new CustomEvent('ys:work-play', { detail: { reel: r, t: at0 } })); };
     if (YS.sfx) YS.sfx('whoosh');
     if (reduce || !YS.goto || !document.body.animate) { if (YS.goto) YS.goto(work); setTimeout(go, 50); return; }
@@ -89,8 +93,8 @@
     var ghost = document.createElement('div'), cv = document.createElement('canvas');
     ghost.className = 'hr-ghost';
     cv.width = 270; cv.height = 480;
-    try { cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); } catch (e) {}
-    ghost.style.backgroundImage = 'url("' + r.poster + '")';
+    if (v && v.tagName === 'VIDEO') try { cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); } catch (e) {}
+    ghost.style.backgroundImage = 'url("' + ((v && v.tagName === 'IMG' && v.currentSrc) || r.poster) + '")';
     ghost.appendChild(cv);
     ghost.style.cssText += ';left:' + from.left + 'px;top:' + from.top + 'px;width:' + from.width + 'px;height:' + from.height + 'px';
     document.body.appendChild(ghost);
@@ -138,7 +142,7 @@
   });
   function sync() {
     var on = heroOn();
-    tiles.forEach(function (x) { var v = x.querySelector('video'); if (on && v.getAttribute('src') && (!(phone || document.documentElement.classList.contains('lite')) || x.classList.contains('is-spot'))) play(v); else v.pause(); });
+    tiles.forEach(function (x) { var v = x.querySelector('video'); if (!v) return; if (on && v.getAttribute('src') && (!(phone || document.documentElement.classList.contains('lite')) || x.classList.contains('is-spot'))) play(v); else v.pause(); });
   }
   if (hero && window.MutationObserver) new MutationObserver(sync).observe(hero, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('ys:opener-start', sync);
