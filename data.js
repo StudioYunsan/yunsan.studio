@@ -115,12 +115,24 @@
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
   window.YS.clients = [];
-  /* YouTube's tall thumbnail (oardefault) isn't made for every upload: where it's missing, fall back to hqdefault,
-     which always exists (a tall video sits in its middle, so object-fit: cover shows just the frame) */
-  document.addEventListener('error', function (e) {
-    var t = e.target;
-    if (t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/[^/]+\/oardefault\.jpg/.test(t.src)) t.src = t.src.replace('oardefault', 'hqdefault');
-  }, true);
+  /* YouTube thumbnails for the showreels that have no poster of our own yet. YouTube doesn't make the tall one
+     (oardefault) for every upload, and a missing thumbnail often comes back as a small grey placeholder (120x90) with
+     no error at all, so a picture that fails OR loads that small steps down: oardefault, then hqdefault (always made
+     once the video is processed; a tall video sits in its middle, so object-fit: cover shows just the frame), then
+     the same two for the other upload of the same reel (ytTwin: the 1080p copies for socials). */
+  window.YS.ytTwin = { 'HungFYNeRHQ': 'wg7hWTt42nI', 'zBoZMI20wlQ': 'mvcpGUbKuZk' };
+  function ytStep(t) {
+    var m = t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/([^/]+)\/(oardefault|hqdefault)\.jpg/.exec(t.currentSrc || t.src);
+    if (!m) return;
+    var orig = t.getAttribute('data-yt0') || m[1];
+    t.setAttribute('data-yt0', orig);
+    var twin = window.YS.ytTwin[orig];
+    var next = m[2] === 'oardefault' ? 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg'
+      : (twin && m[1] !== twin ? 'https://i.ytimg.com/vi/' + twin + '/oardefault.jpg' : '');
+    if (next) t.src = next;
+  }
+  document.addEventListener('error', function (e) { ytStep(e.target); }, true);
+  document.addEventListener('load', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.naturalWidth && t.naturalWidth <= 120) ytStep(t); }, true);
   // the showreel's moments on their own (the opener cuts between their stills)
   window.YS.reelMoments = window.YS.clipSets[0].moments;
   window.YS.fallbackTeam = FALLBACK_TEAM;
