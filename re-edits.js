@@ -11,6 +11,14 @@
   var YS = window.YS = window.YS || {};
   YS.reEdits = {
     /* newest first: a bare /before-after opens this one. original = the creator's own published video (not shown on the page). */
+    emilyroz: {
+      title: 'I ate like TikTok mukbangers for 24 hours',
+      creator: 'Emily Roz', creatorUrl: 'https://www.youtube.com/@myriadrecipes',
+      work: './work/emily-roz-mukbang',
+      original: { yt: 'FL6KIkMiW0Y' },
+      before: { yt: 'OqCjlwckxs4' },
+      after: { yt: 'Grkg9-1I-0E' },
+    },
     mindsquire: {
       title: '24 hours in a free candy van',
       creator: 'MindSquire', creatorUrl: 'https://www.youtube.com/@MindSquire',
