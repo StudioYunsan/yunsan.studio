@@ -114,7 +114,7 @@
     var first = items.filter(function (p) { return YS.workFirst && p.youtube_id === YS.workFirst; })[0];
     if (first) { items.splice(items.indexOf(first), 1); items.unshift(first); feat = first; }
     // honest numbers: finished videos and our showreels, nothing cut out of them
-    if (metaEl) metaEl.textContent = [plural(items.length, 'video', 'videos'), reels.length ? plural(reels.length, 'showreel', 'showreels') : '', 'more on the way'].filter(Boolean).join(' · ');
+    if (metaEl) metaEl.textContent = [plural(items.length, 'video', 'videos'), 'more on the way'].filter(Boolean).join(' · ');
 
     /* ---- the player ---- */
     host.innerHTML =
@@ -212,6 +212,9 @@
         return '<span class="wt-tile wt-soon is-empty" aria-hidden="true"><span class="wt-th"><b>Coming soon</b></span>' +
           '<span class="wt-tx"><b>Nothing here yet</b></span></span>';
       };
+      /* no Shorts section on Work: the list stops after the real videos (Yunsan, 2026-12-11). The showreels live on
+         the first screen's tiles and the Shorts page. */
+      cats = cats.filter(function (c) { return c.id !== 'shorts'; });
       var html = cats.map(function (c) {
         var mine = items.filter(function (p) { return catOf(p).id === c.id; });
         var tiles = mine.map(tileFor).join(''), n = mine.length;
@@ -238,7 +241,7 @@
 
     function mark(sel) {   // what is on the big screen, in the list and the grid alike
       var m = /data-(k|reel)="(\d+)"/.exec(sel || '');
-      if (m && countEl) countEl.textContent = pad2((m[1] === 'k' ? 0 : items.length) + +m[2] + 1) + ' / ' + pad2(items.length + reels.length);
+      if (m && countEl) countEl.textContent = m[1] === 'k' ? pad2(+m[2] + 1) + ' / ' + pad2(items.length) : 'Showreel';
       rows.forEach(function (r) { var on = !!sel && r.matches(sel); r.classList.toggle('is-on', on); if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
     }
     function rowFor(i) { return '[data-k="' + i + '"]'; }
@@ -450,15 +453,15 @@
        keys to scroll through videos again"). The buttons sit beside the caption; ← and → do the same while Work is up.
        A video that was playing hands over to the next one playing; otherwise the next one's preview comes up.
        A showreel only plays (it has no preview of its own), so stepping onto one starts it. ---- */
-    function at() { return guestOn && guestOn.r ? items.length + reels.indexOf(guestOn.r) : cur; }
+    // only the videos, not the showreels (Yunsan, 2026-12-11: no shorts after the first 3 videos)
+    function at() { return guestOn && guestOn.r ? -1 : cur; }
     function step(d) {
-      var n = items.length + reels.length; if (n < 2) return;
-      var k = ((at() < 0 ? 0 : at()) + d + n) % n, wasOn = !!guestOn;
+      var n = items.length; if (n < 2) return;
+      var k = at() < 0 ? (d > 0 ? 0 : n - 1) : (at() + d + n) % n, wasOn = !!guestOn;
       if (YS.sfx) YS.sfx('tick');
-      if (k >= items.length) { play({ reel: reels[k - items.length] }); return; }
       if (wasOn) play({ p: items[k] }); else show(k, true);
     }
-    if (navEl && items.length + reels.length < 2) { navEl.hidden = true; stage.classList.add('is-single'); }
+    if (navEl && items.length < 2) { navEl.hidden = true; stage.classList.add('is-single'); }
     // the big buttons either side of the player (desktop) and the small ones in the caption (phones) both step
     stage.addEventListener('click', function (e) {
       var b = e.target.closest('[data-step]'); if (!b || !stage.contains(b)) return;
