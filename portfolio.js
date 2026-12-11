@@ -212,9 +212,7 @@
         return '<span class="wt-tile wt-soon is-empty" aria-hidden="true"><span class="wt-th"><b>Coming soon</b></span>' +
           '<span class="wt-tx"><b>Nothing here yet</b></span></span>';
       };
-      /* no Shorts section on Work: the list stops after the real videos (Yunsan, 2026-12-11). The showreels live on
-         the first screen's tiles and the Shorts page. */
-      cats = cats.filter(function (c) { return c.id !== 'shorts'; });
+      /* (the Shorts row stays: Yunsan liked it; only the arrows skip the showreels, 2026-12-11) */
       var html = cats.map(function (c) {
         var mine = items.filter(function (p) { return catOf(p).id === c.id; });
         var tiles = mine.map(tileFor).join(''), n = mine.length;
