@@ -3785,6 +3785,8 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-tile:hover .wt-th { transform: translateY(-2px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 24px 46px -26px rgba(0, 0, 0, .6); }
 #work .wt-tile.is-on .wt-th { box-shadow: 0 0 0 2px var(--ys-amber), 0 18px 40px -26px rgba(0, 0, 0, .55); }
 #work .wt-tile.is-on .wt-tx small em { display: inline; }
+#work .wt-tx small.wt-now { display: none; }
+#work .wt-tile.is-on .wt-tx small.wt-now, #work .wt-row.is-on .wt-tx small.wt-now { display: block; }
 #work .wt-tile .wt-tx { gap: 6px; padding: 0 2px; }
 #work .wt-tile .wt-tx small { font-size: 10.5px; }
 #work .wt-tile .wt-tx b { font-size: clamp(1.02rem, 1.1vw, 1.2rem); line-height: 1.3; }
@@ -4109,11 +4111,11 @@ html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid va
    "to the sides of the video and make them have a bit of pull"). They sit in their own columns next to the screen,
    never over the video. The pull: the arrow inside nudges outwards now and then, and on a mouse the whole button
    leans towards the pointer as it comes near (portfolio.js sets --px/--py). Phones keep the small ones in the caption. ---- */
-#work .wt-row { min-width: 0; display: grid; }
+#work .wt-frame { min-width: 0; display: grid; }
 #work .wt-side { display: none; }
 @media (min-width: 901px) {
-  #work:has(.wt-wall:not(:empty)) .wt-row { grid-template-columns: 64px minmax(0, calc(var(--wt-ph) * 16 / 9)) 64px; justify-content: center; align-items: center; gap: clamp(14px, 2vw, 30px); }
-  #work:has(.wt-wall:not(:empty)) .wt-row .wt-screen { width: 100%; }
+  #work:has(.wt-wall:not(:empty)) .wt-frame { grid-template-columns: 64px minmax(0, calc(var(--wt-ph) * 16 / 9)) 64px; justify-content: center; align-items: center; gap: clamp(14px, 2vw, 30px); }
+  #work:has(.wt-wall:not(:empty)) .wt-frame .wt-screen { width: 100%; }
   #work:has(.wt-wall:not(:empty)) .wt-side { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; cursor: pointer;
     border: 1.5px solid color-mix(in srgb, var(--accent) 70%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--ink);
     font-size: 24px; line-height: 1; transform: translate(var(--px, 0px), var(--py, 0px));

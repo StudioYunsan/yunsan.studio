@@ -95,10 +95,8 @@
   function pad2(n) { return String(n).padStart(2, '0'); }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   // a row's one line: what is in the edit, from the measured techniques (every video has a hook, so that one is skipped)
-  function rowLine(p) {
-    var t = ((p.analysis && p.analysis.techniques) || []).filter(function (s) { return !/^hook/i.test(s); }).slice(0, 3);
-    return (t.length ? t : (p.services || [])).join(', ');
-  }
+  /* (each tile used to list the video's kind and a few techniques under its title; the kind is the section heading
+     and the list read as random text, so tiles show only the title now: Yunsan, 2026-12-11) */
   function kindName(c) { return c.noun || (c.id === '3d' ? '3D' : String(c.label || '').toLowerCase()); }
 
   function renderTheatre(real, feat) {
@@ -121,7 +119,7 @@
     /* ---- the player ---- */
     host.innerHTML =
       '<div class="wt-stage">' +
-        '<div class="wt-row">' +
+        '<div class="wt-frame">' +
         '<button class="wt-side" type="button" data-step="-1" aria-label="Previous video"><span aria-hidden="true">&larr;</span></button>' +
         '<div class="wt-screen">' +
           '<img class="wt-poster" alt="" decoding="async">' +
@@ -157,7 +155,7 @@
       return '<button type="button" class="wt-row" data-k="' + k + '" data-cat="' + esc(c.id) + '"' + (clip ? ' data-clip="' + esc(clip) + '"' : '') + '>' +
         '<span class="wt-th' + (c.id === 'shorts' ? ' is-tall' : '') + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
           (p.runtime ? '<small class="mono">' + esc(p.runtime) + '</small>' : '') + '</span>' +
-        '<span class="wt-tx"><small class="mono">' + esc(c.label) + '<em> · Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b><span>' + esc(rowLine(p)) + '</span></span></button>';
+        '<span class="wt-tx"><small class="mono wt-now"><em>Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b></span></button>';
     }).join('');
     var reelsHTML = reels.length ? '<p class="wt-sub mono" data-cat="shorts">Showreels</p>' + reels.map(function (r, i) {
       return '<button type="button" class="wt-row is-reel" data-reel="' + i + '" data-cat="shorts" data-clip="' + esc(r.src) + '">' +
@@ -187,7 +185,7 @@
         return '<button type="button" class="wt-tile" data-k="' + k + '" data-cat="' + esc(c.id) + '"' + (clip ? ' data-clip="' + esc(clip) + '"' : '') + '>' +
           '<span class="wt-th' + (c.id === 'shorts' ? ' is-tall' : '') + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy" decoding="async">' : '<i class="wall-art" aria-hidden="true"></i>') +
             '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (p.runtime ? '<small class="mono">' + esc(p.runtime) + '</small>' : '') + '</span>' +
-          '<span class="wt-tx"><small class="mono">' + esc(c.label) + '<em> · Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b><span>' + esc(rowLine(p)) + '</span></span></button>';
+          '<span class="wt-tx"><small class="mono wt-now"><em>Now playing</em></small><b>' + esc(cleanTitle(p)) + '</b></span></button>';
       };
       var soonFor = function (what) {
         return '<span class="wt-tile wt-soon" aria-hidden="true"><span class="wt-th"><b>Coming soon</b></span>' +
@@ -208,11 +206,11 @@
         return '<button type="button" class="wt-tile is-reel" data-reel="' + i + '" data-cat="shorts" data-clip="' + esc(r.src) + '">' +
           '<span class="wt-th is-tall"><img class="wt-th-bg" src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async"><img src="' + esc(r.poster) + '" alt="" loading="lazy" decoding="async">' +
             '<i class="wt-tplay" aria-hidden="true">' + PLAY_TRI + '</i>' + (r.len ? '<small class="mono">' + esc(r.len) + '</small>' : '') + '</span>' +
-          '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b>' + (r.line ? '<span>' + esc(r.line) + '</span>' : '') + '</span></button>';
+          '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b></span></button>';
       };
       var emptyFor = function (c) {
         return '<span class="wt-tile wt-soon is-empty" aria-hidden="true"><span class="wt-th"><b>Coming soon</b></span>' +
-          '<span class="wt-tx"><small class="mono">' + esc(c.label) + '</small><b>Nothing here yet</b></span></span>';
+          '<span class="wt-tx"><b>Nothing here yet</b></span></span>';
       };
       var html = cats.map(function (c) {
         var mine = items.filter(function (p) { return catOf(p).id === c.id; });

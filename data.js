@@ -94,11 +94,11 @@
     /* 2026-12-11 new showreel (Yunsan calls it the Brent showreel). The site uses the 4K upload (YouTube picks the quality per screen); the 1080p one,
        wg7hWTt42nI, is for Instagram and other socials. No self-hosted loop yet: until Yunsan's export is cut into
        src/full, the tiles show YouTube's own thumbnail of it (still), and it plays in YouTube's player. */
-    { title: 'Yunsan Studio showreel', poster: 'https://i.ytimg.com/vi/HungFYNeRHQ/oardefault.jpg', yt: 'HungFYNeRHQ',
+    { title: 'BrentTV showreel', poster: 'https://i.ytimg.com/vi/HungFYNeRHQ/oardefault.jpg', yt: 'HungFYNeRHQ',
       line: 'Our newest vertical showreel.' },
     /* 2026-12-11 third showreel: the site uses the 4K upload; the other one, mvcpGUbKuZk, goes public on 2026-12-12
        for socials. Same as the one above: a YouTube thumbnail still until there's an export to cut a loop from. */
-    { title: 'Yunsan Studio showreel 03', poster: 'https://i.ytimg.com/vi/zBoZMI20wlQ/oardefault.jpg', yt: 'zBoZMI20wlQ',
+    { title: 'MindSquire showreel', poster: 'https://i.ytimg.com/vi/zBoZMI20wlQ/oardefault.jpg', yt: 'zBoZMI20wlQ',
       line: 'Our third vertical showreel.' }
   ];
   /* The video the Work screen opens on, and the first one in its lists (by its YouTube id). Yunsan, 2026-11-16:
