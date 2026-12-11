@@ -89,16 +89,16 @@
      src is the small loop for tiles (a reel without one yet shows its poster still); full (optional) is the sharper file the player opens; line is one honest sentence;
      yt (optional) is the reel's own YouTube Short, linked from the player. */
   window.YS.showreels = [
-    { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-poster.webp', len: '0:18',
+    { title: 'Daisy Sue showreel', src: './assets/hero/daisy-showreel-540.mp4', poster: './assets/hero/daisy-showreel-thumb.webp', len: '0:18',
       full: './assets/hero/daisy-showreel-1080.mp4', yt: 'sGYkuRkoD5c', line: 'A vertical showreel cut from our Daisy Sue video.' },
     /* 2026-12-11 new showreel (Yunsan calls it the Brent showreel). The site uses the 4K upload (YouTube picks the quality per screen); the 1080p one,
        wg7hWTt42nI, is for Instagram and other socials. No self-hosted loop yet: until Yunsan's export is cut into
        src/full, the tiles show YouTube's own thumbnail of it (still), and it plays in YouTube's player. */
-    { title: 'BrentTV showreel', poster: 'https://i.ytimg.com/vi/HungFYNeRHQ/oardefault.jpg', yt: 'HungFYNeRHQ',
+    { title: 'BrentTV showreel', poster: './assets/hero/brenttv-showreel-thumb.webp', yt: 'HungFYNeRHQ',
       line: 'Our newest vertical showreel.' },
     /* 2026-12-11 third showreel: the site uses the 4K upload; the other one, mvcpGUbKuZk, goes public on 2026-12-12
        for socials. Same as the one above: a YouTube thumbnail still until there's an export to cut a loop from. */
-    { title: 'MindSquire showreel', poster: 'https://i.ytimg.com/vi/zBoZMI20wlQ/oardefault.jpg', yt: 'zBoZMI20wlQ',
+    { title: 'MindSquire showreel', poster: './assets/hero/mindsquire-showreel-thumb.webp', yt: 'zBoZMI20wlQ',
       line: 'Our third vertical showreel.' }
   ];
   /* The video the Work screen opens on, and the first one in its lists (by its YouTube id). Yunsan, 2026-11-16:
