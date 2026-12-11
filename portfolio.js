@@ -463,26 +463,7 @@
     stage.addEventListener('click', function (e) {
       var b = e.target.closest('[data-step]'); if (!b || !stage.contains(b)) return;
       e.stopPropagation(); step(+b.getAttribute('data-step'));
-      if (b.classList.contains('wt-side')) { b.classList.remove('is-kick'); void b.offsetWidth; b.classList.add('is-kick'); }
     });
-    /* "a bit of pull" (Yunsan, 2026-12-11): as the pointer comes near, the side button leans towards it, like a magnet.
-       Only on devices with a real pointer; the button never moves onto the video (it leans at most a few px). */
-    if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      Array.prototype.forEach.call(stage.querySelectorAll('.wt-side'), function (b) {
-        var away = +b.getAttribute('data-step'), raf = 0, px = 0, py = 0;
-        function lean() {
-          raf = 0; var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          var dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy), reach = 150;
-          if (d > reach) { b.style.removeProperty('--px'); b.style.removeProperty('--py'); return; }
-          var k = (1 - d / reach) * 0.35;
-          // towards the pointer, but only outwards on x so it can't drift over the screen
-          var tx = dx * k; tx = away < 0 ? Math.min(tx, 4) : Math.max(tx, -4);
-          b.style.setProperty('--px', tx.toFixed(1) + 'px'); b.style.setProperty('--py', (dy * k).toFixed(1) + 'px');
-        }
-        stage.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(lean); });
-        stage.addEventListener('pointerleave', function () { b.style.removeProperty('--px'); b.style.removeProperty('--py'); });
-      });
-    }
     document.addEventListener('keydown', function (e) {
       if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (maxOn || mode !== 'ring' || !onScreen() || document.documentElement.classList.contains('modal-open')) return;
