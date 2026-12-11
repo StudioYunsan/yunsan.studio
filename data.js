@@ -39,6 +39,7 @@
         techniques: ['Hook under 1 s', 'Neon title pop-in', 'Illustrated 2D scene', 'Food props popping in', 'Kinetic type', 'Paint-stroke wipe', 'Colour flashes', 'Pop-up stickers', '3D title', 'Animated subscribe button', 'Pop-up captions'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
     { title: '24 Hours in a Free Candy Van', category: 'irl', client: '', year: 2026, runtime: '00:29', summary: 'A 29-second re-edit of MindSquire’s “24 Hours in a Free Candy Van”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'okbCxUhQ0u8', thumbnail_url: './assets/work/thumbs/mindsquire-candy-van.webp', raw_youtube_id: '9zZAoDGlw6E', is_sample: false },
+    { title: 'I Ate Like TikTok Mukbangers For 24 Hours pls help', category: 'irl', client: '', year: 2026, summary: 'A re-edit of Emily Roz’s “I Ate Like TikTok Mukbangers For 24 Hours pls help”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'Grkg9-1I-0E', thumbnail_url: 'https://i.ytimg.com/vi/Grkg9-1I-0E/hqdefault.jpg', raw_youtube_id: 'OqCjlwckxs4', is_sample: false },
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
@@ -105,12 +106,13 @@
      Daisy Sue first. Change it here; the rest keep their usual order. */
   window.YS.workFirst = 'PGdjDl4ph8E';
   /* Who is on camera in each video (by YouTube id), shown as "ft. Name ↗" in the Work player and linked to their channel.
-     Featured, not clients: BrentTV, Daisy Sue and MindSquire are the creators on camera in our edits (Yunsan, 2026-11-16 and 2026-12-11). */
+     Featured, not clients: BrentTV, Daisy Sue, MindSquire and Emily Roz are the creators on camera in our edits (Yunsan, 2026-11-16 and 2026-12-11). */
   window.YS.featuring = {
     '9CmDnpDmmQI': { name: 'BrentTV', href: 'https://www.youtube.com/@brenttv' },
     'PGdjDl4ph8E': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
     'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
-    'okbCxUhQ0u8': { name: 'MindSquire', href: 'https://www.youtube.com/@MindSquire' }
+    'okbCxUhQ0u8': { name: 'MindSquire', href: 'https://www.youtube.com/@MindSquire' },
+    'Grkg9-1I-0E': { name: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' }
   };
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
