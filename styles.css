@@ -354,18 +354,8 @@ em { font-style: normal; }   /* no italics anywhere: the second beat is set apar
 .hero-hud .batt i { position: absolute; left: 1px; top: 1px; bottom: 1px; width: calc(82% - 2px); height: auto; animation: none; background: #3fcf8e; border: 0 !important; }
 .histo { display: inline-flex; align-items: flex-end; gap: 1px; height: 16px; }
 .histo b { display: block; width: 3px; height: 16px; transform: scaleY(.2); transform-origin: 50% 100%; background: color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 1px 1px 0 0; transition: transform 0.2s; }
-.af { left: 0; top: 0; width: var(--aw, 120px); height: var(--ah, 80px); padding: 0 !important; transform: translate(var(--ax, -999px), var(--ay, -999px)); transition: width 0.25s var(--ease), height 0.25s var(--ease), color 0.2s; color: rgba(255, 255, 255, 0.8);
-  background:
-    linear-gradient(currentColor, currentColor) top left / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) top left / 1.5px 14px no-repeat,
-    linear-gradient(currentColor, currentColor) top right / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) top right / 1.5px 14px no-repeat,
-    linear-gradient(currentColor, currentColor) bottom left / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) bottom left / 1.5px 14px no-repeat,
-    linear-gradient(currentColor, currentColor) bottom right / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) bottom right / 1.5px 14px no-repeat; }
-.af em { position: absolute; left: 0; top: -16px; font-style: normal; font-size: 9px; letter-spacing: 0.14em; }
-.af.lock { color: #3fcf8e; }
-.af.lock em::after { content: ' · LOCK'; }
-:root[data-theme="corporate"] .af { color: rgba(20, 17, 15, 0.7); }
-@media (max-width: 720px) { .hero-hud .tc-top, .histo, .hero-hud .af, .hero-hud .tr .dim { display: none; } }
-@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } .hero-hud .af { display: none; } }
+@media (max-width: 720px) { .hero-hud .tc-top, .histo, .hero-hud .tr .dim { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
 
 .hero-title {
   margin: 0;
@@ -3194,7 +3184,6 @@ html.nav-solid .site-header { transition: background .3s; }
 :root[data-theme="corporate"] .hero-media::before { display: none; }
 :root[data-theme="corporate"] .hero-title, :root[data-theme="corporate"] .hero-line { text-shadow: none; }
 :root[data-theme="corporate"] .hero-line { color: color-mix(in srgb, var(--ink) 82%, transparent); }
-:root[data-theme="corporate"] .af { color: color-mix(in srgb, var(--ink) 60%, transparent); }
 
 /* frames: one crisp ink-tinted hairline and a soft lift instead of beige boxes and muddy shadows */
 :root[data-theme="corporate"] .hero-frame {

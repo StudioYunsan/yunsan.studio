@@ -285,6 +285,6 @@ html.tiled::-webkit-scrollbar-track { background: transparent; }
 .swp-glass { background: rgb(30, 24, 20); }
 /* Chrome drawing without the graphics card (core.js YS.soft → html.soft.lite): nothing that redraws the whole
    screen every frame. The footage keeps its poster, the waves and the HUD meters rest, endless loops hold still. */
-html.soft canvas.waves, html.soft .histo, html.soft .hero-hud .af, html.soft .hero-glow { display: none !important; }
+html.soft canvas.waves, html.soft .histo, html.soft .hero-glow { display: none !important; }
 html.soft .hero-media video, html.soft .hero-title .line { animation: none !important; transform: none !important; translate: none !important; }
 html.soft .fx-gather.on, html.soft .fx-gather.on .fc, html.soft .rec-dot, html.soft .nt-arrow i, html.soft .skel::after { animation: none !important; }
