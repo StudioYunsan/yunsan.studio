@@ -3806,6 +3806,16 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-soon .wt-tx small { color: var(--muted); }
 #work .wt-soon .wt-tx b { color: var(--muted); font-weight: 500; }
 #work .wt-soon:hover .wt-th { transform: none; box-shadow: none; }
+/* an edit in progress (YS.comingSoon): the raw footage's YouTube thumbnail at full strength with a solid "Coming soon"
+   badge, and a plain note under the title that the picture is from the raw footage. Not clickable, nothing plays. */
+#work .wt-soon.is-upcoming .wt-th { background: #000; border: 0; }
+#work .wt-soon.is-upcoming .wt-th .wt-soon-badge { position: absolute; z-index: 1; left: 8px; top: 8px; padding: 5px 8px; border-radius: 5px;
+  background: var(--ys-amber); color: #1a1208; font: 700 10px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; }
+#work .wt-soon.is-upcoming .wt-tx b { color: var(--ink); font-weight: 600; }
+#work .wt-soon.is-upcoming .wt-tx small .wt-ft { color: var(--muted); }
+#work .wt-soon.is-upcoming .wt-soon-note { display: block; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+#work .wt-row.wt-soon.is-upcoming { cursor: default; }
+#work .wt-row.wt-soon.is-upcoming .wt-tx { display: grid; gap: 3px; }
 @media (min-width: 901px) {
   html.tiled #work .wt-wall { padding: 40px 0 96px; }    /* straight under the player; the bottom clears the dock */
   /* with the grid there, the player stands alone (centred, as big as the screen's height allows) and the grid follows it */

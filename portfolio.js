@@ -163,6 +163,17 @@
         '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + (r.len ? ' · ' + esc(r.len) : '') + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b>' +
           (r.line ? '<span>' + esc(r.line) + '</span>' : '') + '</span></button>';
     }).join('') : '';
+    /* edits still in progress (YS.comingSoon): the raw footage's YouTube thumbnail with a plain "Coming soon" badge and
+       a note under it saying so, so nobody takes it for our finished cut. Not a button, nothing plays. */
+    var upcoming = YS.comingSoon || [];
+    function upcomingHTML(u, cls) {
+      return '<div class="' + cls + ' wt-soon is-upcoming" data-cat="' + esc(u.category || '') + '">' +
+        '<span class="wt-th"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(u.raw_yt) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">' +
+          '<b class="wt-soon-badge mono">Coming soon</b></span>' +
+        '<span class="wt-tx"><small class="mono">In the edit' +
+          (u.creator ? ' · <a class="wt-ft" href="' + esc(u.href || '#') + '" target="_blank" rel="noopener noreferrer">ft. ' + esc(u.creator) + ' <span aria-hidden="true">↗</span></a>' : '') +
+          '</small><b>' + esc(u.title) + '</b><span class="wt-soon-note">Our edit is on the way. Picture from the raw footage, not our cut.</span></span></div>';
+    }
     /* one open slot closes the list: plainly an empty frame and an invite, never a fake video. It stays under every
        filter and takes the picked type's name, so a type with nothing yet still has somewhere to point. */
     var slotHTML = '<a class="wt-row is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video</b></span>' +
@@ -170,6 +181,7 @@
     listEl.innerHTML =
       '<div class="wt-lhead"><h3>Up next</h3><small class="mono">Plays right here</small></div>' +
       '<div class="wt-rows" role="group" aria-label="Videos and showreels">' + rowsHTML + reelsHTML +
+        upcoming.map(function (u) { return upcomingHTML(u, 'wt-row'); }).join('') +
         '<p class="wt-empty" hidden></p>' + slotHTML + '</div>';
     var rowsBox = listEl.querySelector('.wt-rows'), chipBox = listEl.querySelector('.wt-chips');   // no filter row since 2026-11-14
 
@@ -218,9 +230,11 @@
         var tiles = mine.map(tileFor).join(''), n = mine.length;
         if (c.id === 'shorts') { tiles += reels.map(reelTile).join(''); n += reels.length; }
         var more = c.id === 'shorts' ? '<div class="wt-more"><a class="wt-shorts mono" href="./shorts">Watch shorts <span aria-hidden="true">→</span></a></div>' : '';
-        if (!n) return section(c.id, c.label, 'Coming soon', emptyFor(c) + emptyFor(c) + emptyFor(c)).replace('</section>', more + '</section>');
+        // an edit in progress takes the place of the generic "coming soon" frame (and of empty frames in a kind with none yet)
+        var soon = upcoming.filter(function (u) { return u.category === c.id; }).map(function (u) { return upcomingHTML(u, 'wt-tile'); }).join('');
+        if (!n) return section(c.id, c.label, 'Coming soon', soon || emptyFor(c) + emptyFor(c) + emptyFor(c)).replace('</section>', more + '</section>');
         return section(c.id, c.label, plural(n, c.id === 'shorts' && !mine.length ? 'showreel' : 'video', c.id === 'shorts' && !mine.length ? 'showreels' : 'videos'),
-          tiles + soonFor(kindName(c) + ' video')).replace('</section>', more + '</section>');
+          tiles + (soon || soonFor(kindName(c) + ' video'))).replace('</section>', more + '</section>');
       }).join('');
       var orphans = items.filter(function (p) { return !catById[p.category]; });   // a video with no known type still shows
       if (orphans.length) html += section('other', 'More', plural(orphans.length, 'video', 'videos'), orphans.map(tileFor).join(''));

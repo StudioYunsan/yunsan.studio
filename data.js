@@ -114,6 +114,14 @@
     'okbCxUhQ0u8': { name: 'MindSquire', href: 'https://www.youtube.com/@MindSquire' },
     'Grkg9-1I-0E': { name: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' }
   };
+  /* Edits we're working on now, shown on Work as plainly labelled "Coming soon" tiles: not playable, not counted as
+     videos, never in the player. The picture is the YouTube thumbnail of the raw footage upload (raw_yt), and
+     the tile says so, until our edit is done. When it is, move it to a real projects row (and YS.featuring) and
+     delete it here. Yunsan, 2026-12-12: Tommy Winkler (4.91M subs). */
+  window.YS.comingSoon = [
+    { title: 'I Ate The SPICIEST Fast Food In America!', category: 'irl', raw_yt: 'roTlL4WMqXQ',
+      creator: 'Tommy Winkler', href: 'https://www.youtube.com/@tommywinkler' }
+  ];
   /* Clients and creators we've actually worked with. The Studio section lists them under the toolkit ("Worked with").
      Real ones only, in the order to show them. href (optional) is their own page; via names where it goes. */
   window.YS.clients = [];
