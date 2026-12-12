@@ -124,6 +124,9 @@
        Yunsan, 2026-12-12: Emily Roz back to "coming soon". */
     { title: 'I Ate Like TikTok Mukbangers For 24 Hours pls help', category: 'irl', hides: 'Grkg9-1I-0E',
       thumb: './assets/work/thumbs/emily-roz-mukbang.webp', creator: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' },
+    /* tall: a 9:16 card in the Shorts row. Yunsan, 2026-12-12: an Emily Roz showreel is coming (Yunsan's own vertical thumbnail). */
+    { title: 'Emily Roz showreel', category: 'shorts', tall: true,
+      thumb: './assets/work/thumbs/emily-roz-showreel.webp', creator: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' },
     { title: 'I Ate The SPICIEST Fast Food In America!', category: 'irl', raw_yt: 'roTlL4WMqXQ',
       creator: 'Tommy Winkler', href: 'https://www.youtube.com/@tommywinkler' }
   ];

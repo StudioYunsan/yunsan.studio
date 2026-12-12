@@ -3941,6 +3941,7 @@ main > section[data-scheme]::before { opacity: .7; }
 @media (max-width: 600px) {
   #work .wt-cat .wt-soon { display: none; }       /* phones: just the videos under each heading */
   #work .wt-cat .wt-soon.is-empty:first-child { display: grid; }   /* ...or one labelled empty frame */
+  #work .wt-cat .wt-soon.is-upcoming { display: grid; }   /* ...and an edit in progress keeps its Coming soon card */
   #work .wt-chead h3 { font-size: 1.5rem; }
 }
 /* phones: the grid is the list (one big tile a row), so the short "Up next" list beside the player steps aside */
