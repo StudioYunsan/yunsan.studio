@@ -45,6 +45,8 @@
         '<figcaption class="mono"><b>' + (k === 'before' ? 'Before' : 'After') + '</b>' +
         (s.yt || s.src ? '<button type="button" class="re-hear" data-hear="' + k + '" aria-pressed="false"><i aria-hidden="true"></i>Sound</button>' : '') + '</figcaption>' +
         '<div class="re-frame"><div class="re-host" id="re-host-' + uid + '-' + k + '"></div>' +
+        // our own thumbnail over a YouTube side until the first play (YouTube shows the upload's old one)
+        (s.yt && s.poster ? '<img class="re-poster" src="' + esc(s.poster) + '" alt="" decoding="async">' : '') +
         (!s.yt && !s.src ? '<p class="re-missing mono"><small>Coming soon</small></p>' : '') +
         '</div></figure>';
     }
@@ -58,6 +60,7 @@
 
     var pair = stage.querySelector('.re-pair');
     var playBtn = stage.querySelector('.re-play'), scrub = stage.querySelector('.re-scrub'), timeEl = stage.querySelector('.re-time');
+    stage.querySelectorAll('.re-poster').forEach(function (im) { im.addEventListener('click', function () { if (!stage.classList.contains('has-played')) playBtn.click(); }); });
 
     // phones: one side at a time (After first); both keep running underneath, so switching is instant
     function tab(k) {
@@ -146,7 +149,7 @@
     var lead = function () { return players.after || players.before; };
     var on = false, dragging = false;
     function each(fn) { Object.keys(players).forEach(function (k) { fn(players[k], k); }); }
-    function setOn(v) { on = v; stage.classList.toggle('is-playing', v); playBtn.querySelector('b').textContent = v ? 'Pause' : (players.before ? 'Play both' : 'Play'); playBtn.setAttribute('aria-label', v ? 'Pause both' : 'Play both'); }
+    function setOn(v) { on = v; stage.classList.toggle('is-playing', v); if (v) stage.classList.add('has-played'); playBtn.querySelector('b').textContent = v ? 'Pause' : (players.before ? 'Play both' : 'Play'); playBtn.setAttribute('aria-label', v ? 'Pause both' : 'Play both'); }
     function ended() { if (!lead() || lead().time() >= lead().duration() - 0.3) { each(function (p) { p.pause(); }); setOn(false); } }
     playBtn.addEventListener('click', function () {
       if (!built) build();
