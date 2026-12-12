@@ -56,26 +56,6 @@
     <image:image><image:loc>https://yunsan.studio/assets/work/thumbs/daisy-sue-intro.webp</image:loc></image:image>
   </url>
   <url>
-    <loc>https://yunsan.studio/talking-head-video-editing</loc>
-    <lastmod>2026-11-16</lastmod>
-    <image:image><image:loc>https://yunsan.studio/assets/og/talking-head-video-editing.jpg</image:loc></image:image>
-    <video:video>
-      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/daisy-sue-intro.webp</video:thumbnail_loc>
-      <video:title>Daisy Sue: 24-hour food challenge intro · Yunsan Studio</video:title>
-      <video:description>A 16-second vlog intro by Yunsan Studio: a hand-drawn burger shack, a paint-stroke wipe, a pink 3D 24 HOURS title and pop-up captions.</video:description>
-      <video:player_loc>https://www.youtube.com/embed/PGdjDl4ph8E</video:player_loc>
-      <video:duration>16</video:duration>
-    </video:video>
-    <video:video>
-      <video:thumbnail_loc>https://yunsan.studio/assets/work/thumbs/minecraft-plush-unboxing.webp</video:thumbnail_loc>
-      <video:title>Minecraft plush unboxing ft. BrentTV · Yunsan Studio</video:title>
-      <video:description>A 34-second Minecraft blind-box unboxing featuring BrentTV, edited by Yunsan Studio: 3D title, mystery-box intro, plush carousel, face-tracked shades and captions.</video:description>
-      <video:content_loc>https://yunsan.studio/assets/reel/showreel-1080.mp4</video:content_loc>
-      <video:player_loc>https://www.youtube.com/embed/9CmDnpDmmQI</video:player_loc>
-      <video:duration>34</video:duration>
-    </video:video>
-  </url>
-  <url>
     <loc>https://yunsan.studio/work/emily-roz-mukbang</loc>
     <lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://yunsan.studio/assets/work/thumbs/emily-roz-mukbang.webp</image:loc></image:image>
