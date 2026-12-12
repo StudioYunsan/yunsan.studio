@@ -34,9 +34,20 @@
   var SLOTS = 5, FILL = [2, 1, 3, 0, 4];   // reels fill from the middle slot outwards
   var reels = (YS.showreels || []).slice(0, SLOTS), bySlot = [];
   reels.forEach(function (r, i) { bySlot[FILL[i]] = r; });
+  /* showreels still in the edit (YS.comingSoon, category shorts) take free slots from the right: their picture under a
+     shadow with a big "Coming soon", not clickable, not counted (Yunsan, 2026-12-12) */
+  var soonBySlot = [];
+  (YS.comingSoon || []).filter(function (u) { return u.category === 'shorts' && u.thumb; })
+    .slice(0, SLOTS - reels.length).forEach(function (u, i) { soonBySlot[FILL[SLOTS - 1 - i]] = u; });   // from the outside right slot in, where it shows most
   var html = '';
   for (var s = 0; s < SLOTS; s++) {
-    var r = bySlot[s], n = String(FILL.indexOf(s) + 1).padStart(2, '0');   // numbered in the order reels fill them
+    var r = bySlot[s], u = soonBySlot[s], n = String(FILL.indexOf(s) + 1).padStart(2, '0');   // numbered in the order reels fill them
+    if (u) {
+      html += '<span class="hr-tile hr-slot is-soon" style="--s:' + s + '" aria-label="' + esc(u.title) + ': coming soon">' +
+        '<img class="hr-still" src="' + esc(u.thumb) + '" alt="" decoding="async"><span class="hr-num mono">' + n + '</span>' +
+        '<b class="hr-soon-big">Coming soon</b></span>';
+      continue;
+    }
     html += r
       ? '<button class="hr-tile hr-slot" type="button" style="--s:' + s + '" data-slot="' + s + '" aria-label="Play ' + esc(r.title) + ' on the Work screen">' +
           (r.src ? '<video muted loop playsinline preload="none" poster="' + esc(r.poster) + '" data-src="' + esc(r.src) + '"></video>'
@@ -49,7 +60,7 @@
           '<span class="hr-soon mono"><b>Showreel ' + n + '</b>Dropping soon</span></span>';
   }
   fig.innerHTML = html + '<span class="hr-rail mono" aria-hidden="true"><i></i></span>';
-  var tiles = Array.prototype.slice.call(fig.querySelectorAll('.hr-slot:not(.is-empty)'));
+  var tiles = Array.prototype.slice.call(fig.querySelectorAll('.hr-slot:not(.is-empty):not(.is-soon)'));
   var rail = fig.querySelector('.hr-rail i');
 
   /* ---- the spotlight: it rests on the first reel in YS.showreels (the middle slot) and only moves when the visitor

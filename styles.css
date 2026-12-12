@@ -3293,6 +3293,15 @@ html.nav-solid .site-header { transition: background .3s; }
   opacity: 0; transform: translate(-50%, 8px); transition: opacity .3s, transform .45s var(--ease); pointer-events: none; }
 .hr-go i { font-style: normal; font-size: 9px; }
 .hr-slot.is-spot .hr-go { opacity: 1; transform: translate(-50%, 0); }
+/* a showreel still in the edit (YS.comingSoon): its picture at full strength under a dark shadow with a big
+   amber "Coming soon". Not clickable. */
+.hr-slot.is-soon { cursor: default; filter: none; }
+.hr-slot.is-soon::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: rgba(0, 0, 0, .6); }
+.hr-soon-big { position: absolute; z-index: 2; left: 0; right: 0; top: 13%; padding: 0 10% 0 14%; text-align: right;   /* high and to the right: the tiles in front cover its lower left */
+ 
+  font: 800 clamp(1.1rem, 2.1vw, 2.2rem)/.95 var(--f-display); font-stretch: 72%; letter-spacing: .02em; text-transform: uppercase;
+  color: #f0a53a; text-shadow: 0 2px 14px rgba(0, 0, 0, .85), 0 0 2px rgba(0, 0, 0, .9); }
 /* a slot with no reel yet: an empty, numbered frame */
 .hr-slot.is-empty { cursor: default; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, #0c0a09 70%), color-mix(in srgb, #0c0a09 75%, transparent)); border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: none; backdrop-filter: blur(3px); }
 .hr-soon { position: absolute; inset: auto 10px 12px; display: grid; gap: 4px; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: rgba(246, 241, 233, .6); }
