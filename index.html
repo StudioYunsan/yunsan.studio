@@ -267,6 +267,15 @@
                 if (window.YS && YS.heroShown && !YS.heroShown()) v.pause(); }); } }
             set(); if (window.MutationObserver) new MutationObserver(set).observe(d, { attributes: true, attributeFilter: ['data-theme'] }); })();
         </script>
+        <!-- the picture on the monitor: the same footage, pushed in slowly as if the camera is zooming into the lights,
+             clipped to the monitor's frame (.hero-lens has the viewfinder's own box). Outside it the room stays dim. -->
+        <div class="hero-lens"><video class="blend" muted loop playsinline preload="auto"></video></div>
+        <script>
+          (function () { var lens = document.currentScript.previousElementSibling.firstElementChild, main = lens.parentNode.parentNode.querySelector('video'), d = document.documentElement;
+            function copy() { var s = main.querySelector('source'); if (main.poster) lens.poster = main.poster; if (!s) return;
+              var u = s.getAttribute('src'); if (lens.getAttribute('src') !== u) { lens.setAttribute('src', u); lens.load(); } }
+            copy(); if (window.MutationObserver) new MutationObserver(function () { setTimeout(copy, 0); }).observe(d, { attributes: true, attributeFilter: ['data-theme'] }); })();
+        </script>
       </div>
       <!-- the first screen is a cinema camera's monitor: black status bars top and bottom (main.js runs #rec-time,
            #timecode, the histogram and the audio meters), white frame-line corners and a centre cross -->
@@ -306,7 +315,7 @@
           <!-- one big way in: a live slice of a showreel inside the button (main.js plays it only while the first screen shows) -->
           <a class="send hero-go" href="#work">
             <span class="hg-clip" aria-hidden="true"><video muted loop playsinline preload="metadata" poster="./assets/hero/daisy-showreel-thumb.webp"><source src="./assets/hero/daisy-showreel-540.mp4" type="video/mp4"></video><b class="hg-rec"></b></span>
-            <span class="hg-txt"><span class="hg-main">Watch our work</span><span class="hg-sub mono">Showreels · full edits</span></span>
+            <span class="hg-txt"><small class="hg-sub">CLIP 01 · SHOWREELS + FULL EDITS</small><span class="hg-main">Watch our work</span></span>
             <i aria-hidden="true">▶</i>
             <b class="hg-bar" aria-hidden="true"></b>
           </a>

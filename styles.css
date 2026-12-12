@@ -2895,30 +2895,51 @@ a.hs:hover, a.hs:focus-visible { filter: brightness(1.12) saturate(1.1); box-sha
 @media (max-width: 720px) { .hero-acts { margin-top: 16px; gap: 10px; } }
 /* "Watch our work": the one big way in. A live slice of a showreel inside the button (fully opaque), the label,
    a play disc, and a playhead running along the bottom edge like a timeline. */
-.hero-acts .hero-go { position: relative; gap: 16px; padding: 10px 12px 10px 10px; border-radius: 10px; overflow: hidden; isolation: isolate;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ys-amber) 60%, #000), 0 18px 44px -16px color-mix(in srgb, var(--ys-amber) 70%, transparent);
+/* "Watch our work": the one big way in, built like a piece of the monitor (2026-12-12): a black panel with the bezel's
+   edge, a live slice of a showreel (fully opaque) with a red rec dot, a grey field label over a white condensed caps
+   value, an amber play key, and an amber playhead running along the bottom like a timeline. Black in both looks. */
+:root .hero-acts a.hero-go { position: relative; gap: 0; padding: 0; border-radius: 4px; overflow: hidden; isolation: isolate;
+  background: #070707; color: #f4f4f2; border: 1px solid #2b2b2a;
+  box-shadow: 0 0 0 5px #0b0b0b, 0 0 0 6px #262625, 0 20px 44px -18px rgba(0, 0, 0, .8);
   transition: transform .45s var(--spring), box-shadow .3s; }
-.hero-acts .hero-go:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ys-amber) 60%, #000), 0 26px 60px -16px var(--ys-amber); }
-.hg-clip { position: relative; flex: none; width: 58px; height: 78px; border-radius: 6px; overflow: hidden; background: #0c0a09; box-shadow: 0 0 0 2px #0c0a09; transition: width .45s var(--spring); }
+:root .hero-acts a.hero-go:hover { transform: translateY(-2px); box-shadow: 0 0 0 5px #0b0b0b, 0 0 0 6px color-mix(in srgb, var(--ys-amber) 70%, #262625), 0 24px 54px -18px rgba(0, 0, 0, .85); }
+:root[data-theme="corporate"] .hero-acts a.hero-go { box-shadow: 0 0 0 5px #121212, 0 0 0 6px #3a3a38, 0 20px 44px -18px rgba(0, 0, 0, .35); }
+.hg-clip { position: relative; flex: none; width: 54px; height: 72px; margin: 6px 0 6px 6px; border-radius: 2px; overflow: hidden; background: #000; transition: width .45s var(--spring); }
 .hg-clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero-go:hover .hg-clip { width: 72px; }
-.hg-rec { position: absolute; left: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 1.5px #0c0a09; }
-.hg-txt { display: flex; flex-direction: column; gap: 5px; text-align: left; }
-.hg-main { font: 800 clamp(1.3rem, 1.75vw, 1.7rem)/1 var(--f-display, var(--f-sans)); letter-spacing: -.01em; }
-.hg-sub { font-size: 9.5px; letter-spacing: .16em; opacity: .72; color: inherit; }
-.hero-acts .hero-go > i { width: 52px; height: 52px; margin-left: 14px; color: var(--ys-amber); padding-left: 3px; font-size: 14px; animation: none; transition: transform .45s var(--spring); }
-.hero-acts .hero-go:hover > i { transform: scale(1.08); }
-.hg-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in srgb, #0c0a09 18%, transparent); z-index: -1; }
-.hg-bar::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #0c0a09; transform-origin: 0 50%; animation: hg-play 6s linear infinite; }
+.hero-go:hover .hg-clip { width: 66px; }
+.hg-rec { position: absolute; left: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 1.5px #000; }
+.hg-txt { display: flex; flex-direction: column; gap: 6px; padding: 0 22px 0 18px; text-align: left; border-right: 1px solid #1d1d1d; align-self: stretch; justify-content: center; }
+.hg-sub { font: 600 9px 'Archivo', var(--f-sans), sans-serif; font-stretch: 78%; letter-spacing: .14em; color: #8d8d8a; line-height: 1; }
+.hg-main { font: 700 clamp(1.35rem, 1.7vw, 1.65rem)/1 'Archivo', var(--f-sans), sans-serif; font-stretch: 78%; letter-spacing: .04em; text-transform: uppercase; color: #f4f4f2; }
+:root .hero-acts a.hero-go > i { display: grid; place-items: center; align-self: stretch; width: 72px; height: auto; margin: 0; padding-left: 3px; border-radius: 0;
+  background: var(--ys-amber); color: #070707; font-size: 15px; font-style: normal; animation: none; transition: background .25s; }
+:root .hero-acts a.hero-go:hover > i { background: color-mix(in srgb, var(--ys-amber) 85%, #fff); }
+.hg-bar { position: absolute; left: 0; right: 72px; bottom: 0; height: 2px; background: #1d1d1d; z-index: 1; }
+.hg-bar::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--ys-amber); transform-origin: 0 50%; animation: hg-play 6s linear infinite; }
 @keyframes hg-play { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (max-width: 720px) {
-  .hero-acts .hero-go { gap: 13px; padding: 8px 10px 8px 8px; }
-  .hg-clip { width: 40px; height: 54px; }
-  .hero-acts .hero-go > i { width: 40px; height: 40px; }
+  .hg-clip { width: 40px; height: 56px; }
+  .hg-txt { padding: 0 14px 0 12px; }
+  .hg-sub { font-size: 7.5px; }
+  :root .hero-acts a.hero-go > i { width: 56px; }
+  .hg-bar { right: 56px; }
 }
 @media (prefers-reduced-motion: reduce) { .hg-bar::after { animation: none; transform: scaleX(.35); } }
 html.soft .hg-bar::after { animation: none; transform: scaleX(.35); }
-:root[data-theme="corporate"] .hero-acts .hero-go > i { color: var(--ys-amber); }
+
+/* the monitor's picture: the footage pushed in, clipped to the viewfinder's box (same inset as .hero-hud), slowly
+   zooming like a lens creeping in on the lights; the room outside the monitor is dimmed so the screen reads as lit */
+.hero-lens { position: absolute; inset: 88px var(--gutter) 28px; z-index: 3; overflow: hidden; border-radius: 6px; background: #000; }
+.hero-media .hero-lens video { transform-origin: 52% 58%; opacity: 1 !important; filter: none; animation: lens-push 28s ease-in-out infinite alternate !important; }
+@keyframes lens-push { from { transform: scale(1.45); } to { transform: scale(1.95); } }
+.hero-lens::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, .35)); }
+:root[data-theme="corporate"] .hero-lens { background: #fff; }
+:root[data-theme="corporate"] .hero-lens::after { background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(255, 255, 255, .3)); }
+.hero-media.baked::after { background: rgba(4, 4, 4, .62); }
+:root[data-theme="corporate"] .hero-media.baked::after { background: rgba(244, 239, 231, .62); }
+@media (max-width: 720px) { .hero-lens { inset: 76px 12px 16px; } }
+@media (prefers-reduced-motion: reduce) { .hero-media .hero-lens video { animation: none !important; transform: scale(1.6); } }
+html.soft .hero-media .hero-lens video { animation: none !important; transform: scale(1.6) !important; }
 
 /* "Worked with" (hero-reels.js fills it from YS.clients): a quiet row in the Studio section, under the toolkit */
 .studio-clients { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 0; }
