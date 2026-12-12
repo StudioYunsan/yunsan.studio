@@ -238,9 +238,7 @@
       }).join('');
       var orphans = items.filter(function (p) { return !catById[p.category]; });   // a video with no known type still shows
       if (orphans.length) html += section('other', 'More', plural(orphans.length, 'video', 'videos'), orphans.map(tileFor).join(''));
-      html += section('yours', 'Yours next', 'Open slot',
-        '<a class="wt-tile is-slot" href="#contact" data-goto-contact="" data-cat="*"><span class="wt-th"><b>Your video here</b></span>' +
-        '<span class="wt-tx"><small class="mono">Open slot</small><b>Tell us your idea <span aria-hidden="true">→</span></b></span></a>');
+      /* (the "Yours next" open-slot section that closed the grid is gone: Yunsan, 2026-12-12) */
       /* (the moving strip of videos that sat under the player is gone: Yunsan, 2026-12-11, it looked "super weird"
          with the tall showreels in it. The arrows beside the caption step through the videos instead.) */
       wallEl.innerHTML = html;
