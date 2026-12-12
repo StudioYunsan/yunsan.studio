@@ -4296,12 +4296,3 @@ html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid va
 }
 #work .wt-btn { font-weight: 600; letter-spacing: 0; }
 
-/* ---------- first screen, calmer (2026-12-12): the only words are one line that cuts between what we are ---------- */
-.hero .hero-title { font-size: clamp(2.6rem, 6vw, 7rem); }
-.hero-title #feel { font-size: calc(var(--fit, 1) * 1em); height: 1.1em; margin-bottom: 0; border-top: 0; }
-.hero-title #feel > span { color: var(--ink); font-family: inherit; font-weight: inherit; text-transform: none; letter-spacing: -0.02em; top: 0; }
-.hero-title #feel > span.on .fc { animation: name-in .7s cubic-bezier(0.2, 0.9, 0.25, 1.05) both; animation-delay: calc(var(--i) * 22ms); }
-@keyframes name-in { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
-.hero-title #feel .fc { display: inline-block; white-space: pre; }
-.hero-copy .hero-acts { margin-top: clamp(20px, 2.6vw, 34px); }
-@media (prefers-reduced-motion: reduce) { .hero-title #feel > span.on .fc { animation: none; } }
