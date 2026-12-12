@@ -610,47 +610,96 @@
   /* No idle snapping: scrolling is entirely the visitor's. The stack still moves when they ask
      (Next button, nav links, keyboard), but it never pulls the page up or down on its own. */
 
-  /* ---------- hero: what we are, one line that cuts between names (2026-12-12: the only text on the first screen) ----------
-     Every name enters the same way (letters rise in, a short amber cut bar under it), so it reads as one calm title. */
+  /* ---------- hero: feelings rotate like cuts ---------- */
   var feel = document.getElementById('feel');
-  if (feel) {
-    var words = Array.prototype.filter.call(feel.children, function (el) { return el.tagName === 'SPAN'; }), at = 0;
-    words.forEach(function (w) {
+  if (feel && !reduced) {
+    var words = feel.children, at = 0;
+    // split each feeling into letters so every word can have its own entrance
+    Array.prototype.forEach.call(words, function (w) {
       var txt = w.textContent, n = txt.length;
       w.textContent = '';
       Array.from(txt).forEach(function (c, i) {
         var s = document.createElement('span');
-        s.className = 'fc'; s.textContent = c; s.style.setProperty('--i', i);
+        s.className = 'fc'; s.textContent = c; s.dataset.ch = c;
+        s.style.setProperty('--i', i); s.style.setProperty('--r', n - 1 - i);
         w.appendChild(s);
       });
       w.style.setProperty('--n', n);
+      w.dataset.text = txt;
+      if (w.classList.contains('fx-type')) { var caret = document.createElement('span'); caret.className = 'caret'; w.appendChild(caret); }
+      if (w.classList.contains('fx-rise')) { var scan = document.createElement('i'); scan.className = 'fx-scan'; w.appendChild(scan); }
     });
     var cutbar = feel.querySelector('.cutbar');
-    // the longest name decides the size, so the line never jumps between names
+    words = Array.prototype.filter.call(feel.children, function (el) { return el.tagName === 'SPAN'; });
+    // fit wide faces on narrow screens
     function fitFeel() {
-      feel.style.removeProperty('--fit');
-      var avail = feel.clientWidth, widest = 0;
-      words.forEach(function (w) { widest = Math.max(widest, w.scrollWidth); });
-      if (widest > avail && avail > 0) feel.style.setProperty('--fit', (avail / widest * 0.98).toFixed(3));
-      if (cutbar) feel.style.setProperty('--cw', words[at].offsetWidth + 'px');
+      var avail = feel.clientWidth;
+      Array.prototype.forEach.call(words, function (w) {
+        w.style.fontSize = '';
+        var cs = getComputedStyle(w), base = parseFloat(cs.fontSize);
+        var wd = w.scrollWidth;
+        if (wd > avail && avail > 0) w.style.fontSize = (base * avail / wd * 0.98) + 'px';
+      });
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFeel); else fitFeel();
     window.addEventListener('resize', fitFeel);
-    if (!reduced) {
-      var cycle = function () {
-        if (document.hidden || (YS.heroShown && !YS.heroShown())) { setTimeout(cycle, 1000); return; }   // unseen: wait
-        var cur = words[at], next = words[(at + 1) % words.length];
-        cur.classList.remove('on'); cur.classList.add('out');
-        next.classList.remove('out'); next.classList.add('on');
-        feel.classList.remove('cut'); void feel.offsetWidth; feel.classList.add('cut');
-        if (cutbar) feel.style.setProperty('--cw', next.offsetWidth + 'px');
-        setTimeout(function () { cur.classList.remove('out'); }, 800);
-        at = (at + 1) % words.length;
-        setTimeout(cycle, 2600);
-      };
-      var startFeel = function () { setTimeout(cycle, 3000); };
-      if (root.classList.contains('ready')) startFeel(); else document.addEventListener('ys:ready', startFeel, { once: true });
+    var NOISE = '!<>-_/[]{}=+*^?#%&01';
+    function scramble(w) {
+      var letters = w.querySelectorAll('.fc'), t0 = performance.now();
+      (function step(now) {
+        var done = true;
+        letters.forEach(function (s, i) {
+          var settle = 260 + i * 70;
+          if (now - t0 < settle && s.dataset.ch.trim()) {
+            done = false;
+            s.textContent = NOISE[(Math.random() * NOISE.length) | 0]; s.classList.add('noise');
+          } else { s.textContent = s.dataset.ch; s.classList.remove('noise'); }
+        });
+        if (!done) requestAnimationFrame(step);
+      })(t0);
     }
+    var startFeel = function () { setTimeout(cycle, 2900); };
+    function cycle() {
+      if (YS.heroShown && !YS.heroShown()) { setTimeout(cycle, 1000); return; }   // covered: wait, no point animating unseen
+      var cur = words[at], next = words[(at + 1) % words.length];
+      cur.classList.remove('on'); cur.classList.add('out');
+      next.classList.remove('out'); next.classList.add('on');
+      feel.classList.remove('cut'); void feel.offsetWidth; feel.classList.add('cut');
+      if (next.classList.contains('fx-scramble') || next.classList.contains('fx-slam')) {
+        if (next.classList.contains('fx-scramble')) scramble(next);
+        var title = feel.closest('.hero-title');
+        if (title && !reduced) { title.classList.remove('shake'); void title.offsetWidth; title.classList.add('shake'); setTimeout(function () { title.classList.remove('shake'); }, 500); }
+      }
+      if (next.classList.contains('fx-type')) {        // typewriter: the caret follows the letters
+        var tl = next.querySelectorAll('.fc');
+        tl.forEach(function (c) { c.classList.remove('typed'); });
+        tl.forEach(function (c, i) { setTimeout(function () { if (next.classList.contains('on')) c.classList.add('typed'); }, 120 + i * 85); });
+        setTimeout(function () { if (cutbar) feel.style.setProperty('--cw', next.offsetWidth + 'px'); }, 140 + tl.length * 85);
+      }
+      if (cutbar) feel.style.setProperty('--cw', next.offsetWidth + 'px');
+      setTimeout(function () { cur.classList.remove('out'); }, 800);
+      at = (at + 1) % words.length;
+      setTimeout(cycle, at === 0 ? 3600 : 2300);
+    }
+    if (root.classList.contains('ready')) startFeel(); else document.addEventListener('ys:ready', startFeel, { once: true });
+    // "Keep them": every few seconds one or two letters flicker into another typeface
+    var keepChars = function () { return feel.parentNode.querySelectorAll('.line:not(.rot) .ch'); };
+    function flicker() {
+      var list = keepChars();
+      if (list.length && !document.hidden && (!YS.heroShown || YS.heroShown())) {
+        var k = 1 + (Math.random() < 0.4 ? 1 : 0);
+        for (var j = 0; j < k; j++) {
+          (function (ch) {
+            var cls = 'ff' + (1 + ((Math.random() * 4) | 0));
+            ch.classList.add(cls);
+            setTimeout(function () { ch.classList.remove(cls); }, 280 + Math.random() * 260);
+          })(list[(Math.random() * list.length) | 0]);
+        }
+      }
+      setTimeout(flicker, 1600 + Math.random() * 2200);
+    }
+    document.addEventListener('ys:ready', function () { setTimeout(flicker, 3200); }, { once: true });
+    if (root.classList.contains('ready')) setTimeout(flicker, 3200);
   }
 
   /* ---------- counters ---------- */
