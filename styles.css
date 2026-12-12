@@ -2894,39 +2894,19 @@ a.hs:hover, a.hs:focus-visible { filter: brightness(1.12) saturate(1.1); box-sha
 .hero-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: clamp(22px, 3.2vw, 36px); }
 .hero-acts .hero-go { margin-top: 0; }
 @media (max-width: 720px) { .hero-acts { margin-top: 16px; gap: 10px; } }
-/* "Watch our work": the one big way in. A live slice of a showreel inside the button (fully opaque), the label,
-   a play disc, and a playhead running along the bottom edge like a timeline. */
-/* "Watch our work": the one big way in, built like a piece of the monitor (2026-12-12): a black panel with the bezel's
-   edge, a live slice of a showreel (fully opaque) with a red rec dot, a grey field label over a white condensed caps
-   value, an amber play key, and an amber playhead running along the bottom like a timeline. Black in both looks. */
-:root .hero-acts a.hero-go { position: relative; gap: 0; padding: 0; border-radius: 4px; overflow: hidden; isolation: isolate;
-  background: #070707; color: #f4f4f2; border: 1px solid #2b2b2a;
-  box-shadow: 0 0 0 5px #0b0b0b, 0 0 0 6px #262625, 0 20px 44px -18px rgba(0, 0, 0, .8);
-  transition: transform .45s var(--spring), box-shadow .3s; }
-:root .hero-acts a.hero-go:hover { transform: translateY(-2px); box-shadow: 0 0 0 5px #0b0b0b, 0 0 0 6px color-mix(in srgb, var(--ys-amber) 70%, #262625), 0 24px 54px -18px rgba(0, 0, 0, .85); }
-:root[data-theme="corporate"] .hero-acts a.hero-go { box-shadow: 0 0 0 5px #121212, 0 0 0 6px #3a3a38, 0 20px 44px -18px rgba(0, 0, 0, .35); }
-.hg-clip { position: relative; flex: none; width: 54px; height: 72px; margin: 6px 0 6px 6px; border-radius: 2px; overflow: hidden; background: #000; transition: width .45s var(--spring); }
-.hg-clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero-go:hover .hg-clip { width: 66px; }
-.hg-rec { position: absolute; left: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 1.5px #000; }
-.hg-txt { display: flex; flex-direction: column; gap: 6px; padding: 0 22px 0 18px; text-align: left; border-right: 1px solid #1d1d1d; align-self: stretch; justify-content: center; }
-.hg-sub { font: 600 9px 'Archivo', var(--f-sans), sans-serif; font-stretch: 78%; letter-spacing: .14em; color: #8d8d8a; line-height: 1; }
-.hg-main { font: 700 clamp(1.35rem, 1.7vw, 1.65rem)/1 'Archivo', var(--f-sans), sans-serif; font-stretch: 78%; letter-spacing: .04em; text-transform: uppercase; color: #f4f4f2; }
-:root .hero-acts a.hero-go > i { display: grid; place-items: center; align-self: stretch; width: 72px; height: auto; margin: 0; padding-left: 3px; border-radius: 0;
-  background: var(--ys-amber); color: #070707; font-size: 15px; font-style: normal; animation: none; transition: background .25s; }
-:root .hero-acts a.hero-go:hover > i { background: color-mix(in srgb, var(--ys-amber) 85%, #fff); }
-.hg-bar { position: absolute; left: 0; right: 72px; bottom: 0; height: 2px; background: #1d1d1d; z-index: 1; }
-.hg-bar::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--ys-amber); transform-origin: 0 50%; animation: hg-play 6s linear infinite; }
-@keyframes hg-play { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (max-width: 720px) {
-  .hg-clip { width: 40px; height: 56px; }
-  .hg-txt { padding: 0 14px 0 12px; }
-  .hg-sub { font-size: 7.5px; }
-  :root .hero-acts a.hero-go > i { width: 56px; }
-  .hg-bar { right: 56px; }
-}
-@media (prefers-reduced-motion: reduce) { .hg-bar::after { animation: none; transform: scaleX(.35); } }
-html.soft .hg-bar::after { animation: none; transform: scaleX(.35); }
+/* "Watch our work", see-through (2026-12-12): no fill of its own, a thin light edge over the footage, an outlined
+   play disc and the label. No backdrop-filter (it sits over playing video). Ink on paper in Corporate. */
+:root .hero-acts a.hero-go { position: relative; gap: 14px; padding: 12px 26px 12px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .06); color: #f6f3ee; border: 1px solid rgba(255, 255, 255, .42); box-shadow: none;
+  transition: background .3s, border-color .3s, transform .45s var(--spring); }
+:root .hero-acts a.hero-go:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .8); transform: translateY(-2px); box-shadow: none; }
+:root .hero-acts a.hero-go > i { display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding-left: 3px; border-radius: 50%;
+  background: transparent; color: inherit; border: 1px solid currentColor; font-size: 12px; font-style: normal; animation: none; transition: background .3s, color .3s; }
+:root .hero-acts a.hero-go:hover > i { background: var(--ys-amber); border-color: var(--ys-amber); color: #0b0b0b; }
+.hg-main { font: 600 1.05rem/1 var(--f-sans); letter-spacing: .01em; color: inherit; }
+:root[data-theme="corporate"] .hero-acts a.hero-go { background: rgba(255, 255, 255, .28); color: #161412; border-color: rgba(22, 20, 18, .45); }
+:root[data-theme="corporate"] .hero-acts a.hero-go:hover { background: rgba(255, 255, 255, .55); border-color: #161412; }
+@media (max-width: 720px) { :root .hero-acts a.hero-go { padding: 9px 20px 9px 9px; } :root .hero-acts a.hero-go > i { width: 34px; height: 34px; } .hg-main { font-size: .98rem; } }
 
 /* the monitor's picture: the footage pushed in, clipped to the viewfinder's box (same inset as .hero-hud), slowly
    zooming like a lens creeping in on the lights; the room outside the monitor is dimmed so the screen reads as lit */
@@ -3308,8 +3288,6 @@ html.nav-solid .site-header { transition: background .3s; }
 .hr-slot.is-empty { cursor: default; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, #0c0a09 70%), color-mix(in srgb, #0c0a09 75%, transparent)); border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: none; backdrop-filter: blur(3px); }
 .hr-soon { position: absolute; inset: auto 10px 12px; display: grid; gap: 4px; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: rgba(246, 241, 233, .6); }
 .hr-soon b { color: #f0a53a; font-weight: 600; font-size: 10px; }
-.hr-rail { position: absolute; left: 0; top: -2%; font-size: 10px; letter-spacing: .16em; color: var(--muted, #aaa); }
-.hr-rail i { font-style: normal; color: var(--accent); }
 /* the copy of a tile that flies down to the Work screen */
 .hr-ghost { position: fixed; z-index: 3000; border-radius: 12px; overflow: hidden; background: #0c0a09 center / cover no-repeat; transform-origin: 0 0; pointer-events: none;
   box-shadow: 0 0 0 2px var(--accent), 0 40px 90px -20px rgba(0, 0, 0, .9); will-change: transform; }
@@ -4317,3 +4295,13 @@ html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid va
   #work .wt-tile .wt-tx b { font-size: 1.06rem; line-height: 1.38; }
 }
 #work .wt-btn { font-weight: 600; letter-spacing: 0; }
+
+/* ---------- first screen, calmer (2026-12-12): the only words are one line that cuts between what we are ---------- */
+.hero .hero-title { font-size: clamp(2.6rem, 6vw, 7rem); }
+.hero-title #feel { font-size: calc(var(--fit, 1) * 1em); height: 1.1em; margin-bottom: 0; border-top: 0; }
+.hero-title #feel > span { color: var(--ink); font-family: inherit; font-weight: inherit; text-transform: none; letter-spacing: -0.02em; top: 0; }
+.hero-title #feel > span.on .fc { animation: name-in .7s cubic-bezier(0.2, 0.9, 0.25, 1.05) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes name-in { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+.hero-title #feel .fc { display: inline-block; white-space: pre; }
+.hero-copy .hero-acts { margin-top: clamp(20px, 2.6vw, 34px); }
+@media (prefers-reduced-motion: reduce) { .hero-title #feel > span.on .fc { animation: none; } }

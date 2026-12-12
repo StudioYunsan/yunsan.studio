@@ -59,9 +59,8 @@
       : '<span class="hr-tile hr-slot is-empty" style="--s:' + s + '" aria-hidden="true"><span class="hr-num mono">' + n + '</span>' +
           '<span class="hr-soon mono"><b>Showreel ' + n + '</b>Dropping soon</span></span>';
   }
-  fig.innerHTML = html + '<span class="hr-rail mono" aria-hidden="true"><i></i></span>';
+  fig.innerHTML = html;
   var tiles = Array.prototype.slice.call(fig.querySelectorAll('.hr-slot:not(.is-empty):not(.is-soon)'));
-  var rail = fig.querySelector('.hr-rail i');
 
   /* ---- the spotlight: it rests on the first reel in YS.showreels (the middle slot) and only moves when the visitor
      hovers, focuses or taps a tile. (It used to walk the tiles every 4 s; Yunsan, 2026-12-11: too slow, it threw
@@ -70,7 +69,6 @@
   var at = tiles.indexOf(fig.querySelector('.hr-slot[data-slot="' + FILL[0] + '"]')) - 1;
   function spot(t) {
     tiles.forEach(function (x) { x.classList.toggle('is-spot', x === t); });
-    if (rail && t) rail.textContent = t.querySelector('.hr-num').textContent + ' / ' + String(tiles.length).padStart(2, '0');   // the tile's own number, out of the real reels
     // phones and light mode (weak or software-drawn graphics) play only the tile in the spotlight; the rest hold their poster
     var one = phone || document.documentElement.classList.contains('lite');
     tiles.forEach(function (x) {
