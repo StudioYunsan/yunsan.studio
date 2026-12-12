@@ -1581,6 +1581,7 @@ html.tiled::-webkit-scrollbar { display: none; }
 .tile-cut.run .tc-label em { animation: tc-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform; }
 .tile-cut.run.alt .tc-label { animation-name: tc-label-b; }
 .tile-cut.run.alt .tc-label em { animation-name: tc-rise-b; }
+.tile-cut.run .tc-label, .tile-cut.run .tc-label em { animation-delay: .32s; }   /* the name rises once the sheet is mostly down */
 @keyframes tc-label { 0% { opacity: 0; transform: translateY(30px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
 @keyframes tc-label-b { 0% { opacity: 0; transform: translateY(30px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
 @keyframes tc-rise { 0% { transform: translateY(105%); } 35%, 100% { transform: none; } }
