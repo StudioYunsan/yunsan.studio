@@ -3302,6 +3302,8 @@ html.nav-solid .site-header { transition: background .3s; }
  
   font: 800 clamp(1.1rem, 2.1vw, 2.2rem)/.95 var(--f-display); font-stretch: 72%; letter-spacing: .02em; text-transform: uppercase;
   color: #f0a53a; text-shadow: 0 2px 14px rgba(0, 0, 0, .85), 0 0 2px rgba(0, 0, 0, .9); }
+/* the outer left slot (04) is covered on its right by the tile in front, so its words sit high and to the left */
+.hr-slot.is-soon[data-slot="0"] .hr-soon-big { padding: 0 40% 0 9%; text-align: left; font-size: clamp(.95rem, 1.45vw, 1.6rem); }
 /* a slot with no reel yet: an empty, numbered frame */
 .hr-slot.is-empty { cursor: default; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, #0c0a09 70%), color-mix(in srgb, #0c0a09 75%, transparent)); border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: none; backdrop-filter: blur(3px); }
 .hr-soon { position: absolute; inset: auto 10px 12px; display: grid; gap: 4px; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: rgba(246, 241, 233, .6); }
