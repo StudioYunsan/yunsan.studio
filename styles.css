@@ -3806,14 +3806,18 @@ main > section[data-scheme]::before { opacity: .7; }
 #work .wt-soon .wt-tx small { color: var(--muted); }
 #work .wt-soon .wt-tx b { color: var(--muted); font-weight: 500; }
 #work .wt-soon:hover .wt-th { transform: none; box-shadow: none; }
-/* an edit in progress (YS.comingSoon): the raw footage's YouTube thumbnail at full strength with a solid "Coming soon"
-   badge, and a plain note under the title that the picture is from the raw footage. Not clickable, nothing plays. */
+/* an edit in progress (YS.comingSoon): the raw footage's YouTube thumbnail under a dark shadow with a big
+   "Coming soon" across it, so it can't be taken for a finished cut. Not clickable, nothing plays.
+   (Yunsan, 2026-12-12: the small badge was barely visible; make it much bigger with a shadow on the thumbnail.) */
 #work .wt-soon.is-upcoming .wt-th { background: #000; border: 0; }
-#work .wt-soon.is-upcoming .wt-th .wt-soon-badge { position: absolute; z-index: 1; left: 8px; top: 8px; padding: 5px 8px; border-radius: 5px;
-  background: var(--ys-amber); color: #1a1208; font: 700 10px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; }
+#work .wt-soon.is-upcoming .wt-th::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .55) 55%, rgba(0, 0, 0, .4) 100%); }
+#work .wt-soon.is-upcoming .wt-th .wt-soon-badge { position: relative; z-index: 2; padding: 0 6%; text-align: center;
+  font: 800 clamp(1.5rem, 2.3vw, 2.4rem)/.95 var(--f-display); font-stretch: 72%; letter-spacing: .02em; text-transform: uppercase;
+  color: var(--ys-amber); text-shadow: 0 2px 14px rgba(0, 0, 0, .85), 0 0 2px rgba(0, 0, 0, .9); }
+#work .wt-row.wt-soon.is-upcoming .wt-th .wt-soon-badge { font-size: clamp(1rem, 1.5vw, 1.35rem); }
 #work .wt-soon.is-upcoming .wt-tx b { color: var(--ink); font-weight: 600; }
 #work .wt-soon.is-upcoming .wt-tx small .wt-ft { color: var(--muted); }
-#work .wt-soon.is-upcoming .wt-soon-note { display: block; color: var(--muted); font-size: .8rem; line-height: 1.4; }
 #work .wt-row.wt-soon.is-upcoming { cursor: default; }
 #work .wt-row.wt-soon.is-upcoming .wt-tx { display: grid; gap: 3px; }
 @media (min-width: 901px) {
