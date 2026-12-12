@@ -185,5 +185,5 @@ transfer, UPI and crypto, with a short welcome line under them (`.pb-foot`: a bo
 The service pages and the cost post show **Build your package** (`.pack` in the HTML, CSS block "Build your package" in
 styles.css): "The core cut" every edit gets, then add-on cards (Entry hook, Captions, Motion graphics, Advanced animations,
 Color grading, Sound design, Punch-ins and face effects, Shorts from your video). The same block is copied into
-`youtube-video-editing.html`, `talking-head-video-editing.html` and `blog/youtube-editor-cost.html`; change all three.
+`youtube-video-editing.html` and `blog/youtube-editor-cost.html` (and the test page `lab-talking-head.html`); change them together.
 No starting price is shown anywhere (Yunsan, 2026-11-17): the price comes in writing before we start.

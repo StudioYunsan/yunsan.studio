@@ -100,13 +100,23 @@
     },
     {
       "source": "/gaming-video-editing",
-      "destination": "/talking-head-video-editing",
+      "destination": "/youtube-video-editing",
       "permanent": true
     },
     {
       "source": "/gaming-video-editing.html",
-      "destination": "/talking-head-video-editing",
+      "destination": "/youtube-video-editing",
       "permanent": true
+    },
+    {
+      "source": "/talking-head-video-editing",
+      "destination": "/youtube-video-editing",
+      "permanent": false
+    },
+    {
+      "source": "/talking-head-video-editing.html",
+      "destination": "/youtube-video-editing",
+      "permanent": false
     },
     {
       "source": "/assets/valkyrie.webp",
