@@ -34,8 +34,8 @@ function json(v) {
 function menu(blog, indent) {
   const t = blog.topics || {};
   const rows = [`<a href="./blog"><b>${esc(blog.name || 'Blog')}</b><small>Our blog: tips and breakdowns</small></a>`]
-    .concat(blog.posts.slice(0, 2).map((p, i) => `<a href="./blog/${esc(p.slug)}"><b>${esc(p.short || p.title)}</b><small>${i === 0 ? 'Latest · ' : ''}${esc((t[p.topic] && t[p.topic].name) || (p.tags || [])[0] || '')}</small></a>`))
-    .concat(['<a href="./blog#games"><b>Games</b><small>Speedrun and the idea machine</small></a>']);
+    .concat(blog.posts.slice(0, 2).map((p, i) => `<a href="./blog/${esc(p.slug)}"><b>${esc(p.short || p.title)}</b><small>${i === 0 ? 'Latest · ' : ''}${esc((t[p.topic] && t[p.topic].name) || (p.tags || [])[0] || '')}</small></a>`));
+  // the games stay a hidden extra at the bottom of /blog (no menu link, Yunsan 2026-12-12)
   return rows.map((r) => '\n' + indent + r).join('');
 }
 

@@ -17,7 +17,7 @@
     { k: 'github', label: 'GitHub', sub: 'StudioYunsan', act: 'Follow', href: 'https://github.com/StudioYunsan' },
     { k: 'email', label: 'Email', sub: 'contact@yunsan.studio', act: 'Write', href: 'mailto:contact@yunsan.studio?subject=Hello%20Yunsan', hello: true }
   ];
-  var BLOG = { k: 'blog', label: 'Blog', sub: 'Notes and games', act: 'Read', href: './blog' };   // on every profile
+  var BLOG = { k: 'blog', label: 'Blog', sub: 'Tips and breakdowns', act: 'Read', href: './blog' };   // on every profile
   var COMMUNITY = STUDIO.filter(function (l) { return l.k === 'discord'; });   // the editors' Discord, also on every profile
   var LABELS = { linktree: 'Linktree', github: 'GitHub', youtube: 'YouTube', instagram: 'Instagram', x: 'X', twitter: 'X', linkedin: 'LinkedIn', discord: 'Discord', website: 'Website', email: 'Email', tiktok: 'TikTok', behance: 'Behance' };
   YS.studioSocials = STUDIO;
