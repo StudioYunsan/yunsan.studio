@@ -119,6 +119,16 @@
       "permanent": false
     },
     {
+      "source": "/shorts",
+      "destination": "/#work",
+      "permanent": false
+    },
+    {
+      "source": "/shorts.html",
+      "destination": "/#work",
+      "permanent": false
+    },
+    {
       "source": "/assets/valkyrie.webp",
       "destination": "/assets/yuna.webp",
       "permanent": true

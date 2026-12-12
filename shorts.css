@@ -242,3 +242,82 @@
 
 :root[data-theme="corporate"] .sw-pack { background: var(--surface); box-shadow: 0 18px 40px -26px rgba(70, 42, 16, .35); }
 :root[data-theme="corporate"] .sp-pick:hover, :root[data-theme="corporate"] .sp-sizes button[aria-pressed="true"] { color: #fffaf0; }
+
+/* ---------- 2026-12-12: almost no copy, packages first and loud (Yunsan: "the small text is useless"; packages are
+   what clients come for). Packages sit right under the hero; the reel and the list follow. ---------- */
+.sw-big { padding: 20px 34px; font-size: clamp(1.05rem, 1.4vw, 1.3rem); font-weight: 700; letter-spacing: .01em; box-shadow: 0 0 0 0 color-mix(in srgb, var(--ys-amber) 55%, transparent); animation: sw-glow 2.4s ease-out 2.2s infinite; }
+@keyframes sw-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ys-amber) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 18px transparent; } }
+.sw-acts .chip-link { padding: 14px 20px; font-size: 12px; }
+
+/* the Pick buttons: big amber blocks, not small outlined pills */
+.sp-pick { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border: 0; border-radius: 10px; background: var(--ys-amber); color: #0e0f11; font: 700 clamp(1rem, 1.2vw, 1.15rem) var(--f-sans); letter-spacing: .01em; text-transform: none; transition: transform .35s var(--spring), filter .2s; }
+.sp-pick .arrow { transition: transform .45s var(--spring); }
+.sp-pick:hover, .sp-pick:focus-visible { background: var(--ys-amber); color: #0e0f11; filter: brightness(1.08); }
+.sw-pack:hover .sp-pick .arrow, .sp-pick:hover .arrow { transform: translateX(6px); }
+
+.sw-reel { grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--line); }
+.sw-reel .sec-title, .sw-list-title { margin: 0; font-size: clamp(2.4rem, 6vw, 5rem); }
+.sw-reel .sec-title em, .sw-list-title em { font-style: normal; color: var(--accent); }
+.sw-list-title { margin-bottom: clamp(30px, 4vw, 54px); }
+.sw-card { gap: 0; }
+
+/* the floating packages button */
+.sw-float { position: fixed; right: clamp(16px, 2.4vw, 34px); bottom: clamp(16px, 2.4vw, 34px); z-index: 60; padding: 18px 26px; font-size: 1.05rem; font-weight: 700; border-radius: 999px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; translate: 0 24px; transition: opacity .35s, translate .5s var(--spring), visibility 0s .35s; }
+.sw-float.is-on { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .35s, translate .5s var(--spring), visibility 0s; }
+@media (max-width: 560px) {
+  .sw-big { width: 100%; justify-content: space-between; }
+  .sw-float { left: 16px; right: 16px; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { .sw-big { animation: none; } }
+:root[data-theme="corporate"] .sp-pick { background: var(--ys-amber); color: var(--ink); }
+:root[data-theme="corporate"] .sw-float, :root[data-theme="corporate"] .sw-big { background: var(--ys-amber); color: var(--ink); }
+
+/* ---------- the packages as stacks of real frames from our edits (2026-12-12, "make the packages look designed"):
+   one frame, a fanned stack, a week-long strip, a wide video with a short in front. No boxes, no small text. ---------- */
+.sw-packs { padding: clamp(70px, 8vw, 120px) var(--gutter) clamp(90px, 10vw, 140px); border-top: 0; }
+.sw-packs-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(22px, 3vw, 48px); align-items: end; }
+.sw-pack, :root[data-theme="corporate"] .sw-pack { gap: 14px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.sw-pack:hover, .sw-pack:focus-within { transform: none; box-shadow: none; }
+.sp-art { position: relative; height: clamp(260px, 26vw, 380px); margin-bottom: 6px !important; }
+.sp-art img { position: absolute; bottom: 0; height: 86%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: #14110f; box-shadow: 0 22px 50px -18px rgba(0, 0, 0, .7); transition: transform .6s var(--spring), rotate .6s var(--spring), translate .6s var(--spring); }
+/* one */
+.sp-one .f1 { left: 50%; translate: -50% 0; rotate: -3deg; }
+.sp-one:hover .f1 { rotate: 0deg; translate: -50% -8px; }
+/* a fanned stack */
+.sp-pack .f1, .sp-pack .f2, .sp-pack .f3 { left: 50%; translate: -50% 0; }
+.sp-pack .f3 { rotate: 11deg; translate: -22% 0; filter: brightness(.55); }
+.sp-pack .f2 { rotate: 5deg; translate: -36% 0; filter: brightness(.75); }
+.sp-pack .f1 { rotate: -3deg; translate: -60% 0; }
+.sp-pack:hover .f3 { rotate: 16deg; translate: -10% -6px; }
+.sp-pack:hover .f2 { rotate: 6deg; translate: -34% -10px; }
+.sp-pack:hover .f1 { rotate: -6deg; translate: -66% -8px; }
+/* a week: seven frames in a strip, like a film strip with sprocket edges */
+.sp-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 66%; display: flex; gap: 4px; padding: 12px 6px; border-radius: 10px; background: #0b0908;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 6px, transparent 6px 12px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 6px, transparent 6px 12px);
+  background-size: 100% 5px, 100% 5px; background-position: 0 3px, 0 calc(100% - 3px); background-repeat: no-repeat; rotate: -2deg; transition: rotate .6s var(--spring); box-shadow: 0 22px 50px -18px rgba(0, 0, 0, .7); }
+.sp-strip img { position: relative; flex: 1 1 0; min-width: 0; height: 100%; aspect-ratio: auto; border-radius: 3px; border: 0; box-shadow: none; }
+.sp-daily:hover .sp-strip { rotate: 0deg; }
+/* a wide video with a short cut from it in front */
+.sp-combo .wide { left: 0; bottom: 22%; height: auto; width: 88%; aspect-ratio: 16 / 9; rotate: -2deg; filter: brightness(.7); }
+.sp-combo .f1 { right: 4%; height: 70%; rotate: 4deg; }
+.sp-combo:hover .wide { rotate: -4deg; translate: -4px -6px; }
+.sp-combo:hover .f1 { rotate: 1deg; translate: 0 -10px; }
+/* the number, big, sitting on the frames */
+.sp-art .sp-n { position: absolute; left: -4px; bottom: -14px; z-index: 2; margin: 0; font-family: var(--f-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: clamp(4.6rem, 7.5vw, 7.4rem); line-height: .8; color: var(--ys-amber); text-shadow: 0 6px 30px rgba(0, 0, 0, .65); pointer-events: none; }
+.sp-art .sp-n small { margin-left: .04em; font-size: .36em; color: #f5efe6; }
+.sp-pack .sp-n small { margin: 0 .02em 0 0; font-size: .5em; color: #f5efe6; }
+[data-size-n] { display: inline-block; }
+[data-size-n].bump { animation: sp-bump .45s var(--spring); }
+.sp-name { margin-top: 8px !important; font-size: clamp(1.4rem, 1.9vw, 1.9rem); }
+.sp-sizes { margin-top: -4px !important; }
+.sp-pick { margin-top: 6px !important; }
+@media (max-width: 1100px) { .sw-packs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 64px; } }
+@media (max-width: 560px) {
+  .sw-packs-row { grid-template-columns: 1fr; row-gap: 56px; }
+  .sp-art { height: 300px; }
+  .sp-art .sp-n { font-size: 5.6rem; }
+}
+:root[data-theme="corporate"] .sp-art img { border-color: rgba(0, 0, 0, .1); box-shadow: 0 22px 40px -20px rgba(70, 42, 16, .5); }
+:root[data-theme="corporate"] .sp-art .sp-n { text-shadow: 0 4px 18px rgba(255, 250, 240, .8); }
+:root[data-theme="corporate"] .sp-art .sp-n small { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .sp-art img, .sp-strip { transition: none; } }

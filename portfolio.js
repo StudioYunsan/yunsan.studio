@@ -229,7 +229,7 @@
         var mine = items.filter(function (p) { return catOf(p).id === c.id; });
         var tiles = mine.map(tileFor).join(''), n = mine.length;
         if (c.id === 'shorts') { tiles += reels.map(reelTile).join(''); n += reels.length; }
-        var more = c.id === 'shorts' ? '<div class="wt-more"><a class="wt-shorts mono" href="./shorts">Watch shorts <span aria-hidden="true">→</span></a></div>' : '';
+        var more = '';   // the /shorts page is parked as a test page (2026-12-12), so no link out of the Shorts row
         // an edit in progress takes the place of the generic "coming soon" frame (and of empty frames in a kind with none yet)
         var soon = upcoming.filter(function (u) { return u.category === c.id; }).map(function (u) { return upcomingHTML(u, 'wt-tile'); }).join('');
         if (!n) return section(c.id, c.label, 'Coming soon', soon || emptyFor(c) + emptyFor(c) + emptyFor(c)).replace('</section>', more + '</section>');

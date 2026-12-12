@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shorts &amp; Reels Editing Examples — Yunsan Studio</title>
   <meta name="description" content="Shorts by Yunsan Studio: a wall of vertical cuts with hooks, captions and punch-ins, all cut from our real edits. Tap one to watch it big.">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- TEST PROJECT (2026-12-12): parked until we have more shorts. Not linked anywhere; /shorts redirects to /#work. Open it at /lab-shorts. -->
   <meta name="theme-color" content="#0c0a09">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "@id": "https://yunsan.studio/shorts#page", "name": "Shorts by Yunsan Studio", "url": "https://yunsan.studio/shorts", "description": "Vertical cuts with hooks, captions and punch-ins, from our real edits.", "isPartOf": {"@type": "WebSite", "@id": "https://yunsan.studio/#website", "url": "https://yunsan.studio/", "name": "Yunsan Studio"}, "publisher": {"@type": "Organization", "@id": "https://yunsan.studio/#studio", "name": "Yunsan Studio", "url": "https://yunsan.studio/", "logo": {"@type": "ImageObject", "url": "https://yunsan.studio/assets/brand/yunsan-logo-512.png", "width": 512, "height": 512}}, "primaryImageOfPage": "https://yunsan.studio/assets/og/shorts.jpg", "inLanguage": "en", "video": {"@type": "VideoObject", "@id": "https://yunsan.studio/#yunsan-showreel", "name": "BrentTV showreel", "description": "Our newest vertical showreel, cut by Yunsan Studio.", "thumbnailUrl": "https://yunsan.studio/assets/hero/brenttv-showreel-thumb.webp", "embedUrl": "https://www.youtube.com/embed/HungFYNeRHQ", "url": "https://www.youtube.com/shorts/HungFYNeRHQ", "uploadDate": "2026-12-11"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://yunsan.studio/"}, {"@type": "ListItem", "position": 2, "name": "Shorts", "item": "https://yunsan.studio/shorts"}]}]}</script>
   <link rel="canonical" href="https://yunsan.studio/shorts">
@@ -69,110 +70,72 @@
   </nav>
 
   <main class="shorts-page">
-    <!-- the wall: built by shorts.js from the project data; without JavaScript the list below still works -->
+    <!-- the wall: built by shorts.js from the project data. Yunsan 2026-12-12: almost no copy on this page, and the
+         packages are the loudest thing on it (they're what clients come for). -->
     <section class="sw-stage" id="wall" aria-label="The Shorts wall">
       <div class="sw-cam" aria-hidden="true"><div class="sw-wall" data-wall></div></div>
       <div class="sw-one" aria-hidden="true"><i class="sw-br"></i><span class="sw-rec mono"><b></b>REC <span data-rec>00:00</span></span><video muted playsinline preload="auto" src="./assets/shorts/s1.mp4" poster="./assets/reel/tall/t1.webp"></video></div>
       <div class="sw-scrim" aria-hidden="true"></div>
       <div class="sw-copy">
-        <p class="label mono sw-kick"><span data-say="One long video.">One long video.</span></p>
         <h1 class="sw-title"><span class="sw-l">Shorts that</span> <em class="sw-l">stop the thumb.</em></h1>
-        <p class="sw-sub" data-cat-desc>Vertical cuts with hooks and captions.</p>
         <div class="sw-acts">
-          <a class="send" href="#list" data-play-first>Watch them <span class="arrow" aria-hidden="true">▶</span></a>
-          <a class="chip-link mono" href="#packages">See packages ↓</a>
+          <a class="send sw-big" href="#packages">See packages <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="chip-link mono" href="#list" data-play-first>Watch ▶</a>
         </div>
-        <p class="sw-stat mono" data-stat></p>
       </div>
       <button class="sw-skip mono" type="button" data-skip>Skip intro</button>
     </section>
 
-    <!-- our newest showreel, in YouTube's own player (a still and a play button until it's clicked). The site uses the
-         4K upload; the 1080p one (wg7hWTt42nI) is for Instagram and other socials. -->
-    <section class="sw-reel" id="showreel" aria-labelledby="reel-h">
-      <div class="sw-reel-txt">
-        <p class="label mono">Our showreel</p>
-        <h2 class="sec-title" id="reel-h">The newest cut, <em>start to finish.</em></h2>
-        <p class="sw-src">Our latest vertical showreel, made as a YouTube Short. Hit play to watch it right here.</p>
-        <a class="sw-reel-yt mono" href="https://www.youtube.com/shorts/HungFYNeRHQ" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-      </div>
-      <figure class="sw-reel-play">
-        <iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/HungFYNeRHQ?rel=0&amp;modestbranding=1&amp;playsinline=1" srcdoc="<style>*{margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#000}a{position:absolute;inset:0;display:block}img{width:100%;height:100%;object-fit:cover}b{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(8,6,5,.7);border:1px solid rgba(246,241,233,.5)}b:after{content:'';position:absolute;left:29px;top:22px;border:14px solid transparent;border-left:22px solid #f6f1e9;border-right:0}a:hover b{border-color:#f0a53a}</style><a href='https://www.youtube-nocookie.com/embed/HungFYNeRHQ?autoplay=1&amp;rel=0&amp;modestbranding=1&amp;playsinline=1'><img src='./assets/hero/brenttv-showreel-thumb.webp' alt=''><b></b></a>" title="BrentTV showreel" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      </figure>
-    </section>
-
-    <section class="sw-list" id="list" aria-labelledby="list-h">
-      <div class="sw-list-head">
-        <p class="label mono">The list</p>
-        <h2 class="sec-title" id="list-h">Every short <em>on the wall.</em></h2>
-        <p class="sw-src" data-src-line></p>
-      </div>
-      <div class="sw-grid" data-list>
-        <a class="sw-card sw-more" href="./#contact"><span><b>Your shorts here</b><small class="mono">Send a brief →</small></span></a>
-      </div>
-    </section>
-
-    <!-- shorts packages: what you can order. No prices here on purpose: you get a fixed price in writing before we start.
-         Each "Pick" button carries its package to the brief on the home page (shorts.js). -->
-    <section class="sw-packs" id="packages" aria-labelledby="packs-h">
-      <div class="sw-packs-head">
-        <p class="label mono">Shorts packages</p>
-        <h2 class="sec-title" id="packs-h">Pick how many. <em>We cut them tall.</em></h2>
-        <p>Send us a stream, a podcast, a vlog or a video you&#8217;ve already posted. We find the moments, cut them 9:16, hook the first second and caption every word.</p>
-      </div>
+    <!-- shorts packages: no prices on purpose (a fixed price in writing before we start).
+         Each "Pick this" carries its package to the brief on the home page (shorts.js). -->
+    <section class="sw-packs" id="packages" aria-label="Shorts packages">
       <div class="sw-packs-row">
-        <article class="sw-pack" data-pack="Single Short">
-          <p class="sp-kick mono">Try us</p>
-          <p class="sp-n" aria-hidden="true">1</p>
+        <article class="sw-pack sp-one" data-pack="Single Short">
+          <div class="sp-art" aria-hidden="true"><img class="f1" src="./assets/reel/tall/t1.webp" alt="" loading="lazy" decoding="async"><b class="sp-n">1</b></div>
           <h3 class="sp-name">Single Short</h3>
-          <p class="sp-what">One short from your video. The easy way to see how we cut.</p>
-          <a class="sp-pick mono" href="./#contact" data-pick>Pick this <span aria-hidden="true">→</span></a>
+          <a class="sp-pick" href="./#contact" data-pick>Pick this <span class="arrow" aria-hidden="true">→</span></a>
         </article>
-        <article class="sw-pack" data-pack="Shorts Pack" data-size="10">
-          <p class="sp-kick mono">In a batch</p>
-          <p class="sp-n" aria-hidden="true" data-size-n>10</p>
+        <article class="sw-pack sp-pack" data-pack="Shorts Pack" data-size="10">
+          <div class="sp-art" aria-hidden="true"><img class="f3" src="./assets/reel/tall/t4.webp" alt="" loading="lazy" decoding="async"><img class="f2" src="./assets/reel/tall/t3.webp" alt="" loading="lazy" decoding="async"><img class="f1" src="./assets/reel/tall/t2.webp" alt="" loading="lazy" decoding="async"><b class="sp-n"><small>×</small><span data-size-n>10</span></b></div>
           <h3 class="sp-name">Shorts Pack</h3>
           <div class="sp-sizes mono" role="group" aria-label="How many shorts">
             <button type="button" data-size-btn="5" aria-pressed="false">5</button>
             <button type="button" data-size-btn="10" aria-pressed="true">10</button>
             <button type="button" data-size-btn="20" aria-pressed="false">20</button>
           </div>
-          <p class="sp-what">A batch of shorts from your long videos, delivered together.</p>
-          <a class="sp-pick mono" href="./#contact" data-pick>Pick this <span aria-hidden="true">→</span></a>
+          <a class="sp-pick" href="./#contact" data-pick>Pick this <span class="arrow" aria-hidden="true">→</span></a>
         </article>
         <article class="sw-pack sp-daily" data-pack="Daily Shorts">
-          <p class="sp-kick mono">Monthly</p>
-          <p class="sp-n" aria-hidden="true">1<small>/day</small></p>
+          <div class="sp-art" aria-hidden="true"><span class="sp-strip"><img src="./assets/shorts/tall/d1.webp" alt="" loading="lazy" decoding="async"><img src="./assets/shorts/tall/d2.webp" alt="" loading="lazy" decoding="async"><img src="./assets/shorts/tall/d3.webp" alt="" loading="lazy" decoding="async"><img src="./assets/shorts/tall/d4.webp" alt="" loading="lazy" decoding="async"><img src="./assets/shorts/tall/d5.webp" alt="" loading="lazy" decoding="async"><img src="./assets/shorts/tall/d6.webp" alt="" loading="lazy" decoding="async"><img src="./assets/shorts/tall/d7.webp" alt="" loading="lazy" decoding="async"></span><b class="sp-n">1<small>/day</small></b></div>
           <h3 class="sp-name">Daily Shorts</h3>
-          <p class="sp-week mono" aria-hidden="true"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></p>
-          <p class="sp-what">A short for every day, about 30 a month, sent ahead in weekly batches. Stop any month.</p>
-          <a class="sp-pick mono" href="./#contact" data-pick>Pick this <span aria-hidden="true">→</span></a>
+          <a class="sp-pick" href="./#contact" data-pick>Pick this <span class="arrow" aria-hidden="true">→</span></a>
         </article>
-        <article class="sw-pack" data-pack="Video + Shorts">
-          <p class="sp-kick mono">The full edit</p>
-          <p class="sp-n" aria-hidden="true">1<small>+</small></p>
+        <article class="sw-pack sp-combo" data-pack="Video + Shorts">
+          <div class="sp-art" aria-hidden="true"><img class="wide" src="./assets/work/thumbs/daisy-sue-intro.webp" alt="" loading="lazy" decoding="async"><img class="f1" src="./assets/shorts/tall/d3.webp" alt="" loading="lazy" decoding="async"><b class="sp-n">1<small>+</small></b></div>
           <h3 class="sp-name">Video + Shorts</h3>
-          <p class="sp-what">We edit your full YouTube video, then cut shorts from the same footage.</p>
-          <a class="sp-pick mono" href="./#contact" data-pick>Pick this <span aria-hidden="true">→</span></a>
+          <a class="sp-pick" href="./#contact" data-pick>Pick this <span class="arrow" aria-hidden="true">→</span></a>
         </article>
-      </div>
-      <a class="sw-pack-custom" href="./#contact" data-pack="Custom shorts" data-pick>
-        <span><b>Something else?</b> Streams, podcasts, a few channels at once. Tell us and we&#8217;ll shape it.</span>
-        <span class="mono">Ask us <span aria-hidden="true">→</span></span>
-      </a>
-      <div class="sw-packs-all">
-        <p class="label mono">In every package</p>
-        <ul class="sp-incl mono">
-          <li>Hook in the first second</li>
-          <li>Captions on every word</li>
-          <li>Music and sound effects</li>
-          <li>9:16 for Shorts, TikTok and Reels</li>
-          <li>2 rounds of changes</li>
-          <li>Files ready to post</li>
-        </ul>
-        <p class="sp-price">You get a fixed price in writing before we start.</p>
       </div>
     </section>
+
+    <!-- our newest showreel, in YouTube's own player (a still and a play button until it's clicked). The site uses the
+         4K upload; the 1080p one (wg7hWTt42nI) is for Instagram and other socials. -->
+    <section class="sw-reel" id="showreel" aria-labelledby="reel-h">
+      <h2 class="sec-title" id="reel-h">Our newest <em>reel.</em></h2>
+      <figure class="sw-reel-play">
+        <iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/HungFYNeRHQ?rel=0&amp;modestbranding=1&amp;playsinline=1" srcdoc="<style>*{margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#000}a{position:absolute;inset:0;display:block}img{width:100%;height:100%;object-fit:cover}b{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(8,6,5,.7);border:1px solid rgba(246,241,233,.5)}b:after{content:'';position:absolute;left:29px;top:22px;border:14px solid transparent;border-left:22px solid #f6f1e9;border-right:0}a:hover b{border-color:#f0a53a}</style><a href='https://www.youtube-nocookie.com/embed/HungFYNeRHQ?autoplay=1&amp;rel=0&amp;modestbranding=1&amp;playsinline=1'><img src='./assets/hero/brenttv-showreel-thumb.webp' alt=''><b></b></a>" title="BrentTV showreel" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </figure>
+    </section>
+
+    <section class="sw-list" id="list" aria-labelledby="list-h">
+      <h2 class="sec-title sw-list-title" id="list-h">Every <em>short.</em></h2>
+      <div class="sw-grid" data-list>
+        <a class="sw-card sw-more" href="#packages"><span><b>Yours next</b></span></a>
+      </div>
+    </section>
+
+    <!-- follows you down the page until the packages are on screen -->
+    <a class="send sw-float" href="#packages" data-float>Shorts packages <span class="arrow" aria-hidden="true">→</span></a>
   </main>
 
   <div class="sw-player" data-player hidden role="dialog" aria-modal="true" aria-label="Short player">
