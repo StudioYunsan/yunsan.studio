@@ -163,16 +163,16 @@
         '<span class="wt-tx"><small class="mono">Showreel ' + pad2(i + 1) + (r.len ? ' · ' + esc(r.len) : '') + '<em> · Now playing</em></small><b>' + esc(r.title) + '</b>' +
           (r.line ? '<span>' + esc(r.line) + '</span>' : '') + '</span></button>';
     }).join('') : '';
-    /* edits still in progress (YS.comingSoon): the raw footage's YouTube thumbnail with a plain "Coming soon" badge and
-       a note under it saying so, so nobody takes it for our finished cut. Not a button, nothing plays. */
+    /* edits still in progress (YS.comingSoon): the raw footage's YouTube thumbnail under a shadow with a big "Coming soon"
+       across it, so nobody takes it for our finished cut (Yunsan, 2026-12-12: bigger, and no note line). Not a button, nothing plays. */
     var upcoming = YS.comingSoon || [];
     function upcomingHTML(u, cls) {
       return '<div class="' + cls + ' wt-soon is-upcoming" data-cat="' + esc(u.category || '') + '">' +
         '<span class="wt-th"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(u.raw_yt) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">' +
-          '<b class="wt-soon-badge mono">Coming soon</b></span>' +
+          '<b class="wt-soon-badge">Coming soon</b></span>' +
         '<span class="wt-tx"><small class="mono">In the edit' +
           (u.creator ? ' · <a class="wt-ft" href="' + esc(u.href || '#') + '" target="_blank" rel="noopener noreferrer">ft. ' + esc(u.creator) + ' <span aria-hidden="true">↗</span></a>' : '') +
-          '</small><b>' + esc(u.title) + '</b><span class="wt-soon-note">Our edit is on the way. Picture from the raw footage, not our cut.</span></span></div>';
+          '</small><b>' + esc(u.title) + '</b></span></div>';
     }
     /* one open slot closes the list: plainly an empty frame and an invite, never a fake video. It stays under every
        filter and takes the picked type's name, so a type with nothing yet still has somewhere to point. */
