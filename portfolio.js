@@ -168,7 +168,7 @@
     var upcoming = YS.comingSoon || [];
     function upcomingHTML(u, cls) {
       return '<div class="' + cls + ' wt-soon is-upcoming" data-cat="' + esc(u.category || '') + '">' +
-        '<span class="wt-th"><img src="' + esc(u.thumb || 'https://i.ytimg.com/vi/' + encodeURIComponent(u.raw_yt) + '/hqdefault.jpg') + '" alt="" loading="lazy" decoding="async">' +
+        '<span class="wt-th' + (u.tall ? ' is-tall' : '') + '"><img src="' + esc(u.thumb || 'https://i.ytimg.com/vi/' + encodeURIComponent(u.raw_yt) + '/hqdefault.jpg') + '" alt="" loading="lazy" decoding="async">' +
           '<b class="wt-soon-badge">Coming soon</b></span>' +
         '<span class="wt-tx"><small class="mono">In the edit' +
           (u.creator ? ' · <a class="wt-ft" href="' + esc(u.href || '#') + '" target="_blank" rel="noopener noreferrer">ft. ' + esc(u.creator) + ' <span aria-hidden="true">↗</span></a>' : '') +
