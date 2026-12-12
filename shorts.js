@@ -55,6 +55,16 @@
     if (items[wk]) setTimeout(function () { open(wk); }, 700);
   }
 
+  /* ---------- the floating "Shorts packages" button: shows once the hero is gone, hides while the packages are on screen ---------- */
+  (function () {
+    var fl = document.querySelector('[data-float]'), packs = document.getElementById('packages');
+    if (!fl || !packs || !('IntersectionObserver' in window)) return;
+    var heroOn = true, packsOn = false;
+    function set() { fl.classList.toggle('is-on', !heroOn && !packsOn); }
+    new IntersectionObserver(function (es) { heroOn = es[0].isIntersecting; set(); }, { threshold: 0.35 }).observe(stage);
+    new IntersectionObserver(function (es) { packsOn = es[0].isIntersecting; set(); }, { threshold: 0.15 }).observe(packs);
+  })();
+
   /* ---------- shorts packages: the size toggle, and "Pick this" carries the package to the brief ---------- */
   Array.prototype.forEach.call(document.querySelectorAll('.sw-pack[data-size]'), function (card) {
     var n = card.querySelector('[data-size-n]');
@@ -87,7 +97,7 @@
     var it = items[k];
     return '<button type="button" class="sw-tile" data-k="' + k + '" ' + attrs + ' aria-label="Play ' + esc(it.label) + '">' +
       (it.poster ? '<img src="' + esc(it.poster) + '" alt="" decoding="async" width="360" height="640">' : '<i class="wall-art"></i>') +
-      '<span class="sw-cap mono">' + esc(it.label) + '</span></button>';
+      '</button>';
   }
   function buildWall() {
     C = cols();
@@ -217,11 +227,10 @@
     var more = listEl.querySelector('.sw-more');
     listEl.innerHTML = items.map(function (it, k) {
       var from = it.p ? titleOf(it.p) : '';
-      return '<button type="button" class="sw-card" data-k="' + k + '" style="--i:' + k + '">' +
+      return '<button type="button" class="sw-card" data-k="' + k + '" style="--i:' + k + '" aria-label="Play ' + esc(it.label) + (from ? ', from ' + esc(from) : '') + '">' +
         '<span class="sw-card-pic">' + (it.poster ? '<img src="' + esc(it.poster) + '" alt="" loading="lazy" decoding="async" width="360" height="640">' : '<i class="wall-art"></i>') +
         '<span class="sw-card-play" aria-hidden="true">▶</span></span>' +
-        '<span class="sw-card-txt"><span class="mono">' + String(k + 1).padStart(2, '0') + (it.moment ? ' · Clip · ' + it.len + ' s' : '') + '</span>' +
-        '<b>' + esc(it.label) + '</b>' + (from ? '<small>From ' + esc(from) + (clientOf(it.p) ? ' · ' + esc(clientOf(it.p)) : '') + '</small>' : '') + '</span></button>';
+        '</button>';   // pictures only, no small text under them (Yunsan, 2026-12-12)
     }).join('');
     if (more) listEl.appendChild(more);
     listEl.addEventListener('click', function (e) {
