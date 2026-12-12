@@ -301,18 +301,6 @@ em { font-style: normal; }   /* no italics anywhere: the second beat is set apar
 :root[data-theme="corporate"] .hero-media video { opacity: 0.22; filter: grayscale(1) contrast(1.1) brightness(1.35); }
 :root[data-theme="corporate"] .hero-media::before { opacity: 0.35; }
 
-.hero-glow {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: -1;
-  width: 70vmax;
-  height: 70vmax;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 11%, transparent), transparent);
-  transform: translate3d(calc(var(--gx, 60vw) - 50%), calc(var(--gy, 40vh) - 50%), 0);
-  pointer-events: none;
-}
 .hero-hud {
   --hud: color-mix(in srgb, var(--accent) 55%, transparent);
   --hud-line: color-mix(in srgb, var(--accent) 13%, transparent);
@@ -325,37 +313,69 @@ em { font-style: normal; }   /* no italics anywhere: the second beat is set apar
   letter-spacing: 0.08em;
   color: var(--faint);
 }
-.hero-hud > span { position: absolute; padding: 12px 14px; display: inline-flex; align-items: center; gap: 10px; }
-.hero-hud .dim { opacity: 0.7; }
-.hero-hud .tl { left: 0; top: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
-.hero-hud .tr { right: 0; top: 0; }
-.hero-hud .tc-top { left: 50%; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.hero-hud .bl { left: 0; bottom: 0; font-variant-numeric: tabular-nums; }
-.hero-hud .br { right: 0; bottom: 0; }
 .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.6); animation: rec-pulse 1.4s ease-out infinite; }
 .rec-txt { color: #e5484d; font-weight: 700; letter-spacing: 0.18em; }
 @keyframes rec-pulse { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.55); opacity: 1; } 50% { opacity: 0.35; } 70% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); } 100% { opacity: 1; } }
-.hero-hud > i { position: absolute; width: 18px; height: 18px; border-color: var(--accent); border-style: solid; }
-.hero-hud > i:nth-of-type(1) { left: -1px; top: -1px; border-width: 2px 0 0 2px; }
-.hero-hud > i:nth-of-type(2) { right: -1px; top: -1px; border-width: 2px 2px 0 0; }
-.hero-hud > i:nth-of-type(3) { left: -1px; bottom: -1px; border-width: 0 0 2px 2px; }
-.hero-hud > i:nth-of-type(4) { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; }
-.hero-hud .thirds { position: absolute; inset: 0;
-  background:
-    linear-gradient(90deg, transparent calc(33.333% - 0.5px), var(--hud-line) 0 calc(33.333% + 0.5px), transparent 0 calc(66.666% - 0.5px), var(--hud-line) 0 calc(66.666% + 0.5px), transparent 0),
-    linear-gradient(transparent calc(33.333% - 0.5px), var(--hud-line) 0 calc(33.333% + 0.5px), transparent 0 calc(66.666% - 0.5px), var(--hud-line) 0 calc(66.666% + 0.5px), transparent 0); }
-.hero-hud .safe { position: absolute; inset: 8% 6%; border: 1px dashed color-mix(in srgb, var(--accent) 16%, transparent); }
-.hero-hud .cross { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); }
-.hero-hud .cross::before, .hero-hud .cross::after { content: ''; position: absolute; background: var(--hud); }
-.hero-hud .cross::before { left: 50%; top: 0; bottom: 0; width: 1px; }
-.hero-hud .cross::after { top: 50%; left: 0; right: 0; height: 1px; }
 .batt { position: relative; width: 22px; height: 10px; border: 1px solid currentColor; border-radius: 2px; }
 .batt::after { content: ''; position: absolute; right: -4px; top: 2px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
-.hero-hud .batt i { position: absolute; left: 1px; top: 1px; bottom: 1px; width: calc(82% - 2px); height: auto; animation: none; background: #3fcf8e; border: 0 !important; }
 .histo { display: inline-flex; align-items: flex-end; gap: 1px; height: 16px; }
 .histo b { display: block; width: 3px; height: 16px; transform: scaleY(.2); transform-origin: 50% 100%; background: color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 1px 1px 0 0; transition: transform 0.2s; }
-@media (max-width: 720px) { .hero-hud .tc-top, .histo, .hero-hud .tr .dim { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+
+/* ===== The first screen as a cinema camera's monitor (2026-12-12, Yunsan picked it over an EVF look) =====
+   A black hardware bezel, black status bars top and bottom with small grey labels over white values (condensed
+   Archivo, like a pro camera's UI), white frame-line corners and a centre cross over the picture. Colours are the
+   camera's own signals: red REC, green battery and meters. The footage behind is the city graded like a monitor
+   with a 709 LUT (assets/hero-709.mp4, tools/bake_hero_709.py), not tinted amber. */
+.hero-hud { --cam-line: rgba(255, 255, 255, .55); inset: 88px var(--gutter) 28px; border: 0; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 0 0 1px #2b2b2a, 0 0 0 7px #0b0b0b, 0 0 0 8px #262625, 0 24px 60px rgba(0, 0, 0, .45);
+  font: 400 10px 'Archivo', var(--f-sans), sans-serif; font-stretch: 78%; letter-spacing: .02em; color: #f4f4f2; }
+:root[data-theme="corporate"] .hero-hud { --cam-line: rgba(20, 18, 16, .5); box-shadow: 0 0 0 1px #2b2b2a, 0 0 0 7px #121212, 0 0 0 8px #3a3a38, 0 24px 60px rgba(0, 0, 0, .18); }
+.cm-bar { position: absolute; left: 0; right: 0; display: flex; align-items: stretch; height: 40px; background: #070707; }
+.cm-top { top: 0; border-bottom: 1px solid #222; }
+.cm-bot { bottom: 0; height: 44px; border-top: 1px solid #222; }
+.cm-gap { flex: 1; }
+.cm-bar .cf { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 14px; border-right: 1px solid #1d1d1d; white-space: nowrap; }
+.cm-bar .cm-gap ~ .cf { border-right: 0; border-left: 1px solid #1d1d1d; }
+.cm-bar .cf small { font-size: 9px; font-weight: 600; letter-spacing: .14em; line-height: 1; color: #8d8d8a; }
+.cm-bar .cf > b { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: .03em; color: #f4f4f2; font-variant-numeric: tabular-nums; }
+.cm-bar .cm-rec { background: #c8262c; border-right-color: #c8262c; }
+.cm-bar .cm-rec small, .cm-bar .cm-rec > b { color: #fff; }
+.cm-bar .cm-rec .rec-dot { width: 8px; height: 8px; background: #fff; box-shadow: none; animation: cam-blink 1.6s steps(1) infinite; }
+@keyframes cam-blink { 50% { opacity: .25; } }
+.cm-bar .batt { width: 20px; height: 10px; color: #cfcfcc; }
+.cm-bar .batt i { position: absolute; left: 1px; top: 1px; bottom: 1px; width: calc(78% - 2px); background: #3fcf6a; }
+.cm-hist .histo { height: 18px; }
+.cm-hist .histo b { height: 18px; background: rgba(255, 255, 255, .75); border-radius: 0; }
+.cm-m { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; }
+.cm-m > i { position: relative; display: block; width: 5px; height: 18px; overflow: hidden; background: rgba(255, 255, 255, .12); }
+.cm-m > i > i { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(.2); background: linear-gradient(0deg, #3fcf6a 0 62%, #e6d23a 62% 84%, #e5484d 84%); }
+.hero-hud .fl { position: absolute; width: 26px; height: 26px; border: 0 solid var(--cam-line); }
+.hero-hud .fl:nth-of-type(1) { left: 22px; top: 62px; border-width: 1.5px 0 0 1.5px; }
+.hero-hud .fl:nth-of-type(2) { right: 22px; top: 62px; border-width: 1.5px 1.5px 0 0; }
+.hero-hud .fl:nth-of-type(3) { left: 22px; bottom: 66px; border-width: 0 0 1.5px 1.5px; }
+.hero-hud .fl:nth-of-type(4) { right: 22px; bottom: 66px; border-width: 0 1.5px 1.5px 0; }
+.hero-hud .cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); opacity: .7; }
+.hero-hud .cross::before, .hero-hud .cross::after { content: ''; position: absolute; background: var(--cam-line); }
+.hero-hud .cross::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.hero-hud .cross::after { top: 50%; left: 0; right: 0; height: 1px; }
+.hero-copy { padding-left: clamp(14px, 2.2vw, 40px); }
+html.soft .cm-hist { display: none; }
+@media (prefers-reduced-motion: reduce) { .cm-bar .cm-rec .rec-dot { animation: none; } }
+@media (max-height: 860px) { .hero-hud .fl { display: none; } }
+@media (max-width: 1700px) { .cm-bot .cm-gap ~ .cf { display: none; } }   /* the dock sits over that corner */
+@media (max-width: 900px) {
+  .hero-hud .w2 { display: none; }
+  .cm-bar .cf { padding: 0 10px; }
+}
+@media (max-width: 720px) {
+  .hero-hud { inset: 76px 12px 16px; box-shadow: 0 0 0 1px #2b2b2a, 0 0 0 5px #0b0b0b, 0 0 0 6px #262625; }
+  .hero-hud .w1, .hero-hud .fl, .hero-hud .cross { display: none; }
+  .cm-bar { height: 34px; } .cm-bot { height: 36px; }
+  .cm-bar .cf { padding: 0 8px; }
+  .cm-bar .cf small { font-size: 7.5px; } .cm-bar .cf > b { font-size: 12px; gap: 5px; }
+  .hero-copy { padding-left: 10px; }
+}
 
 .hero-title {
   margin: 0;
@@ -855,7 +875,6 @@ legend { padding: 0; margin-bottom: 14px; font-size: 10px; color: var(--accent);
   .cat[data-cat="shorts"] .track { grid-auto-columns: minmax(160px, 30%); }
 }
 @media (max-width: 720px) {
-  .hero-glow { width: 120vmax; height: 120vmax; opacity: 0.6; }
   .nav { display: none; }
   .menu-btn { display: inline-block; }
   .logo-word { font-size: 20px; }
@@ -866,7 +885,6 @@ legend { padding: 0; margin-bottom: 14px; font-size: 10px; color: var(--accent);
   .hero-title { font-size: 16vw; }
   .hero-title .line + .line { margin-left: 0; }
   .hero-hud { inset: 76px 12px 16px; }
-  .hero-hud .tr, .hero-hud .br { display: none; }
   .services { grid-template-columns: 1fr; }
   .track { grid-auto-columns: 82%; }
   .cat[data-cat="shorts"] .track { grid-auto-columns: 46%; }
@@ -3603,7 +3621,6 @@ main > section[data-scheme]::before { opacity: .7; }
 .hero-title .rot > .fx-split::after { color: var(--ys-rose); }
 .hero-title .rot > .fx-wave { color: var(--ys-violet); }
 .hero-title .rot > .fx-neon { text-shadow: 0 0 .04em #fff, 0 0 .14em var(--ys-violet), 0 0 .4em var(--ys-violet-deep), 0 0 .9em color-mix(in srgb, var(--ys-violet-deep) 60%, transparent); }
-.hero-glow { opacity: .5; }
 
 /* ===== WORK, one screen (2026-11-07) =====
    The player and the wall used to be two screens. Now Work is one: the big player on the left plays every video

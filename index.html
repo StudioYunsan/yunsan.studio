@@ -245,8 +245,8 @@
       <div class="hero-media baked" aria-hidden="true">
         <!-- city bokeh + ink + the amber grade, baked into one file (tools/bake_hero.py), back by request after the Neon Rain city (PRs #98-#114);
              Corporate gets the -corp bake (script below). The neon city files and tools/hero_city stay in the repo to switch back. -->
-        <video class="blend" muted loop playsinline preload="auto" poster="./assets/hero-blend-poster.webp?v=4">
-          <source src="./assets/hero-blend.mp4?v=4" type="video/mp4">
+        <video class="blend" muted loop playsinline preload="auto" poster="./assets/hero-709-poster.webp?v=1">
+          <source src="./assets/hero-709.mp4?v=1" type="video/mp4">
         </video>
         <script>
           // data saver, a 2G/3G connection or reduced motion (main.js keeps it paused then anyway): the still city
@@ -259,24 +259,42 @@
           // full-screen playing video, which stuttered. Swapped again whenever the theme changes.
           (function () { var v = document.currentScript.previousElementSibling, d = document.documentElement, last;
             function set() { var corp = d.getAttribute('data-theme') === 'corporate'; if (corp === last) return; last = corp;
-              var k = corp ? '-corp' : '', q = corp ? '?v=5' : '?v=4', src = v.querySelector('source');
-              v.poster = './assets/hero-blend' + k + '-poster.webp' + q;
+              var n = corp ? 'hero-blend-corp' : 'hero-709', q = corp ? '?v=5' : '?v=1', src = v.querySelector('source');
+              v.poster = './assets/' + n + '-poster.webp' + q;
               if (!src) return;
-              src.src = './assets/hero-blend' + k + '.mp4' + q;
+              src.src = './assets/' + n + '.mp4' + q;
               if (v.currentSrc || v.networkState !== 0) { v.load(); v.addEventListener('playing', function off() { v.removeEventListener('playing', off);
                 if (window.YS && YS.heroShown && !YS.heroShown()) v.pause(); }); } }
             set(); if (window.MutationObserver) new MutationObserver(set).observe(d, { attributes: true, attributeFilter: ['data-theme'] }); })();
         </script>
       </div>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-hud mono" aria-hidden="true">
-        <i></i><i></i><i></i><i></i>
-        <b class="thirds"></b><b class="safe"></b><b class="cross"></b>
-        <span class="tl"><span class="rec-dot"></span><b class="rec-txt">REC</b><span id="rec-time">00:00:00</span><span class="dim">Showreel</span></span>
-        <span class="tc-top">ISO 800 · 1/48 · ƒ2.8 · 5600K · ND 0.6</span>
-        <span class="tr"><span class="dim">A001_C014</span><span class="batt"><i></i></span><span>82%</span></span>
-        <span class="bl"><span class="accent">TC</span>&nbsp;<span id="timecode">00:00:00:00</span>&nbsp;/ 00:01:00:00</span>
-        <span class="br"><span class="histo" id="histo"></span>24 fps · 4K · LOG</span>
+      <!-- the first screen is a cinema camera's monitor: black status bars top and bottom (main.js runs #rec-time,
+           #timecode, the histogram and the audio meters), white frame-line corners and a centre cross -->
+      <div class="hero-hud" aria-hidden="true">
+        <div class="cm-bar cm-top">
+          <span class="cf cm-rec"><small>REC</small><b><i class="rec-dot"></i><span id="rec-time">00:00:00</span></b></span>
+          <span class="cf"><small>FPS</small><b>24.00</b></span>
+          <span class="cf"><small>ISO</small><b>800</b></span>
+          <span class="cf"><small>SHUTTER</small><b>180.0°</b></span>
+          <span class="cf"><small>IRIS</small><b>T2.8</b></span>
+          <span class="cf w1"><small>WB</small><b>5600K</b></span>
+          <span class="cf w1"><small>ND</small><b>0.6</b></span>
+          <span class="cm-gap"></span>
+          <span class="cf w2"><small>FORMAT</small><b>6K 17:9</b></span>
+          <span class="cf w2"><small>CODEC</small><b>RAW HQ</b></span>
+          <span class="cf w1"><small>MEDIA</small><b>82%</b></span>
+          <span class="cf cm-batt"><small>BATT</small><b><span class="batt"><i></i></span>14.8V</b></span>
+        </div>
+        <i class="fl"></i><i class="fl"></i><i class="fl"></i><i class="fl"></i><b class="cross"></b>
+        <div class="cm-bar cm-bot">
+          <span class="cf"><small>TC</small><b id="timecode">00:00:00:00</b></span>
+          <span class="cf w1"><small>CLIP</small><b>A001_C014</b></span>
+          <span class="cf w2"><small>LUT</small><b>REC 709</b></span>
+          <span class="cm-gap"></span>
+          <span class="cf cm-hist w1"><small>HIST</small><b><span class="histo" id="histo"></span></b></span>
+          <span class="cf cm-aud"><small>CH 1 · 2</small><b class="cm-m"><i><i id="meter-l"></i></i><i><i id="meter-r"></i></i></b></span>
+          <span class="cf w2"><small>PROJECT</small><b>SHOWREEL</b></span>
+        </div>
       </div>
       <div class="hero-copy">
         <h1 class="hero-title" aria-label="Keep them watching.">
