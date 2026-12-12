@@ -2279,7 +2279,7 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 
 /* =====================================================================
    ROUND 19 — studio socials (the .hs icons). Since 2026-11-13 they follow the visitor: a slim rail in the left
-   margin of every screen and page on wide screens (1280px and up, where the margin has room for it), and a
+   margin of every screen and page on wide screens (1440px and up, where the margin has room for it), and a
    share tab on the left edge below that: laptops, tablets and phones. 2026-12-12: chunkier solid brand tiles, no label.
    main.js builds it. No backdrop blur: it sits over the playing background video.
    ===================================================================== */
@@ -2296,19 +2296,20 @@ a.hs:hover, a.hs:focus-visible { filter: brightness(1.12) saturate(1.1); box-sha
 :root[data-theme="corporate"] .hs.x, :root[data-theme="corporate"] .hs.gh { --brand: #16120f; --glyph: #fff; }
 :root[data-theme="corporate"] .hs { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08), 0 6px 14px -8px rgba(40, 20, 0, .45); }
 
-/* wide screens: a column of chunky tiles centred in the left margin, as big as the margin allows */
-.follow-rail { --fr: clamp(36px, calc(var(--gutter) - 18px), 50px); position: fixed; z-index: 59; left: max(8px, calc((var(--gutter) - var(--fr)) / 2)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; transition: opacity .5s var(--ease), visibility .5s; }
+/* wide screens: a column of chunky tiles pinned in the far-left page edge (--edge, which the home screens use, not the
+   wider blog --gutter), sized so they always keep clear of the text */
+.follow-rail { --fr: clamp(30px, calc(var(--edge) - 26px), 46px); position: fixed; z-index: 59; left: max(8px, calc((var(--edge) - var(--fr)) / 2)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; transition: opacity .5s var(--ease), visibility .5s; }
 .follow-rail .fr-tab { display: none; }
 .follow-rail .fr-list { display: flex; flex-direction: column; gap: clamp(8px, calc(var(--fr) / 4), 12px); }
 .follow-rail .hs { width: var(--fr); height: var(--fr); border-radius: calc(var(--fr) * .3); }
 /* out of the way while the opener plays, the phone menu is open (it has the socials) or a player covers the page */
 .intro:not(.ready) .follow-rail, .loading .follow-rail, .menu-open .follow-rail, .modal-open .follow-rail { opacity: 0; visibility: hidden; }
-@media (max-height: 560px) and (min-width: 1280px) { .follow-rail { --fr: 34px; } .follow-rail .fr-list { gap: 6px; } }
+@media (max-height: 560px) and (min-width: 1440px) { .follow-rail { --fr: 34px; } .follow-rail .fr-list { gap: 6px; } }
 @media print { .follow-rail { display: none; } }
 
 /* narrower windows, tablets and phones: the margin is too thin for a column of icons, so a tab on the left edge
    (a share icon, no text) opens them instead. On a mouse it also opens on hover. */
-@media (max-width: 1279px) {
+@media (max-width: 1439px) {
   .follow-rail { left: 0; flex-direction: row; align-items: center; }
   .follow-rail .fr-tab { position: relative; display: grid; place-items: center; width: 28px; height: 64px; padding: 0 2px 0 0; border: 0; border-radius: 0 14px 14px 0; color: var(--on-accent, #111); background: var(--accent); box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6); cursor: pointer; font: inherit; }
   .follow-rail .fr-tab svg { width: 16px; height: 16px; }
@@ -2319,7 +2320,7 @@ a.hs:hover, a.hs:focus-visible { filter: brightness(1.12) saturate(1.1); box-sha
   .follow-rail .hs { width: 48px; height: 48px; border-radius: 14px; }
   a.hs:hover, a.hs:focus-visible { transform: scale(1.05); }
 }
-@media (max-width: 1279px) and (hover: hover) and (pointer: fine) {
+@media (max-width: 1439px) and (hover: hover) and (pointer: fine) {
   .follow-rail:hover .fr-list { opacity: 1; visibility: visible; transform: translate(0, -50%); }
   .follow-rail:hover .fr-tab { filter: brightness(1.12); }
   .follow-rail .fr-list::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 12px; }   /* bridges the gap so the hover holds */
