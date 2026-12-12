@@ -287,8 +287,13 @@
         </h1>
         <p class="hero-line"><b>Video editing agency.</b> IRL and talking head, docs, animation, 3D and shorts.</p>
         <div class="hero-acts">
-          <a class="send hero-go" href="#work"><span>Watch our work</span><i aria-hidden="true">↓</i></a>
-          <a class="hero-reel mono" href="#contact"><i aria-hidden="true">✦</i>Say hi →</a>
+          <!-- one big way in: a live slice of a showreel inside the button (main.js plays it only while the first screen shows) -->
+          <a class="send hero-go" href="#work">
+            <span class="hg-clip" aria-hidden="true"><video muted loop playsinline preload="metadata" poster="./assets/hero/daisy-showreel-thumb.webp"><source src="./assets/hero/daisy-showreel-540.mp4" type="video/mp4"></video><b class="hg-rec"></b></span>
+            <span class="hg-txt"><span class="hg-main">Watch our work</span><span class="hg-sub mono">Showreels · full edits</span></span>
+            <i aria-hidden="true">▶</i>
+            <b class="hg-bar" aria-hidden="true"></b>
+          </a>
         </div>
       </div>
       <!-- the first screen's videos: our vertical showreels (YS.showreels) in five slots on a fixed scatter.
