@@ -6,7 +6,8 @@
 
    Each side is either a YouTube id ({ yt: '…' }) or a self-hosted file ({ src: './assets/…mp4', poster: '…' }).
 
-   pending: true   = no raw footage yet; the pair stays off the page until it's added.  */
+   pending: true   = no raw footage yet; the pair stays off the page until it's added.
+   soon: true      = set back to "coming soon" on Work (YS.comingSoon); the pair stays off the page until it's removed.  */
 (function () {
   var YS = window.YS = window.YS || {};
   YS.reEdits = {
@@ -18,6 +19,7 @@
       original: { yt: 'FL6KIkMiW0Y' },
       before: { yt: 'OqCjlwckxs4' },
       after: { yt: 'Grkg9-1I-0E' },
+      soon: true,   // Yunsan, 2026-12-12: coming soon for now
     },
     mindsquire: {
       title: '24 hours in a free candy van',

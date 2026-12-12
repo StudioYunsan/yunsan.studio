@@ -14,7 +14,7 @@
   function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
 
   // one page, every pair that has its raw footage, stacked (BrentTV first, then Daisy Sue)
-  var keys = Object.keys(ALL).filter(function (k) { return !ALL[k].pending; });
+  var keys = Object.keys(ALL).filter(function (k) { return !ALL[k].pending && !ALL[k].soon; });
   if (!keys.length) return;
   var ytWaiters = [];
   function whenYT(fn) {

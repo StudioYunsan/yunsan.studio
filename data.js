@@ -119,6 +119,11 @@
      the tile says so, until our edit is done. When it is, move it to a real projects row (and YS.featuring) and
      delete it here. Yunsan, 2026-12-12: Tommy Winkler (4.91M subs). */
   window.YS.comingSoon = [
+    /* hides: a published projects row (by its YouTube id) shown as coming soon instead, not counted and not playable,
+       until this entry is deleted; its database row and /work page stay as they are. thumb: our own picture.
+       Yunsan, 2026-12-12: Emily Roz back to "coming soon". */
+    { title: 'I Ate Like TikTok Mukbangers For 24 Hours pls help', category: 'irl', hides: 'Grkg9-1I-0E',
+      thumb: './assets/work/thumbs/emily-roz-mukbang.webp', creator: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' },
     { title: 'I Ate The SPICIEST Fast Food In America!', category: 'irl', raw_yt: 'roTlL4WMqXQ',
       creator: 'Tommy Winkler', href: 'https://www.youtube.com/@tommywinkler' }
   ];
@@ -166,7 +171,9 @@
   }
   WorkStore.prototype.load = function (rows) {
     this.all = (rows || []).map(portfolioOnly);
-    this.real = this.all.filter(function (p) { return !p.is_sample; });   // samples never reach the page
+    // samples never reach the page, nor a video set back to "coming soon" (YS.comingSoon[].hides)
+    var hidden = (window.YS.comingSoon || []).map(function (u) { return u.hides; }).filter(Boolean);
+    this.real = this.all.filter(function (p) { return !p.is_sample && hidden.indexOf(p.youtube_id) < 0; });
     this.feat = this.real.filter(function (p) { return p.video_url || p.youtube_id; })[0] || null;
     return this;
   };
