@@ -141,7 +141,7 @@
           var seen = null;
           try { seen = sessionStorage.getItem('ys-gate'); } catch (e) {}
           // visitors from a search engine go straight in (sound off, last look): a full-screen picker on arrival
-          // counts against the page in search rankings. The footer's "Sound & look" link (?intro) still opens it.
+          // counts against the page in search rankings. ?intro still opens it.
           if (!seen && /^https?:\/\/([^/]+\.)?(google|bing|duckduckgo|yahoo|ecosia|yandex|baidu|brave)\.[^/]+/i.test(document.referrer)) {
             seen = '1';
             try { sessionStorage.setItem('ys-gate', '1'); } catch (e) {}
@@ -541,7 +541,6 @@
       <nav aria-label="Footer">
         <a class="roll" href="./legal#terms"><span data-text="Terms">Terms</span></a>
         <a class="roll" href="./legal#privacy"><span data-text="Privacy">Privacy</span></a>
-        <a class="roll" href="./?intro"><span data-text="Sound &amp; look">Sound &amp; look</span></a>
         <a class="roll" href="./shorts"><span data-text="Shorts">Shorts</span></a>
         <a class="roll" href="./youtube-video-editing"><span data-text="YouTube editing">YouTube editing</span></a>
         <a class="roll" href="./talking-head-video-editing"><span data-text="Talking head editing">Talking head editing</span></a>
