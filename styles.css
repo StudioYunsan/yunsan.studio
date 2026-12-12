@@ -4285,3 +4285,24 @@ html.nav-solid .site-header { background: var(--bg); border-bottom: 1px solid va
 :root[data-theme="corporate"] .ld-word { color: rgba(20, 17, 15, .12); }
 .loader.gated .ld-mark { transform: translateY(-11vh); }
 @media (max-width: 720px) { .loader.gated .ld-mark { transform: translateY(-15vh) scale(.9); } }
+
+/* =====================================================================
+   CRISP TYPE ON WORK (Yunsan, 2026-12-12: "high definition, crystal" text on this page).
+   The small mono labels were 9.5–10.5px, weight 400, spaced wide and in a dim colour, so they looked soft and
+   fuzzy on 1080p screens. They are now 11.5–12px and weight 500, spaced tighter, and brighter. Titles are a bit
+   bigger and pure ink, with proper kerning. Nothing here changes the videos or the thumbnails.
+   ===================================================================== */
+#work { text-rendering: optimizeLegibility; font-kerning: normal; font-optical-sizing: auto; }
+#work .wt-id small, #work .wt-tx small, #work .wt-tile .wt-tx small, #work .wt-chead small, #work .wt-meta,
+#work .wt-count, #work .wt-lhead small, #work .wt-sub {
+  font-size: 12px; font-weight: 500; letter-spacing: .1em; }
+#work .wt-chead small, #work .wt-meta, #work .wt-count, #work .wt-lhead small, #work .wt-sub {
+  color: color-mix(in srgb, var(--ink) 72%, var(--muted)); }
+#work .wt-tx small .wt-ft, #work .wt-id small .wt-ft { font-weight: 500; }
+#work .wt-th small { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; padding: 3px 6px; background: rgba(0, 0, 0, .85); }
+#work .wt-id h3 { font-weight: 600; letter-spacing: -.012em; color: var(--ink); }
+#work .wt-tx b, #work .wt-tile .wt-tx b { font-weight: 600; letter-spacing: -.006em; color: var(--ink); }
+@media (min-width: 901px) {
+  #work .wt-tile .wt-tx b { font-size: 1.06rem; line-height: 1.38; }
+}
+#work .wt-btn { font-weight: 600; letter-spacing: 0; }
