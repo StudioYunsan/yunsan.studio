@@ -2873,17 +2873,34 @@ a.hs:hover, a.hs:focus-visible { filter: brightness(1.12) saturate(1.1); box-sha
 /* the words: what we are, then the way in (and the reel itself, one tap away) */
 .hero-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: clamp(22px, 3.2vw, 36px); }
 .hero-acts .hero-go { margin-top: 0; }
-.hero-reel { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 9px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); text-decoration: none; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; transition: transform .35s var(--spring), border-color .25s; }
-.hero-reel i { display: grid; place-items: center; width: 30px; height: 30px; padding-left: 2px; border-radius: 50%; background: var(--accent); color: #0c0a09; font-style: normal; font-size: 11px; }
-.hero-reel:hover { transform: translateY(-2px); border-color: var(--accent); }
-.intro:not(.ready) .hero-reel { visibility: hidden; }
-.intro.ready .hero-reel { animation: fade-up 1s var(--ease) both; animation-delay: calc(var(--intro-delay) + 1.25s); }
+@media (max-width: 720px) { .hero-acts { margin-top: 16px; gap: 10px; } }
+/* "Watch our work": the one big way in. A live slice of a showreel inside the button (fully opaque), the label,
+   a play disc, and a playhead running along the bottom edge like a timeline. */
+.hero-acts .hero-go { position: relative; gap: 16px; padding: 10px 12px 10px 10px; border-radius: 10px; overflow: hidden; isolation: isolate;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ys-amber) 60%, #000), 0 18px 44px -16px color-mix(in srgb, var(--ys-amber) 70%, transparent);
+  transition: transform .45s var(--spring), box-shadow .3s; }
+.hero-acts .hero-go:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ys-amber) 60%, #000), 0 26px 60px -16px var(--ys-amber); }
+.hg-clip { position: relative; flex: none; width: 58px; height: 78px; border-radius: 6px; overflow: hidden; background: #0c0a09; box-shadow: 0 0 0 2px #0c0a09; transition: width .45s var(--spring); }
+.hg-clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-go:hover .hg-clip { width: 72px; }
+.hg-rec { position: absolute; left: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 1.5px #0c0a09; }
+.hg-txt { display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.hg-main { font: 800 clamp(1.3rem, 1.75vw, 1.7rem)/1 var(--f-display, var(--f-sans)); letter-spacing: -.01em; }
+.hg-sub { font-size: 9.5px; letter-spacing: .16em; opacity: .72; color: inherit; }
+.hero-acts .hero-go > i { width: 52px; height: 52px; margin-left: 14px; color: var(--ys-amber); padding-left: 3px; font-size: 14px; animation: none; transition: transform .45s var(--spring); }
+.hero-acts .hero-go:hover > i { transform: scale(1.08); }
+.hg-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in srgb, #0c0a09 18%, transparent); z-index: -1; }
+.hg-bar::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #0c0a09; transform-origin: 0 50%; animation: hg-play 6s linear infinite; }
+@keyframes hg-play { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (max-width: 720px) {
-  .hero-acts { margin-top: 16px; gap: 10px; }
-  .hero-reel { padding: 7px 14px 7px 7px; font-size: 10px; }
-  .hero-reel i { width: 26px; height: 26px; }
+  .hero-acts .hero-go { gap: 13px; padding: 8px 10px 8px 8px; }
+  .hg-clip { width: 40px; height: 54px; }
+  .hero-acts .hero-go > i { width: 40px; height: 40px; }
 }
+@media (prefers-reduced-motion: reduce) { .hg-bar::after { animation: none; transform: scaleX(.35); } }
+html.soft .hg-bar::after { animation: none; transform: scaleX(.35); }
+:root[data-theme="corporate"] .hero-acts .hero-go > i { color: var(--ys-amber); }
+
 /* "Worked with" (hero-reels.js fills it from YS.clients): a quiet row in the Studio section, under the toolkit */
 .studio-clients { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 0; }
 .studio-clients[hidden] { display: none; }

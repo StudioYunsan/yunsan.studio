@@ -128,7 +128,7 @@
   function heroShown() { return !!hero && view.y < view.h * 1.05 && !hero.classList.contains('buried') && !document.hidden; }
   YS.heroShown = heroShown;
   var glow = document.querySelector('.hero-glow');
-  var heroVideos = Array.prototype.slice.call(document.querySelectorAll('.hero-media video'));
+  var heroVideos = Array.prototype.slice.call(document.querySelectorAll('.hero-media video, .hero-go video'));
   var tc = document.getElementById('timecode');
   // the first screen's footage is decoration: it plays only while the first screen is on screen, the tab is showing
   // and nothing covers the page (the loader, the opener). core.js decides; reduced motion keeps the poster.
