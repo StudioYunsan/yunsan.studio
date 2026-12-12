@@ -138,8 +138,6 @@
 .fin { position: relative; display: grid; justify-items: center; text-align: center; padding: clamp(80px, 11vw, 160px) var(--gutter) clamp(56px, 7vw, 100px); }
 .fin::before, .fin::after { content: ''; position: absolute; left: 0; right: 0; height: clamp(10px, 1.6vw, 22px); background: #000; }   /* letterbox bars */
 .fin::before { top: 0; } .fin::after { bottom: 0; display: none; }
-.fin-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 clamp(36px, 5vw, 64px); font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); }
-.fin-rec { width: 7px; height: 7px; border-radius: 50%; background: #ff4b3a; box-shadow: 0 0 10px rgba(255, 75, 58, .85); }
 .fin-by { display: grid; justify-items: center; gap: 12px; margin: 0 0 clamp(44px, 6vw, 84px); }
 .fin-by span { font-size: 11px; letter-spacing: .42em; text-transform: uppercase; color: var(--muted); }
 .fin-by b { font: 700 clamp(1.5rem, 2.8vw, 2.4rem)/1 var(--f-display); letter-spacing: -.01em; text-transform: none; color: var(--ink); }
