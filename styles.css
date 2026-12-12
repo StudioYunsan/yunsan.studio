@@ -2280,51 +2280,55 @@ a.pf-slot.on:hover img { transform: scale(1.05); transition: transform .5s var(-
 /* =====================================================================
    ROUND 19 — studio socials (the .hs icons). Since 2026-11-13 they follow the visitor: a slim rail in the left
    margin of every screen and page on wide screens (1280px and up, where the margin has room for it), and a
-   "Follow" tab on the left edge below that: laptops, tablets and phones.
+   share tab on the left edge below that: laptops, tablets and phones. 2026-12-12: chunkier solid brand tiles, no label.
    main.js builds it. No backdrop blur: it sits over the playing background video.
    ===================================================================== */
-.hs { --brand: var(--accent); position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: color-mix(in oklab, var(--brand) 55%, var(--muted)); background: color-mix(in oklab, var(--brand) 10%, color-mix(in srgb, var(--bg) 86%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 26%, var(--line)); transition: color .25s, background .25s, box-shadow .25s, transform .35s var(--spring); }
-.hs svg { width: 17px; height: 17px; }
-a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in oklab, var(--brand) 38%, var(--surface)); box-shadow: inset 0 0 0 1px var(--brand), 0 10px 22px -12px var(--brand); transform: translateX(3px) scale(1.06); outline: none; }
-.hs.ig { --brand: #d9577a; } .hs.yt { --brand: #e5483b; } .hs.x { --brand: #a89a8c; } .hs.li { --brand: #3b82c4; } .hs.gh { --brand: #b9a48f; }
+/* 2026-12-12: fatter tiles, no "Follow" label, solid brand glyphs in white on full brand colour so each one reads at a glance */
+.hs { --brand: #444; --glyph: #fff; position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: var(--glyph); background: var(--brand); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 16px -8px rgba(0, 0, 0, .7); transition: box-shadow .25s, filter .25s, transform .35s var(--spring); }
+.hs svg { width: 56%; height: 56%; display: block; }
+a.hs:hover, a.hs:focus-visible { filter: brightness(1.12) saturate(1.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 0 0 3px color-mix(in srgb, var(--brand) 45%, transparent), 0 12px 24px -10px var(--brand); transform: translateX(3px) scale(1.06); outline: none; }
+.hs.ig { --brand: #dd2a7b; background: radial-gradient(circle at 28% 108%, #fdd36b 0 12%, #f58529 28%, #dd2a7b 58%, #8134af 88%, #515bd4); }
+.hs.yt { --brand: #ff0033; }
+.hs.dc { --brand: #5865f2; }
+.hs.li { --brand: #0a66c2; }
+/* X and GitHub are black-and-white marks: a light tile on Dark, a near-black tile on Corporate */
+.hs.x, .hs.gh { --brand: #f4efe8; --glyph: #111; }
+:root[data-theme="corporate"] .hs.x, :root[data-theme="corporate"] .hs.gh { --brand: #16120f; --glyph: #fff; }
+:root[data-theme="corporate"] .hs { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08), 0 6px 14px -8px rgba(40, 20, 0, .45); }
 
-.follow-rail { position: fixed; z-index: 59; left: max(8px, calc((var(--edge) - 28px) / 2)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; transition: opacity .5s var(--ease), visibility .5s; }
+/* wide screens: a column of chunky tiles centred in the left margin, as big as the margin allows */
+.follow-rail { --fr: clamp(36px, calc(var(--gutter) - 18px), 50px); position: fixed; z-index: 59; left: max(8px, calc((var(--gutter) - var(--fr)) / 2)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; transition: opacity .5s var(--ease), visibility .5s; }
 .follow-rail .fr-tab { display: none; }
-.follow-rail .fr-label { position: relative; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); padding-bottom: 8px; }
-.follow-rail .fr-label::after { content: ''; position: absolute; left: 50%; top: -30px; width: 1px; height: 22px; background: var(--line); }
-.follow-rail .fr-list { display: flex; flex-direction: column; gap: 7px; }
-.follow-rail .hs { width: 28px; height: 28px; border-radius: 9px; }
-.follow-rail .hs svg { width: 15px; height: 15px; }
+.follow-rail .fr-list { display: flex; flex-direction: column; gap: clamp(8px, calc(var(--fr) / 4), 12px); }
+.follow-rail .hs { width: var(--fr); height: var(--fr); border-radius: calc(var(--fr) * .3); }
 /* out of the way while the opener plays, the phone menu is open (it has the socials) or a player covers the page */
 .intro:not(.ready) .follow-rail, .loading .follow-rail, .menu-open .follow-rail, .modal-open .follow-rail { opacity: 0; visibility: hidden; }
-@media (max-height: 520px) and (min-width: 1280px) { .follow-rail .fr-label { display: none; } }
+@media (max-height: 560px) and (min-width: 1280px) { .follow-rail { --fr: 34px; } .follow-rail .fr-list { gap: 6px; } }
 @media print { .follow-rail { display: none; } }
 
-/* narrower windows, tablets and phones: the margin is too thin for a column of icons (it looked cramped against
-   the content), so a small tab on the left edge opens them instead. On a mouse it also opens on hover. */
+/* narrower windows, tablets and phones: the margin is too thin for a column of icons, so a tab on the left edge
+   (a share icon, no text) opens them instead. On a mouse it also opens on hover. */
 @media (max-width: 1279px) {
-  .follow-rail { left: 0; gap: 0; flex-direction: row; align-items: center; }
-  .follow-rail .fr-label { display: none; }
-  .follow-rail .fr-tab { position: relative; display: grid; place-items: center; width: 22px; height: 84px; padding: 0; border: 0; border-radius: 0 11px 11px 0; color: var(--accent); background: color-mix(in srgb, var(--bg) 88%, transparent); box-shadow: inset -1px 0 0 color-mix(in oklab, var(--accent) 40%, var(--line)), inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); cursor: pointer; font: inherit; }
-  .follow-rail .fr-tab::before { content: ''; position: absolute; inset: -6px -6px -6px 0; }   /* a slightly bigger tap area than it looks */
-  .follow-rail .fr-tab span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 8.5px; letter-spacing: .22em; text-transform: uppercase; }
-  .follow-rail.open .fr-tab { color: var(--ink); background: color-mix(in oklab, var(--accent) 30%, var(--surface)); }
-  .follow-rail .fr-list { position: absolute; left: 30px; top: 50%; gap: 8px; padding: 8px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -16px rgba(0, 0, 0, .55); opacity: 0; visibility: hidden; transform: translate(-12px, -50%) scale(.96); transform-origin: left center; transition: opacity .25s, visibility .25s, transform .35s var(--spring); }
+  .follow-rail { left: 0; flex-direction: row; align-items: center; }
+  .follow-rail .fr-tab { position: relative; display: grid; place-items: center; width: 28px; height: 64px; padding: 0 2px 0 0; border: 0; border-radius: 0 14px 14px 0; color: var(--on-accent, #111); background: var(--accent); box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6); cursor: pointer; font: inherit; }
+  .follow-rail .fr-tab svg { width: 16px; height: 16px; }
+  .follow-rail .fr-tab::before { content: ''; position: absolute; inset: -8px -8px -8px 0; }   /* a slightly bigger tap area than it looks */
+  .follow-rail.open .fr-tab { filter: brightness(1.12); }
+  .follow-rail .fr-list { position: absolute; left: 36px; top: 50%; gap: 10px; padding: 10px; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -16px rgba(0, 0, 0, .55); opacity: 0; visibility: hidden; transform: translate(-12px, -50%) scale(.96); transform-origin: left center; transition: opacity .25s, visibility .25s, transform .35s var(--spring); }
   .follow-rail.open .fr-list { opacity: 1; visibility: visible; transform: translate(0, -50%); }
-  .follow-rail .hs { width: 40px; height: 40px; border-radius: 12px; }
-  .follow-rail .hs svg { width: 19px; height: 19px; }
+  .follow-rail .hs { width: 48px; height: 48px; border-radius: 14px; }
   a.hs:hover, a.hs:focus-visible { transform: scale(1.05); }
 }
 @media (max-width: 1279px) and (hover: hover) and (pointer: fine) {
   .follow-rail:hover .fr-list { opacity: 1; visibility: visible; transform: translate(0, -50%); }
-  .follow-rail:hover .fr-tab { color: var(--ink); background: color-mix(in oklab, var(--accent) 30%, var(--surface)); }
-  .follow-rail .fr-list::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 10px; }   /* bridges the gap so the hover holds */
+  .follow-rail:hover .fr-tab { filter: brightness(1.12); }
+  .follow-rail .fr-list::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 12px; }   /* bridges the gap so the hover holds */
 }
-/* phones: the page edge is only 20px, so the tab slims down to stay clear of the text */
+/* phones: the page edge is only 20px, so the tab stays inside it */
 @media (max-width: 720px) {
-  .follow-rail .fr-tab { width: 18px; height: 78px; border-radius: 0 10px 10px 0; }
-  .follow-rail .fr-tab span { font-size: 8px; }
-  .follow-rail .fr-list { left: 26px; }
+  .follow-rail .fr-tab { width: 20px; height: 58px; border-radius: 0 11px 11px 0; padding: 0; }
+  .follow-rail .fr-tab svg { width: 13px; height: 13px; }
+  .follow-rail .fr-list { left: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .follow-rail .fr-list { transition: opacity .2s, visibility .2s; } }
 
@@ -2334,8 +2338,6 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 /* landing: the intro lines sat in mid-grey on the warm glow */
 :root[data-theme="corporate"] .hero-foot p { color: color-mix(in srgb, var(--ink) 78%, transparent); }
 :root[data-theme="corporate"] .hero-line { color: var(--ink); }
-:root[data-theme="corporate"] .hs { color: color-mix(in oklab, var(--brand) 75%, var(--ink)); background: color-mix(in oklab, var(--brand) 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, var(--line)); }
-:root[data-theme="corporate"] .hs.x { --brand: #3a332d; } :root[data-theme="corporate"] .hs.gh { --brand: #5b4636; }
 
 /* Work channel tiles: Corporate kept a three-column row inside each small tile, which cut the names off */
 
@@ -2347,7 +2349,6 @@ a.hs:hover, a.hs:focus-visible { color: var(--ink); background: color-mix(in okl
 .soc.dc, .soc.k-discord { --brand: #6c74d8; --soc-bg: color-mix(in oklab, #6c74d8 44%, var(--surface)); }
 .socials a.k-discord { background: color-mix(in oklab, #6c74d8 44%, var(--surface)); }
 :root[data-theme="corporate"] .socials a.k-discord { background: color-mix(in oklab, #6c74d8 55%, #2a1d15); }
-.hs.dc { --brand: #6c74d8; }
 @media (max-width: 520px) {
   .about .sb-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
   .about .sb-grid .soc { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; row-gap: 5px; padding: 10px 2px 9px; border-radius: 12px; }
@@ -3524,7 +3525,6 @@ html.tiled .site-footer { padding-bottom: calc(36px + 76px + env(safe-area-inset
 @keyframes fx-half-b { from { opacity: 0; transform: translateX(30%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fx-slam.on, .fx-flip.on .fc, .fx-neon.on, .fx-wave.on .fc, .fx-split.on::before, .fx-split.on::after { animation: none; } }
 /* social icons and the mascot picker keep their brand colours on the neutral palette */
-.hs { color: color-mix(in oklab, var(--brand) 85%, var(--ink)); background: color-mix(in oklab, var(--brand) 16%, color-mix(in srgb, var(--bg) 78%, transparent)); }
 .mascots button[aria-pressed="true"] { background: var(--ys-amber); color: #0e0f11; --mz-ink: var(--ys-amber); }
 
 /* ===== the opener hands off to the first screen (main.js handoff()): the last cut is our showreel, and at the
