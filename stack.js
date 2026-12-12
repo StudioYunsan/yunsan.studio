@@ -122,6 +122,11 @@
      GLIDE: the page move in ms (scaled a little by distance). FACET: how long each facet lives;
      SPREAD squeezes the sweep's stagger (1 = the old 0.5 s sweep). */
   var GLIDE = 820, FACET = 680, SPREAD = 0.65;
+  /* The sheet now closes completely before the page changes (Yunsan, 2026-12-12: "the second page is visible before the
+     transition"): every facet flips in on the sweep (IN ms each, staggered by SPREAD), the whole sheet holds for HOLD ms
+     once the last one lands, the page jumps to its new place under it, then the facets flip away on the same sweep
+     (OUT ms each, staggered by SPREAD_OUT). Nothing of the next screen shows until the sheet starts to open. */
+  var IN = 200, HOLD = 70, OUT = 330, SPREAD_OUT = 0.45, coverAt = 0;
   var cut = null, cutCv = null, cutG = null, cutRaf = 0, tris = [];
   /* the section change: a sheet of low-poly facets, like the Blender cat's, flips across the screen
      and the next title shows through it. Built once: a jittered grid split into triangles, each one
@@ -185,6 +190,13 @@
     if (k < 0.52) { st[0] = 1; st[1] = 1.04; st[2] = 0; return true; }
     f = bez((k - 0.52) / 0.48); st[0] = 1 - f; st[1] = 1.04 * (1 - f); st[2] = 30 * f; return true;
   }
+  function facetAt2(el, a, b) {     // in from a (IN ms), down until b, then away (OUT ms)
+    var f;
+    if (el <= a || el >= b + OUT) return false;
+    if (el < a + IN) { f = bez((el - a) / IN); st[0] = f; st[1] = 1.04 * f; st[2] = -40 * (1 - f); return true; }
+    if (el < b) { st[0] = 1; st[1] = 1.04; st[2] = 0; return true; }
+    f = bez((el - b) / OUT); st[0] = 1 - f; st[1] = 1.04 * (1 - f); st[2] = 30 * f; return true;
+  }
   var FADES = 4, NCOL = 15, fills = [], stroke = '', swatch = null, coloursStale = true, toneWatch = null;
   // each of the five colours in three flat shades: toward a burnt brown, as is, toward a warm white
   var SHADE = [[90, 32, 6, 0.32], null, [255, 244, 228, 0.14]];      // dark toward a burnt orange-brown, not grey
@@ -223,14 +235,17 @@
     }
     readColours();
     // each facet in screen pixels, from its spin centre, worked out once per change
-    var n = tris.length, ox = new Float32Array(n * 3), oy = new Float32Array(n * 3), px = new Float32Array(n), py = new Float32Array(n), dl = new Float32Array(n), end = 0;
+    var n = tris.length, ox = new Float32Array(n * 3), oy = new Float32Array(n * 3), px = new Float32Array(n), py = new Float32Array(n), dl = new Float32Array(n), dlo = new Float32Array(n), end = 0, endO = 0;
     for (var j = 0; j < n; j++) {
       var q = tris[j];
-      px[j] = q.bx / 100 * W * dpr; py[j] = q.by / 100 * H * dpr; dl[j] = (up ? q.u : q.d) * SPREAD;
+      px[j] = q.bx / 100 * W * dpr; py[j] = q.by / 100 * H * dpr; dl[j] = (up ? q.u : q.d) * SPREAD; dlo[j] = (up ? q.u : q.d) * SPREAD_OUT;
       if (dl[j] > end) end = dl[j];
+      if (dlo[j] > endO) endO = dlo[j];
       for (var v = 0; v < 3; v++) { ox[j * 3 + v] = q.p[v][0] / 100 * W * dpr - px[j]; oy[j * 3 + v] = q.p[v][1] / 100 * H * dpr - py[j]; }
     }
-    end += FACET;
+    var hold = end + IN + HOLD;      // every facet is down from end + IN until hold
+    coverAt = end + IN + HOLD * 0.5;
+    end = hold + endO + OUT;
     // facets sorted into one shape per colour and fade step
     var groups = [];
     for (var g = 0; g < NCOL * FADES; g++) groups.push(new Int16Array(n));
@@ -245,7 +260,7 @@
       if (el >= end) { cutRaf = 0; cutCv.style.display = 'none'; cut.classList.remove('run', 'up'); return; }
       counts.fill(0);
       for (var j = 0; j < n; j++) {
-        if (!facetAt((el - dl[j]) / FACET) || st[0] <= 0.003 || st[1] <= 0.003) continue;
+        if (!facetAt2(el, dl[j], hold + dlo[j]) || st[0] <= 0.003 || st[1] <= 0.003) continue;
         var rad = st[2] * 0.017453292519943295;
         cosA[j] = Math.cos(rad) * st[1]; sinA[j] = Math.sin(rad) * st[1];
         var fade = Math.min(FADES - 1, (st[0] * FADES) | 0), key = tris[j].s * FADES + fade;
@@ -272,37 +287,54 @@
     })(t0);
   }
   var calmT = 0;
+  function buildCut() {
+    if (cut) return;
+    cut = document.createElement('div'); cut.className = 'tile-cut'; cut.setAttribute('aria-hidden', 'true');
+    cut.innerHTML = facets() + '<span class="tc-label mono"><b></b><span class="tc-clip"><em></em></span></span>';
+    document.body.appendChild(cut);
+    cutCv = cut.querySelector('.tc-canvas'); cutG = cutCv.getContext('2d');
+  }
+  // built ahead, while the page is idle, so the first change doesn't stall on making it (the page used to start
+  // moving before the first sheet was even drawn)
+  (window.requestIdleCallback || function (f) { return setTimeout(f, 1200); })(function () { if (!reduced && !YS.soft) buildCut(); }, { timeout: 2500 });
   function showCut(secIdx, dir) {
-    if (!cut) {
-      cut = document.createElement('div'); cut.className = 'tile-cut'; cut.setAttribute('aria-hidden', 'true');
-      cut.innerHTML = facets() + '<span class="tc-label mono"><b></b><span class="tc-clip"><em></em></span></span>';
-      document.body.appendChild(cut);
-      cutCv = cut.querySelector('.tc-canvas'); cutG = cutCv.getContext('2d');
-    }
+    buildCut();
     var s = secs[secIdx];
     cut.querySelector('b').textContent = String(secIdx + 1).padStart(2, '0') + ' / ' + String(secs.length).padStart(2, '0');
     cut.querySelector('em').textContent = s.getAttribute('data-title') || s.id;
     // reduced motion: no sweep and no flying facets, just the section's name fading in and out where it lands
-    if (reduced || YS.soft) { cut.classList.add('calm', 'show'); clearTimeout(calmT); calmT = setTimeout(function () { cut.classList.remove('show'); }, 900); return; }
+    if (reduced || YS.soft) { cut.classList.add('calm', 'show'); clearTimeout(calmT); calmT = setTimeout(function () { cut.classList.remove('show'); }, 900); return false; }
     // restart the title's animation without forcing a layout of the whole page: a change that lands while the
     // last one still runs swaps to an identical twin keyframe, which the browser starts fresh
     if (cut.classList.contains('run')) cut.classList.toggle('alt');
     cut.classList.toggle('up', dir < 0);
     cut.classList.add('run');
     runFacets(dir < 0);
+    return true;
   }
   // our own glide, only for the intro <-> Work seam (and links that cross it); with the cut over it
   function glideTo(to, secIdx, dir, cutIt) {
-    var from = scrollY;
-    if (cutIt && secIdx !== lastTileSec) showCut(secIdx, dir);
+    var from = scrollY, sheet = false;
+    if (cutIt && secIdx !== lastTileSec) sheet = showCut(secIdx, dir);
     var changed = secIdx !== lastTileSec;
     lastTileSec = secIdx;
     document.dispatchEvent(new CustomEvent('ys:tile', { detail: { index: stopAt(to), id: secs[secIdx].id, dir: dir, changed: changed, free: false } }));
     cancelAnimationFrame(glideRaf);
     if (reduced || Math.abs(to - from) < 2) { window.scrollTo(0, to); gliding = false; YS.gliding = false; settleAt = performance.now(); return; }
-    var ms = GLIDE * Math.min(1.35, Math.max(0.85, Math.abs(to - from) / vh));
     var t0 = performance.now();
     gliding = true; YS.gliding = true;     // the mascots and floating logos hold still while the page moves
+    if (sheet) {
+      // under the sheet: hold the page where it is until the facets have closed over the whole screen, then jump
+      // straight to the new place; the sheet opens on it. (The old glide started at once, so the next screen
+      // peeked in at the bottom before the sweep got there.)
+      (function wait(now) {
+        if (now - t0 < coverAt) { glideRaf = requestAnimationFrame(wait); return; }
+        window.scrollTo(0, to);
+        gliding = false; YS.gliding = false; settleAt = now;
+      })(t0);
+      return;
+    }
+    var ms = GLIDE * Math.min(1.35, Math.max(0.85, Math.abs(to - from) / vh));
     (function step(now) {
       var k = Math.min(1, (now - t0) / ms);
       var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;     // fastest mid-move, while the facets cover it
