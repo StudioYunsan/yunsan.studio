@@ -19,8 +19,7 @@
       work: './work/emily-roz-mukbang',
       original: { yt: 'FL6KIkMiW0Y' },
       before: { yt: 'OqCjlwckxs4' },
-      after: { yt: 'Grkg9-1I-0E', poster: './assets/work/thumbs/emily-roz-mukbang.webp' },
-      soon: true,   // Yunsan, 2026-12-12: coming soon for now
+      after: { yt: 'bqIbJEcDR68', poster: './assets/work/thumbs/emily-roz-mukbang.webp' },
     },
     mindsquire: {
       title: '24 hours in a free candy van',

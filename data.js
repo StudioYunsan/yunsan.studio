@@ -39,7 +39,7 @@
         techniques: ['Hook under 1 s', 'Neon title pop-in', 'Illustrated 2D scene', 'Food props popping in', 'Kinetic type', 'Paint-stroke wipe', 'Colour flashes', 'Pop-up stickers', '3D title', 'Animated subscribe button', 'Pop-up captions'],
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
     { title: '24 Hours in a Free Candy Van', category: 'irl', client: '', year: 2026, runtime: '00:29', summary: 'A 29-second re-edit of MindSquire’s “24 Hours in a Free Candy Van”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'okbCxUhQ0u8', thumbnail_url: './assets/work/thumbs/mindsquire-candy-van.webp', raw_youtube_id: '9zZAoDGlw6E', is_sample: false },
-    { title: 'I Ate Like TikTok Mukbangers For 24 Hours pls help', category: 'irl', client: '', year: 2026, summary: 'A re-edit of Emily Roz’s “I Ate Like TikTok Mukbangers For 24 Hours pls help”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'Grkg9-1I-0E', thumbnail_url: './assets/work/thumbs/emily-roz-mukbang.webp', raw_youtube_id: 'OqCjlwckxs4', is_sample: false },
+    { title: 'I Ate Like TikTok Mukbangers For 24 Hours pls help', category: 'irl', client: '', year: 2026, summary: 'A re-edit of Emily Roz’s “I Ate Like TikTok Mukbangers For 24 Hours pls help”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'bqIbJEcDR68', thumbnail_url: './assets/work/thumbs/emily-roz-mukbang.webp', raw_youtube_id: 'OqCjlwckxs4', is_sample: false },
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
@@ -100,7 +100,10 @@
     /* 2026-12-11 third showreel: the site uses the 4K upload; the other one, mvcpGUbKuZk, goes public on 2026-12-12
        for socials. Same as the one above: a YouTube thumbnail still until there's an export to cut a loop from. */
     { title: 'MindSquire showreel', poster: './assets/hero/mindsquire-showreel-thumb.webp', yt: 'zBoZMI20wlQ',
-      line: 'Our third vertical showreel.' }
+      line: 'Our third vertical showreel.' },
+    /* 2026-12-13 fourth showreel, cut from our Emily Roz edit (slot 04). Yunsan's own vertical thumbnail. */
+    { title: 'Emily Roz showreel', poster: './assets/work/thumbs/emily-roz-showreel.webp', yt: '3iCecJykBSA',
+      line: 'A vertical showreel cut from our Emily Roz edit.' }
   ];
   /* The video the Work screen opens on, and the first one in its lists (by its YouTube id). Yunsan, 2026-11-16:
      Daisy Sue first. Change it here; the rest keep their usual order. */
@@ -112,21 +115,17 @@
     'PGdjDl4ph8E': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
     'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
     'okbCxUhQ0u8': { name: 'MindSquire', href: 'https://www.youtube.com/@MindSquire' },
-    'Grkg9-1I-0E': { name: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' }
+    'bqIbJEcDR68': { name: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' }
   };
   /* Edits we're working on now, shown on Work as plainly labelled "Coming soon" tiles: not playable, not counted as
      videos, never in the player. The picture is the YouTube thumbnail of the raw footage upload (raw_yt), and
      the tile says so, until our edit is done. When it is, move it to a real projects row (and YS.featuring) and
      delete it here. Yunsan, 2026-12-12: Tommy Winkler (4.91M subs). */
   window.YS.comingSoon = [
-    /* hides: a published projects row (by its YouTube id) shown as coming soon instead, not counted and not playable,
-       until this entry is deleted; its database row and /work page stay as they are. thumb: our own picture.
-       Yunsan, 2026-12-12: Emily Roz back to "coming soon". */
-    { title: 'I Ate Like TikTok Mukbangers For 24 Hours pls help', category: 'irl', hides: 'Grkg9-1I-0E',
-      thumb: './assets/work/thumbs/emily-roz-mukbang.webp', creator: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' },
-    /* tall: a 9:16 card in the Shorts row. Yunsan, 2026-12-12: an Emily Roz showreel is coming (Yunsan's own vertical thumbnail). */
-    { title: 'Emily Roz showreel', category: 'shorts', tall: true,
-      thumb: './assets/work/thumbs/emily-roz-showreel.webp', creator: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' },
+    /* Entry options: hides = a published projects row (by its YouTube id) shown as coming soon instead, not counted and
+       not playable, until the entry is deleted. thumb = our own picture. category 'shorts' + tall = a 9:16 card in the
+       Shorts row, which also takes the next free slot in the first screen's showreel fan.
+       Emily Roz's final edit and showreel came out of here on 2026-12-13. */
     { title: 'I Ate The SPICIEST Fast Food In America!', category: 'irl', raw_yt: 'roTlL4WMqXQ',
       creator: 'Tommy Winkler', href: 'https://www.youtube.com/@tommywinkler' }
   ];
