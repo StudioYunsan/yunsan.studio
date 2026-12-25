@@ -14,11 +14,10 @@
   };
 
   var CATEGORIES = [
-    /* Gaming & let's play: added with our first gaming edit, snubzirl's Rocket League challenge (Yunsan, 2026-12-25).
-       It comes first so Tommy Winkler's "coming soon" tile, at the end of the IRL row, still follows it. */
-    { id: 'gaming', label: 'Gaming & Let’s Play', noun: 'gaming', tone: 'amber', desc: 'Let’s plays and gaming challenges.' },
     /* IRL & talking head: real-life and talk-to-camera videos (unboxings, challenges, vlogs). */
     { id: 'irl', label: 'IRL & Talking Head', noun: 'talking-head', tone: 'amber', desc: 'Unboxings, challenges and talk-to-camera videos, with a hook, captions and pop-ups.' },
+    /* Gaming & let's play: added with our first gaming edit, snubzirl's Rocket League challenge (Yunsan, 2026-12-25). It comes after IRL (Yunsan). */
+    { id: 'gaming', label: 'Gaming & Let’s Play', noun: 'gaming', tone: 'amber', desc: 'Let’s plays and gaming challenges.' },
     { id: 'documentary', label: 'Documentary', tone: 'ember', desc: 'Long-form stories with research, pacing and voiceover.' },
     { id: '3d', label: '3D', tone: 'coral', desc: 'Blender renders, product turntables and scenes.' },
     { id: 'shorts', label: 'Shorts', tone: 'sand', desc: 'Vertical cuts with hooks and captions.' }
