@@ -14,15 +14,17 @@
   };
 
   var CATEGORIES = [
-    /* IRL & talking head: real-life and talk-to-camera videos (unboxings, challenges, vlogs). All of our real
-       edits are this kind; we have no gaming edits, so there is no Gaming type (Yunsan, 2026-11-15). */
+    /* Gaming & let's play: added with our first gaming edit, snubzirl's Rocket League challenge (Yunsan, 2026-12-25).
+       It comes first so Tommy Winkler's "coming soon" tile, at the end of the IRL row, still follows it. */
+    { id: 'gaming', label: 'Gaming & Let’s Play', noun: 'gaming', tone: 'amber', desc: 'Let’s plays and gaming challenges.' },
+    /* IRL & talking head: real-life and talk-to-camera videos (unboxings, challenges, vlogs). */
     { id: 'irl', label: 'IRL & Talking Head', noun: 'talking-head', tone: 'amber', desc: 'Unboxings, challenges and talk-to-camera videos, with a hook, captions and pop-ups.' },
     { id: 'documentary', label: 'Documentary', tone: 'ember', desc: 'Long-form stories with research, pacing and voiceover.' },
     { id: '3d', label: '3D', tone: 'coral', desc: 'Blender renders, product turntables and scenes.' },
     { id: 'shorts', label: 'Shorts', tone: 'sand', desc: 'Vertical cuts with hooks and captions.' }
   ];
-  // the two real rows were first filed as 'gaming' and 'animation'; read them as IRL until the database says 'irl'
-  var OLD_TYPE = { gaming: 'irl', animation: 'irl', entertainment: 'irl' };
+  // old types that were folded into IRL ('gaming' is a real type of its own since 2026-12-25)
+  var OLD_TYPE = { animation: 'irl', entertainment: 'irl' };
 
   // Shown only if Supabase can't be reached. Real work only, the same rows the database publishes.
   var FALLBACK_PROJECTS = [
@@ -40,6 +42,7 @@
         method: 'Measured from the final export: scene detection plus a frame-by-frame check for visual beats and cuts, EBU R128 for loudness.' } },
     { title: '24 Hours in a Free Candy Van', category: 'irl', client: '', year: 2026, runtime: '00:29', summary: 'A 29-second re-edit of MindSquire’s “24 Hours in a Free Candy Van”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'okbCxUhQ0u8', thumbnail_url: './assets/work/thumbs/mindsquire-candy-van.webp', raw_youtube_id: '9zZAoDGlw6E', is_sample: false },
     { title: 'I Ate Like TikTok Mukbangers For 24 Hours pls help', category: 'irl', client: '', year: 2026, summary: 'A re-edit of Emily Roz’s “I Ate Like TikTok Mukbangers For 24 Hours pls help”, cut from the same raw footage. Watch the raw upload next to our cut on the before/after page.', services: ['Editing', 'Captions'], youtube_id: 'bqIbJEcDR68', thumbnail_url: './assets/work/thumbs/emily-roz-mukbang.webp', raw_youtube_id: 'OqCjlwckxs4', is_sample: false },
+    { title: 'Every Goal Has to Be FASTER Than the Last... (Rocket League Challenge)', category: 'gaming', client: '', year: 2026, summary: 'Our edit of snubzirl’s Rocket League challenge, “Every Goal Has to Be FASTER Than the Last”.', services: ['Editing'], youtube_id: 'j4TM68i_x90', thumbnail_url: 'https://i.ytimg.com/vi/j4TM68i_x90/maxresdefault.jpg', is_sample: false }
   ];
 
   var TOOLS = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'Clip Studio Paint', 'Blender'];
@@ -109,13 +112,14 @@
      Daisy Sue first. Change it here; the rest keep their usual order. */
   window.YS.workFirst = 'PGdjDl4ph8E';
   /* Who is on camera in each video (by YouTube id), shown as "ft. Name ↗" in the Work player and linked to their channel.
-     Featured, not clients: BrentTV, Daisy Sue, MindSquire and Emily Roz are the creators on camera in our edits (Yunsan, 2026-11-16 and 2026-12-11). */
+     Featured, not clients: BrentTV, Daisy Sue, MindSquire, Emily Roz and snubzirl are the creators in our edits (Yunsan, 2026-11-16, 2026-12-11 and 2026-12-25). */
   window.YS.featuring = {
     '9CmDnpDmmQI': { name: 'BrentTV', href: 'https://www.youtube.com/@brenttv' },
     'PGdjDl4ph8E': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
     'sGYkuRkoD5c': { name: 'Daisy Sue', href: 'https://www.youtube.com/channel/UCjUzm4Zvgg4gGqWmszYIneg' },
     'okbCxUhQ0u8': { name: 'MindSquire', href: 'https://www.youtube.com/@MindSquire' },
-    'bqIbJEcDR68': { name: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' }
+    'bqIbJEcDR68': { name: 'Emily Roz', href: 'https://www.youtube.com/@myriadrecipes' },
+    'j4TM68i_x90': { name: 'snubzirl', href: 'https://www.youtube.com/@snubzirl' }
   };
   /* Edits we're working on now, shown on Work as plainly labelled "Coming soon" tiles: not playable, not counted as
      videos, never in the player. The picture is the YouTube thumbnail of the raw footage upload (raw_yt), and
@@ -139,6 +143,9 @@
      the same two for the other upload of the same reel (ytTwin: the 1080p copies for socials). */
   window.YS.ytTwin = { 'HungFYNeRHQ': 'wg7hWTt42nI', 'zBoZMI20wlQ': 'mvcpGUbKuZk' };
   function ytStep(t) {
+    // the sharp 1280px thumbnail isn't made for every upload either: step down to hqdefault
+    var big = t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/([^/]+)\/maxresdefault\.jpg/.exec(t.currentSrc || t.src);
+    if (big) { t.src = 'https://i.ytimg.com/vi/' + big[1] + '/hqdefault.jpg'; return; }
     var m = t && t.tagName === 'IMG' && /i\.ytimg\.com\/vi\/([^/]+)\/(oardefault|hqdefault)\.jpg/.exec(t.currentSrc || t.src);
     if (!m) return;
     var orig = t.getAttribute('data-yt0') || m[1];
